@@ -34,7 +34,8 @@
     "build-storybook": "storybook build",
     "prepack": "npm run build",
     "prepare": "husky",
-    "release-pr": "tsx scripts/release.ts"
+    "release-pr": "tsx scripts/release.ts",
+    "docs-latest": "tsx scripts/docs-latest.ts"
   },
   "lint-staged": {
     "*.{js,jsx,ts,tsx}": [

@@ -47,8 +47,10 @@
       GitHub, and there is no public v11 documentation site (Chromatic builds Storybook
       on push, but only for review). Keep the 0.10 docs reachable at a stable URL.
   - [x] `.github/workflows/docs-site.yml` publishes Storybook and the generated LLM
-        docs (`llms.txt` at the site root) to GitHub Pages on push to `master` and on
-        release. The package ships the same docs in `dist/llms/`.
+        docs (`llms.txt` at the site root) to GitHub Pages on a push to `docs-latest`.
+        After each release, `npm run docs-latest -- v<version>` moves that branch to
+        the release tag. Docs-only fixes are cherry-picked onto it.
+        The package ships the same docs in `dist/llms/`.
   - [x] Enable GitHub Pages (source: GitHub Actions). The site is served at
         https://opensource.salesforce.com/design-system-react/.
 - [x] Use one tag format for releases. `scripts/release.ts` creates `v<version>` tags,
@@ -100,6 +102,8 @@
       `gh release create v11.0.0 --target master --generate-notes`. Verify with
       `npm view @salesforce/design-system-react dist-tags` (`latest: 11.0.0`,
       `legacy: 0.10.x`) and provenance on the npm page.
+      Then `npm run docs-latest -- v11.0.0`. After that, the script refuses a
+      prerelease (such as a 12.0 RC) without `--force`, so the site stays on 11.
 - [ ] GA communication: GitHub Release notes with a short "why upgrade" and the
       breaking-changes summary, an internal post, a docs-site banner. Say that `^0.10`
       ranges won't move to 11; only unversioned installs and `@latest` pick it up.
