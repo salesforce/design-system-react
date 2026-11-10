@@ -119,7 +119,7 @@
     "./components/vertical-navigation/private/*": null,
     "./package.json": "./package.json"
   },
-  "homepage": "https://react.lightningdesignsystem.com",
+  "homepage": "https://opensource.salesforce.com/design-system-react/",
   "dependencies": {
     "@floating-ui/dom": "^1.8.0",
     "@salesforce-ux/design-system-2": "^2.264.1",
