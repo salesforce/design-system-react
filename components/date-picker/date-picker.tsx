@@ -36,18 +36,28 @@ import { useClickOutside, useControllableState } from '../../utilities/hooks';
 // ===== Types =====
 
 export interface DatePickerAssistiveText {
+	/** Label of the next-month button. Defaults to the English text `Next month`. */
 	nextMonth?: string;
+	/** Label of the input's calendar button. Defaults to the English text `Open Calendar`. */
 	openCalendar?: string;
+	/** Label of the previous-month button. Defaults to the English text `Previous month`. */
 	previousMonth?: string;
+	/** Label of the year picklist. Defaults to the English text `Year`. */
 	year?: string;
 }
 
 export interface DatePickerLabels {
+	/** Seven short weekday names, starting with Sunday, for the calendar's column headings. Defaults to English (`Sun` … `Sat`). */
 	abbreviatedWeekDays?: string[];
+	/** Visible label above the input. */
 	label?: string;
+	/** Twelve month names, starting with January. Defaults to English. */
 	months?: string[];
+	/** Input placeholder. Defaults to the English text `Pick a Date`. */
 	placeholder?: string;
+	/** The link that selects today's date. Defaults to the English text `Today`. */
 	today?: string;
+	/** Seven full weekday names, starting with Sunday, read as the column headings' titles. Defaults to English. */
 	weekDays?: string[];
 }
 
@@ -125,7 +135,12 @@ export type DatePickerChangeProps =
 			 */
 			onChange: DatePickerChangeHandler;
 	  }
-	| { disabled: true; onChange?: DatePickerChangeHandler };
+	| {
+			/** Disables the date picker. */
+			disabled: true;
+			/** Called on change. Optional while disabled. */
+			onChange?: DatePickerChangeHandler;
+	  };
 
 interface DatePickerBaseProps {
 	/** Assistive text for accessibility */
