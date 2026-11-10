@@ -1,7 +1,5 @@
 import React from 'react';
 
-import { action } from 'storybook/actions';
-
 import ProgressIndicator from '~/components/progress-indicator'; // `~` is replaced with design-system-react at runtime
 import Modal from '~/components/modal';
 
@@ -23,7 +21,6 @@ const steps = [
 
 const handleStepEvent = function handleStepEventFunction(event, data) {
 	log({
-		action,
 		event,
 		eventName: 'On Step Click',
 		data,
@@ -66,7 +63,7 @@ class Example extends React.Component {
 					isOpen: true,
 					heading: 'Modal Header',
 					children: modalContent,
-					onRequestClose: action('modal closed'),
+					onRequestClose: () => console.log('modal closed'),
 					footer: modalFooter(),
 					size: 'large',
 					classNameFooter: 'slds-grid slds-grid_align-spread',

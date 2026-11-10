@@ -59,7 +59,7 @@ interface EditDialogOwnProps {
 	 */
 	onSave?: (event: React.MouseEvent) => void;
 	/**
-	 * Popover of type `~/components/popover`. This popover will be cloned and additional props appended, if passed in.
+	 * A `Popover` element. This popover will be cloned and additional props appended, if passed in.
 	 */
 	popover?: ReactNode;
 }

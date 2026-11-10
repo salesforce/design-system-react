@@ -295,6 +295,7 @@ export const WithNubbins: Story = {
 						options={options.slice(0, 5)}
 						trigger={
 							<Button
+								variant="icon"
 								iconVariant="container"
 								iconCategory="utility"
 								iconName="settings"

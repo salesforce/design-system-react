@@ -3,7 +3,10 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { action } from 'storybook/actions';
 import IconSettings from '../../icon-settings';
 
-import ColorPicker, { type ColorPickerProps } from '../index';
+import ColorPicker, {
+	type ColorPickerEvents,
+	type ColorPickerProps,
+} from '../index';
 
 // eslint-disable-next-line camelcase
 import UNSAFE_DirectionSettings from '../../utilities/UNSAFE_direction';
@@ -25,7 +28,17 @@ const customOuterInputValidator = (hex: string) =>
 
 // `value` (and `valueWorking`, when a story sets it) are controlled, so stories keep them in state.
 // `isOpen` is controlled too: ColorPicker requests open and close, and this parent decides.
-const StatefulColorPicker = (props: ColorPickerProps) => {
+/** ColorPickerProps with `events` optional: the wrapper supplies the handlers. */
+type StatefulColorPickerProps = ColorPickerProps extends infer P
+	? P extends unknown
+		? Omit<P, 'events' | 'disabled'> & {
+				disabled?: boolean;
+				events?: ColorPickerEvents;
+			}
+		: never
+	: never;
+
+const StatefulColorPicker = (props: StatefulColorPickerProps) => {
 	const [value, setValue] = useState(props.value ?? '');
 	const [valueWorking, setValueWorking] = useState(props.valueWorking);
 	const [isOpen, setIsOpen] = useState(
