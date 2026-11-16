@@ -21,7 +21,6 @@ export interface BuilderHeaderToolbarProps {
 	 * **Assistive text for accessibility**
 	 * This object is merged with the default props object on every render.
 	 * * `actions`: Used for the aria-label for the actions section of the toolbar.
-	 * * _Tested with snapshot testing._
 	 */
 	assistiveText?: BuilderHeaderToolbarAssistiveText;
 	/**

@@ -291,7 +291,7 @@ const TooltipTrigger = ({
 }) => renderTrigger(render, triggerProps);
 
 /**
- * The PopoverTooltip component is variant of the Lightning Design System Popover component.
+ * The Tooltip component is a variant of the Lightning Design System Popover component.
  * This component wraps an element that triggers it to open. It must be a focusable child element
  * (either a button or an anchor), so that keyboard users can navigate to it.
  */

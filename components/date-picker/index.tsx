@@ -19,13 +19,13 @@ export type {
 	DatePickerRequestOpenTrigger,
 } from './date-picker';
 
+// This wrapper keeps the markup of the old click-outside HOC. Click-outside
+// detection now lives in `date-picker.tsx`, so it can call the internal close
+// handler directly, for controlled and uncontrolled use.
+
 /**
- * DatePicker wrapper preserved for markup/backwards compatibility.
- *
- * Click-outside detection now lives inside the DatePicker component itself
- * (see `date-picker.tsx`) so it can call the internal close handler directly
- * and work for both controlled and uncontrolled usage. This replaces the
- * react-onclickoutside HOC that was removed for React 19 compatibility.
+ * A date input with a calendar popover. The user types a date or picks one
+ * from the calendar. Pass the date in `value` and update it from `onChange`.
  */
 const DatepickerWithClickOutside = forwardRef<HTMLDivElement, DatePickerProps>(
 	(props, _ref: ForwardedRef<HTMLDivElement>) => (

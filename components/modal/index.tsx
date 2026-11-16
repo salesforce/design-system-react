@@ -147,11 +147,11 @@ const defaultAssistiveText: ModalAssistiveText = {
  * The Modal component is used for the Lightning Design System Modal and Notification > Prompt components.
  * The Modal opens from a state change outside of the component itself (pass this state to the `isOpen` prop).
  *
- * By default, `Modal` will add `aria-hidden=true` to the `body` tag, but this disables some assistive technologies.
- * To prevent this you can add the following to your application with `#mount` being the root node of your application:
- * ```
- * import settings from 'design-system-react/components/settings';
- * settings.setAppElement('#mount');
+ * By default, `Modal` adds `aria-hidden=true` to the `body` tag, which disables some assistive technologies.
+ * To prevent this, set the root node of your application (here `#root`) as the app element once, before a Modal opens:
+ * ```tsx
+ * import settings from '@salesforce/design-system-react/components/settings';
+ * settings.setAppElement('#root');
  * ```
  */
 const Modal = forwardRef<HTMLElement, ModalProps>(

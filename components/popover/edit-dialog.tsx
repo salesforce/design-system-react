@@ -46,8 +46,6 @@ interface EditDialogOwnProps {
 	 * This object is merged with the default props object on every render.
 	 * * `cancel`: text for Cancel button
 	 * * `save`: text for Save button
-	 *
-	 * _Tested with snapshot testing._
 	 */
 	labels?: EditDialogLabels;
 	/**

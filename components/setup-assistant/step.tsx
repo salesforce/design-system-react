@@ -46,7 +46,6 @@ export interface StepProps {
 	 * **Assistive text for accessibility**
 	 * This object is merged with the default props object on every render.
 	 * * `expandStep`: Button that examples a step
-	 * _Tested with snapshot testing._
 	 */
 	assistiveText?: StepAssistiveText;
 	/**

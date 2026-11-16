@@ -134,8 +134,8 @@ const defaultAssistiveText: SliderAssistiveText = {
 };
 
 /**
- * The ability to style sliders with CSS varies across browsers.
- * Using this component ensures sliders look the same everywhere.
+ * A range input to select a number between `min` and `max`. It looks the same
+ * in every browser.
  */
 const Slider = forwardRef<HTMLDivElement, SliderProps>((props, ref) => {
 	const {
