@@ -39,6 +39,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- `Tree` with `searchTerm`, `SimpleDataTableHighlightCell` and `Highlighter` render their highlights in an app: they threw "Objects are not valid as a React child". Their `react-highlighter-ts` dependency hard-depends on React 17, so npm installed a nested React 17 under it whose elements React 19 rejects; the repo's own `overrides` hid this, since they do not apply to a consumer's install. The dependency is removed; the highlighter renders the same `<mark>` markup itself
 - `ColorPicker` no longer passes the deprecated `checked` to its swatch `Radio`s. The `RadioGroup` `value` already set it, so nothing changes at runtime. `File` styles its loading spinner without `Spinner`'s deprecated `containerStyle`
 - Examples and stories use no deprecated props: accordion `base-open` passes the panel's event to its handler instead of `window.event`, builder-header labels its edit dialog by a heading id (the old value was not an element id), radio groups derive their error id, and setup-assistant marks steps with `status: 'completed'`
 - `SimpleDataTable`: the fixed-header border and radius hooks have SLDS 1 fallbacks (`rgb(221, 219, 218)`, `0.25rem`), so the border shows without SLDS 2 loaded
