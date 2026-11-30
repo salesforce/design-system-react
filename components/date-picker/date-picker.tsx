@@ -555,7 +555,13 @@ const Datepicker: React.FC<DatePickerProps> = (props) => {
 				}
 			}
 
-			if (event.key === KEYS.ESCAPE || event.key === KEYS.ENTER) {
+			// Only trap Enter and Escape while the calendar is open, so a closed
+			// DatePicker still lets Enter submit its form and Escape reach a
+			// surrounding dialog
+			if (
+				getIsOpen() &&
+				(event.key === KEYS.ESCAPE || event.key === KEYS.ENTER)
+			) {
 				EventUtil.trapEvent(event);
 				handleRequestClose(event, {
 					trigger: event.key === KEYS.ESCAPE ? 'escape' : 'enter',
