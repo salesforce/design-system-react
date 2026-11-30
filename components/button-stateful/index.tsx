@@ -9,6 +9,7 @@ import React, {
 	type MouseEvent,
 	type FocusEvent,
 	type KeyboardEvent,
+	type ButtonHTMLAttributes,
 } from 'react';
 import classNames from 'classnames';
 
@@ -80,7 +81,10 @@ export type ButtonStatefulClickProps =
 	  }
 	| { disabled: true; onClick?: ButtonStatefulClickHandler };
 
-interface ButtonStatefulBaseProps {
+interface ButtonStatefulBaseProps extends Omit<
+	ButtonHTMLAttributes<HTMLButtonElement>,
+	'children' | 'className' | 'disabled' | 'onClick' | 'tabIndex' | 'type'
+> {
 	/**
 	 * Whether the button is in its selected state. ButtonStateful is
 	 * controlled: update this prop from `onClick`, which reports the requested
@@ -109,7 +113,10 @@ interface ButtonStatefulBaseProps {
 	onFocus?: (event: FocusEvent<HTMLButtonElement>) => void;
 	/** Key down handler */
 	onKeyDown?: (event: KeyboardEvent<HTMLButtonElement>) => void;
-	/** Key press handler */
+	/**
+	 * @deprecated `keypress` is a deprecated DOM event. Use `onKeyDown` and read
+	 * `event.key` instead. Still works, and warns.
+	 */
 	onKeyPress?: (event: KeyboardEvent<HTMLButtonElement>) => void;
 	/** Key up handler */
 	onKeyUp?: (event: KeyboardEvent<HTMLButtonElement>) => void;
@@ -117,7 +124,7 @@ interface ButtonStatefulBaseProps {
 	onMouseDown?: (event: MouseEvent<HTMLButtonElement>) => void;
 	/** Mouse enter handler */
 	onMouseEnter?: (event: MouseEvent<HTMLButtonElement>) => void;
-	/** Scale to full width on small screens */
+	/** Stretches the button to the full width of its container (`slds-button_stretch`) */
 	responsive?: boolean;
 	/** Initial/unselected state */
 	stateOne?: ButtonStatefulState;
@@ -126,7 +133,7 @@ interface ButtonStatefulBaseProps {
 	/** Deselect/hover state */
 	stateThree?: ButtonStatefulState;
 	/** Tab index */
-	tabIndex?: string;
+	tabIndex?: number;
 	/** Button variant. `text` renders a stateful button with no border or background. */
 	variant?: ButtonStatefulVariant;
 }
@@ -180,10 +187,18 @@ const ButtonStateful = ({
 	stateThree = defaultStateThree,
 	tabIndex,
 	variant,
+	// Injected by `ButtonGroup` into its last child; keep it off the DOM.
+	triggerClassName: _triggerClassName,
 	...rest
-}: ButtonStatefulProps): React.ReactElement => {
+}: ButtonStatefulProps & {
+	triggerClassName?: unknown;
+}): React.ReactElement => {
 	useEffect(() => {
-		checkProps(BUTTON_STATEFUL, { active, disabled, onClick }, componentDoc);
+		checkProps(
+			BUTTON_STATEFUL,
+			{ active, disabled, onClick, onKeyPress },
+			componentDoc
+		);
 	});
 
 	// `active` is the deprecated name; `isActive` wins when both are passed.
@@ -209,7 +224,7 @@ const ButtonStateful = ({
 				// SLDS uses one or the other: `:focus` on `slds-is-selected` would win
 				'slds-is-selected': active && !isClicked,
 				'slds-is-selected-clicked': active && isClicked,
-				'slds-max-small-button_stretch': responsive,
+				'slds-button_stretch': responsive,
 				'slds-button_icon-border': variant === 'icon',
 				'slds-button_icon-border-filled': variant === 'icon-filled',
 			}),
@@ -251,6 +266,7 @@ const ButtonStateful = ({
 
 		return (
 			<button
+				{...rest}
 				{...ariaProps}
 				className={getClassName(isActive)}
 				disabled={disabled}
@@ -259,11 +275,12 @@ const ButtonStateful = ({
 				onClick={handleClick}
 				onFocus={onFocus}
 				onKeyDown={onKeyDown}
+				// eslint-disable-next-line local/no-deprecated -- forwards the deprecated `onKeyPress` prop until 11.0
 				onKeyPress={onKeyPress}
 				onKeyUp={onKeyUp}
 				onMouseDown={onMouseDown}
 				onMouseEnter={onMouseEnter}
-				tabIndex={tabIndex ? parseInt(tabIndex, 10) : undefined}
+				tabIndex={tabIndex}
 				type="button"
 			>
 				{icon ? (
@@ -277,7 +294,6 @@ const ButtonStateful = ({
 					)
 				) : (
 					<ButtonIcon
-						disabled={disabled}
 						name={iconName}
 						size={iconSize as 'x-small' | 'small' | 'medium' | 'large'}
 						className="slds-button__icon_stateful"
@@ -301,6 +317,7 @@ const ButtonStateful = ({
 
 	return (
 		<button
+			{...rest}
 			{...ariaProps}
 			className={getClassName(isActive)}
 			disabled={disabled}
@@ -309,11 +326,12 @@ const ButtonStateful = ({
 			onClick={handleClick}
 			onFocus={onFocus}
 			onKeyDown={onKeyDown}
+			// eslint-disable-next-line local/no-deprecated -- forwards the deprecated `onKeyPress` prop until 11.0
 			onKeyPress={onKeyPress}
 			onKeyUp={onKeyUp}
 			onMouseDown={onMouseDown}
 			onMouseEnter={onMouseEnter}
-			tabIndex={tabIndex ? parseInt(tabIndex, 10) : undefined}
+			tabIndex={tabIndex}
 			type="button"
 		>
 			<span className="slds-text-not-selected">
@@ -329,7 +347,6 @@ const ButtonStateful = ({
 					)
 				) : (
 					<ButtonIcon
-						disabled={disabled}
 						name={stateOne.iconName}
 						size="small"
 						position="left"
@@ -351,7 +368,6 @@ const ButtonStateful = ({
 					)
 				) : (
 					<ButtonIcon
-						disabled={disabled}
 						name={stateTwo.iconName}
 						size="small"
 						position="left"
@@ -374,7 +390,6 @@ const ButtonStateful = ({
 					)
 				) : (
 					<ButtonIcon
-						disabled={disabled}
 						name={stateThree.iconName}
 						size="small"
 						position="left"

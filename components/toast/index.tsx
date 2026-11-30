@@ -71,6 +71,8 @@ export interface ToastProps {
 	assistiveText?: ToastAssistiveText;
 	/** CSS classes for the toast */
 	className?: string | string[] | Record<string, boolean>;
+	/** Show the close button. `onRequestClose` is called with `trigger: 'close-button'` when it is clicked. */
+	dismissible?: boolean;
 	/** Auto-dismiss duration in milliseconds */
 	duration?: number;
 	/**
@@ -80,8 +82,11 @@ export interface ToastProps {
 	icon?: ReactElement<IconProps>;
 	/** Text labels */
 	labels?: ToastLabels;
-	/** Callback when heading link is clicked */
-	onClickHeadingLink?: (event: React.MouseEvent) => void;
+	/**
+	 * Callback when the heading link is clicked. It receives the anchor's click event only;
+	 * like a native `onClick`, there is no `data` argument.
+	 */
+	onClickHeadingLink?: (event: React.MouseEvent<HTMLAnchorElement>) => void;
 	/**
 	 * Callback when close button is clicked or duration expires. `event` is the close
 	 * button click, or `undefined` when the `duration` timer fires. `data.trigger` is
@@ -93,8 +98,8 @@ export interface ToastProps {
 	) => void;
 	/** Custom styles */
 	style?: CSSProperties;
-	/** Toast type/severity */
-	variant: ToastVariant;
+	/** Toast type/severity (default `info`) */
+	variant?: ToastVariant;
 }
 
 const defaultAssistiveText: ToastAssistiveText = {
@@ -120,6 +125,7 @@ const defaultIcons: Record<ToastVariant, ReactNode> = {
 const Toast = ({
 	assistiveText: propAssistiveText,
 	className,
+	dismissible = false,
 	duration,
 	icon: propIcon,
 	labels: propLabels,
@@ -221,6 +227,7 @@ const Toast = ({
 			ref={saveToastRef}
 			role="status"
 			style={style}
+			// eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- the toast is focused on mount so assistive tech announces it
 			tabIndex={0}
 		>
 			<span className="slds-assistive-text">
@@ -231,6 +238,7 @@ const Toast = ({
 				<h2 className="slds-text-heading_small">
 					{labels.heading}{' '}
 					{labels.headingLink && (
+						// eslint-disable-next-line jsx-a11y/anchor-is-valid -- SLDS toast markup uses an anchor for the heading link
 						<a onClick={EventUtil.trappedHandler(onClickHeadingLink)} href="#">
 							{labels.headingLink}
 						</a>
@@ -238,17 +246,19 @@ const Toast = ({
 				</h2>
 				{labels.details && <p>{labels.details}</p>}
 			</div>
-			<Button
-				assistiveText={{ icon: assistiveText.closeButton as string }}
-				className="slds-notify__close"
-				iconCategory="utility"
-				iconName="close"
-				iconSize="medium"
-				inverse
-				onClick={handleCloseButtonClick}
-				title={assistiveText.closeButton as string}
-				variant="icon"
-			/>
+			{dismissible && (
+				<Button
+					assistiveText={{ icon: assistiveText.closeButton as string }}
+					className="slds-notify__close"
+					iconCategory="utility"
+					iconName="close"
+					iconSize="medium"
+					inverse
+					onClick={handleCloseButtonClick}
+					title={assistiveText.closeButton as string}
+					variant="icon"
+				/>
+			)}
 		</div>
 	);
 };

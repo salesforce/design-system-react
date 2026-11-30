@@ -4,7 +4,6 @@
 
 import React, {
 	forwardRef,
-	useState,
 	useEffect,
 	useRef,
 	useCallback,
@@ -22,7 +21,7 @@ import Button from '../button';
 import MediaObject from '../media-object';
 import Icon from '../icon';
 import Dialog from '../utilities/dialog';
-import { useControllableState } from '../../utilities/hooks';
+import { useClickOutside, useControllableState } from '../../utilities/hooks';
 import keyboardNavigableDialog from '../../utilities/keyboard-navigable-dialog';
 import KEYS from '../../utilities/key-code';
 import { POPOVER } from '../../utilities/constants';
@@ -151,15 +150,13 @@ export interface PopoverCloseData {
 }
 
 /**
- * Props for the Popover component
+ * Props every Popover takes
  */
-export interface PopoverProps {
+export interface PopoverBaseProps {
 	/** Alignment relative to trigger */
 	align?: PopoverAlign;
 	/** Accessibility labels */
 	assistiveText?: PopoverAssistiveText;
-	/** HTML id of heading for aria-labelledby */
-	ariaLabelledby?: string;
 	/**
 	 * The element the popover attaches to (the first child), and optional other children rendered
 	 * beside it. The first child is the trigger: Popover adds `id`, `aria-haspopup`, `tabIndex` and
@@ -199,10 +196,6 @@ export interface PopoverProps {
 	hasStaticAlignment?: boolean;
 	/** Remove trigger inline-block style */
 	hasNoTriggerStyles?: boolean;
-	/** Popover heading */
-	heading?: ReactNode;
-	/** Icon for feature variant */
-	icon?: ReactNode;
 	/** HTML id */
 	id?: string;
 	/**
@@ -257,7 +250,8 @@ export interface PopoverProps {
 	 */
 	openOn?: 'click' | 'hover' | 'hybrid' | 'none';
 	/** Overlay for click-outside on iframes */
-	overlay?: boolean | ((isOpen: boolean, overlayElement: HTMLElement) => void);
+	overlay?:
+		boolean | ((isOpen: boolean, overlayElement: HTMLSpanElement) => void);
 	/** Positioning strategy */
 	position?: PopoverPosition;
 	/** Walkthrough step text */
@@ -270,11 +264,48 @@ export interface PopoverProps {
 	styleFooter?: CSSProperties;
 	/** @deprecated Use `className`, which lands on the same element. */
 	triggerClassName?: string | string[] | Record<string, boolean>;
-	/** Popover variant */
-	variant?: PopoverVariant;
 	/** Delay before closing on hover (ms) */
 	hoverCloseDelay?: number;
 }
+
+/** The `feature` variant, the only one with an `icon`. */
+interface PopoverFeatureVariantProps {
+	/** Popover variant */
+	variant: 'feature';
+	/** Icon for the feature variant */
+	icon?: ReactNode;
+}
+
+/** Every other variant. */
+interface PopoverOtherVariantProps {
+	/** Popover variant */
+	variant?: Exclude<PopoverVariant, 'feature'>;
+	icon?: never;
+}
+
+/**
+ * The dialog is named by `heading`, or by the `id` of another element in
+ * `ariaLabelledby`, not both.
+ */
+export type PopoverLabelProps =
+	| {
+			/** Popover heading */
+			heading?: ReactNode;
+			ariaLabelledby?: never;
+	  }
+	| {
+			heading?: never;
+			/** HTML id of the heading element that labels the dialog. Use instead of `heading`. */
+			ariaLabelledby: string;
+	  };
+
+/**
+ * Props for the Popover component: `icon` is feature-only, and `heading`
+ * and `ariaLabelledby` are exclusive.
+ */
+export type PopoverProps = PopoverBaseProps &
+	(PopoverFeatureVariantProps | PopoverOtherVariantProps) &
+	PopoverLabelProps;
 
 /**
  * Props removed from the public API. Still destructured so they never reach
@@ -353,7 +384,13 @@ const Popover = forwardRef<HTMLDivElement, PopoverProps>((props, ref) => {
 		variant = 'base',
 		hoverCloseDelay = 300,
 		closeButtonAssistiveText,
-	} = props as PopoverProps & PopoverRemovedProps;
+	} = props as PopoverBaseProps &
+		PopoverRemovedProps & {
+			ariaLabelledby?: string;
+			heading?: ReactNode;
+			icon?: ReactNode;
+			variant?: PopoverVariant;
+		};
 
 	// `check-props.js` is not wired up (its trigger and heading checks predate v11), so the
 	// renamed and removed props are checked here.
@@ -401,7 +438,6 @@ const Popover = forwardRef<HTMLDivElement, PopoverProps>((props, ref) => {
 		controlledIsOpen,
 		defaultIsOpen
 	);
-	const [inputRendered, setInputRendered] = useState(false);
 
 	// Refs
 	const triggerRef = useRef<HTMLDivElement>(null);
@@ -514,13 +550,18 @@ const Popover = forwardRef<HTMLDivElement, PopoverProps>((props, ref) => {
 		[handleClose]
 	);
 
-	// Handle click outside
+	// Request a close on a mousedown outside the popover. The container holds the trigger
+	// and an inline dialog; a dialog in a portal carries the ignore class instead.
 	const handleClickOutside = useCallback(
-		(event: MouseEvent) => {
-			handleClose(event, { trigger: 'clickOutside' });
+		(event: globalThis.MouseEvent | TouchEvent) => {
+			handleClose(event as unknown as MouseEvent, { trigger: 'clickOutside' });
 		},
 		[handleClose]
 	);
+	useClickOutside(triggerRef, handleClickOutside, {
+		enabled: isOpen,
+		ignoreClass: `ignore-click-${id}`,
+	});
 
 	// Handle mouse enter
 	const handleMouseEnter = useCallback(
@@ -606,13 +647,13 @@ const Popover = forwardRef<HTMLDivElement, PopoverProps>((props, ref) => {
 	// Handle key down
 	const handleKeyDown = useCallback(
 		(event: KeyboardEvent) => {
-			if (event.keyCode) {
-				if (event.keyCode !== KEYS.TAB) {
+			if (event.key) {
+				if (event.key !== KEYS.TAB) {
 					keyboardNavigableDialog({
 						event,
 						isOpen,
 						handleClick: (e: MouseEvent) => handleClick(e),
-						keyCode: event.keyCode,
+						key: event.key,
 						eventTarget: event.target,
 						// keyboardNavigableDialog calls `toggleOpen()` without the event; pass it through
 						toggleOpen: () => toggleOpenFromKeyboard(event),
@@ -651,24 +692,20 @@ const Popover = forwardRef<HTMLDivElement, PopoverProps>((props, ref) => {
 	// Container ref callback
 	const setContainerRef = useCallback(
 		(component: HTMLDivElement | null) => {
-			(triggerRef as React.MutableRefObject<HTMLDivElement | null>).current =
+			(triggerRef as React.RefObject<HTMLDivElement | null>).current =
 				component;
 			if (typeof ref === 'function') {
 				ref(component);
 			} else if (ref) {
 				ref.current = component;
 			}
-			if (component && !inputRendered) {
-				setInputRendered(true);
-			}
 		},
-		[inputRendered, ref]
+		[ref]
 	);
 
 	// Dialog ref callback
 	const setMenuRef = useCallback((component: HTMLElement | null) => {
-		(dialogRef as React.MutableRefObject<HTMLElement | null>).current =
-			component;
+		(dialogRef as React.RefObject<HTMLElement | null>).current = component;
 	}, []);
 
 	// Cleanup on unmount

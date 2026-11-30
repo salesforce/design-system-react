@@ -13,7 +13,9 @@ import React, {
 	type FocusEvent,
 	type KeyboardEvent,
 	type MouseEvent,
-	type FormEvent,
+	type InputEvent,
+	type SubmitEvent,
+	type SyntheticEvent,
 	type CSSProperties,
 	type AriaAttributes,
 } from 'react';
@@ -28,6 +30,7 @@ import type { InputIconProps } from '../icon/input-icon';
 
 import checkProps from './check-props';
 import { INPUT } from '../../utilities/constants';
+import KEYS from '../../utilities/key-code';
 import componentDoc from './component.json';
 
 const COUNTER = 'counter';
@@ -83,9 +86,9 @@ export interface InputChangeData {
 }
 
 /**
- * Props for the Input component
+ * Props shared by every Input variant and label form
  */
-export interface InputProps {
+export interface InputBaseProps {
 	/** ID of the currently active child in a composite widget */
 	'aria-activedescendant'?: string;
 	/** Indicates if suggestions complete the textbox input */
@@ -104,8 +107,6 @@ export interface InputProps {
 	'aria-owns'?: string;
 	/** Whether input is required */
 	'aria-required'?: boolean;
-	/** Assistive text for accessibility */
-	assistiveText?: InputAssistiveText;
 	/** Browser autocomplete attribute */
 	autoComplete?: string;
 	/** Elements added after the input */
@@ -118,15 +119,11 @@ export interface InputProps {
 	errorText?: ReactNode;
 	/** Tooltip component for field-level help */
 	fieldLevelHelpTooltip?: ReactElement<TooltipProps> | null;
-	/** Fixed text/node on the left */
-	fixedTextLeft?: ReactNode;
-	/** Fixed text/node on the right */
-	fixedTextRight?: ReactNode;
 	/** Shows loading spinner inside input */
 	hasSpinner?: boolean;
-	/** Left-aligned `InputIcon`. Its `iconPosition` defaults to `left`. */
+	/** Left-aligned `InputIcon`. The input sets its `iconPosition` to `left` unless the element sets one. */
 	iconLeft?: ReactElement<InputIconProps> | null;
-	/** Right-aligned `InputIcon`. Its `iconPosition` defaults to `right`. */
+	/** Right-aligned `InputIcon`. The input sets its `iconPosition` to `right` unless the element sets one. */
 	iconRight?: ReactElement<InputIconProps> | null;
 	/** HTML id attribute */
 	id?: string;
@@ -138,16 +135,10 @@ export interface InputProps {
 	inputRef?: (element: HTMLInputElement | null) => void;
 	/** Displays value statically (static input pattern) */
 	isStatic?: boolean;
-	/** Label text above input */
-	label?: string;
 	/** Maximum character length */
-	maxLength?: string | number;
-	/** Maximum value for counter variant */
-	maxValue?: number;
+	maxLength?: number;
 	/** Minimum character length */
-	minLength?: string | number;
-	/** Minimum value for counter variant */
-	minValue?: number;
+	minLength?: number;
 	/** Form parameter name */
 	name?: string;
 	/** Blur event handler */
@@ -166,19 +157,22 @@ export interface InputProps {
 	/** Focus event handler */
 	onFocus?: (event: FocusEvent<HTMLInputElement>) => void;
 	/** Input event handler */
-	onInput?: (event: FormEvent<HTMLInputElement>) => void;
+	onInput?: (event: InputEvent<HTMLInputElement>) => void;
 	/** Invalid event handler */
-	onInvalid?: (event: FormEvent<HTMLInputElement>) => void;
+	onInvalid?: (event: SyntheticEvent<HTMLInputElement>) => void;
 	/** Key down event handler */
 	onKeyDown?: (event: KeyboardEvent<HTMLInputElement>) => void;
-	/** Key press event handler */
+	/**
+	 * @deprecated `keypress` is a deprecated DOM event. Use `onKeyDown` and read
+	 * `event.key` instead. Still works, and warns.
+	 */
 	onKeyPress?: (event: KeyboardEvent<HTMLInputElement>) => void;
 	/** Key up event handler */
 	onKeyUp?: (event: KeyboardEvent<HTMLInputElement>) => void;
 	/** Select event handler */
-	onSelect?: (event: FormEvent<HTMLInputElement>) => void;
+	onSelect?: (event: SyntheticEvent<HTMLInputElement>) => void;
 	/** Submit event handler */
-	onSubmit?: (event: FormEvent<HTMLInputElement>) => void;
+	onSubmit?: (event: SubmitEvent<HTMLInputElement>) => void;
 	/** Placeholder text */
 	placeholder?: string;
 	/** Makes input read-only */
@@ -187,10 +181,8 @@ export interface InputProps {
 	required?: boolean;
 	/** ARIA role */
 	role?: string;
-	/** Step size for counter variant */
-	step?: number;
 	/** Tab index */
-	tabIndex?: string | number;
+	tabIndex?: number;
 	/** Custom styles for container */
 	styleContainer?: CSSProperties;
 	/** Custom styles for input element */
@@ -203,9 +195,65 @@ export interface InputProps {
 	 * in v11.)
 	 */
 	value?: string | number;
-	/** Input variant */
-	variant?: InputVariant;
 }
+
+/** The plain input, and the default. Counter-only props are not accepted. */
+interface InputBaseVariantProps {
+	/** Input variant */
+	variant?: 'base';
+	maxValue?: never;
+	minValue?: never;
+	step?: never;
+}
+
+/** A number input with increment and decrement buttons. Its `type` is always `number`. */
+interface InputCounterVariantProps {
+	/** Input variant */
+	variant: 'counter';
+	/** Maximum value */
+	maxValue?: number;
+	/** Minimum value */
+	minValue?: number;
+	/** Step size */
+	step?: number;
+}
+
+/** A visible `label`, or `assistiveText.label` for a visually hidden one, not both. */
+type InputLabelProps =
+	| {
+			/** Label text above input */
+			label?: string;
+			/** Assistive text for accessibility */
+			assistiveText?: InputAssistiveText & { label?: never };
+	  }
+	| {
+			label?: undefined;
+			/** Assistive text for accessibility */
+			assistiveText?: InputAssistiveText;
+	  };
+
+/** Fixed text on one side of the input, not both. */
+type InputFixedTextProps =
+	| {
+			/** Fixed text/node on the left */
+			fixedTextLeft?: ReactNode;
+			fixedTextRight?: never;
+	  }
+	| {
+			fixedTextLeft?: never;
+			/** Fixed text/node on the right */
+			fixedTextRight?: ReactNode;
+	  };
+
+/**
+ * Props for the Input component: a union on `variant` (counter-only props),
+ * with `label`/`assistiveText.label` and `fixedTextLeft`/`fixedTextRight`
+ * exclusive.
+ */
+export type InputProps = InputBaseProps &
+	(InputBaseVariantProps | InputCounterVariantProps) &
+	InputLabelProps &
+	InputFixedTextProps;
 
 /**
  * Props removed from the public API. Still destructured so they never reach
@@ -534,7 +582,7 @@ const Input = forwardRef<HTMLDivElement, InputProps>(
 					iconCategory="utility"
 					iconName={direction === DECREMENT ? 'ban' : 'new'}
 					onKeyDown={(event: KeyboardEvent) => {
-						if (event.keyCode === 13) {
+						if (event.key === KEYS.ENTER) {
 							performStep(direction, event);
 						}
 					}}

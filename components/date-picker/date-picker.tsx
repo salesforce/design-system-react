@@ -2,6 +2,7 @@
 /* Licensed under BSD 3-Clause - see LICENSE.txt or git.io/sfdc-license */
 
 import React, {
+	useId,
 	useState,
 	useRef,
 	useCallback,
@@ -29,7 +30,6 @@ import KEYS from '../../utilities/key-code';
 import lowPriorityWarning from '../../utilities/warning/low-priority-warning';
 
 import { DATE_PICKER } from '../../utilities/constants';
-import generateId from '../../utilities/generate-id';
 import { IconSettingsContext } from '../icon-settings';
 import { useClickOutside, useControllableState } from '../../utilities/hooks';
 
@@ -96,6 +96,9 @@ export interface DatePickerRequestCloseData {
 }
 
 /** Data passed to `onClose` */
+/** Which way keyboard focus left the calendar grid: past the last day, or before the first. */
+export type DatePickerFocusDirection = 'next' | 'previous';
+
 export interface DatePickerCloseData {
 	/**
 	 * `true` when the close was reported by the calendar dialog unmounting. The calendar
@@ -161,10 +164,17 @@ interface DatePickerBaseProps {
 	labels?: DatePickerLabels;
 	/** Menu position strategy */
 	menuPosition?: 'absolute' | 'overflowBoundaryElement' | 'relative';
-	/** Called when calendar focus changes */
+	/**
+	 * Called when keyboard focus moves to another day. `event` is the keyboard event, or
+	 * `undefined` when focus moves because a new month rendered.
+	 */
 	onCalendarFocus?: (
-		event: React.SyntheticEvent | null,
-		data: { date?: Date; ref?: HTMLElement; direction?: string }
+		event: React.SyntheticEvent | undefined,
+		data: {
+			date?: Date;
+			ref?: HTMLElement;
+			direction?: DatePickerFocusDirection;
+		}
 	) => void;
 	/**
 	 * Called after the calendar has closed. `event` is `undefined` because the close
@@ -340,7 +350,7 @@ const Datepicker: React.FC<DatePickerProps> = (props) => {
 	const triggerRef = useRef<HTMLDivElement | null>(null);
 	const inputRef = useRef<HTMLInputElement | null>(null);
 	const selectedDateCellRef = useRef<HTMLElement | null>(null);
-	const generatedId = useRef(generateId());
+	const generatedId = useId();
 
 	// `value` is controlled data; `undefined` (warned in `checkProps`) means no date
 	const value = valueProp ?? null;
@@ -384,7 +394,7 @@ const Datepicker: React.FC<DatePickerProps> = (props) => {
 	}, []);
 
 	// Derived state
-	const getId = useCallback(() => idProp || generatedId.current, [idProp]);
+	const getId = useCallback(() => idProp || generatedId, [idProp, generatedId]);
 
 	const getIsOpen = useCallback(() => !!isOpen, [isOpen]);
 
@@ -533,9 +543,9 @@ const Datepicker: React.FC<DatePickerProps> = (props) => {
 		(event: KeyboardEvent<HTMLInputElement>) => {
 			// Don't open if user is selecting text
 			if (
-				event.keyCode &&
+				event.key &&
 				!event.shiftKey &&
-				(event.keyCode === KEYS.DOWN || event.keyCode === KEYS.UP)
+				(event.key === KEYS.DOWN || event.key === KEYS.UP)
 			) {
 				EventUtil.trapEvent(event);
 				// Go through the same request path as clicking, so a controlled
@@ -545,10 +555,16 @@ const Datepicker: React.FC<DatePickerProps> = (props) => {
 				}
 			}
 
-			if (event.keyCode === KEYS.ESCAPE || event.keyCode === KEYS.ENTER) {
+			// Only trap Enter and Escape while the calendar is open, so a closed
+			// DatePicker still lets Enter submit its form and Escape reach a
+			// surrounding dialog
+			if (
+				getIsOpen() &&
+				(event.key === KEYS.ESCAPE || event.key === KEYS.ENTER)
+			) {
 				EventUtil.trapEvent(event);
 				handleRequestClose(event, {
-					trigger: event.keyCode === KEYS.ESCAPE ? 'escape' : 'enter',
+					trigger: event.key === KEYS.ESCAPE ? 'escape' : 'enter',
 				});
 			}
 

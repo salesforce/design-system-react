@@ -11,6 +11,7 @@ import Popover from '../../../components/popover';
 import { keyObjects } from '../../../utilities/key-code';
 import { keyObjects as letterKeyObjects } from '../../../utilities/letter-key-code';
 import IconSettings from '../../../components/icon-settings';
+import checkProps from '../check-props';
 
 const accounts = [
 	{
@@ -159,7 +160,9 @@ DemoComponent.displayName = 'ComboboxDemoComponent';
 DemoComponent.defaultProps = defaultProps;
 
 const getNodes = (container) => ({
-	combobox: container.querySelector('.slds-combobox'),
+	// ARIA 1.2: the input is the combobox, not the `.slds-combobox` wrapper
+	combobox: container.querySelector('[role="combobox"]'),
+	wrapper: container.querySelector('.slds-combobox'),
 	input: container.querySelector('.slds-combobox input'),
 	menuListbox: container.querySelector(
 		'.slds-combobox .slds-listbox.slds-dropdown'
@@ -173,7 +176,41 @@ const getNodes = (container) => ({
 	popover: container.querySelector('.slds-popover'),
 });
 
+// For tests that use a deprecated API on purpose; each deprecation has its own
+// test that asserts the warning
+const silenceDeprecation = () =>
+	vi.spyOn(console, 'error').mockImplementation(() => {});
+const silenceInlineListboxMultiple = (props) => {
+	if (props.variant === 'inline-listbox' && props.multiple) {
+		silenceDeprecation();
+	}
+};
+
 describe('SLDSCombobox', () => {
+	afterEach(() => {
+		vi.restoreAllMocks();
+	});
+
+	it('uses the id prop for the input and label, and generates the error id', () => {
+		const { container } = render(
+			<Combobox
+				id="fixed-id"
+				errorText="Required"
+				labels={{ label: 'Account' }}
+				options={[]}
+				selection={[]}
+				variant="base"
+			/>
+		);
+		const input = container.querySelector('input');
+		expect(input).toHaveAttribute('id', 'fixed-id');
+		expect(container.querySelector('label')).toHaveAttribute('for', 'fixed-id');
+		const errorId = input.getAttribute('aria-describedby');
+		expect(container.querySelector(`[id="${errorId}"]`)).toHaveTextContent(
+			'Required'
+		);
+	});
+
 	describe('Assistive technology and keyboard interactions', () => {
 		it('has aria-haspopup, aria-expanded is false when closed, aria-expanded is true when open', () => {
 			const { container } = render(<DemoComponent multiple />);
@@ -225,6 +262,7 @@ describe('SLDSCombobox', () => {
 		});
 
 		it('inline-listbox multiple: container is the aria-multiselectable listbox and inner list is a group', () => {
+			silenceDeprecation();
 			const { container } = render(
 				<DemoComponent
 					variant="inline-listbox"
@@ -315,6 +353,69 @@ describe('SLDSCombobox', () => {
 			);
 			expect(tabbable).toHaveLength(1);
 			expect(pills[1]).toHaveAttribute('tabindex', '0');
+		});
+
+		it('makes the first pill tabbable when a controlled selection is emptied and re-populated', () => {
+			const props = {
+				...defaultProps,
+				multiple: true,
+				options: [],
+				events: {},
+			};
+			const renderWithSelection = (selection) => (
+				<IconSettings iconPath="/assets/icons">
+					<Combobox {...props} value="" selection={selection} />
+				</IconSettings>
+			);
+			const { container, rerender } = render(
+				renderWithSelection([accountsWithIcon[0], accountsWithIcon[1]])
+			);
+			fireEvent.focus(
+				getNodes(container).selectedListbox.querySelectorAll(
+					'[role="option"]'
+				)[1]
+			);
+
+			rerender(renderWithSelection([]));
+			rerender(renderWithSelection([accountsWithIcon[2], accountsWithIcon[3]]));
+
+			const pills =
+				getNodes(container).selectedListbox.querySelectorAll('[role="option"]');
+			expect(pills[0]).toHaveAttribute('tabindex', '0');
+			expect(pills[1]).toHaveAttribute('tabindex', '-1');
+		});
+
+		it('keeps the highlight on the same option when options change, and clears it when the option is removed', () => {
+			const props = { ...defaultProps, isOpen: true, events: {} };
+			const renderWithOptions = (options) => (
+				<IconSettings iconPath="/assets/icons">
+					<Combobox {...props} options={options} value="" selection={[]} />
+				</IconSettings>
+			);
+			const { container, rerender } = render(
+				renderWithOptions([accounts[0], accounts[1], accounts[2]])
+			);
+			const { input } = getNodes(container);
+			fireEvent.keyDown(input, keyObjects.DOWN);
+			fireEvent.keyDown(input, keyObjects.DOWN);
+			expect(input).toHaveAttribute(
+				'aria-activedescendant',
+				`${defaultProps.id}-listbox-option-2`
+			);
+
+			// Reordered: the highlight follows accounts[1] to the first position
+			rerender(renderWithOptions([accounts[1], accounts[0], accounts[2]]));
+			expect(input).toHaveAttribute(
+				'aria-activedescendant',
+				`${defaultProps.id}-listbox-option-2`
+			);
+			expect(
+				container.querySelector(`#${defaultProps.id}-listbox-option-2`)
+			).toHaveTextContent(accounts[1].label);
+
+			// Removed: the highlight is cleared
+			rerender(renderWithOptions([accounts[0], accounts[2]]));
+			expect(input).not.toHaveAttribute('aria-activedescendant');
 		});
 
 		it('menu filters to second item, menu listbox menu item 2 aria-selected is true, input activedescendent has item 2 id, after pressing down arrow, enter selects item 2', () => {
@@ -451,11 +552,6 @@ describe('SLDSCombobox', () => {
 
 			const getSelectedListboxPills = (index) =>
 				nodes.selectedListbox.children[index].children[0];
-			const getFocusedPillLabel = () => {
-				const pillLabel =
-					document.activeElement.querySelector('.slds-pill__label');
-				return pillLabel ? pillLabel.innerText : null;
-			};
 
 			fireEvent.focus(nodes.input);
 			fireEvent.keyDown(nodes.input, keyObjects.TAB);
@@ -611,6 +707,7 @@ describe('SLDSCombobox', () => {
 			['readonly', { variant: 'readonly' }],
 			['readonly multiple', { variant: 'readonly', multiple: true }],
 		])('%s: disables the input and keeps the menu closed', (name, props) => {
+			silenceInlineListboxMultiple(props);
 			const { container } = render(
 				<DemoComponent {...props} disabled isOpen options={accounts} />
 			);
@@ -619,9 +716,7 @@ describe('SLDSCombobox', () => {
 			expect(nodes.menuListbox).not.toBeInTheDocument();
 		});
 
-		it('still honors the deprecated singleInputDisabled and warns once', async () => {
-			vi.resetModules();
-			const { default: checkProps } = await import('../check-props');
+		it('still honors the deprecated singleInputDisabled and warns once', () => {
 			const consoleError = vi
 				.spyOn(console, 'error')
 				.mockImplementation(() => {});
@@ -631,12 +726,51 @@ describe('SLDSCombobox', () => {
 				String(message).includes('`singleInputDisabled`')
 			);
 			expect(warnings).toHaveLength(1);
-			consoleError.mockRestore();
 
+			// The component's own check-props instance warns on this render too
 			const { container } = render(
 				<DemoComponent singleInputDisabled variant="readonly" />
 			);
 			expect(getNodes(container).input).toBeDisabled();
+			consoleError.mockRestore();
+		});
+	});
+
+	describe('deprecated inline-listbox multiple', () => {
+		it('warns once for inline-listbox with multiple, recommending base', () => {
+			const consoleError = vi
+				.spyOn(console, 'error')
+				.mockImplementation(() => {});
+			try {
+				const props = { variant: 'inline-listbox', multiple: true };
+				checkProps('Combobox', props, {});
+				checkProps('Combobox', props, {});
+				const warnings = consoleError.mock.calls.filter(([message]) =>
+					String(message).includes('`inline-listbox`')
+				);
+				expect(warnings).toHaveLength(1);
+				expect(String(warnings[0][0])).toContain('`variant="base"`');
+			} finally {
+				consoleError.mockRestore();
+			}
+		});
+
+		it.each([
+			['inline-listbox single', { variant: 'inline-listbox' }],
+			['base multiple', { multiple: true }],
+		])('does not warn for %s', (name, props) => {
+			const consoleError = vi
+				.spyOn(console, 'error')
+				.mockImplementation(() => {});
+			try {
+				checkProps('Combobox', props, {});
+				const warnings = consoleError.mock.calls.filter(([message]) =>
+					String(message).includes('`inline-listbox`')
+				);
+				expect(warnings).toHaveLength(0);
+			} finally {
+				consoleError.mockRestore();
+			}
 		});
 	});
 
@@ -671,6 +805,168 @@ describe('SLDSCombobox', () => {
 			fireEvent.click(nodes.input);
 			nodes = getNodes(container);
 			expect(nodes.popover).toBeInTheDocument();
+		});
+	});
+
+	// axe `aria-required-attr`: an expanded role="combobox" must have
+	// `aria-controls` pointing at the element it opens (W-24839159).
+	// ARIA 1.2 combobox pattern, as in the SLDS blueprint: the focusable input
+	// owns the combobox role and state, and the wrapper is presentational.
+	describe('ARIA 1.2 combobox ownership', () => {
+		const variants = [
+			['base', {}, 'listbox'],
+			['inline-listbox', { variant: 'inline-listbox' }, 'listbox'],
+			['readonly', { variant: 'readonly' }, 'listbox'],
+			[
+				'popover',
+				{
+					variant: 'popover',
+					popover: <Popover />,
+					assistiveText: { popoverLabel: 'Options' },
+				},
+				'dialog',
+			],
+		];
+
+		it.each(variants)(
+			'%s: the input is the combobox and the wrapper has no role',
+			(name, props, popup) => {
+				const { container } = render(<DemoComponent {...props} isOpen />);
+				const { combobox, input, wrapper } = getNodes(container);
+				expect(combobox).toBe(input);
+				expect(input).toHaveAttribute('aria-expanded', 'true');
+				expect(input).toHaveAttribute('aria-haspopup', popup);
+				expect(wrapper).not.toHaveAttribute('role');
+				expect(wrapper).not.toHaveAttribute('aria-expanded');
+				expect(wrapper).not.toHaveAttribute('aria-haspopup');
+				expect(wrapper).not.toHaveAttribute('aria-controls');
+				expect(wrapper).not.toHaveAttribute('aria-owns');
+			}
+		);
+
+		it('only autocomplete variants set aria-autocomplete', () => {
+			const { container, rerender } = render(<DemoComponent />);
+			expect(getNodes(container).input).toHaveAttribute(
+				'aria-autocomplete',
+				'list'
+			);
+			rerender(<DemoComponent variant="readonly" />);
+			expect(getNodes(container).input).not.toHaveAttribute(
+				'aria-autocomplete'
+			);
+		});
+
+		it('is not expanded while disabled', () => {
+			const { container } = render(<DemoComponent isOpen disabled />);
+			expect(getNodes(container).combobox).toHaveAttribute(
+				'aria-expanded',
+				'false'
+			);
+		});
+
+		it.each([
+			['base', {}],
+			['readonly', { variant: 'readonly' }],
+		])(
+			'%s: is not expanded and has no aria-controls with the deprecated singleInputDisabled',
+			(name, props) => {
+				const consoleError = vi
+					.spyOn(console, 'error')
+					.mockImplementation(() => {});
+				const { container } = render(
+					<DemoComponent {...props} isOpen singleInputDisabled />
+				);
+				consoleError.mockRestore();
+				const nodes = getNodes(container);
+				expect(nodes.menuListbox).not.toBeInTheDocument();
+				expect(nodes.combobox).toHaveAttribute('aria-expanded', 'false');
+				expect(nodes.combobox).not.toHaveAttribute('aria-controls');
+			}
+		);
+	});
+
+	describe('aria-controls on the combobox element', () => {
+		const listboxVariants = [
+			['base', {}],
+			['base multiple', { multiple: true }],
+			['inline-listbox', { variant: 'inline-listbox' }],
+			[
+				'inline-listbox multiple',
+				{ variant: 'inline-listbox', multiple: true },
+			],
+			['readonly', { variant: 'readonly' }],
+			['readonly multiple', { variant: 'readonly', multiple: true }],
+		];
+
+		it.each(listboxVariants)(
+			'%s: points at the rendered listbox while open',
+			(name, props) => {
+				silenceInlineListboxMultiple(props);
+				const { container } = render(<DemoComponent {...props} isOpen />);
+				const { combobox } = getNodes(container);
+				const controlsId = combobox.getAttribute('aria-controls');
+				expect(controlsId).toBe(`${defaultProps.id}-listbox`);
+				expect(document.getElementById(controlsId)).toHaveAttribute(
+					'role',
+					'listbox'
+				);
+			}
+		);
+
+		it.each(listboxVariants)(
+			'%s: is absent while closed or disabled',
+			(name, props) => {
+				silenceInlineListboxMultiple(props);
+				const { container, rerender } = render(<DemoComponent {...props} />);
+				expect(getNodes(container).combobox).not.toHaveAttribute(
+					'aria-controls'
+				);
+				rerender(<DemoComponent {...props} isOpen disabled />);
+				expect(getNodes(container).combobox).not.toHaveAttribute(
+					'aria-controls'
+				);
+			}
+		);
+
+		it('popover: points at the rendered dialog while open', () => {
+			const { container } = render(
+				<DemoComponent
+					variant="popover"
+					popover={<Popover />}
+					isOpen
+					assistiveText={{ popoverLabel: 'Options' }}
+				/>
+			);
+			const controlsId =
+				getNodes(container).combobox.getAttribute('aria-controls');
+			expect(controlsId).toBe(`${defaultProps.id}-popover`);
+			expect(document.getElementById(controlsId)).toBeInTheDocument();
+		});
+
+		it('popover: follows an id set through popover props', () => {
+			const { container } = render(
+				<DemoComponent
+					variant="popover"
+					popover={<Popover id="custom-popover-id" />}
+					isOpen
+					assistiveText={{ popoverLabel: 'Options' }}
+				/>
+			);
+			const controlsId =
+				getNodes(container).combobox.getAttribute('aria-controls');
+			expect(controlsId).toBe('custom-popover-id-popover');
+			expect(document.getElementById(controlsId)).toBeInTheDocument();
+		});
+
+		it('popover: is absent while closed', () => {
+			const { container } = render(
+				<DemoComponent
+					variant="popover"
+					popover={<Popover />}
+					assistiveText={{ popoverLabel: 'Options' }}
+				/>
+			);
+			expect(getNodes(container).combobox).not.toHaveAttribute('aria-controls');
 		});
 	});
 
@@ -792,11 +1088,7 @@ describe('SLDSCombobox', () => {
 		const isOpen = (container) =>
 			getNodes(container).combobox.getAttribute('aria-expanded') === 'true';
 
-		it('warns once per prop that item onClick is deprecated', async () => {
-			// `deprecated-property` dedupes in module state; load a fresh copy so
-			// this test doesn't depend on what other tests rendered first.
-			vi.resetModules();
-			const { default: checkProps } = await import('../check-props');
+		it('warns once per prop that item onClick is deprecated', () => {
 			const consoleError = vi
 				.spyOn(console, 'error')
 				.mockImplementation(() => {});
@@ -924,6 +1216,7 @@ describe('SLDSCombobox', () => {
 			it.each(['mouse', 'keyboard'])(
 				'%s: calls a deprecated item onClick before events.onSelectActionItem',
 				(method) => {
+					silenceDeprecation();
 					const calls = [];
 					const onClick = vi.fn(() => calls.push('onClick'));
 					const onSelectActionItem = vi.fn(() =>
@@ -947,6 +1240,7 @@ describe('SLDSCombobox', () => {
 			it.each(['mouse', 'keyboard'])(
 				'%s: a disabled item does nothing and is marked aria-disabled',
 				(method) => {
+					silenceDeprecation();
 					const onClick = vi.fn();
 					const onSelectActionItem = vi.fn();
 					const item = { ...actionItem, onClick, disabled: true };
@@ -1055,6 +1349,118 @@ describe('SLDSCombobox', () => {
 				)
 			).toEqual(['heading', '1']);
 		});
+
+		describe('keyboard navigation over separators', () => {
+			const renderOpenCombobox = (options, onSelect) => {
+				const { container } = render(
+					<IconSettings iconPath="/assets/icons">
+						<Combobox
+							id="separator-nav"
+							events={{ onChange: () => {}, onSelect }}
+							isOpen
+							labels={{ label: 'Search' }}
+							options={options}
+							selection={[]}
+							value=""
+						/>
+					</IconSettings>
+				);
+				return container.querySelector('#separator-nav');
+			};
+
+			it('skips adjacent separators and selects the next option', () => {
+				const onSelect = vi.fn();
+				// No option matches the first category, so its subheading is
+				// directly followed by the next one.
+				const options = addSubheadings({
+					subheadings,
+					filteredOptions: [
+						{ id: '1', label: 'Big Deal', category: 'opportunity' },
+					],
+				});
+				expect(options.map((option) => option.id)).toEqual([
+					'account',
+					'opportunity',
+					'1',
+				]);
+				const input = renderOpenCombobox(options, onSelect);
+
+				fireEvent.keyDown(input, keyObjects.DOWN);
+				expect(input).toHaveAttribute(
+					'aria-activedescendant',
+					'separator-nav-listbox-option-1'
+				);
+
+				fireEvent.keyDown(input, keyObjects.ENTER);
+				expect(onSelect).toHaveBeenCalledTimes(1);
+				expect(onSelect.mock.calls[0][1]).toEqual({
+					selection: [options[2]],
+				});
+			});
+
+			it('stays on the last option when only separators follow it', () => {
+				const onSelect = vi.fn();
+				const options = [
+					{ id: '1', label: 'Acme' },
+					{ id: 'heading', label: 'Accounts', type: 'separator' },
+				];
+				const input = renderOpenCombobox(options, onSelect);
+
+				fireEvent.keyDown(input, keyObjects.DOWN);
+				fireEvent.keyDown(input, keyObjects.DOWN);
+				expect(input).toHaveAttribute(
+					'aria-activedescendant',
+					'separator-nav-listbox-option-1'
+				);
+
+				fireEvent.keyDown(input, keyObjects.ENTER);
+				expect(onSelect.mock.calls[0][1]).toEqual({
+					selection: [options[0]],
+				});
+			});
+
+			it('stays on the first option when only separators precede it', () => {
+				const options = [
+					{ id: 'heading', label: 'Accounts', type: 'separator' },
+					{ id: '1', label: 'Acme' },
+				];
+				const input = renderOpenCombobox(options, vi.fn());
+
+				fireEvent.keyDown(input, keyObjects.DOWN);
+				fireEvent.keyDown(input, keyObjects.UP);
+				expect(input).toHaveAttribute(
+					'aria-activedescendant',
+					'separator-nav-listbox-option-1'
+				);
+			});
+
+			it('never reports a separator as a selection', () => {
+				const onSelect = vi.fn();
+				const options = [
+					{ id: 'heading', label: 'Accounts', type: 'separator' },
+					{ id: '1', label: 'Zeta' },
+				];
+				const { container } = render(
+					<IconSettings iconPath="/assets/icons">
+						<Combobox
+							id="separator-select"
+							events={{ onSelect }}
+							isOpen
+							labels={{ label: 'Search' }}
+							options={options}
+							selection={[]}
+							variant="readonly"
+						/>
+					</IconSettings>
+				);
+				const input = container.querySelector('#separator-select');
+
+				// Letter navigation matches the separator's label
+				fireEvent.keyDown(input, { key: 'a', keyCode: 65, which: 65 });
+				fireEvent.keyDown(input, keyObjects.ENTER);
+				expect(onSelect).not.toHaveBeenCalled();
+			});
+		});
 	});
 
 	describe('renderMenuItem', () => {
@@ -1066,6 +1472,9 @@ describe('SLDSCombobox', () => {
 						id="render-menu-item"
 						isOpen
 						labels={{ label: 'Search' }}
+						// Skips async floating-ui positioning, which would update the
+						// dialog after the test ends.
+						menuPosition="relative"
 						options={options}
 						selection={[options[0]]}
 						variant="readonly"
@@ -1176,6 +1585,46 @@ describe('SLDSCombobox', () => {
 			expect(isOpen(container)).toBe(true);
 			fireEvent.keyDown(input, keyObjects.ESCAPE);
 			expect(isOpen(container)).toBe(false);
+		});
+
+		it('calls the latest events after a re-render with a new events object', () => {
+			const firstOnChange = vi.fn();
+			const secondOnChange = vi.fn();
+			const secondOnRequestClose = vi.fn();
+			const { container, rerender } = renderCombobox({
+				events: { onChange: firstOnChange },
+			});
+			fireEvent.click(getNodes(container).input);
+			expect(isOpen(container)).toBe(true);
+
+			rerender(
+				<IconSettings iconPath="/assets/icons">
+					<Combobox
+						id={defaultProps.id}
+						labels={defaultProps.labels}
+						menuPosition="relative"
+						options={accountsWithIcon}
+						selection={[]}
+						value=""
+						events={{
+							onChange: secondOnChange,
+							onRequestClose: secondOnRequestClose,
+						}}
+					/>
+				</IconSettings>
+			);
+			// A new `events` object does not reset the open menu
+			expect(isOpen(container)).toBe(true);
+
+			const { input } = getNodes(container);
+			fireEvent.change(input, { target: { value: 'a' } });
+			fireEvent.keyDown(input, keyObjects.ESCAPE);
+
+			expect(firstOnChange).not.toHaveBeenCalled();
+			expect(secondOnChange).toHaveBeenCalledWith(expect.anything(), {
+				value: 'a',
+			});
+			expect(secondOnRequestClose).toHaveBeenCalledTimes(1);
 		});
 
 		it('uncontrolled: still opens when only events.onRequestOpen is supplied', () => {
@@ -1294,9 +1743,7 @@ describe('SLDSCombobox', () => {
 	});
 
 	describe('Removed props', () => {
-		it('defaultValue warns once and does not reach the input', async () => {
-			vi.resetModules();
-			const { default: checkProps } = await import('../check-props');
+		it('defaultValue warns once and does not reach the input', () => {
 			const consoleError = vi
 				.spyOn(console, 'error')
 				.mockImplementation(() => {});
@@ -1306,8 +1753,8 @@ describe('SLDSCombobox', () => {
 				String(message).includes('`defaultValue`')
 			);
 			expect(warnings).toHaveLength(1);
-			consoleError.mockRestore();
 
+			// The component's own check-props instance warns on this render too
 			const { container } = render(
 				<IconSettings iconPath="/assets/icons">
 					<Combobox
@@ -1321,6 +1768,7 @@ describe('SLDSCombobox', () => {
 			const { input } = getNodes(container);
 			expect(input.value).toBe('');
 			expect(input).not.toHaveAttribute('defaultValue');
+			consoleError.mockRestore();
 		});
 	});
 });

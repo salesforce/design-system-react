@@ -13,6 +13,7 @@ import React, {
 	type CSSProperties,
 	type ReactNode,
 	type ForwardedRef,
+	type ButtonHTMLAttributes,
 } from 'react';
 import classNames from 'classnames';
 // These imports use the old JSX files for now until they're converted
@@ -75,9 +76,13 @@ export interface ButtonAssistiveText {
 }
 
 /**
- * Props for the Button component
+ * Props shared by every Button variant. Other `<button>` attributes (`name`,
+ * `value`, `role`, `autoFocus`, ...) pass through to the element.
  */
-export interface ButtonProps {
+export interface ButtonBaseProps extends Omit<
+	ButtonHTMLAttributes<HTMLButtonElement>,
+	'children' | 'className' | 'onClick' | 'style' | 'tabIndex' | 'title' | 'type'
+> {
 	/** Assistive text for accessibility */
 	assistiveText?: ButtonAssistiveText;
 	/** Callback for DOM reference */
@@ -100,13 +105,6 @@ export interface ButtonProps {
 	iconPath?: string;
 	/** Icon position */
 	iconPosition?: IconPosition;
-	/**
-	 * Icon size. With `iconVariant`, sizes the button container (`slds-button_icon-*`); otherwise sizes the SVG (`slds-button__icon_*`).
-	 * `xx-small` requires `iconVariant`, since SLDS only defines it for the button container (matches `lightning-button-icon`).
-	 */
-	iconSize?: ButtonIconSize;
-	/** Icon variant */
-	iconVariant?: ButtonIconVariant;
 	/** Unique identifier */
 	id?: string;
 	/** Inverse colors for dark backgrounds */
@@ -124,7 +122,10 @@ export interface ButtonProps {
 	onFocus?: (event: FocusEvent<HTMLButtonElement>) => void;
 	/** Key down event handler */
 	onKeyDown?: (event: KeyboardEvent<HTMLButtonElement>) => void;
-	/** Key press event handler */
+	/**
+	 * @deprecated `keypress` is a deprecated DOM event. Use `onKeyDown` and read
+	 * `event.key` instead. Still works, and warns.
+	 */
 	onKeyPress?: (event: KeyboardEvent<HTMLButtonElement>) => void;
 	/** Key up event handler */
 	onKeyUp?: (event: KeyboardEvent<HTMLButtonElement>) => void;
@@ -136,27 +137,59 @@ export interface ButtonProps {
 	onMouseLeave?: (event: MouseEvent<HTMLButtonElement>) => void;
 	/** Mouse up event handler */
 	onMouseUp?: (event: MouseEvent<HTMLButtonElement>) => void;
-	/** Request focus callback */
+	/**
+	 * @deprecated Focus the button through `ref` or `buttonRef` instead. Called with the
+	 * `<button>` when `requestFocus` is set. Still works, and warns.
+	 */
 	onRequestFocus?: (element: HTMLButtonElement) => void;
-	/** Trigger onRequestFocus */
+	/**
+	 * @deprecated Focus the button through `ref` or `buttonRef` instead. Still works, and warns.
+	 */
 	requestFocus?: boolean;
-	/** Responsive width on small screens */
+	/** Stretches the button to the full width of its container (`slds-button_stretch`) */
 	responsive?: boolean;
 	/** Custom inline styles */
 	style?: CSSProperties;
 	/** Tab index */
-	tabIndex?: number | string;
+	tabIndex?: number;
 	/** HTML title attribute */
 	title?: string;
-	/** Button type attribute */
+	/**
+	 * Button type attribute. Defaults to `submit` when `formAction` is set, since browsers
+	 * ignore `formAction` on other types, and to `button` otherwise.
+	 */
 	type?: ButtonType;
-	/** Button variant */
-	variant?: ButtonVariant;
-	/** Allow any additional props for aria-*, data-*, form* */
-	[key: `aria-${string}`]: string | boolean | undefined;
-	[key: `data-${string}`]: string | number | boolean | undefined;
-	[key: `form${string}`]: string | undefined;
 }
+
+/**
+ * Icon sizing and styling props, shared by the icon-capable variants.
+ */
+interface ButtonIconProps {
+	/**
+	 * Icon size. With `iconVariant`, sizes the button container (`slds-button_icon-*`); otherwise sizes the SVG (`slds-button__icon_*`).
+	 * `xx-small` requires `iconVariant`, since SLDS only defines it for the button container (matches `lightning-button-icon`).
+	 */
+	iconSize?: ButtonIconSize;
+	/**
+	 * Icon variant. `global-header` renders the SLDS global header action button
+	 * (`slds-global-actions__item-action`); place it inside a
+	 * `slds-global-actions__item` in the global header markup.
+	 */
+	iconVariant?: ButtonIconVariant;
+}
+
+/**
+ * `variant="icon"` is the icon button: it is the variant that takes `iconVariant`.
+ * Other variants size the icon with `iconSize` only.
+ */
+export type ButtonProps = ButtonBaseProps &
+	(
+		| ({ /** Button variant */ variant: 'icon' } & ButtonIconProps)
+		| ({
+				/** Button variant */
+				variant?: Exclude<ButtonVariant, 'icon'>;
+		  } & Pick<ButtonIconProps, 'iconSize'> & { iconVariant?: undefined })
+	);
 
 const defaultAssistiveText: ButtonAssistiveText = { icon: '' };
 
@@ -198,20 +231,32 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
 			onMouseUp,
 			onRequestFocus,
 			requestFocus,
+			responsive = false,
 			style,
 			tabIndex,
 			title,
 			// Removed in v11. Destructured so it never reaches the DOM;
 			// `checkRemovedProps` warns about it.
 			tooltip,
-			type = 'button',
+			// Injected by `ButtonGroup` into its last child for `MenuDropdown`; a
+			// Button has no use for it, so keep it off the DOM.
+			triggerClassName: _triggerClassName,
+			type: propType,
 			variant = 'neutral',
 			...restProps
-		} = props as ButtonProps & { tooltip?: ReactNode };
+		} = props as ButtonProps & {
+			tooltip?: ReactNode;
+			triggerClassName?: unknown;
+		};
+		const type = propType ?? (props.formAction ? 'submit' : 'button');
 
 		useEffect(() => {
-			checkRemovedProps(BUTTON, { tooltip }, componentDoc);
-		}, [tooltip]);
+			checkRemovedProps(
+				BUTTON,
+				{ onKeyPress, onRequestFocus, requestFocus, tooltip },
+				componentDoc
+			);
+		}, [onKeyPress, onRequestFocus, requestFocus, tooltip]);
 
 		const internalRef = useRef<HTMLButtonElement | null>(null);
 
@@ -253,11 +298,12 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
 					'slds-button_icon-border-inverse': borderInverseIcon,
 					[`slds-button_icon-${computedIconVariant}`]:
 						computedIconVariant && !borderInverseIcon,
-					'slds-global-header__button_icon': iconGlobalHeader,
+					'slds-global-actions__item-action': iconGlobalHeader,
 					[`slds-button_icon-${iconSize}`]:
 						iconVariant && iconSize !== 'medium',
 					'slds-button_reset': variant === 'link',
 					'slds-text-link': variant === 'link',
+					'slds-button_stretch': responsive,
 				},
 				className as string
 			);
@@ -278,12 +324,7 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
 			return (
 				<ButtonIcon
 					category={iconCategory || 'utility'}
-					className={classNames(
-						{
-							'slds-global-header__icon': iconVariant === 'global-header',
-						},
-						iconClassName as string
-					)}
+					className={iconClassName as string}
 					hint={hint}
 					inverse={inverse}
 					name={name}
@@ -322,6 +363,7 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
 					onClick={handleClick}
 					onFocus={onFocus}
 					onKeyDown={onKeyDown}
+					// eslint-disable-next-line local/no-deprecated -- forwards the deprecated `onKeyPress` prop until 11.0
 					onKeyPress={onKeyPress}
 					onKeyUp={onKeyUp}
 					onMouseDown={onMouseDown}
@@ -345,6 +387,7 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
 					title={title}
 					type={type}
 					style={style}
+					{...restProps}
 					{...ariaProps}
 					{...dataProps}
 					{...formProps}

@@ -3,7 +3,12 @@ import React from 'react';
 import CustomColorForm from './custom-color-form';
 import HsvColor from './hsv-color';
 import { type InputChangeData } from '../../input';
-import { WorkingColor, ColorPickerAssistiveText, ColorPickerLabels } from '../types';
+import type { RadioGroupChangeHandler } from '../../radio-group';
+import {
+	WorkingColor,
+	ColorPickerAssistiveText,
+	ColorPickerLabels,
+} from '../types';
 
 type InputChangeHandler = (
 	event:
@@ -37,7 +42,7 @@ export interface CustomColorProps {
 	/** Callback for red value change */
 	onRedChange: InputChangeHandler;
 	/** Callback for swatch toggle */
-	onSwatchChange: (event: React.ChangeEvent<HTMLInputElement>) => void;
+	onSwatchChange: RadioGroupChangeHandler;
 	/** Callback for saturation/value change */
 	onSaturationValueChange: (
 		event: React.MouseEvent | React.KeyboardEvent,
@@ -124,6 +129,3 @@ const CustomColor: React.FC<CustomColorProps> = ({
 CustomColor.displayName = 'SLDSCustomColor';
 
 export default CustomColor;
-
-
-

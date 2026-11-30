@@ -188,6 +188,37 @@ describe('Radio control model', () => {
 		expect(input.checked).toBe(true);
 	});
 
+	it('requests checked: true when Space or Enter is pressed on an unchecked radio', () => {
+		const onChange = vi.fn();
+		const { container } = render(
+			<Radio id="radio-keys" labels={{ label: 'Option' }} onChange={onChange} />
+		);
+
+		const input = getInput(container);
+		fireEvent.keyDown(input, { key: 'Tab' });
+		expect(onChange).not.toHaveBeenCalled();
+		fireEvent.keyDown(input, { key: 'Enter' });
+		expect(onChange).toHaveBeenCalledTimes(1);
+		expect(onChange.mock.calls[0][1]).toEqual({ checked: true });
+	});
+
+	it('requests checked: false when Enter is pressed on a checked deselectable radio', () => {
+		const onChange = vi.fn();
+		const { container } = render(
+			<Radio
+				id="radio-keys-deselect"
+				labels={{ label: 'Option' }}
+				checked
+				deselectable
+				onChange={onChange}
+			/>
+		);
+
+		fireEvent.keyDown(getInput(container), { key: 'Enter' });
+		expect(onChange).toHaveBeenCalledTimes(1);
+		expect(onChange.mock.calls[0][1]).toEqual({ checked: false });
+	});
+
 	it('does not warn about switching between controlled and uncontrolled', () => {
 		const consoleError = vi
 			.spyOn(console, 'error')
@@ -246,5 +277,59 @@ describe('Radio control model', () => {
 			expect.stringContaining('`label` has reached End-of-Life')
 		);
 		consoleError.mockRestore();
+	});
+});
+
+describe('Radio: deprecated requestFocus props', () => {
+	it('still calls onRequestFocus with the input, and warns', () => {
+		const consoleError = vi
+			.spyOn(console, 'error')
+			.mockImplementation(() => {});
+		const onRequestFocus = vi.fn();
+		const { container } = render(
+			<Radio
+				id="radio-request-focus"
+				labels={{ label: 'Option' }}
+				checked={false}
+				onChange={() => {}}
+				onRequestFocus={onRequestFocus}
+				requestFocus
+			/>
+		);
+
+		const input = container.querySelector('input');
+		expect(onRequestFocus).toHaveBeenCalledWith(input);
+		expect(input).not.toHaveAttribute('requestFocus');
+		expect(consoleError).toHaveBeenCalledWith(
+			expect.stringContaining(
+				'`requestFocus` will be removed in the next major version'
+			)
+		);
+		expect(consoleError).toHaveBeenCalledWith(
+			expect.stringContaining(
+				'`onRequestFocus` will be removed in the next major version'
+			)
+		);
+		consoleError.mockRestore();
+	});
+
+	it('passes the input to refs.input so it can be focused', () => {
+		let input;
+		render(
+			<Radio
+				id="radio-refs"
+				labels={{ label: 'Option' }}
+				checked={false}
+				onChange={() => {}}
+				refs={{
+					input: (node) => {
+						input = node;
+					},
+				}}
+			/>
+		);
+
+		input.focus();
+		expect(document.activeElement).toBe(input);
 	});
 });

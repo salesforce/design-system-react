@@ -1,6 +1,7 @@
 /* Copyright (c) 2015-present, salesforce.com, inc. All rights reserved */
 /* Licensed under BSD 3-Clause - see LICENSE.txt or git.io/sfdc-license */
 
+import type { DatePickerFocusDirection } from '../date-picker';
 import React, { type SyntheticEvent } from 'react';
 
 // ### classNames
@@ -40,8 +41,12 @@ export interface CalendarWrapperProps {
 	monthLabels: string[];
 	/** Called when keyboard moves focus on calendar */
 	onCalendarFocus?: (
-		event: SyntheticEvent | null,
-		data: { date?: Date; ref?: HTMLElement; direction?: string }
+		event: SyntheticEvent | undefined,
+		data: {
+			date?: Date;
+			ref?: HTMLElement;
+			direction?: DatePickerFocusDirection;
+		}
 	) => void;
 	/** Called when calendar should close */
 	onRequestClose: (
@@ -89,7 +94,7 @@ class DatepickerCalendarWrapper extends React.Component<
 
 	handleCalendarBlur = (
 		event: SyntheticEvent,
-		{ direction }: { direction: string }
+		{ direction }: { direction: DatePickerFocusDirection }
 	) => {
 		if (direction === 'next' && this.previousMonthRef) {
 			if (this.props.onCalendarFocus) {
@@ -111,7 +116,7 @@ class DatepickerCalendarWrapper extends React.Component<
 	};
 
 	handleFirstFocusableNodeKeyDown = (event: React.KeyboardEvent) => {
-		if (event.shiftKey && event.keyCode === KEYS.TAB) {
+		if (event.shiftKey && event.key === KEYS.TAB) {
 			EventUtil.trapEvent(event);
 		}
 	};
@@ -124,14 +129,14 @@ class DatepickerCalendarWrapper extends React.Component<
 	};
 
 	handleKeyDown = (event: React.KeyboardEvent) => {
-		if (event.keyCode === KEYS.ESCAPE) {
+		if (event.key === KEYS.ESCAPE) {
 			EventUtil.trapEvent(event);
 			this.props.onRequestClose(event, {});
 		}
 	};
 
 	handleLastFocusableNodeKeyDown = (event: React.KeyboardEvent) => {
-		if (!event.shiftKey && event.keyCode === KEYS.TAB) {
+		if (!event.shiftKey && event.key === KEYS.TAB) {
 			EventUtil.trapEvent(event);
 			this.previousMonthRef?.focus();
 		}
@@ -156,7 +161,7 @@ class DatepickerCalendarWrapper extends React.Component<
 		if (this.props.onCalendarFocus && data.triggerCallback) {
 			// eslint-disable-next-line @typescript-eslint/no-unused-vars
 			const { triggerCallback, ref, ...rest } = data;
-			this.props.onCalendarFocus(event ?? null, {
+			this.props.onCalendarFocus(event, {
 				...rest,
 				ref: ref ?? undefined,
 			});

@@ -9,10 +9,11 @@ class Example extends React.Component {
 			<IconSettings iconPath="/assets/icons">
 				<ToastContainer>
 					<Toast
+						dismissible
 						labels={{
 							heading: [
 								'Account ',
-								<a key="acme-100" href="#">
+								<a key="acme-100" href="#acme-100">
 									ACME - 100
 								</a>,
 								' widgets was created.',

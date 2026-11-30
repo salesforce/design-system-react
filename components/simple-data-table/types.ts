@@ -3,7 +3,7 @@
  */
 
 import { ReactElement, ReactNode, CSSProperties, SyntheticEvent } from 'react';
-import type { MenuDropdownProps } from '../menu-dropdown';
+import type { MenuDropdownOption, MenuDropdownProps } from '../menu-dropdown';
 import type { ChildrenOf } from '../../types/common';
 
 // ============================================================================
@@ -14,12 +14,13 @@ export interface SimpleDataTableItem {
 	/** Unique, stable identifier. Selection and disabled selection are matched by `id`, so fresh item objects (e.g. from a store) still match. */
 	id: string;
 	classNameRow?: string;
-	type?: 'header-row' | string;
+	/** `'header-row'` renders the item with `renderSubHeadingRow` instead of as a data row. */
+	type?: 'header-row';
 	headerId?: string;
 	[key: string]: unknown;
 }
 
-export interface SimpleDataTableSelection extends SimpleDataTableItem {}
+export type SimpleDataTableSelection = SimpleDataTableItem;
 
 export interface SimpleDataTableColumnConfig {
 	Cell: React.ComponentType<SimpleDataTableCellProps>;
@@ -39,7 +40,6 @@ export interface SimpleDataTableAssistiveText {
 	selectRow?: string;
 	selectRowGroup?: string;
 	loadingMore?: string;
-	[key: string]: unknown;
 }
 
 // ============================================================================
@@ -49,6 +49,18 @@ export interface SimpleDataTableAssistiveText {
 export interface SimpleDataTableSortData {
 	property: string;
 	sortDirection: 'asc' | 'desc';
+}
+
+export interface SimpleDataTableLoadMoreData {
+	/** What found the scroller near its end: a scroll, a resize, or a re-render */
+	trigger: 'scroll' | 'resize' | 'update';
+}
+
+export interface SimpleDataTableRowActionData {
+	/** The row's item */
+	item: SimpleDataTableItem;
+	/** The selected menu option */
+	option: MenuDropdownOption;
 }
 
 export interface SimpleDataTableRowChangeData {
@@ -160,13 +172,24 @@ export interface SimpleDataTableBaseProps {
 	 * scroller or table resizes. Still called until GA.
 	 */
 	onFixedHeaderResize?: (
-		event: Event | null,
+		event: Event | undefined,
 		data: { headerRefs: HTMLElement[]; scrollerRef: HTMLElement | null }
 	) => void;
-	/** Callback when infinite loading loads more data */
-	onLoadMore?: () => void;
-	/** Callback when the table should be sorted */
-	onSort?: (data: SimpleDataTableSortData, event: SyntheticEvent) => void;
+	/**
+	 * Called when `hasMore` is set and the scroller is within `loadMoreOffset` of its end.
+	 * `event` is the scroll or window resize event, or `undefined` after a re-render or a
+	 * `ResizeObserver` resize; `data.trigger` says which.
+	 */
+	onLoadMore?: (
+		event: Event | undefined,
+		data: SimpleDataTableLoadMoreData
+	) => void;
+	/**
+	 * Called when a sortable column header is clicked. `data.property` is the column and
+	 * `data.sortDirection` the requested direction; update the columns' `isSorted` and
+	 * `sortDirection` to apply it.
+	 */
+	onSort?: (event: SyntheticEvent, data: SimpleDataTableSortData) => void;
 	/**
 	 * @deprecated The table watches its own size with a `ResizeObserver`, so
 	 * there is no `window` listener to replace. Still called until GA.
@@ -235,8 +258,6 @@ export interface SimpleDataTableColumnProps {
 	fixedLayout?: boolean;
 	/** Table ID */
 	id?: string;
-	/** Additional props passed through to the cell */
-	[key: string]: unknown;
 }
 
 // ============================================================================
@@ -283,10 +304,13 @@ export interface SimpleDataTableRowActionsProps {
 	className?: string;
 	/** Disable hint styling */
 	noHint?: boolean;
-	/** Triggered when an item is selected */
-	onAction?: (item: SimpleDataTableItem, selection: unknown) => void;
+	/** Called when a menu option is selected, with the row's `item` and the `option` */
+	onAction?: (
+		event: SyntheticEvent,
+		data: SimpleDataTableRowActionData
+	) => void;
 	/** Dropdown options */
-	options?: unknown[];
+	options?: MenuDropdownProps['options'];
 	/** A `MenuDropdown` element. Its props override the defaults; its `onSelect` runs after `onAction`. */
 	dropdown?: ReactElement<Partial<MenuDropdownProps>>;
 }
@@ -313,7 +337,7 @@ export interface SimpleDataTableHeadProps {
 		event: SyntheticEvent,
 		data: SimpleDataTableToggleAllData
 	) => void;
-	onSort?: (data: SimpleDataTableSortData, event: SyntheticEvent) => void;
+	onSort?: (event: SyntheticEvent, data: SimpleDataTableSortData) => void;
 	showRowActions?: boolean;
 }
 
@@ -358,7 +382,7 @@ export interface SimpleDataTableHeaderCellProps {
 	isDefaultSortDescending?: boolean;
 	isSorted?: boolean;
 	label?: string | ReactNode;
-	onSort?: (data: SimpleDataTableSortData, event: SyntheticEvent) => void;
+	onSort?: (event: SyntheticEvent, data: SimpleDataTableSortData) => void;
 	property?: string;
 	sortable?: boolean;
 	sortDirection?: 'desc' | 'asc';
@@ -413,7 +437,17 @@ export interface SimpleDataTableHighlightCellProps extends SimpleDataTableCellPr
 
 export interface SimpleDataTableInteractiveElementProps {
 	onFocus?: (event: React.FocusEvent) => void;
+	/** Called after the wrapper focuses the element */
 	onRequestFocus?: () => void;
-	requestFocus?: boolean;
 	tabIndex?: number;
+}
+
+/** Second argument of `SimpleDataTableInteractiveElement(Component, options)` */
+export interface SimpleDataTableInteractiveElementOptions {
+	/**
+	 * Pass `onOpen` and `onClose` to the element, which it calls when its popover opens and
+	 * closes, so table keyboard navigation pauses while it is open. Defaults to `true` for
+	 * MenuDropdown and `false` for everything else.
+	 */
+	tracksOpen?: boolean;
 }

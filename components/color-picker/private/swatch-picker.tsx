@@ -15,7 +15,10 @@ export interface SwatchPickerProps {
 	/** Labels for internationalization */
 	labels?: ColorPickerLabels;
 	/** Callback when a swatch is selected */
-	onSelect: (event: React.MouseEvent | React.KeyboardEvent, data: { hex: string }) => void;
+	onSelect: (
+		event: React.MouseEvent | React.KeyboardEvent,
+		data: { hex: string }
+	) => void;
 	/** Array of hex color values for the swatch options */
 	swatchColors: string[];
 	/** Text direction (from LanguageDirection HOC) */
@@ -72,7 +75,7 @@ const SwatchPicker: React.FC<SwatchPickerProps> = ({
 
 	const handleKeyDown = useCallback(
 		(event: React.KeyboardEvent) => {
-			const keyDownCallbacks: Record<number, () => void> = {
+			const keyDownCallbacks: Record<string, () => void> = {
 				[KEYS.RIGHT]: () => {
 					if (direction === DIRECTIONS.RTL) {
 						selectNextColor(event);
@@ -95,9 +98,9 @@ const SwatchPicker: React.FC<SwatchPickerProps> = ({
 				},
 			};
 
-			if (event.keyCode && keyDownCallbacks[event.keyCode]) {
+			if (event.key && keyDownCallbacks[event.key]) {
 				EventUtil.trapEvent(event);
-				keyDownCallbacks[event.keyCode]();
+				keyDownCallbacks[event.key]();
 			}
 		},
 		[direction, selectNextColor, selectPreviousColor]
@@ -141,6 +144,3 @@ const SwatchPicker: React.FC<SwatchPickerProps> = ({
 SwatchPicker.displayName = 'SLDSSwatchPicker';
 
 export default LanguageDirection(SwatchPicker);
-
-
-

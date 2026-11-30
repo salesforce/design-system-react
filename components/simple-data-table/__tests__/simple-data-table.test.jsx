@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { forwardRef, useState } from 'react';
 import { render, fireEvent, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, it, expect, vi } from 'vitest';
@@ -8,7 +8,13 @@ import SimpleDataTable from '../../simple-data-table';
 import SimpleDataTableColumn from '../../simple-data-table/column';
 import SimpleDataTableRowActions from '../../simple-data-table/row-actions';
 import SimpleDataTableHighlightCell from '../../simple-data-table/highlight-cell';
+import SimpleDataTableCell from '../../simple-data-table/cell';
+import SimpleDataTableInteractiveElement from '../../simple-data-table/interactive-element';
+import SimpleDataTableInteractiveLink from '../../simple-data-table/interactive-link';
+import Button from '../../button';
+import Checkbox from '../../checkbox';
 import IconSettings from '../../icon-settings';
+import InteractiveElementsExample from '../__examples__/interactive-elements';
 
 describe('SimpleDataTable', () => {
 	const items = [
@@ -84,6 +90,8 @@ describe('SimpleDataTable', () => {
 	const defaultProps = {
 		id: 'SimpleDataTableExample-default',
 		items,
+		// Row selection is controlled; tests that check it pass their own handler
+		onRowChange: () => {},
 		selectRows: true,
 	};
 
@@ -729,7 +737,8 @@ describe('SimpleDataTable', () => {
 			fireEvent.click(sortButton, {});
 
 			expect(onSort).toHaveBeenCalledTimes(1);
-			const data = onSort.mock.calls[0][0];
+			const [event, data] = onSort.mock.calls[0];
+			expect(event).toEqual(expect.objectContaining({ type: 'click' }));
 			expect(data.property).toBe('count');
 			expect(data.sortDirection).toBe('asc');
 		});
@@ -755,7 +764,8 @@ describe('SimpleDataTable', () => {
 			fireEvent.click(sortButton, {});
 
 			expect(onSort).toHaveBeenCalledTimes(1);
-			const data = onSort.mock.calls[0][0];
+			const [event, data] = onSort.mock.calls[0];
+			expect(event).toEqual(expect.objectContaining({ type: 'click' }));
 			expect(data.property).toBe('count');
 			expect(data.sortDirection).toBe('desc');
 		});
@@ -865,9 +875,10 @@ describe('SimpleDataTable', () => {
 			fireEvent.click(firstAction.querySelector('a'), {});
 
 			expect(onAction).toHaveBeenCalledTimes(1);
-			const [item, action] = onAction.mock.calls[0];
+			const [actionEvent, { item, option }] = onAction.mock.calls[0];
+			expect(actionEvent).toEqual(expect.objectContaining({ type: 'click' }));
 			expect(item.id).toBe('8IKZHZZV80');
-			expect(action.value).toBe('1');
+			expect(option.value).toBe('1');
 
 			expect(onSelect).toHaveBeenCalledTimes(1);
 			const [, selectData] = onSelect.mock.calls[0];
@@ -960,7 +971,7 @@ describe('SimpleDataTable', () => {
 
 			// Check callback is called (may be called during initial render)
 			if (onFixedHeaderResize.mock.calls.length > 0) {
-				const [event, data] = onFixedHeaderResize.mock.calls[0];
+				const [, data] = onFixedHeaderResize.mock.calls[0];
 				expect(Array.isArray(data.headerRefs)).toBe(true);
 				expect(data.headerRefs.length).toBe(4);
 				data.headerRefs.forEach((ref) => {
@@ -975,7 +986,7 @@ describe('SimpleDataTable', () => {
 			}
 
 			if (onToggleFixedHeaderListeners.mock.calls.length > 0) {
-				const [event, data] = onToggleFixedHeaderListeners.mock.calls[0];
+				const [, data] = onToggleFixedHeaderListeners.mock.calls[0];
 				expect(typeof data.attach).toBe('boolean');
 				expect(typeof data.resizeHandler).toBe('function');
 				expect(typeof data.scrollerRef).toBe('object');
@@ -997,6 +1008,31 @@ describe('SimpleDataTable', () => {
 					message.includes('`onToggleFixedHeaderListeners` will be removed')
 				)
 			).toBe(true);
+			consoleError.mockRestore();
+		});
+
+		it('calls the deprecated onFixedHeaderResize with an undefined event after a render', () => {
+			const onFixedHeaderResize = vi.fn();
+			const consoleError = vi
+				.spyOn(console, 'error')
+				.mockImplementation(() => {});
+
+			renderTable(
+				<SimpleDataTable
+					{...defaultProps}
+					fixedHeader
+					fixedLayout
+					id="SimpleDataTable-FixedHeaderResize-Test"
+					onFixedHeaderResize={onFixedHeaderResize}
+				>
+					<SimpleDataTableColumn label="Name" property="name" />
+				</SimpleDataTable>
+			);
+
+			expect(onFixedHeaderResize).toHaveBeenCalled();
+			const [event, data] = onFixedHeaderResize.mock.calls[0];
+			expect(event).toBeUndefined();
+			expect(Array.isArray(data.headerRefs)).toBe(true);
 			consoleError.mockRestore();
 		});
 	});
@@ -1034,6 +1070,32 @@ describe('SimpleDataTable', () => {
 			expect(
 				container.querySelectorAll('tbody [role="gridcell"]').length
 			).toBeGreaterThan(0);
+		});
+
+		it('updates the select cell role when keyboardNavigation toggles', () => {
+			const table = (keyboardNavigation) => (
+				<IconSettings iconPath="/assets/icons">
+					<SimpleDataTable
+						{...defaultProps}
+						fixedLayout
+						keyboardNavigation={keyboardNavigation}
+					>
+						{columns.map((columnProps) => (
+							<SimpleDataTableColumn
+								{...columnProps}
+								key={columnProps.property}
+							/>
+						))}
+					</SimpleDataTable>
+				</IconSettings>
+			);
+			const { container, rerender } = render(table(false));
+			const selectCell = () =>
+				container.querySelector('tbody tr td.slds-text-align_right');
+			expect(selectCell()).not.toHaveAttribute('role');
+
+			rerender(table(true));
+			expect(selectCell()).toHaveAttribute('role', 'gridcell');
 		});
 	});
 
@@ -1076,9 +1138,12 @@ describe('SimpleDataTable', () => {
 			const scroller = container.querySelector(
 				'.slds-table_header-fixed_scroller'
 			);
-			scroller.dispatchEvent(new Event('scroll'));
+			const scrollEvent = new Event('scroll');
+			scroller.dispatchEvent(scrollEvent);
 
-			expect(onLoadMore).toHaveBeenCalled();
+			expect(onLoadMore).toHaveBeenCalledWith(scrollEvent, {
+				trigger: 'scroll',
+			});
 		});
 
 		it('onLoadMore callback is called when the scroller is resized', () => {
@@ -1129,7 +1194,9 @@ describe('SimpleDataTable', () => {
 			expect(onLoadMore).not.toHaveBeenCalled();
 
 			observer.callback([]);
-			expect(onLoadMore).toHaveBeenCalled();
+			expect(onLoadMore).toHaveBeenCalledWith(undefined, {
+				trigger: 'resize',
+			});
 
 			unmount();
 			expect(observer.observed).toEqual([]);
@@ -1181,7 +1248,7 @@ describe('SimpleDataTable', () => {
 				</IconSettings>
 			);
 
-			expect(onLoadMore).toHaveBeenCalled();
+			expect(onLoadMore).toHaveBeenCalledWith(undefined, { trigger: 'update' });
 		});
 	});
 
@@ -1211,14 +1278,12 @@ describe('SimpleDataTable', () => {
 			// ArrowRight moves the active cell one column to the right...
 			fireEvent.keyDown(container.querySelector('tbody td[tabindex="0"]'), {
 				key: 'ArrowRight',
-				keyCode: 39,
 			});
 			expect(cellTabIndexes().indexOf('0')).toBe(startIndex + 1);
 
 			// ...and ArrowLeft moves it back.
 			fireEvent.keyDown(container.querySelector('tbody td[tabindex="0"]'), {
 				key: 'ArrowLeft',
-				keyCode: 37,
 			});
 			expect(cellTabIndexes().indexOf('0')).toBe(startIndex);
 		});
@@ -1254,7 +1319,6 @@ describe('SimpleDataTable', () => {
 			// Enter switches to actionable mode: interactive controls become tabbable.
 			fireEvent.keyDown(container.querySelector('tbody td[tabindex="0"]'), {
 				key: 'Enter',
-				keyCode: 13,
 			});
 			expect(actionTabIndexes().some((t) => t === '0')).toBe(true);
 
@@ -1262,12 +1326,170 @@ describe('SimpleDataTable', () => {
 			// interactive controls go back to tabindex="-1".
 			fireEvent.keyDown(container.querySelector('[tabindex="0"]'), {
 				key: 'Escape',
-				keyCode: 27,
 			});
 			expect(
 				container.querySelectorAll('tbody td[tabindex="0"]').length
 			).toBeGreaterThan(0);
 			expect(actionTabIndexes().every((t) => t === '-1')).toBe(true);
+		});
+
+		it('focuses ref-forwarding interactive elements when entering actionable mode', () => {
+			const InteractiveButton = SimpleDataTableInteractiveElement(Button);
+			const InteractiveCheckbox = SimpleDataTableInteractiveElement(Checkbox);
+			// Checks on purpose that the deprecated `onRequestFocus` still fires
+			const consoleError = vi
+				.spyOn(console, 'error')
+				.mockImplementation(() => {});
+			const onRequestFocus = vi.fn();
+			const InteractiveCell = ({ children: _children, ...props }) => (
+				<SimpleDataTableCell {...props}>
+					<InteractiveCheckbox
+						labels={{ label: 'Option' }}
+						onChange={() => {}}
+						onRequestFocus={onRequestFocus}
+					/>
+					<InteractiveButton label="Open" />
+					<SimpleDataTableInteractiveLink>
+						Click me
+					</SimpleDataTableInteractiveLink>
+				</SimpleDataTableCell>
+			);
+			InteractiveCell.displayName = SimpleDataTableCell.displayName;
+			const { container } = renderTable(
+				<SimpleDataTable {...defaultProps} fixedLayout keyboardNavigation>
+					<SimpleDataTableColumn label="Name" property="name" primaryColumn>
+						<InteractiveCell />
+					</SimpleDataTableColumn>
+				</SimpleDataTable>
+			);
+
+			// The primary column renders as a row header
+			const cell = container.querySelector('tbody th[tabindex="0"]');
+			fireEvent.focus(cell);
+			fireEvent.keyDown(cell, { key: 'Enter' });
+
+			// Button, Checkbox and the internal link get no `requestFocus` props;
+			// the wrapper focuses them through `ref`.
+			const checkbox = cell.querySelector('input[type="checkbox"]');
+			expect(document.activeElement).toBe(checkbox);
+			expect(onRequestFocus).toHaveBeenCalled();
+			expect(cell.querySelector('button')).toHaveAttribute('tabindex', '0');
+			expect(cell.querySelector('a')).toHaveAttribute('tabindex', '0');
+			expect(consoleError).toHaveBeenCalledWith(
+				expect.stringContaining('`onRequestFocus` will be removed')
+			);
+			consoleError.mockRestore();
+		});
+
+		describe('onOpen/onClose injection', () => {
+			// Records the props the wrapper passes to the element it wraps. Forwards
+			// `ref` when the element does, so the wrapper treats it the same way.
+			const spyOn = (WrappedElement) => {
+				const received = [];
+				const render = (props, ref) => {
+					received.push(props);
+					return <WrappedElement {...props} ref={ref} />;
+				};
+				const Spy =
+					WrappedElement.$$typeof === Symbol.for('react.forward_ref')
+						? forwardRef(render)
+						: (props) => render(props);
+				Spy.displayName = WrappedElement.displayName;
+				return { Spy, received };
+			};
+			const renderWrapped = (Interactive, elementProps = {}) => {
+				const InteractiveCell = ({ children: _children, ...props }) => (
+					<SimpleDataTableCell {...props}>
+						<Interactive {...elementProps} />
+					</SimpleDataTableCell>
+				);
+				InteractiveCell.displayName = SimpleDataTableCell.displayName;
+				return renderTable(
+					<SimpleDataTable {...defaultProps} keyboardNavigation>
+						<SimpleDataTableColumn label="Name" property="name" primaryColumn>
+							<InteractiveCell />
+						</SimpleDataTableColumn>
+					</SimpleDataTable>
+				);
+			};
+
+			it.each([
+				['Button', Button, { label: 'Open' }],
+				['Checkbox', Checkbox, { labels: { label: 'Option' }, onChange() {} }],
+			])(
+				'does not pass them to a wrapped %s',
+				(name, WrappedElement, elementProps) => {
+					const { Spy, received } = spyOn(WrappedElement);
+					renderWrapped(SimpleDataTableInteractiveElement(Spy), elementProps);
+
+					expect(received.length).toBeGreaterThan(0);
+					received.forEach((props) => {
+						expect(props).not.toHaveProperty('onOpen');
+						expect(props).not.toHaveProperty('onClose');
+					});
+				}
+			);
+
+			it('passes them to MenuDropdown without options', () => {
+				const { Spy, received } = spyOn(Dropdown);
+				renderWrapped(SimpleDataTableInteractiveElement(Spy), {
+					label: 'Actions',
+					options: [{ label: 'One', value: 'A' }],
+				});
+
+				expect(received.at(-1).onOpen).toEqual(expect.any(Function));
+				expect(received.at(-1).onClose).toEqual(expect.any(Function));
+			});
+
+			it('passes them to a custom element only with tracksOpen, and still calls the consumer callbacks', () => {
+				const Popover = ({ onOpen, onClose }) => (
+					<>
+						<button type="button" onClick={(e) => onOpen?.(e)}>
+							Open
+						</button>
+						<button type="button" onClick={(e) => onClose?.(e)}>
+							Close
+						</button>
+					</>
+				);
+				Popover.displayName = 'CustomPopover';
+
+				const untracked = spyOn(Popover);
+				renderWrapped(
+					SimpleDataTableInteractiveElement(untracked.Spy)
+				).unmount();
+				expect(untracked.received.at(-1)).not.toHaveProperty('onOpen');
+
+				const onOpen = vi.fn();
+				const onClose = vi.fn();
+				const tracked = spyOn(Popover);
+				const { getAllByRole } = renderWrapped(
+					SimpleDataTableInteractiveElement(tracked.Spy, { tracksOpen: true }),
+					{ onOpen, onClose }
+				);
+				expect(tracked.received.at(-1).onOpen).not.toBe(onOpen);
+
+				fireEvent.click(getAllByRole('button', { name: 'Open' })[0]);
+				expect(onOpen).toHaveBeenCalledTimes(1);
+				// Keyboard navigation pauses while open: the wrapper drops its focus props
+				expect(tracked.received.at(-1)).not.toHaveProperty('tabIndex');
+
+				fireEvent.click(getAllByRole('button', { name: 'Close' })[0]);
+				expect(onClose).toHaveBeenCalledTimes(1);
+				expect(tracked.received.at(-1)).toHaveProperty('tabIndex');
+			});
+		});
+
+		it('toggles the controlled checkboxes in the interactive elements example', async () => {
+			const user = userEvent.setup();
+			const { getAllByRole } = render(<InteractiveElementsExample />);
+			const [checkbox] = getAllByRole('checkbox', { name: 'Option' });
+
+			expect(checkbox).not.toBeChecked();
+			await user.click(checkbox);
+			expect(checkbox).toBeChecked();
+			await user.click(checkbox);
+			expect(checkbox).not.toBeChecked();
 		});
 
 		it('renders interactive cells with proper structure for keyboard navigation', () => {
@@ -1649,7 +1871,7 @@ describe('SimpleDataTable', () => {
 			fireEvent.click(header.querySelector('a'));
 			fireEvent.click(header.querySelector('a'));
 
-			expect(onSort.mock.calls.map(([data]) => data.sortDirection)).toEqual([
+			expect(onSort.mock.calls.map(([, data]) => data.sortDirection)).toEqual([
 				'desc',
 				'desc',
 			]);
@@ -1671,7 +1893,7 @@ describe('SimpleDataTable', () => {
 			fireEvent.click(getSortHeader(container).querySelector('a'));
 			fireEvent.click(getSortHeader(container).querySelector('a'));
 
-			expect(onSort.mock.calls.map(([data]) => data.sortDirection)).toEqual([
+			expect(onSort.mock.calls.map(([, data]) => data.sortDirection)).toEqual([
 				'asc',
 				'asc',
 			]);
@@ -1687,7 +1909,7 @@ describe('SimpleDataTable', () => {
 						{...defaultProps}
 						selection={[]}
 						fixedLayout
-						onSort={(data) => setSortDirection(data.sortDirection)}
+						onSort={(event, data) => setSortDirection(data.sortDirection)}
 					>
 						<SimpleDataTableColumn
 							isSorted
@@ -1733,7 +1955,7 @@ describe('SimpleDataTable', () => {
 						{...defaultProps}
 						selection={[]}
 						fixedLayout
-						onSort={(data) => setSortDirection(data.sortDirection)}
+						onSort={(event, data) => setSortDirection(data.sortDirection)}
 					>
 						<SimpleDataTableColumn
 							isSorted
@@ -1757,10 +1979,7 @@ describe('SimpleDataTable', () => {
 });
 
 describe('SimpleDataTable: required `onRowChange`', () => {
-	it('warns once when `onRowChange` is missing, and not when exempt', async () => {
-		// Fresh modules so the once-per-session warning state is reset
-		vi.resetModules();
-		const { default: FreshSimpleDataTable } = await import('../index');
+	it('warns once when `onRowChange` is missing, and not when exempt', () => {
 		const items = [{ id: '1' }];
 		const consoleError = vi
 			.spyOn(console, 'error')
@@ -1771,11 +1990,11 @@ describe('SimpleDataTable: required `onRowChange`', () => {
 				.filter((m) => m.includes('`onRowChange` is required by'));
 
 		// Without `selectRows` there is nothing to select
-		render(<FreshSimpleDataTable id="a" items={items} />);
+		render(<SimpleDataTable id="a" items={items} />);
 		expect(requiredWarnings()).toHaveLength(0);
 		// The removed `onChange` no longer counts
 		render(
-			<FreshSimpleDataTable
+			<SimpleDataTable
 				id="b"
 				items={items}
 				onChange={() => {}}

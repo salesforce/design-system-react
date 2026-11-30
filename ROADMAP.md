@@ -14,7 +14,7 @@
 | TypeScript        | **`tsc --noEmit` clean**, `strict: true`  | `.d.ts` files are generated into `dist/types`                                                                                             |
 | Storybook         | **10**, CSF stories                       | 2 component folders have no story: `grid`, `menu-list`                                                                                    |
 | Tests             | **48 Vitest files**                       | jsdom `unit` project plus a Playwright `browser` project; story HTML snapshots cover non-portal stories in a top-level `__docs__/` folder |
-| Lint              | **0 errors / 223 warnings**               | Errors block CI; warnings are the tracked migration backlog                                                                               |
+| Lint              | **0 errors / 0 warnings**                 | `npm run lint` fails on any error or warning (`--max-warnings=0`)                                                                         |
 | Toolchain         | Vite 8, Vitest 4, ESLint 10, Storybook 10 | Node.js 24 (`.nvmrc`)                                                                                                                     |
 | SLDS 2 CSS        | **npm dependency**                        | `@salesforce-ux/design-system-2` installs with the package; consumers add the stylesheet themselves (see the README)                      |
 | Publishing        | **GitHub Release → npm, `alpha` tag**     | `.github/workflows/npm-publish.yml`; alpha.3 and alpha.4 published from it                                                                |
@@ -30,16 +30,76 @@
 - [x] Loosen the `@salesforce-ux/design-system` peer dependency. It was pinned to
       `2.25.0-alpha.2`, which conflicted with any newer version already in the
       consumer's tree. It is now `^2.25.0-alpha.2`.
-- [ ] Write a 0.10.x → v11 migration guide (removed components, `DataTable` rename,
-      React 19, module format).
+- [ ] Write a 0.10.x → v11 migration guide (`docs/migration-v11.md`): removed components,
+      `DataTable` rename, module format, and every breaking prop change with before/after
+      code; the React 19.2 / Node 24 / SLDS 2 CSS requirements; a "deprecated but still
+      works" section. Ship it with 11.0.0, not after.
+  - Include the `Icon` `productTheme` removal: `<Icon productTheme="sales-cloud" />`
+    becomes `<Icon style={{ backgroundColor: '#00857d' }} />`. Deprecated for
+    11.0.0-alpha.11; remove the prop, the `ProductTheme` type,
+    `utilities/product-tokens/` and the `ProductThemes1` story in a later 11.0
+    prerelease, before the first rc, as `feat(icon)!:`.
 - [ ] Publish hosted docs for v11. `react.lightningdesignsystem.com` redirects to
       GitHub, and there is no public v11 documentation site (Chromatic builds Storybook
-      on push, but only for review).
+      on push, but only for review). Keep the 0.10 docs reachable at a stable URL.
 - [x] Use one tag format for releases. `scripts/release.ts` creates `v<version>` tags,
       and every release since 11.0.0-alpha.5 uses them. Only the old `11.0.0-alpha.4`
       tag lacks the `v` prefix.
-- [ ] At GA: change `publishConfig.tag` from `alpha` to `latest` and update the
-      README's version table.
+- [ ] At GA: publish 11.0.0 as `latest`. `scripts/release.ts` already strips
+      `publishConfig.tag` for a stable version on master; the README change is in the
+      release checklist below.
+- [ ] Consider a codemod for the mechanical renames (callback shapes, `className*`,
+      `labels`/`assistiveText` moves). Teams have been on 0.10 for about five years.
+
+**Before GA (blockers).**
+
+- [ ] Move 0.10.x off `latest`: on the `0.10.x` branch, set
+      `"publishConfig": { "tag": "legacy" }` in `package.json` (npm rejects semver-range
+      tags like `v0.10`). Must land before 11.0.0 ships, or the next 0.10.x patch takes
+      `latest` back from v11. Small change.
+- [ ] `scripts/release.ts --base`: keep an existing non-prerelease `publishConfig.tag`
+      (e.g. `legacy`) instead of stripping it. Master stable releases still strip it so
+      11.0.0 publishes as `latest`. Cover both in `scripts/__tests__/release.test.mjs`;
+      `npm run release-pr -- next --base 0.10.x --dry-run` should show `legacy`.
+- [ ] Export `SimpleDataTableItem` (`components/simple-data-table/types.ts`) and
+      `TreeNodeId` (`components/tree/types.ts`) from the public entry points
+      (`components/simple-data-table/index.tsx`, `components/tree/index.tsx`).
+- [ ] `.github/workflows/npm-publish.yml`: remove `NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}`
+      and publish with OIDC trusted publishing only (0.10.66 already did), so 11.0.0 gets
+      provenance.
+- [ ] `CHANGELOG.md`: a dated `[11.0.0]` section with a breaking-changes summary at the
+      top that links to the migration guide. Add the three missing breaking lines
+      (Combobox `events.onSelectActionItem`, Badge `style`/`styleIcon`, Combobox option
+      `category`) and use `v`-prefixed compare links.
+- [ ] `README.md`: rewrite the install section and Versions table for GA (a plain
+      install gets 11.x; 0.10.x via `@salesforce/design-system-react@legacy`), and drop
+      the alpha `--legacy-peer-deps` note.
+
+**Release checklist (in order).**
+
+- [ ] Cut the release candidate: `npm run release-pr -- 11.0.0-rc.0`, then
+      `gh release create v11.0.0-rc.0 --target master --generate-notes --prerelease`
+      (publishes under `rc`). `next` refuses prerelease → stable, so pass versions
+      explicitly throughout.
+- [ ] Announce the RC: dates, requirements (React 19.2, Node 24, SLDS 2), migration guide.
+- [ ] Pilot: 2–3 internal consuming apps upgrade a real app against the RC within a set
+      window. Bug fixes only; cut `rc.N` as needed. Check `npm pack` of the RC in a fresh
+      React 19 app (`exports`, types, `dist/llms`, CSS instructions).
+- [ ] Go/no-go: no open P0/P1 regressions; pilot apps run in staging or production;
+      `npm run test:ci` and Chromatic green; pilots have validated the migration guide.
+- [ ] GA: `npm run release-pr -- 11.0.0`, then
+      `gh release create v11.0.0 --target master --generate-notes`. Verify with
+      `npm view @salesforce/design-system-react dist-tags` (`latest: 11.0.0`,
+      `legacy: 0.10.x`) and provenance on the npm page.
+- [ ] GA communication: GitHub Release notes with a short "why upgrade" and the
+      breaking-changes summary, an internal post, a docs-site banner. Say that `^0.10`
+      ranges won't move to 11; only unversioned installs and `@latest` pick it up.
+
+**After GA (cleanup).**
+
+- [ ] Delete the `NPM_TOKEN` repository secret.
+- [ ] Remove the stale `beta` dist-tag (0.8.21-beta.0):
+      `npm dist-tag rm @salesforce/design-system-react beta`.
 
 ### P1 — Prop API freeze review (before GA)
 
@@ -121,6 +181,22 @@ moves to `latest`.
    date-picker, popover, welcome-mat, modal, carousel, setup-assistant, pill-container
    `events`). Still open: the plain-click `onClick*` handlers (builder-header, files,
    alert/toast heading link) and the per-component leftovers noted below.
+   **Done (callbacks):** `requestFocus`/`onRequestFocus` are deprecated on button, checkbox and
+   radio (use a ref; not deprecated in 0.10.x, so not removed). Color-picker's `validateColor`/`validateWorkingColor` replace the
+   `onValidate*` keys (old names deprecated). Color-picker's `events` entries are wired, and
+   color-picker and combobox read `events` through `useLatestRef`. Plain clicks keep a single
+   `(event)` (toast/alert heading link). **Deferred past GA (2026-11-08 scope cut, additive):**
+   the `get*` renames (icon-settings `getIconPath`, tooltip and popover `getTargetElement`),
+   date-picker `isValid`/`source`, modal `disableCloseOnClickOutside` and edit-dialog
+   `handleOpen` → `onRequestOpen`, and the typed callback `data` from the closed #3280 (alert,
+   color-picker `onRequestOpen`, docked-composer, input/search, pill, filter `onClick`,
+   edit-dialog `onCancel`/`onSave`, split-view listbox `onSort`, accordion, panel, combobox).
+   Simple-data-table `onSort(event, data)` and `onAction(event, { item, option })` are done, and
+   `onLoadMore` now gets `(event, { trigger })`. Still open: builder-header and files `onClick*`.
+   **Done (slots):** the library-component slots (`icon`, `header`, `moreActionsDropdown`,
+   `infoBadge`, `crop`) keep their typed `cloneElement` contracts and document them.
+   builder-header keeps its typed children (`ButtonGroup`, link or dropdown). Group radio
+   loses its `displayName` typing.
 5. **`className` and root.** Done for slider, tree, welcome-mat, popover, spinner, modal and
    vertical-navigation: `className`, `style` and the forwarded `ref` land on the outermost
    rendered element; other parts use `className*`/`style*`, and the old names warn once.
@@ -139,13 +215,54 @@ moves to `latest`.
    carousel `renderItem`, combobox `renderMenuItem` (replaces `onRenderMenuItem` and `menuItem`),
    simple-data-table `renderSubHeadingRow`, menu-dropdown `renderMenuItem` (replaces
    `listItemRenderer`), split-view listbox `renderListItem` (replaces `listItem`). Still open:
-   the tree heading XOR as a union type (theme 7), and `errorText` on input, checkbox and
+   the tree heading XOR as a union type (done in #3303), and `errorText` on input, checkbox and
    combobox.
+   **Deferred past GA (2026-11-12):** the rest of this theme is additive (new optional props, or
+   new names with the old ones still working and warning once), so none of it needs to land
+   before 11.0 and it can ship in a minor. Deferred: English defaults into `labels`/`assistiveText`
+   (avatar, button-stateful `states`, card, expandable-section, filter, panel filtering,
+   progress-ring, toast, welcome-mat `unitsCompleted` and Tile); renames (input `required` over
+   `aria-required`, popover `aria-labelledby`, progress-indicator `tooltip` grouping,
+   simple-data-table `selectionMode`, split-view `ascending`/`descending`, tabs `errorIcon`);
+   heading-level props (page-header, tree, visual-picker link); accessible names
+   (vertical-navigation `nav` label, visual-picker legend, radio-group `hasError` and legend
+   order); and dropping tooltip's default `content`. Removing any old name stays a major.
 7. **Typing the contract.** Discriminated unions (tree nodes, welcome-mat variants, combobox,
    menu-dropdown and color-picker variants/options), no index signatures
    (vertical-navigation, split-view), textarea `maxLength` as a number.
-   **Done in #3252:** all of the above except the tree heading XOR (theme 6) and
+   **Done in #3252:** all of the above except the tree heading XOR (done in #3303) and
    menu-dropdown `multiple` tied to an array `value` with `options`/`children` required.
+   **Status (2026-11-12): in 11.0, not deferred.** Open as #3303 (draft): 48 commits, 30 of
+   them breaking for TypeScript consumers. A narrowed type can't ship in an 11.x minor, so these
+   land before GA or wait for 12.0. The additive commits (alert/toast `variant` default,
+   button-group, carousel `itemsPerPanel`, date-picker `direction`, spinner `placement`, and the
+   data-models commits below) ride along rather than split out. Not in #3303: split-view
+   `sortDirection` values (root-and-refs, #3301 closed).
+   **Done (typing):** unions on `variant`/`type`/mode with `never` on ignored props and a
+   `*.type-test.tsx` for each: alert, toast, button, button-stateful,
+   button-group, builder-header, card, carousel, combobox, date-picker, checkbox,
+   expandable-section, dynamic-icon, files, icon/button-icon, icon/input-icon, grid, input,
+   menu-dropdown, page-header, panel filtering, pill, pill-container, popover (and edit dialog),
+   progress-indicator, progress-ring, radio, radio-group, setup-assistant,
+   simple-data-table, spinner (`placement`), textarea, tree, trial-bar,
+   visual-picker (`links` union), truncate and dialog `containerProps` (`HTMLAttributes` instead
+   of a `[key: string]` catch-all).
+   **Deferred past GA (2026-11-08 scope cut):** scoped-notification `base` theme name and
+   welcome-mat `ReactNode` labels with InfoBadge `imageSrc` (naming, non-breaking).
+   **Cut:** narrowing the tabs `className` type (cosmetic).
+   **Partly done:** progress-bar needs no change (Decision); tooltip `position` is left, since the
+   same portal-strategy union is `menuPosition` on combobox, date-picker, color-picker,
+   menu-dropdown and progress-indicator and needs one cross-component rename (naming);
+   icon already has `category: IconCategory` and no string `assistiveText`. Callback-shape
+   items are done (callbacks) or deferred past GA (additive).
+   **Done (data-models, folded into theme 7, all additive):** docked-composer (`defaultIsOpen`),
+   filter (one open-state rule), progress-indicator (`status` per step, `selectedStep` by id,
+   old forms deprecated), tooltip (`isDisabled`). **No change:** accordion, breadcrumb,
+   date-picker, tabs, visual-picker, welcome-mat. **Kept:** carousel `hasAutoplay` still
+   starts autoplay (back-compat). **Cut:** tooltip `learnMore` text without `onClickTrigger`.
+   **Deferred past GA (2026-11-08 scope cut, additive):** setup-assistant `progressRingProps`,
+   simple-data-table table-level `sort`, split-view `isSortable`.
+   **Cut:** removing the menu-list deep-import aliases (no consumer-visible API).
 8. **Fix now (bugs, not breaking).** Done: simple-data-table `getAssistiveText` argument
    order, grid `"undefined slds-col"` (#3239), split-view `bottomRightText` title,
    vertical-navigation `aria-current`, tabs `disabled` type, toast timer re-arm (#3251).
@@ -158,27 +275,31 @@ moves to `latest`.
 
 _Reviewed: accordion, alert, avatar, badge, breadcrumb, builder-header, button, button-group, button-stateful, card, carousel, checkbox, color-picker, combobox, date-picker, docked-composer, dynamic-icon, expandable-section, files, filter, forms, grid, icon, icon-settings, illustration, input, media-object, menu-dropdown, menu-list, modal, page-header, panel, pill, pill-container, popover, portal-settings, progress-bar, progress-indicator, progress-ring, radio, radio-button-group, radio-group, scoped-notification, setup-assistant, simple-data-table, slider, spinner, split-view, tabs, textarea, toast, tooltip, tree, trial-bar, vertical-navigation, visual-picker, welcome-mat._
 
-- [ ] `alert` — decide `variant`: required, or optional with a documented default (it is
+- [x] `alert` — decide `variant`: required, or optional with a documented default (it is
       required in the type but defaults to `'info'`).
+      **Done (typing, #3303):** `variant` is optional and defaults to `info`.
 - [ ] `alert` — stop `cloneElement`-injecting `containerClassName`/`inverse`/`size` into the
       `icon` prop, or document it as the contract.
       **Re-scoped by the child-contract rule:** children here are library components, so the `cloneElement`/child-props contract is allowed. Keep the other findings. Child contract done (theme 3): children are typed, injected props are internal, and no child is matched by `displayName`.
       **Partly done:** `icon` is typed and the consumer's own `inverse`/`size`/`className` win
       over the injected values.
+      **Done (slots):** kept as the documented contract: the `icon` element gets `containerClassName`/`inverse`/`size` defaults and its own props win. `toast` does the same.
 - [x] `alert` — decide whether focusing the close button on mount (and restoring focus on
       unmount) stays the default or becomes opt-in.
       **Decided (behavior-fixes):** focusing the close button on mount, and restoring focus on unmount, stays the default. No `autoFocus` prop.
-- [ ] `accordion` — replace the `cloneElement` + `Children.count` child contract (implicit
+- [x] `accordion` — replace the `cloneElement` + `Children.count` child contract (implicit
       `refs`/`onClickSummary`/`onKeyDownSummary` injection) with context or an `items` prop.
       **Re-scoped by the child-contract rule:** children here are library components, so the `cloneElement`/child-props contract is allowed. Keep the other findings. Child contract done (theme 3): children are typed, injected props are internal, and no child is matched by `displayName`.
       **Partly done:** children are typed (`ChildrenOf<AccordionPanelProps>`).
+      **Decided (data-models):** the `cloneElement` contract stays (library-component children). No code change.
 - [x] `accordion` — decide whether the first summary button should be focused on mount
       (currently it is, from `currButtonIndex` starting at `0`).
       **Partly done:** focus no longer moves on mount, only when the focused index changes; the
       first button is still the initial tab stop.
       **Decided (behavior-fixes):** the first summary button stays the initial tab stop (roving tabindex, as in the APG accordion pattern). No code change.
-- [ ] `breadcrumb` — decide `trail: ReactNode[]` (positional, index keys) vs `items` with ids;
+- [x] `breadcrumb` — decide `trail: ReactNode[]` (positional, index keys) vs `items` with ids;
       replace `styleContainer` with `className` on the root `nav`.
+      **Decided (data-models):** `trail` stays a `ReactNode[]`; no code change.
 - [x] `avatar`, `breadcrumb` — drop the `assistiveText: string | object` union (object only).
       Done in #3248.
 - [ ] `badge` — decide `content` prop vs `children`; `style` currently lands on the icon
@@ -197,33 +318,41 @@ _Reviewed: accordion, alert, avatar, badge, breadcrumb, builder-header, button, 
       **Partly done:** blur only drops focus when it is not `:focus-visible`, so keyboard focus
       is kept.
       **Done (behavior-fixes):** the button never blurs itself, and `onMouseDown` is wired in the text variants.
-- [ ] `button` — `requestFocus`/`onRequestFocus` misuse the `onRequest*` prefix.
+- [x] `button` — `requestFocus`/`onRequestFocus` misuse the `onRequest*` prefix.
+      **Done (callbacks):** both are deprecated and warn once; focus through `ref`/`buttonRef`. `SimpleDataTableInteractiveElement` focuses `forwardRef` children through `ref`.
 - [ ] `button` — pick one ref API (`ref` vs `buttonRef`); model `variant: 'icon'` +
       `iconVariant`/`iconSize` as a discriminated union; give the deprecated `tooltip` prop a
       sunset path (`utilities/warning/sunset-property`) or remove it.
       **Done (removals):** `tooltip` is removed and warns once; wrap the button in a `Tooltip`.
-- [ ] `button`, `button-stateful` — extend `ButtonHTMLAttributes` so `name`, `value`, `role`,
+      **Done (typing, #3303):** icon variants are a union (`iconVariant`/`iconSize` only with an icon variant). Still open: `ref` vs `buttonRef`.
+- [x] `button`, `button-stateful` — extend `ButtonHTMLAttributes` so `name`, `value`, `role`,
       `autoFocus`, etc. pass through (only `aria-*`/`data-*`/`form*` do today). Settle `tabIndex`
       type (`button` takes `number | string`, `button-stateful` only `string`).
-- [ ] `button-group` — replace the implicit `cloneElement` contract (`triggerClassName` on the
+      **Done (typing, #3303):** both extend `ButtonHTMLAttributes`, and `tabIndex` is a number.
+- [x] `button-group` — replace the implicit `cloneElement` contract (`triggerClassName` on the
       last child, `variant: 'button-group'` on checkbox children); make `variant` an explicit
       union including the default; type `labels` as `ReactNode`.
       **Re-scoped by the child-contract rule:** children here are library components, so the `cloneElement`/child-props contract is allowed. Keep the other findings. Child contract done (theme 3): children are typed, injected props are internal, and no child is matched by `displayName`.
       **Partly done:** the child contract is documented and children are typed.
+      **Done (typing, #3303):** `variant` is an explicit union and `labels` are `ReactNode`.
 - [x] `builder-header` — keep the `events: { onClickBack, onClickHelp }` object (decided).
 - [ ] `builder-header` — replace children-by-`displayName` slot detection (and the same in
       `-nav`, `-toolbar`) with named slot props; `-toolbar` silently drops non-`ButtonGroup`
       children and `-nav` drops anything but link/dropdown.
       **Re-scoped by the child-contract rule:** children here are library components, so the `cloneElement`/child-props contract is allowed. Keep the other findings. Child contract done (theme 3): children are typed, injected props are internal, and no child is matched by `displayName`.
       **Partly done:** children are typed.
+      **Done (slots):** kept the typed children (`ButtonGroup`, link or dropdown) matched by reference, as #3272 left them; no code change.
 - [ ] `builder-header` — remove the hardcoded `position: relative; height: 100px` wrapper
       (so `className` lands on the real root), and decide the English default labels.
-- [ ] `builder-header/nav-dropdown` — stop extending `MenuDropdownProps` wholesale so
+- [x] `builder-header/nav-dropdown` — stop extending `MenuDropdownProps` wholesale so
       `menu-dropdown` changes don't leak into this API.
       **Partly done:** `assistiveText` is overridden with `Omit`.
+      **Done (typing, #3303):** the props are typed against `MenuDropdownBaseProps`.
 - [ ] `card` — rename `bodyClassName` → `classNameBody`; make `empty: boolean | ReactNode`
       two props or one `ReactNode`; decide the English defaults (`heading = 'Related Items'`,
       `'No Related Items'`); `header` is `cloneElement`-merged with a media-object contract.
+      **Done (slots):** the `header` merge is the documented contract (`figure`, `body`, `verticalCenter`, `canTruncate`; the element's own props win).
+      **Done (typing, #3303):** the default empty state is `isEmpty`; `empty` is custom content only. Still open: `bodyClassName` and the English defaults (naming, deferred past GA).
 
 **Control model (decided).** _Data and values are always controlled_ — they are app state
 (`checked`, `value`, `selection`, `isActive`, a date): required prop plus `onChange`, no
@@ -241,12 +370,15 @@ Callbacks stay grouped in an `events` object where components already use one
       value freezes the carousel). Add `defaultCurrentPanel`/`defaultIsAutoplayOn`, and stop
       `hasAutoplay` doubling as "start playing".
       **Control model done (theme 2).** Exception: with `hasAutoplay` and neither `isAutoplayOn` nor `defaultIsAutoplayOn`, autoplay still starts (back-compat); decide whether to require `defaultIsAutoplayOn`.
-- [ ] `carousel` — `onRequestAutoplayToggle` reports the _current_ `isAutoplayOn`, not the
+      **Decided (data-models):** keep the back-compat; requiring `defaultIsAutoplayOn` would silently stop autoplay for existing callers.
+- [x] `carousel` — `onRequestAutoplayToggle` reports the _current_ `isAutoplayOn`, not the
       requested one; `event` may be `{}` or a stale event; `onRenderItem` is typed
       `(item)` but called with `{ item, ... }`; `CarouselItemData.id` is `string` but
       examples pass numbers; `itemsPerPanel` is unvalidated.
       **Partly done:** `onRequestAutoplayToggle` reports the requested state (#3251);
       `onRenderItem` is deprecated for `renderItem(data: CarouselRenderItemData)`.
+      **Done (callbacks):** the event is the triggering click, key or focus event, or `undefined` from the autoplay timer; never `{}` or stale (regression test for the key path). Still open: `CarouselItemData.id` and `itemsPerPanel`.
+      **Done (typing, #3303):** `CarouselItemData.id` stays `string` (the examples now pass string ids) and `itemsPerPanel` is validated.
 - [x] `color-picker` — `value` is data: make it fully controlled (required, no seeding into
       `useState`, no uncontrolled typing when `onChange` is missing; a parent that rejects a
       change must be able to revert). The in-popover working color is a draft: keep it
@@ -263,10 +395,12 @@ Callbacks stay grouped in an `events` object where components already use one
       `onRequestOpen()` takes no `(event, data)` and fires on close too.
       **Partly done:** `onRequestClose` goes through one `requestClose(event, data)` with a
       typed `trigger`.
-- [ ] `color-picker` — `variant` + `defaultSelectedTab` + `swatchColors` as a discriminated
+      **Done (callbacks):** `events.onOpen`/`onClose`/`onRequestOpen`/`onRequestClose` are wired and the top-level props are deprecated; `events` is read through `useLatestRef`; `validateColor`/`validateWorkingColor` replace the `onValidate*` keys (deprecated); `trigger` is `ColorPickerRequestCloseTrigger` and `onRequestClose` fires before the state change. **Deferred past GA (additive):** `onRequestOpen`'s `(event, data)` shape.
+- [x] `color-picker` — `variant` + `defaultSelectedTab` + `swatchColors` as a discriminated
       union; decide where `id` lands (no DOM node today).
       **Partly done:** `variant`/`defaultSelectedTab`/`swatchColors` are a discriminated union
       (#3252).
+      **Done (typing, #3303):** the consumer `id` lands on the root element.
 - [ ] `combobox` — keep the `events` object, but make it referentially stable (rebuilt every
       render today) and type each callback's `data`. `selection` and `value` are data and
       stay controlled: drop `defaultValue`. `isOpen` is ephemeral: uncontrolled-capable, mode
@@ -275,6 +409,7 @@ Callbacks stay grouped in an `events` object where components already use one
       anyway; `onClose` fires after an internal change even when `isOpen` is controlled;
       `onSelect` is really a request (`selection` is controlled).
       **Control model done (theme 2).** Still open: a referentially stable `events` object and typed callback `data`.
+      **Done (callbacks):** `events` is read through `useLatestRef`, so the handlers are stable. **Deferred past GA (additive):** typed callback `data`.
 - [x] `combobox` — enforce `variant` as a discriminated union (`popover`/`assistiveText.
 popoverLabel` are runtime-warned only; `options` is "required unless popover" only at
       runtime); `value` + `defaultValue` feed one input and flip controlled/uncontrolled (resolved by dropping `defaultValue`).
@@ -296,11 +431,12 @@ popoverLabel` are runtime-warned only; `options` is "required unless popover" on
       adapter is non-breaking). Document that `popover`'s `body` is supplied and `children` dropped.
       **Done (theme 3):** all three are typed, consumer props win, `onChange` is wrapped, and the
       `popover` doc says which props combobox supplies.
-- [ ] `combobox` — `ComboboxOption.label: string | fn` is cast to string in many places
+- [x] `combobox` — `ComboboxOption.label: string | fn` is cast to string in many places
       and `filter.js` throws on a function label; `type: ... | string` collapses the union;
       `icon: ReactNode` is cloned and must be an `<Icon>`.
       **Partly done:** `filter.js` no longer throws on a function label, and `type` is a
       discriminated union.
+      **Done (typing, #3303):** option icons are typed as `Icon` elements and labels are read without casts.
 - [ ] `combobox` — callback `data` is `Record<string, unknown>` and always `{}`; `onRequestOpen`
       has no `(event, data)`; `className` lands on the inner `.slds-combobox` and the root is
       `classNameContainer`; decide the `ref` target (forwarded but unused).
@@ -316,6 +452,7 @@ popoverLabel` are runtime-warned only; `options` is "required unless popover" on
       "invalid" (decide `Date | null` return now).
       **Partly done:** `date` is `Date | null` (`null` on clear, and when `parser` does not
       return a `Date`).
+      **Deferred past GA (additive):** `isValid` and `source` in `onChange` data.
 - [x] `date-picker` — `onRequestOpen`/`onRequestClose`/`onClose` take no `(event, data)`;
       `onRequestClose` fires when already closed and sets internal state even when `isOpen` is
       controlled; keyboard handling bypasses `onRequest*` entirely.
@@ -330,6 +467,8 @@ popoverLabel` are runtime-warned only; `options` is "required unless popover" on
       `assistiveTextOpenCalendar`, `formattedValue`: remove at GA or keep permanently.
       **Done (behavior-fixes):** the picker's `onChange` and `inputRef` are composed with the `input` prop's (consumer first) instead of replaced.
       **Done (removals):** `children`, `label`, `placeholder` and `assistiveTextOpenCalendar` are removed and warn once (`formattedValue` was removed in #3269).
+      **Done (callbacks):** `onCalendarFocus` gets `undefined`, not `null`, when a month change moves focus without an event.
+      **Done (typing, #3303):** `onCalendarFocus` `direction` is `'next' | 'previous'`. Still open: the `className` placement (root-and-refs, #3301 closed).
 - [ ] `date-picker` — range selection: do not widen `date`/`value` to `Date | [Date, Date]`;
       plan a separate `DateRangePicker` (or `mode="range"` with distinct props).
 - [x] `checkbox` — `checked` is data: controlled only. Remove `defaultChecked` (the
@@ -343,6 +482,8 @@ popoverLabel` are runtime-warned only; `options` is "required unless popover" on
       on `button-group`/`visual-picker`, compile but are dropped); `requestFocus`/`onRequestFocus` → delete (use `ref`);
       `tabIndex` `string` → `number`; decide
       where `className` lands and whether unknown props spread to the `<input>`.
+      **Done (callbacks):** `requestFocus`/`onRequestFocus` are deprecated and warn once; focus through `ref`.
+      **Done (typing, #3303):** `variant` is a discriminated union, `tabIndex` is a number and `className` lands on the root of every variant. Still open: whether unknown props spread to the `<input>`.
 
 - [x] `expandable-section` — `isOpen` is ephemeral, so uncontrolled is fine, but the mode is
       keyed off `onToggleOpen` being present: with a callback and no `isOpen` the section is
@@ -354,33 +495,39 @@ popoverLabel` are runtime-warned only; `options` is "required unless popover" on
       the component ever extends `HTMLAttributes`; consider `labels.title`/`heading`, typed
       `ReactNode`); `isOpen={false}` with `nonCollapsible` hides content forever (illegal
       combination: make it a union).
-- [ ] `docked-composer` — decide whether the body stays mounted when closed (it is unmounted,
+      **Done (typing, #3303):** `nonCollapsible` rejects `isOpen`/`defaultIsOpen={false}`. Still open: `title` (naming, deferred past GA).
+- [x] `docked-composer` — decide whether the body stays mounted when closed (it is unmounted,
       which drops any uncontrolled state inside it); `isOpen` is controlled-only today, so
       plan `defaultIsOpen` if it should also work uncontrolled; keep the `events` object but
       add a `data` argument to `onRequestMinimize`/`onRequestExpand`/`onRequestClose`
       (currently `(event)` only); `role="dialog"` on a non-modal bar needs a focus decision,
       and `aria-describedby` points at a body id that does not exist when closed.
       **Done (behavior-fixes):** `role="dialog"` stays (SLDS) with no focus move on mount; minimize/expand moves focus to the button that replaced the clicked one; `aria-describedby` is set only while open.
-- [ ] `dynamic-icon` — `variant` + `scorePolarity`/`strengthLevel`/`trendDirection` as a
+      **Done (data-models):** the body stays unmounted when closed (documented); `defaultIsOpen` added.
+- [x] `dynamic-icon` — `variant` + `scorePolarity`/`strengthLevel`/`trendDirection` as a
       discriminated union; the `waffle` variant renders a `<button>` with no `type`, no
       `onClick` and no rest props (it submits forms and cannot be wired up), so decide its
       API now (union member with `onClick`, or a separate component); `title` is required but
       doubles as the fallback assistive text; `StrengthLevel` accepts strings and numbers.
       **Partly done:** the waffle `<button>` has `type="button"`.
+      **Done (typing, #3303):** `variant` is a discriminated union, waffle takes `onClick`, `title` is optional and `strengthLevel` is a number.
 - [x] `files` — `Files.crop` is dead: `File` sets `crop: '16-by-9'` through `defaultProps`, so
       `Files` always reads a defined `childProps.crop` and never applies its own (from
       reading; React resolves class `defaultProps` at element creation, confirm in a test).
       Decide whether `crop` defaults live on `Files` or `File`.
       **Done:** `File` no longer sets `crop` through `defaultProps`; `Files` defaults it to
       `4-by-3` and a `File`'s own `crop` wins.
-- [ ] `files` — `moreActionsDropdown` is `cloneElement`-injected with `MenuDropdown` props
+- [x] `files` — `moreActionsDropdown` is `cloneElement`-injected with `MenuDropdown` props
       (`overlay`, `buttonVariant`, `buttonInverse`, `className`, `triggerClassName`) and
       `Files` clones `crop` into children: both are implicit contracts. `File.labels.title`
       is documented as required but optional in the type; `href` defaults to `'#'`.
       **Re-scoped by the child-contract rule:** children here are library components, so the `cloneElement`/child-props contract is allowed. Keep the other findings. Child contract done (theme 3): children are typed, injected props are internal, and no child is matched by `displayName`.
-- [ ] `filter` — `popoverIsOpen` is seeded from `popover.props.isOpen` and never re-synced, then
+      **Done (slots):** the `moreActionsDropdown` and `crop` injections are documented contracts (your props win).
+      **Done (typing, #3303):** `labels.title` is required. `href` keeps its `'#'` default so `onClickImage` works without a URL.
+- [x] `filter` — `popoverIsOpen` is seeded from `popover.props.isOpen` and never re-synced, then
       overridden by the merged popover props; define one rule (ephemeral: uncontrolled with
       an `isOpen` override and `defaultIsOpen`). `onClick` takes no `(event, data)`.
+      **Done (data-models):** one rule through `useControllableState`: `popover.props.isOpen` controls, `defaultIsOpen` starts it.
 - [ ] `filter` — the default `removeFilter` text is built by interpolating `property` and
       `predicate` (both `ReactNode`), which renders `[object Object]` for non-strings: take a
       full string via `assistiveText.removeFilter` or a callback. `isError` points
@@ -407,14 +554,18 @@ popoverLabel` are runtime-warned only; `options` is "required unless popover" on
       `category: string` should be a union.
       **Partly done:** `category` is typed `IconCategory`.
       **Done (removals):** `assistiveText` is object-only; a string warns once and is ignored.
-- [ ] `icon/button-icon` — `size` union lacks `xx-small` while `button`'s `iconSize` accepts it; drop the index signature.
-- [ ] `icon/input-icon` — rendering switches between `Button` and a plain icon on whether
+- [x] `icon/button-icon` — `size` union lacks `xx-small` while `button`'s `iconSize` accepts it; drop the index signature.
+      **Done (typing, #3303):** the index signature is dropped and `xx-small` is added.
+- [x] `icon/input-icon` — rendering switches between `Button` and a plain icon on whether
       `onClick` is passed (callback-presence mode switch): make it an explicit prop or split
       the component; `iconPosition` vs `ButtonIcon`'s `position`; drop the index signature.
-- [ ] `grid` — `flavor: string` should be a union of the supported flavors;
+      **Done (typing, #3303):** one component, typed as a clickable or decorative union keyed on `onClick`; a clickable icon needs `assistiveText.icon`; the index signature is dropped. `iconPosition` naming is deferred past GA.
+- [x] `grid` — `flavor: string` should be a union of the supported flavors;
       `Grid.Column` static-property composition: decide the final API (named exports) now.
+      **Done (typing, #3303):** `flavor` is a union and `Column` is a named export (`Grid.Column` stays).
 - [ ] `icon-settings` — `onRequestIconPath` is a return-value lookup, not a request: rename or
       document the exception before it is frozen.
+      **Deferred past GA:** a non-breaking rename (`getIconPath` plus a deprecated alias) can land in a minor.
 - [x] `illustration` — deprecated (XSS via `path`); `internalIllustration` looks unused; `illustration`/`path`/`name` precedence is
       implicit: either remove in 11.0 or freeze as-is.
       **Done (removals):** removed in 11.0, with its export, constant and story assets.
@@ -428,6 +579,7 @@ popoverLabel` are runtime-warned only; `options` is "required unless popover" on
       `'number'` for counter, and `inlineEditTrigger` only renders with `isStatic`. Same for
       `label` vs `assistiveText.label` and `fixedTextLeft` vs `fixedTextRight`, which are
       exclusive only in `check-props.js`.
+      **Done (typing, #3303):** `variant` is a discriminated union, `label`/`assistiveText.label` and `fixedTextLeft`/`fixedTextRight` are exclusive, and length props are numbers. Still open: `inlineEditTrigger` only renders with `isStatic`.
 - [ ] `input` — `iconLeft`/`iconRight` are `ReactNode` but `cloneElement` injects
       `iconPosition`: replace with a named icon prop. `styleContainer`/`styleInput` →
       `style` plus `className*` naming (and decide where `className` lands; it targets the
@@ -437,6 +589,7 @@ popoverLabel` are runtime-warned only; `options` is "required unless popover" on
       div; `inputRef` is callback-only).
       **Re-scoped by the child-contract rule:** children here are library components, so the `cloneElement`/child-props contract is allowed. Keep the other findings. Child contract done (theme 3): children are typed, injected props are internal, and no child is matched by `displayName`.
       **Kept (removals):** `onSubmit` and `onKeyPress` were not deprecated in 0.10.x, so they stay until they have had a deprecation release.
+      **Done (slots):** `iconLeft`/`iconRight` stay `InputIcon` slots; `iconPosition` is set by the slot unless the element sets one.
 - [x] `input` — remove the sunset API from the contract: `assistiveText.fieldLevelHelpButton`
       and the dead `check-props.js` checks for
       `iconCategory`/`iconName`/`iconPosition`/`iconAssistiveText`/`onIconClick`.
@@ -465,6 +618,7 @@ popoverLabel` are runtime-warned only; `options` is "required unless popover" on
       `string`; `width` accepts `'bottom'` (looks like a typo); `length` accepts `null`;
       `assistiveText: Record<string, unknown>`; `iconVariant` includes `'small'` but
       `ButtonTrigger`'s does not; `buttonVariant: 'icon'` + `iconName` allows invalid combos.
+      **Done (typing, #3303):** `trigger`, `width`, `length`, `tabIndex`, `iconVariant` and `assistiveText` are tightened, and `buttonVariant="icon"` needs `iconName` or `trigger`. Still open: `multiple` tied to an array `value`, and `options` vs `children`.
 - [ ] `menu-dropdown` — child contracts: a custom trigger is found by
       `displayName === MENU_DROPDOWN_TRIGGER` (`:1000`), the list by `displayName === LIST`
       (`:883`), and every other child is cloned with an injected `onClick` and
@@ -475,21 +629,25 @@ popoverLabel` are runtime-warned only; `options` is "required unless popover" on
       (`index.tsx` exports them), and drop the deprecated `tooltip`, `offset`, `isInline`.
       **Trigger done (theme 3):** a `trigger` prop (element or function) replaces the trigger child, which still works and warns once; `List` and `Button` children are matched by reference and custom content keeps its key. The ref story, `ListItem`/`ListItemLabel` and the deprecated props are still open.
       **Done (removals):** `tooltip`, `offset` and `isInline` are removed and warn once. Still open: the ref story and `ListItem`/`ListItemLabel`.
+      **Done (slots):** `ListItem`/`ListItemLabel` stay public. The ref story is left to root-and-refs.
 - [ ] `menu-list` — `components/menu-list/*` are 4-line aliases of `utilities/menu-list`, not
       exported from `index.js` (deep import only). Remove them, or promote the real
       component. It is class-based, `cloneElement`s a tooltip template into items
       (`item.tsx:221`), has index-based `onSelect(index)`, `checkmark?: boolean` (a
       tri-state with `null`), and `selectedIndex`/`selectedIndices` (indexes, not values):
       decide before exposing it.
+      **Cut (2026-11-08 scope cut):** removing the aliases changes no exported API.
 - [ ] `modal` — `onRequestClose: () => void` → `(event, data)`; `dismissOnClickOutside` has a derived default (`!disableClose`). (Deprecated `title`/`closeButtonAssistiveText`: removed in #3248.)
       **Partly done:** `onRequestClose` takes `(event, data)` (#3251).
+      **Deferred past GA (additive):** `disableCloseOnClickOutside` with `dismissOnClickOutside` deprecated.
 - [x] Remove the deprecated `modal/trigger` (`ModalTrigger.open`, also `SLDSModalTrigger`) in
       11.0: it creates a root it can never unmount or close and only wraps `Modal`. Done in #3248.
 
-- [ ] `page-header` — props are one flat bag, not a union on `variant`: `details` is
+- [x] `page-header` — props are one flat bag, not a union on `variant`: `details` is
       record-home only, `nameSwitcherDropdown`/`trail` object-home only, `label`/`info` only
       some variants; `base` ignores `onRenderActions`, `trail`, `label`, `details`. Make it a
       discriminated union before callers depend on the ignored props.
+      **Done (typing, #3303):** a discriminated union on `variant`.
 - [ ] `page-header` — `onRenderActions`/`onRenderControls` must return `PageHeaderControl`
       elements, found by `displayName === PAGE_HEADER_CONTROL` (`private/controls.tsx:69`);
       anything else is silently dropped. Replace with `actions`/`controls` slots (or arrays)
@@ -498,12 +656,14 @@ popoverLabel` are runtime-warned only; `options` is "required unless popover" on
       **Partly done:** `actions`/`controls` slot props, with
       `onRenderActions`/`onRenderControls` deprecated.
       **Kept (removals):** `onRenderActions`/`onRenderControls` were the recommended API in 0.10.x, so they stay deprecated (and still work) through v11. Still open: `PageHeaderControl` matching by `displayName` and the `icon` class injection.
+      **Done (slots):** the `icon` class merge is the documented contract.
 - [ ] `page-header` — `details` items: `flavor` is a raw SLDS size string, no `id`/`key`
       (index keys); remove the
       unreachable legacy props (`iconCategory`, `iconName`, `contentRight`, `navRight`, …)
       and branches. Hardcoded `h1` title (add a heading-level prop) and `title` of `0` drops.
       **Done (behavior-fixes):** a `title` of `0` renders.
       **Done (removals):** the legacy `icon*`/`contentRight`/`navRight` branches, passthrough and checks are deleted.
+      **Done (typing, #3303):** `details` `flavor` is an `n-of-m` width and items take an `id` key. Still open: the heading level (deferred past GA).
 - [ ] `panel` — `PanelFilterGroup` `variant?: 'panel'` is a one-value variant that changes
       structure (built-in header/footer vs `header`/`footer` slots): make it a union or
       two components; flat `addFilterLabel`/`cancelLabel`/
@@ -513,6 +673,7 @@ popoverLabel` are runtime-warned only; `options` is "required unless popover" on
       naming scheme; drop the `[key: string]: unknown` signature (`...rest` is destructured
       and never spread); English strings live in `defaultProps`.
       **Done (removals):** `assistiveTextCloseFilterPanel` is removed and warns once.
+      **Done (typing, #3303):** a union on `variant`, and the index signature is dropped. Still open: flat labels into `labels` (naming, deferred past GA).
 - [ ] `panel` — `PanelFilterList` uses `Children.map` and `cloneElement(child, { isError })`,
       wraps each child in `<li>`, and generates an error `<p>` not tied to the child by
       `aria-describedby`: replace with an item component taking `errorLabel`. `list-heading`:
@@ -520,6 +681,7 @@ popoverLabel` are runtime-warned only; `options` is "required unless popover" on
       **Re-scoped by the child-contract rule:** children here are library components, so the `cloneElement`/child-props contract is allowed. Keep the other findings. Child contract done (theme 3): children are typed, injected props are internal, and no child is matched by `displayName`.
       **Partly done:** the error comes from the child's `errorLabel` and is rendered as
       `${id}-error`, so `aria-describedby` points at it.
+      **Done (slots):** `Filter` children and their `errorLabel` wiring stay; the `labels` rename is left to labels-naming.
 - [ ] `pill` — `onRemove: () => void` is called without an event on keyboard
       and as the click handler elsewhere, and its presence toggles the remove button: move to
       `(event, data)` and an explicit prop; `labels.label` vs `children` and `icon` vs
@@ -538,6 +700,7 @@ popoverLabel` are runtime-warned only; `options` is "required unless popover" on
       `id` is suffixed (`-listbox-of-pill-options`) and never reaches an element.
       **Partly done:** an `events` object (`onClickPill`/`onRequestRemovePill`), with the flat
       props deprecated.
+      **Done (typing, #3303):** `PillOption.id` is required, the index signature is dropped, `icon`/`avatar` configs are typed and `onRequestRemove` always gets an `index`. Still open: `listboxLabel` and the suffixed `id`.
 - [x] `popover` — `isOpen` mode is correctly keyed off `!== undefined`, but `handleOpen`/
       `handleClose` still write the internal copy when controlled (`popover.tsx:320`, `:343`),
       there is no `defaultIsOpen`, and no `onRequestOpen` (`onOpen` fires from the Dialog
@@ -559,19 +722,26 @@ popoverLabel` are runtime-warned only; `options` is "required unless popover" on
       deprecated `footerClassName`, `closeButtonAssistiveText`, `offset`; `heading` vs
       `ariaLabelledby` as a union; `icon` only for the `feature` variant (union).
       **Done (removals):** `closeButtonAssistiveText` and `offset` are removed and warn once. `footerClassName` was not deprecated in 0.10.x, so it stays deprecated (and still works) through v11.
+      **Done (typing, #3303):** `icon` is feature-only, `heading` and `ariaLabelledby` are exclusive, and the `overlay` callback is typed. Still open: the `ariaLabelledby` rename (naming, deferred past GA).
+- [ ] `popover` — `onRequestTargetElement` is a getter like Tooltip's: rename it `getTargetElement`
+      (old name deprecated, still works) to match Tooltip (found in the callbacks theme). The
+      internal `utilities/dialog` prop keeps its name. **Deferred past GA** (non-breaking rename).
 - [ ] `popover/edit-dialog` — class component with an index signature cast to `PopoverProps`;
       `handleOpen` → `onClick`/`onRequestOpen`; a consumer
       `onClose`/`onOpen` silently replaces EditDialog's own handlers (spread last); stale
       `popover` doc and an unused internal `isOpen`.
       **Done (behavior-fixes):** a consumer `onOpen`/`onClose`/`onRequestClose` runs after EditDialog's own handler instead of replacing it.
+      **Deferred past GA (additive):** deprecating `handleOpen` for `onRequestOpen`. Still open: the index signature cast, the stale `popover` doc and the unused `isOpen`.
+      **Done (typing, #3303):** the index signature is dropped; it takes the base Popover props.
 
-- [ ] `progress-indicator` — step status is three parallel `ProgressStep[]` arrays
+- [x] `progress-indicator` — step status is three parallel `ProgressStep[]` arrays
       (`completedSteps`/`disabledSteps`/`errorSteps`) matched by `id` then by
       `JSON.stringify` of the whole step (`findStep`, `index.tsx:126`); a step can be both
       error and completed (error silently wins). Move to one `status` per step (or one status
       map) before `StepEventData` (`isCompleted`/`isDisabled`/`isError`/`isSelected`) freezes.
       `selectedStep` is a required step object with the same matching and a silent fall back
       to index 0: use an id or index. `steps: invalid` silently falls back to `defaultSteps`.
+      **Done (data-models):** one `status` per step and `selectedStep` by id; the three arrays and an id-less `selectedStep` object are deprecated and warn.
 - [ ] `progress-indicator` — `orientation` and `variant` are independent, but
       `variant="setup-assistant"` forces vertical; make it a union. `onRenderSetupAssistantAction`
       (a `ReactNode`, not a render function) and `setupAssistantEstimatedTime` exist only on the
@@ -581,14 +751,17 @@ popoverLabel` are runtime-warned only; `options` is "required unless popover" on
       **Partly done:** `setupAssistantAction` and `setupAssistantEstimatedTime` are on the
       public `ProgressStep` type; `onRenderSetupAssistantAction` is deprecated.
       **Done (behavior-fixes):** `step.id ?? index`, so an id of `0` is used in DOM ids.
-- [ ] `progress-bar` — `color: 'success'` and `radius: 'circular'` are one-value unions: decide
+      **Done (typing, #3303):** a union on `type` and `variant`; `setup-assistant` is vertical only. Still open: step `assistiveText` and the flat tooltip props (naming, deferred past GA).
+- [x] `progress-bar` — `color: 'success'` and `radius: 'circular'` are one-value unions: decide
       a wider `variant` before GA. `className` lands on the inner
       `role="progressbar"` div while `id`/`style` go on the root: move `className` to the root
       (rendered-output change) and add `className*` for the bar.
+      **Decided (typing, #3303):** no type change; `color`, `radius` and the `className` placement stay as they are in 11.0.
 - [ ] `progress-ring` — `theme` mixes status and style (`active | warning | expired |
 complete`) and `THEME_OPTIONS` is a second public surface; `icon` is only honored with
       `hasIcon` (implicit coupling: drop `hasIcon` or make a union); hardcoded English icon
       titles ("Warning", "Expired", "Complete") need `assistiveText` keys.
+      **Done (typing, #3303):** `icon` only with `hasIcon`. Still open: `theme` and the icon titles.
 - [x] `radio` — `defaultChecked` is a data twin of `checked` (`radio/index.tsx:60`); make
       `checked` + `onChange` required and drop it. `onChange` data is `{ checked: !checked }`,
       which reports `true` every time when uncontrolled. Remove the deprecated `label`.
@@ -603,6 +776,8 @@ complete`) and `THEME_OPTIONS` is a second public surface; `icon` is only honore
       input). (`onRender*` props named like callbacks: done, now `visualPickerFigure*` slots.)
       **Partly done:** `onRenderVisualPicker*` are `visualPickerFigure*` slots, with the old
       names deprecated.
+      **Done (callbacks):** `requestFocus`/`onRequestFocus` are deprecated and warn once; focus through `refs.input`. Still open: `forwardRef` to the input.
+      **Done (typing, #3303):** a union on `variant`, `size` defaults to `medium`, `description` is removed and `tabIndex` is a number. Still open: `forwardRef` to the input.
 - [x] `radio-group` (seen from `radio`) — `RadioGroup` injects `name`, `onChange`,
       `aria-describedby`, `disabled` with `Children.map` + `cloneElement`
       (`radio-group/index.tsx:98`): the `Radio` props are part of that contract; decide the
@@ -628,10 +803,13 @@ complete`) and `THEME_OPTIONS` is a second public surface; `icon` is only honore
       public API) and the button-group-only `style` prop needs a union; `className` lands on
       `.slds-form-element__control`, not the root `fieldset`; `displayName` exists only for the
       old clone contract.
+      **Done (slots):** the `displayName` typing on the group `Radio` alias is dropped.
+      **Done (typing, #3303):** `style` only on `button-group`.
 - [ ] `scoped-notification` — `icon` is a `ReactElement` that gets `cloneElement`ed to merge
       `assistiveText` (`:71`): render an icon node, or take `iconName`/`iconCategory` and
       build it; the deprecated `iconName` is still live (`:83`), remove or keep; `theme:
 'dark' | 'light'` has an implicit third state (no default).
+      **Done (slots):** the `assistiveText` merge onto the `icon` element is the documented contract.
       **Re-scoped by the child-contract rule:** children here are library components, so the `cloneElement`/child-props contract is allowed. Keep the other findings. Child contract done (theme 3): children are typed, injected props are internal, and no child is matched by `displayName`.
       **Partly done:** `iconName` is kept but deprecated with a warning; `icon` is typed
       `ReactElement<IconProps>`.
@@ -656,6 +834,8 @@ complete`) and `THEME_OPTIONS` is a second public surface; `icon` is only honore
       derives the ring theme from its value and ties the ring icon to `stepNumber`: decide a
       `status` and `progressRingProps` before freezing; `id`/`className` sit on the `ol`, which
       is not the root in card mode (`section`) or non-card mode (fragment).
+      **Deferred past GA (additive):** a step `progressRingProps` override.
+      **Done (typing, #3303):** `progressBar` only with `isCard`.
 - [x] `simple-data-table` — columns are children matched by `displayName ===
 SimpleDataTableColumn.displayName` (cells and `RowActions` likewise), the row actions are
       `cloneElement`ed, and keyboard nav sizes itself with `React.Children.count`
@@ -678,6 +858,8 @@ SimpleDataTableColumn.displayName` (cells and `RowActions` likewise), the row ac
       `sort={{ property, direction }}` + `onSort(event, data)` (today `onSort(data, event)`).
       **Partly done:** `header-cell` derives the sort direction from props instead of keeping
       its own copy.
+      **Done (callbacks):** `onSort(event, { property, sortDirection })`.
+      **Deferred past GA (additive):** table-level `sort` with column `isSorted`/`sortDirection` deprecated.
 - [ ] `simple-data-table` — callbacks and types: `onLoadMore()` has no event; the
       `onToggleFixedHeaderListeners` and `onFixedHeaderResize` escape hatches (a fake `{}`
       event) exist because of a `window` resize listener; `onAction(item, selection)` →
@@ -689,7 +871,9 @@ SimpleDataTableColumn.displayName` (cells and `RowActions` likewise), the row ac
       `assistiveTextFor*` props; `fixedLayout` still adds the vestigial `slds-table_resizable-cols`
       class (kept: SLDS uses it for header padding) and `role="grid"` after resizing was removed.
       **Done (behavior-fixes):** `role="grid"`/`gridcell` need `fixedLayout` and `keyboardNavigation`; fixed headers use a `ResizeObserver` on the scroller and table, and `onToggleFixedHeaderListeners`/`onFixedHeaderResize` are deprecated (still called).
+      **Done (callbacks):** `onAction(event, { item, option })` (`SimpleDataTableRowActionData`) and `onLoadMore(event, { trigger })` (`SimpleDataTableLoadMoreData`; `event` is `undefined` for `'update'` and `ResizeObserver` resizes).
       **Done (removals):** the table and column `assistiveTextFor*` props are removed and warn once.
+      **Done (typing, #3303):** index signatures are dropped, item `type` is `'header-row'` or unset, row action options use the MenuDropdown option type, and the row and head share `types.ts`.
 
 - [ ] `slider` — `value` + `defaultValue` twin (`index.tsx:34-35,119,169-171`) and
       `displayValue = value ?? defaultValue ?? 0` goes stale when uncontrolled. Require `value` +
@@ -699,8 +883,9 @@ SimpleDataTableColumn.displayName` (cells and `RowActions` likewise), the row ac
       **Kept (removals):** `onInput` was not deprecated in 0.10.x, so it stays until it has had a deprecation release.
 - [x] `spinner` — `assistiveText: object | string` (string form deprecated; `check-props` is
       **Done:** `assistiveText` is object-only (#3248).
-- [ ] `spinner` — `isInline`/`isInput`
+- [x] `spinner` — `isInline`/`isInput`
       look mutually exclusive → a single `placement` union.
+      **Done (typing, #3303):** `placement: 'container' | 'inline' | 'input'`; `isInline`/`isInput` are deprecated.
 - [ ] `textarea` — `value` + `defaultValue` passthrough → required `value` + `onChange`;
       `onChange(event)` has no `data` arg; `maxLength: string` parsed to a number → `number`;
       `assistiveText` object|string and `label` duplicate each other; `errorText` → `labels.error` + `hasError`; hand-typed aria props (`aria-autocomplete: string`, `aria-haspopup: boolean`)
@@ -708,6 +893,8 @@ SimpleDataTableColumn.displayName` (cells and `RowActions` likewise), the row ac
       after the control.
       **Control model done (theme 2); `maxLength` is a number (#3252).** Still open: the aria prop types, `onSubmit` and `children`.
       **Kept (removals):** `onSubmit` was not deprecated in 0.10.x, so it stays until it has had a deprecation release. Still open: the aria prop types and `children`.
+      **Done (slots):** `children` are documented as rendering after the control; removing them is left to typing.
+      **Done (typing, #3303):** the aria props come from `TextareaHTMLAttributes`.
 - [ ] `toast` — `onRequestClose: () => void` has no event/data (timer path has no event; `alert`
       declares `(event: MouseEvent) => void`) → `(event | null, { trigger: 'timeout' | 'close-button' })`.
       Auto-dismiss: the timer effect depends on `handleClose`, which depends on `onRequestClose`,
@@ -723,6 +910,9 @@ SimpleDataTableColumn.displayName` (cells and `RowActions` likewise), the row ac
       **Partly done:**
       `onRequestClose(event | undefined, { trigger: 'timeout' | 'close-button' })` and the timer
       no longer re-arms on an inline callback (#3251).
+      **Done (callbacks):** `onClickHeadingLink` keeps a single `(event)` argument (a plain click, no `data`), typed `MouseEvent<HTMLAnchorElement>`; alert's follows the same rule. Still open: the `labels.headingLink` split.
+      **Done (slots):** `icon` merge kept as the documented contract, decided with `alert`.
+      **Done (typing, #3303):** `variant` is optional, and the close button renders only with `dismissible`. Still open: `labels.headingLink`, `duration` and `ToastContainer`.
 - [ ] `tooltip` — `isOpen` mode is keyed correctly (`isOpenProp === undefined`) but there is no
       `defaultIsOpen`, `onRequestOpen`/`onRequestClose` or `events`. `isOpen={false}` is documented
       as "disables interaction", which conflicts with the controlled-false rule (combobox
@@ -737,6 +927,9 @@ SimpleDataTableColumn.displayName` (cells and `RowActions` likewise), the row ac
       Tooltip element), progress-indicator step, button.
       **Trigger done (theme 3):** a `trigger` prop (element or function) replaces the trigger child, which still works and warns once.
       **Control model done (theme 2).** `defaultIsOpen`, `onRequestOpen` and `onRequestClose` are added. Still open: `isDisabled`, the dead props and the trigger contract.
+      **Deferred past GA:** renaming `onRequestTargetElement` to `getTargetElement` (non-breaking with an alias).
+      **Done (slots):** `FieldLevelHelpTooltip` and the combobox menu keep their typed Tooltip-element contracts; `isDisabled` is left to root-and-refs/typing.
+      **Done (data-models):** `isDisabled` added. The `learnMore` text still needs `onClickTrigger`.
 - [ ] `tree` — selection and expansion live on mutated node objects: `TreeNode.expanded`/
       `selected`/`loading` (`types.ts:15-23`), `handleSelect` writes `node.selected = false` on the
       consumer's data (`tree.tsx:184-190`), and the tree keeps its own selection/focus copy seeded
@@ -763,12 +956,14 @@ SimpleDataTableColumn.displayName` (cells and `RowActions` likewise), the row ac
       accepts a string, `label` is really the heading, `heading`/`assistiveText` are an XOR enforced
       only at runtime → `labels.heading` + `assistiveText.heading` union; hard-coded `<h4>`; `id` is
       required (generate one; derived ids are markup contracts); internal `FlattenedNode` is exported.
-- [ ] `trial-bar` — `onRenderActions: () => ReactNode` → `renderActions` or `actions` slot;
+      **Done (typing, #3303):** `labels.heading` and `assistiveText.heading` are a union, and `FlattenedNode` is not exported. Still open: `getNodes`, the heading level and `id`.
+- [x] `trial-bar` — `onRenderActions: () => ReactNode` → `renderActions` or `actions` slot;
       `labels.timeLeft`/`timeLeftUnit`/`timeLeftUnitAfter` are concatenated with the English
       default "left in trial" → one formatter or a single `labels.timeLeft` node;
       `TrialBarDropdownProps extends MenuDropdownProps` yet forces `inverse` after the spread
       (consumer's ignored) → `Omit`; `TrialBarButton` overrides `style`/`className` after the spread
       (drops the consumer's); ~~inherits menu-dropdown's trigger-child pattern~~ (now passes `trigger`, and consumer children reach the menu).
+      **Done (typing, #3303):** `TrialBarDropdown` omits `inverse`, and `TrialBarButton` merges the consumer `className`/`style`.
 - [ ] `vertical-navigation` — `selectedId` is optional and defaults to the first item
       (`index.tsx:55,73`) and `onSelect` is optional → require both (allow `null`);
       `NavigationItem` has an index signature (`:20`) with undeclared `icon`/`notificationBadge` →
@@ -780,6 +975,7 @@ SimpleDataTableColumn.displayName` (cells and `RowActions` likewise), the row ac
       **Re-scoped by the child-contract rule:** children here are library components, so the `cloneElement`/child-props contract is allowed. Keep the other findings. Child contract already met: `icon`/`notificationBadge` are typed and only get `className` joined.
       **Done (behavior-fixes):** items without `url` render a `<button type="button">` with `slds-button_reset slds-nav-vertical__action`; `url` is optional.
       **Done (removals):** `lodash.isfunction` is replaced by optional chaining; `displayName` stays (the codebase overview requires it).
+      **Done (slots):** the `icon`/`notificationBadge` className merge is the documented contract.
 
 - [ ] `split-view` — `isOpen` is hybrid (mode by `typeof === 'boolean'`, uncontrolled start
       hard-coded `true`, no `defaultIsOpen`) → `value !== undefined` detection + `defaultIsOpen`.
@@ -790,6 +986,7 @@ SimpleDataTableColumn.displayName` (cells and `RowActions` likewise), the row ac
       focus/state — decide whether that is the contract. `master`/`detail` typed
       `ReactElement | ReactElement[]` → `ReactNode`.
       **Control model done (theme 2).** Still open: whether the closed state unmounting `master` is the contract.
+      **Deferred past GA (additive):** an explicit `isSortable` and documenting that `master` unmounts when closed.
 - [ ] `split-view` listbox — `selection` matches by object identity (`includes(item)`, also
       `unread`) and is optional with an internal `currentSelectedItem` copy feeding range/select-all
       logic → required `selection` of ids (`item.id`) + required `onSelect` (selection drives the detail pane, so it is controlled); `events.onSelect` is
@@ -800,6 +997,7 @@ SimpleDataTableColumn.displayName` (cells and `RowActions` likewise), the row ac
       ignored) and receives internal props. `SplitViewHeaderProps` has an index signature and loses
       PageHeader types → `Omit<PageHeaderProps, …>`; narrow the wide `className` types.
       **Control model done (theme 2); index signatures dropped (#3252).** Still open: `sortDirection` values.
+      **Done (typing, #3303):** nothing. The `sortDirection` values were on root-and-refs (#3301, closed), so they stay `'up' | 'down'` in 11.0.
 - [x] `tabs` — selection is half-controlled: `selectedIndex` + `defaultSelectedIndex`, mode chosen
       by `Number.isInteger` (`index.tsx:115`), internal state written even when controlled, and the
       `index !== internalSelectedIndex` guard compares the stale copy, so controlled `onSelect` can
@@ -823,6 +1021,7 @@ SimpleDataTableColumn.displayName` (cells and `RowActions` likewise), the row ac
       `div`).
       **Re-scoped by the child-contract rule:** children here are library components, so the `cloneElement`/child-props contract is allowed. Keep the other findings. Child contract done (theme 3): children are typed, injected props are internal, and no child is matched by `displayName`.
       **Partly done:** `disabled` is on `TabsPanelProps`; `tabs/pane.ts` is removed (#3248).
+      **Decided (data-models):** library-component children keep the contract; no code change.
 
 - [ ] `visual-picker` — children contract: `VisualPicker` `cloneElement`s `index`, `coverable`,
       `variant: 'visual-picker'`, `name`, `size`, `vertical` into each `Checkbox`/`Radio` (recursing
@@ -839,6 +1038,8 @@ SimpleDataTableColumn.displayName` (cells and `RowActions` likewise), the row ac
       **Re-scoped by the child-contract rule:** children here are library components, so the `cloneElement`/child-props contract is allowed. Keep the other findings. Child contract done (theme 3): children are typed, injected props are internal, and no child is matched by `displayName`.
       **Partly done:** children are typed; a consumer's `name`/`variant` win over the injected
       values; fragments are recursed into; `VisualPickerOptionProps` is no longer exported.
+      **Decided (data-models):** library-component children keep the contract; no code change.
+      **Done (typing, #3303):** a union on `links`, `vertical` is not coerced and `className` needs no cast.
 - [ ] `visual-picker` link — `VisualPickerLink` is a class with `displayName`; `title`/`description`
       are strings only (→ `ReactNode`); `href` optional renders an anchor with no href; `className`
       type is `unknown[] | Record<string, unknown> | string`; unused `id`/rest pass-through
@@ -860,6 +1061,8 @@ SimpleDataTableColumn.displayName` (cells and `RowActions` likewise), the row ac
       **Partly done:** `onRequestClose(event, data)` is forwarded from Modal (#3251);
       `infoActions` replaces `onRenderInfoActions`; the variants are a discriminated union
       (#3252).
+      **Done (slots):** the `infoBadge` `isComplete` merge and tile `variant` injection are the documented, typed contract.
+      **Decided (data-models):** no data-model change.
 - [ ] `welcome-mat` tile/info-badge — both are classes with `displayName` and `generateId()`;
       `Tile` `title`/`description` strings, `href` only (no `onClick`/`target`; the info-only
       variant renders a non-link) and `variant` is a duplicate prop injected by the parent
@@ -1141,9 +1344,28 @@ enhancement issues, not story fill-ins:
 
 - [ ] Convert `components/utilities/dialog/index.jsx` to `.tsx`, and drop the
       popper-shaped adapter (`computeFloatingData`, consumed by `utilities/dialog-helpers.js`).
-- [ ] Delete the vendored `assets/styles/slds-plus.css`; nothing outside planning docs
+- [x] Delete the vendored `assets/styles/slds-plus.css`; nothing outside planning docs
       references it.
-- [ ] Work down the lint warning backlog.
+- [x] Lint warning backlog cleared: 32 `react-hooks/refs` and 3 `set-state-in-effect`
+      warnings fixed (one justified inline disable in `dialog/portal`); `npm run lint` runs
+      with `--max-warnings=0`.
+      **Done in #3323** (11.0.0-rc.1).
+- [x] Deprecated APIs are a lint error in `components/`, `utilities/` and `types/` source
+      (tests exempt). Deprecated DOM and React APIs (`keyCode`, `substr`, `onKeyPress`,
+      `FormEvent`, `MutableRefObject`) are gone from source. `local/no-deprecated`
+      (`eslint-rules/no-deprecated.mjs`) lets a component read its own deprecated props during
+      the RC; another component's deprecated prop, or a deprecated React or DOM API, still fails.
+      The four components that forward their own deprecated `onKeyPress` to React's carry an
+      inline disable.
+      **Done in #3311** (11.0.0-rc.1).
+- [ ] 11.0 GA: remove every deprecated prop and its warning, along with the `onKeyPress`
+      inline disables.
+- [ ] `combobox` — remove `variant="inline-listbox"` with `multiple` in the next major
+      (deprecated in v11, warns once; use `variant="base"` with `multiple`). SLDS deprecated the
+      inline listbox, it puts the selected pills before the input for screen readers, and its
+      pill listbox has no accessible name (axe `aria-input-field-name`). Remove
+      `renderInlineMultiple`, its `slds-has-inline-listbox` usage, the `InlineMultiple` stories
+      and examples, and `SelectedListBox`'s `containerRole`/`containerAriaOrientation`.
 
 ## Done since the 2026-08-11 snapshot
 

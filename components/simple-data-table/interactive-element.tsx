@@ -5,8 +5,18 @@ import { Component, ComponentType } from 'react';
 import Mode from './private/mode';
 import CellContext from './private/cell-context';
 import TableContext, { TableContextValue } from './private/table-context';
+import type { SimpleDataTableInteractiveElementOptions } from './types';
 
 import generateId from '../../utilities/generate-id';
+import { MENU_DROPDOWN } from '../../utilities/constants';
+
+const FORWARD_REF_TYPE = Symbol.for('react.forward_ref');
+
+// `forwardRef` components take a `ref` to their DOM node instead of the `requestFocus` props
+const forwardsRef = (component: unknown): boolean =>
+	typeof component === 'object' &&
+	component !== null &&
+	(component as { $$typeof?: symbol }).$$typeof === FORWARD_REF_TYPE;
 
 /**
  * Wrapper for interactive elements in the table.
@@ -16,18 +26,33 @@ import generateId from '../../utilities/generate-id';
  *
  * The wrapped element must accept the props:
  *  `onFocus`: Callback for when the element is focused.
- *  `onRequestFocus`: Trigger to indicate that this element should be focused.
- *  `requestFocus`: This wrapper overrides the `requestFocus` prop and provides its own value.
  *  `tabIndex`: This wrapper overrides the `tabIndex` prop and provides its own value.
+ *
+ * The wrapper focuses the element when it becomes the table's active element. A `forwardRef`
+ * component (Button, Checkbox) is focused through its `ref`, which must point at the focusable
+ * node. Any other component instead receives `requestFocus` (`true` when it should take focus)
+ * and `onRequestFocus(node)`, which it calls with the node to focus. `onRequestFocus` passed to
+ * the wrapper is called after the element is focused.
+ *
+ * An element that opens a popover (MenuDropdown) also receives `onOpen` and `onClose`, which
+ * turn table keyboard navigation off while it is open; `onOpen`/`onClose` passed to the wrapper
+ * are still called. MenuDropdown gets them automatically. For your own popover component, pass
+ * `{ tracksOpen: true }` and call `onOpen`/`onClose` when it opens and closes. Other elements
+ * never receive them, so they don't reach the DOM.
  */
 export default function createInteractiveElement(
 	// eslint-disable-next-line @typescript-eslint/no-explicit-any
-	WrappedElement: ComponentType<any>
+	WrappedElement: ComponentType<any>,
+	{
+		tracksOpen = WrappedElement.displayName === MENU_DROPDOWN,
+	}: SimpleDataTableInteractiveElementOptions = {}
 	// eslint-disable-next-line @typescript-eslint/no-explicit-any
 ): any {
 	// eslint-disable-next-line @typescript-eslint/no-explicit-any
 	class InteractiveElement extends Component<any> {
 		elementId: string;
+
+		usesRef = forwardsRef(WrappedElement);
 
 		// eslint-disable-next-line @typescript-eslint/no-explicit-any
 		constructor(props: any) {
@@ -57,6 +82,16 @@ export default function createInteractiveElement(
 					this.props.onRequestFocus(...args);
 				}
 			}
+		}
+
+		// A new callback each render, so React calls it after every render, like the
+		// `requestFocus` effect the wrapped components used to run.
+		getFocusRef(tableContext: TableContextValue, requestFocus: boolean) {
+			return (node: HTMLElement | null) => {
+				if (node && requestFocus) {
+					this.onRequestFocus(tableContext, node);
+				}
+			};
 		}
 
 		// eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -91,11 +126,16 @@ export default function createInteractiveElement(
 									tableContext.mode === Mode.ACTIONABLE &&
 									tableContext.activeElement === this.elementId;
 								const tabIndex = tableContext.mode === Mode.ACTIONABLE ? 0 : -1;
+								const focusProps = this.usesRef
+									? { ref: this.getFocusRef(tableContext, requestFocus) }
+									: {
+											onRequestFocus: onRequestFocus.bind(this, tableContext),
+											requestFocus,
+										};
 								const keyboardNavProps = tableContext.allowKeyboardNavigation
 									? {
 											onFocus: onFocus.bind(this, tableContext),
-											onRequestFocus: onRequestFocus.bind(this, tableContext),
-											requestFocus,
+											...focusProps,
 											tabIndex,
 										}
 									: {};
@@ -103,10 +143,12 @@ export default function createInteractiveElement(
 									<WrappedElement
 										{...{
 											...this.props,
-											...{
-												onOpen: onOpen.bind(this, tableContext),
-												onClose: onClose.bind(this, tableContext),
-											},
+											...(tracksOpen
+												? {
+														onOpen: onOpen.bind(this, tableContext),
+														onClose: onClose.bind(this, tableContext),
+													}
+												: {}),
 											...keyboardNavProps,
 										}}
 									/>

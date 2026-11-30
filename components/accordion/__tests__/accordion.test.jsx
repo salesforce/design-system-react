@@ -49,8 +49,6 @@ class AccordionExample extends React.Component {
 							...state,
 							items: state.items.filter((item) => item.id !== selectedItem.id),
 						}));
-					} else if (console) {
-						console.log('onSelect', event, option);
 					}
 				}}
 				options={[
@@ -193,9 +191,8 @@ describe('Accordion', () => {
 				)
 			);
 		const arrowDown = (element) =>
-			fireEvent.keyDown(element, { key: 'ArrowDown', keyCode: 40, which: 40 });
-		const arrowUp = (element) =>
-			fireEvent.keyDown(element, { key: 'ArrowUp', keyCode: 38, which: 38 });
+			fireEvent.keyDown(element, { key: 'ArrowDown' });
+		const arrowUp = (element) => fireEvent.keyDown(element, { key: 'ArrowUp' });
 
 		it('focuses the next accordion button on arrow down', () => {
 			const buttons = renderButtons();
@@ -254,8 +251,6 @@ describe('Accordion', () => {
 
 			fireEvent.keyDown(accordionButtons[0], {
 				key: 'ArrowDown',
-				keyCode: 40,
-				which: 40,
 			});
 
 			expect(document.activeElement).toBe(accordionButtons[1]);
@@ -280,13 +275,9 @@ describe('Accordion', () => {
 			initialButtons[0].focus();
 			fireEvent.keyDown(document.activeElement, {
 				key: 'ArrowDown',
-				keyCode: 40,
-				which: 40,
 			});
 			fireEvent.keyDown(document.activeElement, {
 				key: 'ArrowDown',
-				keyCode: 40,
-				which: 40,
 			});
 			expect(document.activeElement).toBe(
 				initialButtons[initialButtons.length - 1]
@@ -309,8 +300,6 @@ describe('Accordion', () => {
 
 			fireEvent.keyDown(document.activeElement, {
 				key: 'ArrowUp',
-				keyCode: 38,
-				which: 38,
 			});
 
 			// Without resyncing the tracked index, this would be a no-op and
@@ -336,8 +325,6 @@ describe('Accordion', () => {
 			initialButtons[0].focus();
 			fireEvent.keyDown(document.activeElement, {
 				key: 'ArrowDown',
-				keyCode: 40,
-				which: 40,
 			});
 			expect(document.activeElement).toBe(initialButtons[1]);
 
@@ -359,8 +346,6 @@ describe('Accordion', () => {
 
 			fireEvent.keyDown(document.activeElement, {
 				key: 'ArrowDown',
-				keyCode: 40,
-				which: 40,
 			});
 
 			// Without resyncing to the focused button's new index, the stale

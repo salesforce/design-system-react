@@ -129,13 +129,14 @@ describe('SLDSColorPicker', () => {
 			);
 		});
 
-		it('fires onValidateColor when input changes', () => {
+		it('calls validateColor when input changes', () => {
 			const customValidator = vi.fn();
 			const { container } = render(
 				<ColorPicker
 					value=""
+					validateColor={customValidator}
 					events={{
-						onValidateColor: customValidator,
+						onChange: () => {},
 					}}
 				/>
 			);
@@ -151,7 +152,14 @@ describe('SLDSColorPicker', () => {
 		});
 
 		it('value prop is set in input', () => {
-			const { container } = render(<ColorPicker value="#FFFFFF" />);
+			const { container } = render(
+				<ColorPicker
+					value="#FFFFFF"
+					events={{
+						onChange: () => {},
+					}}
+				/>
+			);
 
 			const input = container.querySelector(selectors.summaryInput);
 			expect(input.value).toBe('#FFFFFF');
@@ -166,8 +174,11 @@ describe('SLDSColorPicker', () => {
 			const { container } = render(
 				<ColorPicker
 					value=""
-					onRequestOpen={onRequestOpenSpy}
-					onOpen={onOpenSpy}
+					events={{
+						onOpen: onOpenSpy,
+						onRequestOpen: onRequestOpenSpy,
+						onChange: () => {},
+					}}
 				/>
 			);
 
@@ -184,7 +195,14 @@ describe('SLDSColorPicker', () => {
 		it('closes popover when clicked and popover is open', async () => {
 			const onCloseSpy = vi.fn();
 			const { container } = render(
-				<ColorPicker value="" defaultIsOpen onClose={onCloseSpy} />
+				<ColorPicker
+					value=""
+					defaultIsOpen
+					events={{
+						onClose: onCloseSpy,
+						onChange: () => {},
+					}}
+				/>
 			);
 
 			const button = container.querySelector(selectors.toggle);
@@ -210,6 +228,7 @@ describe('SLDSColorPicker', () => {
 						swatchColors={['#ff0000']}
 						events={{
 							onWorkingColorChange: onWorkingColorChange,
+							onChange: () => {},
 						}}
 					/>
 				);
@@ -237,14 +256,14 @@ describe('SLDSColorPicker', () => {
 						swatchColors={['#ff0000', '#0000ff']}
 						events={{
 							onWorkingColorChange: onWorkingColorChange,
+							onChange: () => {},
 						}}
 					/>
 				);
 
 				const swatch = container.querySelector(selectors.swatch);
 				fireEvent.keyDown(swatch, {
-					keyCode: KEYS.RIGHT,
-					which: KEYS.RIGHT,
+					key: KEYS.RIGHT,
 				});
 
 				expect(onWorkingColorChange).toHaveBeenCalledWith(
@@ -264,14 +283,14 @@ describe('SLDSColorPicker', () => {
 						swatchColors={['#ff0000', '#0000ff']}
 						events={{
 							onWorkingColorChange: onWorkingColorChange,
+							onChange: () => {},
 						}}
 					/>
 				);
 
 				const swatch = container.querySelector(selectors.swatch);
 				fireEvent.keyDown(swatch, {
-					keyCode: KEYS.LEFT,
-					which: KEYS.LEFT,
+					key: KEYS.LEFT,
 				});
 
 				expect(onWorkingColorChange).toHaveBeenCalledWith(
@@ -292,6 +311,7 @@ describe('SLDSColorPicker', () => {
 							swatchColors={['#ff0000', '#0000ff']}
 							events={{
 								onWorkingColorChange: onWorkingColorChange,
+								onChange: () => {},
 							}}
 						/>
 					)
@@ -299,8 +319,7 @@ describe('SLDSColorPicker', () => {
 
 				const swatch = container.querySelector(selectors.swatch);
 				fireEvent.keyDown(swatch, {
-					keyCode: KEYS.RIGHT,
-					which: KEYS.RIGHT,
+					key: KEYS.RIGHT,
 				});
 
 				expect(onWorkingColorChange).toHaveBeenCalledWith(
@@ -321,6 +340,7 @@ describe('SLDSColorPicker', () => {
 							swatchColors={['#ff0000', '#0000ff']}
 							events={{
 								onWorkingColorChange: onWorkingColorChange,
+								onChange: () => {},
 							}}
 						/>
 					)
@@ -328,8 +348,7 @@ describe('SLDSColorPicker', () => {
 
 				const swatch = container.querySelector(selectors.swatch);
 				fireEvent.keyDown(swatch, {
-					keyCode: KEYS.LEFT,
-					which: KEYS.LEFT,
+					key: KEYS.LEFT,
 				});
 
 				expect(onWorkingColorChange).toHaveBeenCalledWith(
@@ -399,8 +418,8 @@ describe('SLDSColorPicker', () => {
 						swatchColors={['#ff0000']}
 						events={{
 							onChange: onChange,
+							onRequestClose: onRequestCloseSpy,
 						}}
-						onRequestClose={onRequestCloseSpy}
 					/>
 				);
 
@@ -432,6 +451,7 @@ describe('SLDSColorPicker', () => {
 								isOpen
 								events={{
 									onWorkingColorChange: onWorkingColorChange,
+									onChange: () => {},
 								}}
 							/>
 						);
@@ -464,14 +484,14 @@ describe('SLDSColorPicker', () => {
 								isOpen
 								events={{
 									onWorkingColorChange: onWorkingColorChange,
+									onChange: () => {},
 								}}
 							/>
 						);
 
 						const point = container.querySelector(selectors.gridPoint);
 						fireEvent.keyDown(point, {
-							keyCode: KEYS.UP,
-							which: KEYS.UP,
+							key: KEYS.UP,
 						});
 
 						expect(onWorkingColorChange).toHaveBeenCalledWith(
@@ -492,14 +512,14 @@ describe('SLDSColorPicker', () => {
 								isOpen
 								events={{
 									onWorkingColorChange: onWorkingColorChange,
+									onChange: () => {},
 								}}
 							/>
 						);
 
 						const point = container.querySelector(selectors.gridPoint);
 						fireEvent.keyDown(point, {
-							keyCode: KEYS.DOWN,
-							which: KEYS.DOWN,
+							key: KEYS.DOWN,
 						});
 
 						expect(onWorkingColorChange).toHaveBeenCalledWith(
@@ -520,14 +540,14 @@ describe('SLDSColorPicker', () => {
 								isOpen
 								events={{
 									onWorkingColorChange: onWorkingColorChange,
+									onChange: () => {},
 								}}
 							/>
 						);
 
 						const point = container.querySelector(selectors.gridPoint);
 						fireEvent.keyDown(point, {
-							keyCode: KEYS.LEFT,
-							which: KEYS.LEFT,
+							key: KEYS.LEFT,
 						});
 
 						expect(onWorkingColorChange).toHaveBeenCalledWith(
@@ -548,14 +568,14 @@ describe('SLDSColorPicker', () => {
 								isOpen
 								events={{
 									onWorkingColorChange: onWorkingColorChange,
+									onChange: () => {},
 								}}
 							/>
 						);
 
 						const point = container.querySelector(selectors.gridPoint);
 						fireEvent.keyDown(point, {
-							keyCode: KEYS.RIGHT,
-							which: KEYS.RIGHT,
+							key: KEYS.RIGHT,
 						});
 
 						expect(onWorkingColorChange).toHaveBeenCalledWith(
@@ -576,6 +596,7 @@ describe('SLDSColorPicker', () => {
 								isOpen
 								events={{
 									onWorkingColorChange: onWorkingColorChange,
+									onChange: () => {},
 								}}
 							/>
 						);
@@ -583,8 +604,7 @@ describe('SLDSColorPicker', () => {
 						const point = container.querySelector(selectors.gridPoint);
 						fireEvent.keyDown(point, {
 							shiftKey: true,
-							keyCode: KEYS.UP,
-							which: KEYS.UP,
+							key: KEYS.UP,
 						});
 
 						expect(onWorkingColorChange).toHaveBeenCalledWith(
@@ -605,14 +625,14 @@ describe('SLDSColorPicker', () => {
 								isOpen
 								events={{
 									onWorkingColorChange: onWorkingColorChange,
+									onChange: () => {},
 								}}
 							/>
 						);
 
 						const point = container.querySelector(selectors.gridPoint);
 						fireEvent.keyDown(point, {
-							keyCode: KEYS.UP,
-							which: KEYS.UP,
+							key: KEYS.UP,
 						});
 
 						expect(onWorkingColorChange).toHaveBeenCalledWith(
@@ -633,6 +653,7 @@ describe('SLDSColorPicker', () => {
 								isOpen
 								events={{
 									onWorkingColorChange: onWorkingColorChange,
+									onChange: () => {},
 								}}
 							/>
 						);
@@ -640,8 +661,7 @@ describe('SLDSColorPicker', () => {
 						const point = container.querySelector(selectors.gridPoint);
 						fireEvent.keyDown(point, {
 							shiftKey: true,
-							keyCode: KEYS.UP,
-							which: KEYS.UP,
+							key: KEYS.UP,
 						});
 
 						expect(onWorkingColorChange).toHaveBeenCalledWith(
@@ -665,6 +685,7 @@ describe('SLDSColorPicker', () => {
 							isOpen
 							events={{
 								onWorkingColorChange: onWorkingColorChange,
+								onChange: () => {},
 							}}
 						/>
 					);
@@ -695,6 +716,7 @@ describe('SLDSColorPicker', () => {
 							isOpen
 							events={{
 								onWorkingColorChange: onWorkingColorChange,
+								onChange: () => {},
 							}}
 						/>
 					);
@@ -715,7 +737,7 @@ describe('SLDSColorPicker', () => {
 					);
 				});
 
-				it('fires onValidateWorkingColor when set', () => {
+				it('calls validateWorkingColor when set', () => {
 					const spyCustomColorValidator = vi.fn();
 					const customColorValidator = (hex) => {
 						spyCustomColorValidator(hex);
@@ -726,7 +748,10 @@ describe('SLDSColorPicker', () => {
 						<ColorPicker
 							value=""
 							isOpen
-							events={{ onValidateWorkingColor: customColorValidator }}
+							validateWorkingColor={customColorValidator}
+							events={{
+								onChange: () => {},
+							}}
 						/>
 					);
 
@@ -743,7 +768,14 @@ describe('SLDSColorPicker', () => {
 
 				it('valueWorking is set in custom tab inner input', () => {
 					const { container } = render(
-						<ColorPicker value="" isOpen valueWorking="#00ff00" />
+						<ColorPicker
+							value=""
+							isOpen
+							valueWorking="#00ff00"
+							events={{
+								onChange: () => {},
+							}}
+						/>
 					);
 
 					const hexInput = container.querySelector(selectors.customHex);
@@ -761,6 +793,7 @@ describe('SLDSColorPicker', () => {
 							isOpen
 							events={{
 								onWorkingColorChange: onWorkingColorChange,
+								onChange: () => {},
 							}}
 						/>
 					);
@@ -791,6 +824,7 @@ describe('SLDSColorPicker', () => {
 							isOpen
 							events={{
 								onWorkingColorChange: onWorkingColorChange,
+								onChange: () => {},
 							}}
 						/>
 					);
@@ -821,6 +855,7 @@ describe('SLDSColorPicker', () => {
 							isOpen
 							events={{
 								onWorkingColorChange: onWorkingColorChange,
+								onChange: () => {},
 							}}
 						/>
 					);
@@ -851,6 +886,7 @@ describe('SLDSColorPicker', () => {
 							isOpen
 							events={{
 								onWorkingColorChange: onWorkingColorChange,
+								onChange: () => {},
 							}}
 						/>
 					);
@@ -881,6 +917,7 @@ describe('SLDSColorPicker', () => {
 							isOpen
 							events={{
 								onWorkingColorChange: onWorkingColorChange,
+								onChange: () => {},
 							}}
 						/>
 					);
@@ -909,6 +946,9 @@ describe('SLDSColorPicker', () => {
 
 	describe('Accessibility label for toggle button is configured correctly for screen reader', () => {
 		it('Use assistive text label if present', () => {
+			const consoleError = vi
+				.spyOn(console, 'error')
+				.mockImplementation(() => {});
 			const label = 'Pick a color';
 			const assistiveText = 'Should be read';
 			const { container } = render(
@@ -916,17 +956,30 @@ describe('SLDSColorPicker', () => {
 					value=""
 					labels={{ label }}
 					assistiveText={{ label: assistiveText }}
+					events={{
+						onChange: () => {},
+					}}
 				/>
 			);
 
 			const button = container.querySelector(selectors.toggle);
 			const span = button.querySelector('span');
 			expect(span.textContent).toContain(assistiveText);
+			// Passes both on purpose, which warns that only one is needed
+			consoleError.mockRestore();
 		});
 
 		it('Use label for screen reader if assistive text is not provided', () => {
 			const label = 'Pick a color';
-			const { container } = render(<ColorPicker value="" labels={{ label }} />);
+			const { container } = render(
+				<ColorPicker
+					value=""
+					labels={{ label }}
+					events={{
+						onChange: () => {},
+					}}
+				/>
+			);
 
 			const button = container.querySelector(selectors.toggle);
 			const span = button.querySelector('span');
@@ -953,12 +1006,17 @@ describe('SLDSColorPicker', () => {
 		});
 
 		it('summary input does not type uncontrolled when events.onChange is missing', () => {
+			// Omits the required handler on purpose
+			const consoleError = vi
+				.spyOn(console, 'error')
+				.mockImplementation(() => {});
 			const { container } = render(<ColorPicker value="#000000" />);
 
 			const input = container.querySelector(selectors.summaryInput);
 			fireEvent.change(input, { target: { value: '#ff0000' } });
 
 			expect(input.value).toBe('#000000');
+			consoleError.mockRestore();
 		});
 
 		it('summary input follows value when the parent updates it', () => {
@@ -994,7 +1052,14 @@ describe('SLDSColorPicker', () => {
 		});
 
 		it('derives the error message from value instead of seeding it', () => {
-			const { container, rerender } = render(<ColorPicker value="#000000" />);
+			const { container, rerender } = render(
+				<ColorPicker
+					value="#000000"
+					events={{
+						onChange: () => {},
+					}}
+				/>
+			);
 			expect(
 				container.querySelector('.slds-form-error')
 			).not.toBeInTheDocument();
@@ -1033,8 +1098,11 @@ describe('SLDSColorPicker', () => {
 				const onRequestOpen = vi.fn();
 				const { container } = render(
 					<ColorPicker
+						events={{
+							onRequestOpen,
+							onChange: () => {},
+						}}
 						isOpen={false}
-						onRequestOpen={onRequestOpen}
 						value="#000000"
 					/>
 				);
@@ -1052,9 +1120,12 @@ describe('SLDSColorPicker', () => {
 				const onRequestOpen = vi.fn();
 				const { container } = render(
 					<ColorPicker
+						events={{
+							onRequestClose,
+							onRequestOpen,
+							onChange: () => {},
+						}}
 						isOpen
-						onRequestClose={onRequestClose}
-						onRequestOpen={onRequestOpen}
 						value="#000000"
 					/>
 				);
@@ -1078,9 +1149,12 @@ describe('SLDSColorPicker', () => {
 					const [isOpen, setIsOpen] = useState(false);
 					return (
 						<ColorPicker
+							events={{
+								onChange: () => {},
+								onRequestClose: () => setIsOpen(false),
+								onRequestOpen: () => setIsOpen(true),
+							}}
 							isOpen={isOpen}
-							onRequestClose={() => setIsOpen(false)}
-							onRequestOpen={() => setIsOpen(true)}
 							value="#000000"
 						/>
 					);
@@ -1094,10 +1168,51 @@ describe('SLDSColorPicker', () => {
 				expect(
 					container.querySelector(selectors.popover)
 				).not.toBeInTheDocument();
+
+				fireEvent.click(container.querySelector(selectors.toggle));
+				fireEvent.click(container.querySelector(selectors.submit));
+				expect(
+					container.querySelector(selectors.popover)
+				).not.toBeInTheDocument();
+
+				fireEvent.click(container.querySelector(selectors.toggle));
+				fireEvent.mouseDown(document.body);
+				expect(
+					container.querySelector(selectors.popover)
+				).not.toBeInTheDocument();
+			});
+
+			it('controlled isOpen stays open on a click outside, and requests close', () => {
+				const onRequestClose = vi.fn();
+				const { container } = render(
+					<ColorPicker
+						events={{
+							onRequestClose,
+							onChange: () => {},
+						}}
+						isOpen
+						value="#000000"
+					/>
+				);
+
+				fireEvent.mouseDown(document.body);
+
+				expect(container.querySelector(selectors.popover)).toBeInTheDocument();
+				expect(onRequestClose).toHaveBeenCalledTimes(1);
+				expect(onRequestClose.mock.calls[0][1]).toEqual({
+					trigger: 'clickOutside',
+				});
 			});
 
 			it('uncontrolled opens and closes itself without callbacks', () => {
-				const { container } = render(<ColorPicker value="#000000" />);
+				const { container } = render(
+					<ColorPicker
+						value="#000000"
+						events={{
+							onChange: () => {},
+						}}
+					/>
+				);
 
 				fireEvent.click(container.querySelector(selectors.toggle));
 				expect(container.querySelector(selectors.popover)).toBeInTheDocument();
@@ -1119,8 +1234,11 @@ describe('SLDSColorPicker', () => {
 				const onRequestClose = vi.fn();
 				const { container } = render(
 					<ColorPicker
-						onRequestClose={onRequestClose}
-						onRequestOpen={onRequestOpen}
+						events={{
+							onRequestClose,
+							onRequestOpen,
+							onChange: () => {},
+						}}
 						value="#000000"
 					/>
 				);
@@ -1141,7 +1259,13 @@ describe('SLDSColorPicker', () => {
 
 			it('defaultIsOpen seeds the uncontrolled open state', () => {
 				const { container } = render(
-					<ColorPicker defaultIsOpen value="#000000" />
+					<ColorPicker
+						defaultIsOpen
+						value="#000000"
+						events={{
+							onChange: () => {},
+						}}
+					/>
 				);
 				expect(container.querySelector(selectors.popover)).toBeInTheDocument();
 
@@ -1159,6 +1283,9 @@ describe('SLDSColorPicker', () => {
 						swatchColors={['#ff0000']}
 						value="#000000"
 						variant="custom"
+						events={{
+							onChange: () => {},
+						}}
 					/>
 				);
 				const customHexValue = () =>
@@ -1195,7 +1322,10 @@ describe('SLDSColorPicker', () => {
 				const onWorkingColorChange = vi.fn();
 				const { container } = render(
 					<ColorPicker
-						events={{ onWorkingColorChange }}
+						events={{
+							onWorkingColorChange,
+							onChange: () => {},
+						}}
 						isOpen
 						value="#000000"
 						valueWorking="#00ff00"
@@ -1223,6 +1353,7 @@ describe('SLDSColorPicker', () => {
 					return (
 						<ColorPicker
 							events={{
+								onChange: () => {},
 								onWorkingColorChange: (event, data) =>
 									setValueWorking(data.color.hex),
 							}}
@@ -1253,10 +1384,7 @@ describe('SLDSColorPicker', () => {
 });
 
 describe('ColorPicker: required `events.onChange`', () => {
-	it('warns once when `events.onChange` is missing, and not when exempt', async () => {
-		// Fresh modules so the once-per-session warning state is reset
-		vi.resetModules();
-		const { default: FreshColorPicker } = await import('../index');
+	it('warns once when `events.onChange` is missing, and not when exempt', () => {
 		const consoleError = vi
 			.spyOn(console, 'error')
 			.mockImplementation(() => {});
@@ -1266,12 +1394,159 @@ describe('ColorPicker: required `events.onChange`', () => {
 				.filter((m) => m.includes('`events.onChange` is required by'));
 
 		// `disabled` doesn't need `events.onChange`
-		render(<FreshColorPicker disabled value="" />);
+		render(<ColorPicker disabled value="" />);
 		expect(requiredWarnings()).toHaveLength(0);
 		// `events` without `onChange` isn't enough
-		render(<FreshColorPicker events={{ onRequestOpen: () => {} }} value="" />);
+		render(<ColorPicker events={{ onRequestOpen: () => {} }} value="" />);
 		expect(requiredWarnings()).toHaveLength(1);
 
 		consoleError.mockRestore();
+	});
+
+	describe('callbacks', () => {
+		it('calls events.onRequestClose before the uncontrolled popover closes', () => {
+			let wasOpen;
+			const { container } = render(
+				<ColorPicker
+					defaultIsOpen
+					events={{
+						onRequestClose: () => {
+							wasOpen = !!container.querySelector(selectors.popover);
+						},
+
+						onChange: () => {},
+					}}
+					value="#000000"
+				/>
+			);
+
+			fireEvent.click(container.querySelector(selectors.cancel));
+
+			expect(wasOpen).toBe(true);
+			expect(
+				container.querySelector(selectors.popover)
+			).not.toBeInTheDocument();
+		});
+
+		it('calls the latest events after a re-render with a new events object', () => {
+			const first = vi.fn();
+			const second = vi.fn();
+			const { container, rerender } = render(
+				<ColorPicker events={{ onChange: first }} value="" />
+			);
+			rerender(<ColorPicker events={{ onChange: second }} value="" />);
+
+			fireEvent.change(container.querySelector(selectors.summaryInput), {
+				target: { value: '#ffffff' },
+			});
+
+			expect(first).not.toHaveBeenCalled();
+			expect(second).toHaveBeenCalledWith(expect.anything(), {
+				color: '#ffffff',
+				isValid: true,
+			});
+		});
+
+		it('still calls the deprecated top-level callbacks after events, and warns', async () => {
+			const consoleError = vi
+				.spyOn(console, 'error')
+				.mockImplementation(() => {});
+			const calls = [];
+			const record = (name) => () => calls.push(name);
+			const { container } = render(
+				<ColorPicker
+					events={{
+						onClose: record('events.onClose'),
+						onOpen: record('events.onOpen'),
+						onRequestClose: record('events.onRequestClose'),
+						onRequestOpen: record('events.onRequestOpen'),
+					}}
+					onClose={record('onClose')}
+					onOpen={record('onOpen')}
+					onRequestClose={record('onRequestClose')}
+					onRequestOpen={record('onRequestOpen')}
+					value="#000000"
+				/>
+			);
+
+			await userEvent.click(container.querySelector(selectors.toggle));
+			await waitFor(() => {
+				expect(container.querySelector(selectors.popover)).toBeInTheDocument();
+			});
+			fireEvent.click(container.querySelector(selectors.cancel));
+
+			expect(calls).toEqual([
+				'events.onRequestOpen',
+				'onRequestOpen',
+				'events.onOpen',
+				'onOpen',
+				'events.onRequestClose',
+				'onRequestClose',
+				'events.onClose',
+				'onClose',
+			]);
+			['onClose', 'onOpen', 'onRequestClose', 'onRequestOpen'].forEach(
+				(name) => {
+					expect(consoleError).toHaveBeenCalledWith(
+						expect.stringContaining(
+							`\`${name}\` will be removed in the next major version of SLDSColorPicker. Use \`events.${name}\` instead.`
+						)
+					);
+				}
+			);
+			consoleError.mockRestore();
+		});
+
+		it('still uses the deprecated events.onValidate* validators, and warns', () => {
+			const consoleError = vi
+				.spyOn(console, 'error')
+				.mockImplementation(() => {});
+			const onValidateColor = vi.fn(() => true);
+			const onValidateWorkingColor = vi.fn(() => true);
+			const { container } = render(
+				<ColorPicker
+					events={{ onValidateColor, onValidateWorkingColor }}
+					isOpen
+					value=""
+				/>
+			);
+
+			fireEvent.change(container.querySelector(selectors.summaryInput), {
+				target: { value: '#ffffff' },
+			});
+			fireEvent.change(
+				container.querySelector(`${selectors.customHex} input`),
+				{ target: { value: '#00ff00' } }
+			);
+
+			expect(onValidateColor).toHaveBeenCalledWith('#ffffff');
+			expect(onValidateWorkingColor).toHaveBeenCalledWith('#00ff00');
+			expect(consoleError).toHaveBeenCalledWith(
+				expect.stringContaining(
+					'`events.onValidateColor` will be removed in the next major version of SLDSColorPicker. Use `validateColor` instead.'
+				)
+			);
+			expect(consoleError).toHaveBeenCalledWith(
+				expect.stringContaining(
+					'`events.onValidateWorkingColor` will be removed in the next major version of SLDSColorPicker. Use `validateWorkingColor` instead.'
+				)
+			);
+			consoleError.mockRestore();
+		});
+	});
+});
+
+describe('ColorPicker id', () => {
+	it('lands the consumer id on the root element', () => {
+		const { container } = render(
+			<ColorPicker
+				id="my-picker"
+				events={{
+					onChange: () => {},
+				}}
+			/>
+		);
+		expect(container.firstChild).toHaveAttribute('id', 'my-picker');
+		expect(container.firstChild).toHaveClass('slds-color-picker');
 	});
 });

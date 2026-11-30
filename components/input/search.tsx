@@ -3,7 +3,7 @@
 
 import React, { type KeyboardEvent } from 'react';
 
-import Input, { type InputProps, type InputAssistiveText } from './index';
+import Input, { type InputBaseProps, type InputAssistiveText } from './index';
 import InputIcon from '../icon/input-icon/index';
 import checkProps from './check-props';
 import componentDoc from './component.json';
@@ -23,7 +23,7 @@ export interface SearchAssistiveText extends InputAssistiveText {
  * Props for the Search component
  */
 export interface SearchProps extends Omit<
-	InputProps,
+	InputBaseProps,
 	'assistiveText' | 'iconLeft' | 'iconRight'
 > {
 	/** Assistive text for accessibility */
@@ -42,7 +42,7 @@ const handleKeyDown = (
 	event: KeyboardEvent<HTMLInputElement>,
 	onSearch?: (event: KeyboardEvent<HTMLInputElement> | React.MouseEvent) => void
 ) => {
-	if (event.keyCode === KEYS.ENTER && onSearch) {
+	if (event.key === KEYS.ENTER && onSearch && !EventUtil.isComposing(event)) {
 		EventUtil.trapImmediate(event);
 		onSearch(event);
 	}

@@ -20,9 +20,15 @@ import {
 } from '../../../utilities/constants';
 
 import InteractiveElement from '../interactive-element';
+import type {
+	SimpleDataTableAssistiveText,
+	SimpleDataTableColumnConfig,
+	SimpleDataTableItem,
+} from '../types';
 import CellContext from './cell-context';
 import TableContext from './table-context';
 import useContextHelper from './context-helper';
+import { getCornerRowStyle, getCornerStyle } from './corner-style';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 const InteractiveCheckbox = InteractiveElement(
@@ -33,29 +39,8 @@ const InteractiveRadio = InteractiveElement(
 ) as React.ComponentType<any>;
 /* eslint-enable @typescript-eslint/no-explicit-any */
 
-interface SimpleDataTableItem {
-	id: string;
-	[key: string]: unknown;
-}
-
-interface SimpleDataTableColumnConfig {
-	Cell: React.ComponentType<Record<string, unknown>>;
-	props: {
-		property?: string;
-		truncate?: boolean;
-		primaryColumn?: boolean;
-		width?: string;
-		[key: string]: unknown;
-	};
-}
-
-interface AssistiveText {
-	selectRow?: string;
-	[key: string]: unknown;
-}
-
 export interface SimpleDataTableRowProps {
-	assistiveText?: AssistiveText;
+	assistiveText?: SimpleDataTableAssistiveText;
 	canSelectRows?: boolean | 'checkbox' | 'radio';
 	className?: string;
 	columns?: SimpleDataTableColumnConfig[];
@@ -76,6 +61,10 @@ export interface SimpleDataTableRowProps {
 	tableId?: string;
 	rowIndex?: number;
 	stacked?: boolean;
+	/** The row is the table's top row (the header is hidden) */
+	isFirstRow?: boolean;
+	/** The row is the table's bottom row */
+	isLastRow?: boolean;
 }
 
 /**
@@ -110,6 +99,19 @@ const SimpleDataTableRow: React.FC<SimpleDataTableRowProps> = (props) => {
 			}
 		},
 		[isDisabled, item, onToggle]
+	);
+
+	const { isFirstRow, isLastRow } = props;
+	const columnCount = props.columns?.length ?? 0;
+	const getColumnCornerStyle = useCallback(
+		(index: number) =>
+			getCornerStyle({
+				isFirstRow,
+				isLastRow,
+				isFirstColumn: index === 0 && !props.canSelectRows,
+				isLastColumn: index === columnCount - 1 && !props.rowActions,
+			}),
+		[columnCount, isFirstRow, isLastRow, props.canSelectRows, props.rowActions]
 	);
 
 	const ariaProps = useMemo(() => {
@@ -184,6 +186,7 @@ const SimpleDataTableRow: React.FC<SimpleDataTableRowProps> = (props) => {
 				'slds-is-selected': props.canSelectRows && isSelected,
 				'slds-has-focus': hasFocus,
 			})}
+			style={getCornerRowStyle({ isFirstRow, isLastRow })}
 		>
 			{useMemo(
 				() => (
@@ -193,7 +196,15 @@ const SimpleDataTableRow: React.FC<SimpleDataTableRowProps> = (props) => {
 								role={tableContext.isGrid ? 'gridcell' : undefined}
 								className="slds-text-align_right"
 								data-label={props.stacked ? 'Select Row' : undefined}
-								style={{ width: '3.25rem' }}
+								style={{
+									...getCornerStyle({
+										isFirstRow,
+										isLastRow,
+										isFirstColumn: true,
+										isLastColumn: columnCount === 0 && !props.rowActions,
+									}),
+									width: '3.25rem',
+								}}
 								onFocus={handleFocus}
 								onKeyDown={handleKeyDown}
 								ref={(ref) => {
@@ -220,10 +231,16 @@ const SimpleDataTableRow: React.FC<SimpleDataTableRowProps> = (props) => {
 									value={{
 										columnIndex: props.canSelectRows ? index + 1 : index,
 										rowIndex: props.rowIndex ?? 0,
+										cornerStyle: getColumnCornerStyle(index),
 									}}
 								>
 									<Cell
 										{...column.props}
+										label={
+											typeof column.props.label === 'string'
+												? column.props.label
+												: undefined
+										}
 										className={
 											column.props.truncate ? 'slds-truncate' : undefined
 										}
@@ -235,7 +252,11 @@ const SimpleDataTableRow: React.FC<SimpleDataTableRowProps> = (props) => {
 										headerId={item.headerId}
 										columns={props.columns}
 									>
-										{item[column.props.property || '']}
+										{
+											(item as Record<string, ReactNode>)[
+												column.props.property || ''
+											]
+										}
 									</Cell>
 								</CellContext.Provider>
 							);
@@ -246,6 +267,12 @@ const SimpleDataTableRow: React.FC<SimpleDataTableRowProps> = (props) => {
 									? (props.columns?.length ?? 0) + 1
 									: (props.columns?.length ?? 0),
 								rowIndex: props.rowIndex ?? 0,
+								cornerStyle: getCornerStyle({
+									isFirstRow,
+									isLastRow,
+									isFirstColumn: columnCount === 0 && !props.canSelectRows,
+									isLastColumn: true,
+								}),
 							}}
 						>
 							{props.rowActions
@@ -266,9 +293,13 @@ const SimpleDataTableRow: React.FC<SimpleDataTableRowProps> = (props) => {
 					</>
 				),
 				[
+					columnCount,
+					getColumnCornerStyle,
 					handleFocus,
 					handleKeyDown,
 					hasFocus,
+					isFirstRow,
+					isLastRow,
 					item,
 					tabIndex,
 					props.canSelectRows,
@@ -281,6 +312,7 @@ const SimpleDataTableRow: React.FC<SimpleDataTableRowProps> = (props) => {
 					selectRowCellContext,
 					checkboxSelection,
 					radioSelection,
+					tableContext.isGrid,
 				]
 			)}
 		</tr>

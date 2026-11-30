@@ -12,23 +12,44 @@ import Default from '../__examples__/default';
 
 const HEX_REGEX_6_DIGITS = /^#([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i;
 
-const handleChange = (event: React.SyntheticEvent, data: { color: string; isValid?: boolean }) => {
-	action('onChange')(event, data);
+const handleChange = (
+	event: React.SyntheticEvent,
+	data: { color: string; isValid?: boolean }
+) => {
+	// Storybook can't serialize a React event (it's circular), so log only the data
+	action('onChange')(data);
 };
 
-const customOuterInputValidator = (hex: string) => !hex || HEX_REGEX_6_DIGITS.test(hex);
+const customOuterInputValidator = (hex: string) =>
+	!hex || HEX_REGEX_6_DIGITS.test(hex);
 
-// `value` (and `valueWorking`, when a story sets it) are controlled, so stories keep them in state
+// `value` (and `valueWorking`, when a story sets it) are controlled, so stories keep them in state.
+// `isOpen` is controlled too: ColorPicker requests open and close, and this parent decides.
 const StatefulColorPicker = (props: ColorPickerProps) => {
 	const [value, setValue] = useState(props.value ?? '');
 	const [valueWorking, setValueWorking] = useState(props.valueWorking);
+	const [isOpen, setIsOpen] = useState(
+		props.isOpen ?? props.defaultIsOpen ?? false
+	);
 	const { events = {} } = props;
 
 	return (
 		<ColorPicker
 			{...props}
+			defaultIsOpen={undefined}
+			isOpen={isOpen}
 			events={{
 				...events,
+				onRequestOpen: () => {
+					action('onRequestOpen')();
+					setIsOpen(true);
+					events.onRequestOpen?.();
+				},
+				onRequestClose: (event, data) => {
+					action('onRequestClose')(data);
+					setIsOpen(false);
+					events.onRequestClose?.(event, data);
+				},
 				onChange: (event, data) => {
 					setValue(data.color);
 					events.onChange?.(event, data);
@@ -216,11 +237,9 @@ export const WorkingColorErrorState: Story = {
 
 export const CustomValidator: Story = {
 	args: {
-		events: {
-			onChange: handleChange,
-			onValidateColor: customOuterInputValidator,
-			onValidateWorkingColor: customOuterInputValidator,
-		},
+		events: { onChange: handleChange },
+		validateColor: customOuterInputValidator,
+		validateWorkingColor: customOuterInputValidator,
 		id: 'custom-validator-color-picker',
 		labels: { label: 'Choose Color' },
 	},
@@ -240,7 +259,7 @@ export const MenuOpen: Story = {
 	args: {
 		id: 'color-picker',
 		classNameMenu: 'test_class_name_menu',
-		defaultIsOpen: true,
+		isOpen: true,
 		labels: { label: 'Choose Color' },
 	},
 };
@@ -249,4 +268,3 @@ export const DocSiteDefault: Story = {
 	name: 'Doc site Default',
 	render: () => <Default />,
 };
-

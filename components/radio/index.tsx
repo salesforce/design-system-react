@@ -9,6 +9,7 @@ import React, {
 	type ChangeEvent,
 	type FocusEvent,
 	type KeyboardEvent,
+	type MouseEvent,
 	type CSSProperties,
 } from 'react';
 import classNames from 'classnames';
@@ -65,17 +66,28 @@ export interface RadioChangeData {
 }
 
 /**
+ * Event passed to a Radio's `onChange`: the input's `change` event when a
+ * click selects it, the `click` event when a click deselects a checked
+ * `deselectable` radio (a checked radio fires no `change`), or the `keydown`
+ * event when Enter or Space selects or deselects it.
+ */
+export type RadioChangeEvent =
+	| ChangeEvent<HTMLInputElement>
+	| MouseEvent<HTMLInputElement>
+	| KeyboardEvent<HTMLInputElement>;
+
+/**
  * Change handler for Radio
  */
 export type RadioChangeHandler = (
-	event: ChangeEvent<HTMLInputElement> | KeyboardEvent<HTMLInputElement>,
+	event: RadioChangeEvent,
 	data: RadioChangeData
 ) => void;
 
 /**
  * Props for the Radio component
  */
-export interface RadioProps {
+interface RadioBaseProps {
 	/** Assistive text for accessibility */
 	assistiveText?: RadioAssistiveText;
 	/** ARIA describedby attribute */
@@ -109,16 +121,23 @@ export interface RadioProps {
 	onChange: RadioChangeHandler;
 	/** Focus handler */
 	onFocus?: (event: FocusEvent<HTMLInputElement>) => void;
-	/** Request focus callback */
+	/**
+	 * @deprecated Focus the radio through `refs.input` instead. Called with the `<input>`
+	 * when `requestFocus` is set. Still works, and warns.
+	 */
 	onRequestFocus?: (input: HTMLInputElement) => void;
-	/** Whether to request focus */
+	/** @deprecated Focus the radio through `refs.input` instead. Still works, and warns. */
 	requestFocus?: boolean;
 	/** Tab index */
-	tabIndex?: string;
+	tabIndex?: number;
 	/** Input value */
 	value?: string;
-	/** Radio variant */
-	variant?: RadioVariant;
+	/** Ref callbacks */
+	refs?: RadioRefs;
+}
+
+/** Props only the visual picker takes. */
+interface RadioVisualPickerOnlyProps {
 	/** Visual picker: coverable when selected */
 	coverable?: boolean;
 	/** Visual picker: vertical layout */
@@ -135,25 +154,58 @@ export interface RadioProps {
 	onRenderVisualPickerSelected?: () => React.ReactNode;
 	/** @deprecated Use `visualPickerFigureNotSelected` instead. */
 	onRenderVisualPickerNotSelected?: () => React.ReactNode;
-	/** Visual picker: description text */
-	description?: string;
-	/** Visual picker: size */
+	/** Visual picker: size. Defaults to `medium`. */
 	size?: RadioSize;
-	/** Ref callbacks */
-	refs?: RadioRefs;
-	/** Custom styles (for swatch variant) */
+}
+
+/** Visual-picker-only props, rejected by the other variants. */
+type RadioVisualPickerOnlyNever = {
+	[K in keyof RadioVisualPickerOnlyProps]?: never;
+};
+
+/** A plain radio, or a button inside a `RadioButtonGroup`. */
+interface RadioPlainVariantProps extends RadioVisualPickerOnlyNever {
+	/** Radio variant */
+	variant?: 'base' | 'button-group';
+	style?: never;
+}
+
+/** A color swatch button. `value` is the color. */
+interface RadioSwatchVariantProps extends RadioVisualPickerOnlyNever {
+	/** Radio variant */
+	variant: 'swatch';
+	/** Custom styles for the swatch */
 	style?: CSSProperties;
 }
+
+/** An option inside a `VisualPicker`. */
+interface RadioVisualPickerVariantProps extends RadioVisualPickerOnlyProps {
+	/** Radio variant */
+	variant: 'visual-picker';
+	style?: never;
+}
+
+type RadioVariantProps =
+	| RadioPlainVariantProps
+	| RadioSwatchVariantProps
+	| RadioVisualPickerVariantProps;
+
+/**
+ * Props for the Radio component: a union on `variant`, so a prop that a
+ * variant ignores is a compile error.
+ */
+export type RadioProps = RadioBaseProps & RadioVariantProps;
 
 /**
  * Props for a `Radio` rendered as a child of `RadioGroup` or
  * `RadioButtonGroup`. The group injects `checked` (derived from its `value`)
  * and `onChange`, so neither is required here.
  */
-export interface RadioGroupItemProps extends Omit<
-	RadioProps,
-	'checked' | 'onChange'
-> {
+export type RadioGroupItemProps = Omit<RadioBaseProps, 'checked' | 'onChange'> &
+	RadioVariantProps &
+	RadioGroupItemOwnProps;
+
+interface RadioGroupItemOwnProps {
 	/**
 	 * @deprecated Pass `value` to the `RadioGroup`/`RadioButtonGroup` instead.
 	 * Only used when the group has no `value`.
@@ -170,45 +222,50 @@ const defaultLabels: RadioLabels = {};
  * A radio input that can have a single input checked at any one time.
  * Radios should be wrapped with a RadioGroup or RadioButtonGroup.
  */
-const Radio = ({
-	assistiveText: propAssistiveText,
-	'aria-describedby': ariaDescribedBy,
-	'aria-labelledby': ariaLabelledBy,
-	checked,
-	className,
-	// Removed in v11. Destructured so they never reach the DOM;
-	// `checkDeprecatedProps` warns about them.
-	defaultChecked,
-	deselectable,
-	disabled,
-	id: propId,
-	labelId,
-	labels: propLabels,
-	label,
-	name,
-	onChange,
-	onFocus,
-	onRequestFocus,
-	requestFocus,
-	tabIndex,
-	value,
-	variant = 'base',
-	coverable = false,
-	vertical,
-	visualPickerFigure,
-	visualPickerFigureSelected,
-	visualPickerFigureNotSelected,
-	onRenderVisualPicker,
-	onRenderVisualPickerSelected,
-	onRenderVisualPickerNotSelected,
-	size,
-	refs,
-	style,
-	...rest
-}: RadioProps & {
-	defaultChecked?: boolean;
-	label?: unknown;
-}): React.ReactElement => {
+const Radio = (props: RadioProps): React.ReactElement => {
+	const {
+		assistiveText: propAssistiveText,
+		'aria-describedby': ariaDescribedBy,
+		'aria-labelledby': ariaLabelledBy,
+		checked,
+		className,
+		// Removed in v11. Destructured so they never reach the DOM;
+		// `checkDeprecatedProps` warns about them.
+		defaultChecked,
+		deselectable,
+		disabled,
+		id: propId,
+		labelId,
+		labels: propLabels,
+		label,
+		name,
+		onChange,
+		onFocus,
+		onRequestFocus,
+		requestFocus,
+		tabIndex,
+		value,
+		variant = 'base',
+		coverable = false,
+		vertical,
+		visualPickerFigure,
+		visualPickerFigureSelected,
+		visualPickerFigureNotSelected,
+		onRenderVisualPicker,
+		onRenderVisualPickerSelected,
+		onRenderVisualPickerNotSelected,
+		size = 'medium',
+		refs,
+		style,
+		...rest
+	} = props as RadioBaseProps &
+		Partial<RadioVisualPickerOnlyProps> & {
+			variant?: RadioVariant;
+			style?: CSSProperties;
+		} & {
+			defaultChecked?: boolean;
+			label?: unknown;
+		};
 	const generatedId = useId();
 	const preventDuplicateRef = useRef(false);
 
@@ -225,12 +282,16 @@ const Radio = ({
 				onRenderVisualPicker,
 				onRenderVisualPickerSelected,
 				onRenderVisualPickerNotSelected,
+				onRequestFocus,
+				requestFocus,
 			},
 			componentDoc
 		);
 	}, [
 		defaultChecked,
 		label,
+		onRequestFocus,
+		requestFocus,
 		onRenderVisualPicker,
 		onRenderVisualPickerSelected,
 		onRenderVisualPickerNotSelected,
@@ -240,10 +301,7 @@ const Radio = ({
 	const dataProps = getDataProps(rest);
 
 	const handleChange = useCallback(
-		(
-			event: ChangeEvent<HTMLInputElement> | KeyboardEvent<HTMLInputElement>,
-			preventDuplicate?: boolean
-		) => {
+		(event: RadioChangeEvent, preventDuplicate?: boolean) => {
 			if (!preventDuplicateRef.current) {
 				preventDuplicateRef.current = Boolean(preventDuplicate);
 				onChange?.(event, { checked: !checked });
@@ -270,7 +328,7 @@ const Radio = ({
 	if (variant === 'swatch') {
 		radioLabel = (
 			<label
-				style={{ border: '1px' }}
+				style={{ border: 'var(--slds-g-sizing-border-1, 1px)' }}
 				className="slds-radio_button__label"
 				htmlFor={id}
 			>
@@ -361,22 +419,22 @@ const Radio = ({
 				onChange={(event) => handleChange(event)}
 				onClick={(event) => {
 					if (checked && deselectable) {
-						handleChange(event as unknown as ChangeEvent<HTMLInputElement>);
+						handleChange(event);
 					}
 				}}
-				onKeyPress={(event) => {
-					const { charCode } = event;
-					if (charCode === KEYS.SPACE && checked && deselectable) {
+				onKeyDown={(event) => {
+					const { key } = event;
+					if (key === KEYS.SPACE && checked && deselectable) {
 						handleChange(event, true);
 					} else if (
-						(charCode === KEYS.ENTER && checked && deselectable) ||
-						!checked
+						(key === KEYS.ENTER && checked && deselectable) ||
+						(!checked && (key === KEYS.SPACE || key === KEYS.ENTER))
 					) {
 						handleChange(event);
 					}
 				}}
 				disabled={disabled}
-				tabIndex={tabIndex ? parseInt(tabIndex, 10) : undefined}
+				tabIndex={tabIndex}
 				aria-describedby={ariaDescribedBy}
 				aria-labelledby={ariaLabelledBy}
 				{...ariaProps}

@@ -2,9 +2,14 @@ import React, { useRef, useCallback } from 'react';
 
 import KEYS from '../../../utilities/key-code';
 import RadioButtonGroup from '../../../components/radio-button-group';
+import type { RadioGroupChangeHandler } from '../../../components/radio-group';
 import Radio from '../../../components/radio-button-group/radio';
 import ColorUtils from '../../../utilities/color';
-import { WorkingColor, ColorPickerAssistiveText, ColorPickerLabels } from '../types';
+import {
+	WorkingColor,
+	ColorPickerAssistiveText,
+	ColorPickerLabels,
+} from '../types';
 
 export interface HsvColorProps {
 	/** Assistive text for accessibility */
@@ -33,19 +38,20 @@ export interface HsvColorProps {
 		data: { delta: number }
 	) => void;
 	/** Callback for swatch toggle (working color vs transparent) */
-	onSwatchChange: (event: React.ChangeEvent<HTMLInputElement>) => void;
+	onSwatchChange: RadioGroupChangeHandler;
 	/** Previous working color (fallback when transparent) */
 	previousColor: WorkingColor;
 }
 
 const selectedStyle = {
-	border: '1px solid #9e9e9e',
-	boxShadow: 'rgb(117, 112, 112) 1px 1px 1px',
+	border: '1px solid var(--slds-g-color-border-2, #9e9e9e)',
+	boxShadow:
+		'var(--slds-g-color-neutral-base-50, rgb(117, 112, 112)) 1px 1px 1px',
 	marginRight: '2px',
 };
 
 const unselectedStyle = {
-	border: '1px solid #9e9e9e',
+	border: '1px solid var(--slds-g-color-border-2, #9e9e9e)',
 	marginRight: '2px',
 };
 
@@ -73,7 +79,9 @@ const HsvColor: React.FC<HsvColorProps> = ({
 			const rect = event.currentTarget.getBoundingClientRect();
 			rangeIndicatorRef.current?.focus();
 			onSaturationValueChange(event, {
-				saturation: Math.round(((event.clientX - rect.left) / rect.width) * 100),
+				saturation: Math.round(
+					((event.clientX - rect.left) / rect.width) * 100
+				),
 				value: Math.round(((rect.bottom - event.clientY) / rect.height) * 100),
 			});
 		},
@@ -82,7 +90,7 @@ const HsvColor: React.FC<HsvColorProps> = ({
 
 	const handleKeyDown = useCallback(
 		(event: React.KeyboardEvent) => {
-			const keyDownCallbacks: Record<number, (multiplier: number) => void> = {
+			const keyDownCallbacks: Record<string, (multiplier: number) => void> = {
 				[KEYS.LEFT]: (multiplier) => {
 					onSaturationNavigate(event, { delta: multiplier * -1 });
 				},
@@ -97,19 +105,12 @@ const HsvColor: React.FC<HsvColorProps> = ({
 				},
 			};
 
-			if (keyDownCallbacks[event.keyCode]) {
+			if (keyDownCallbacks[event.key]) {
 				event.preventDefault();
-				keyDownCallbacks[event.keyCode](event.shiftKey ? 10 : 1);
+				keyDownCallbacks[event.key](event.shiftKey ? 10 : 1);
 			}
 		},
 		[onSaturationNavigate, onValueNavigate]
-	);
-
-	const handleSwatchChange = useCallback(
-		(event: React.ChangeEvent<HTMLInputElement>) => {
-			onSwatchChange(event);
-		},
-		[onSwatchChange]
 	);
 
 	// When working color is transparent: either use the previous color or default to black
@@ -119,17 +120,16 @@ const HsvColor: React.FC<HsvColorProps> = ({
 	const workingColor = isTransparent() ? fallbackWorkingColor : color;
 
 	const style = { border: 'none', borderRadius: 'unset' };
-	const swatchStyle = isTransparent() ? { ...unselectedStyle } : { ...selectedStyle };
+	const swatchStyle = isTransparent()
+		? { ...unselectedStyle }
+		: { ...selectedStyle };
 	const transparentSwatchStyle = isTransparent()
 		? { ...selectedStyle }
 		: { ...unselectedStyle };
 
 	return (
 		<div>
-			<p
-				className="slds-assistive-text"
-				id={`color-picker-instructions-${id}`}
-			>
+			<p className="slds-assistive-text" id={`color-picker-instructions-${id}`}>
 				{assistiveText.saturationValueGrid}
 			</p>
 			<div
@@ -141,6 +141,7 @@ const HsvColor: React.FC<HsvColorProps> = ({
 				role="presentation"
 			>
 				{/* eslint-disable jsx-a11y/anchor-has-content */}
+				{/* eslint-disable-next-line jsx-a11y/anchor-is-valid -- SLDS range indicator markup; keyboard handled by onKeyDown */}
 				<a
 					aria-atomic="true"
 					aria-describedby={`color-picker-instructions-${id}`}
@@ -180,11 +181,10 @@ const HsvColor: React.FC<HsvColorProps> = ({
 					name={`${id}-color-picker-swatch-toggle-button-group`}
 					assistiveText={{ label: 'Toggle Transparency' }}
 					style={style}
-					onChange={handleSwatchChange}
+					onChange={onSwatchChange}
 					value={isTransparent() ? '' : workingColor.hex}
 				>
 					<Radio
-						checked={!isTransparent()}
 						id={`color-picker-active-working-color-swatch-${id}`}
 						key="working-color"
 						labels={{
@@ -195,7 +195,6 @@ const HsvColor: React.FC<HsvColorProps> = ({
 						variant="swatch"
 					/>
 					<Radio
-						checked={isTransparent()}
 						id={`color-picker-transparent-swatch-${id}`}
 						key="transparent"
 						labels={{ label: labels.customTabTransparentSwatch }}
@@ -212,4 +211,3 @@ const HsvColor: React.FC<HsvColorProps> = ({
 HsvColor.displayName = 'SLDSHsvColor';
 
 export default HsvColor;
-

@@ -1,7 +1,7 @@
 /* Copyright (c) 2015-present, salesforce.com, inc. All rights reserved */
 /* Licensed under BSD 3-Clause - see LICENSE.txt or git.io/sfdc-license */
 
-import { Component, type ReactNode } from 'react';
+import { Component, type HTMLAttributes, type ReactNode } from 'react';
 
 import memoize from 'memoize-one';
 
@@ -28,7 +28,10 @@ if (documentDefined) {
 	}
 }
 
-export interface TruncateProps {
+export interface TruncateProps extends Omit<
+	HTMLAttributes<HTMLDivElement>,
+	'children' | 'prefix'
+> {
 	containerClassName?: string;
 	line?: number;
 	prefix?: string;
@@ -37,9 +40,6 @@ export interface TruncateProps {
 	textTruncateChild?: ReactNode;
 	truncateText?: string;
 	wrapper?: (outputText: string, child?: ReactNode) => ReactNode;
-	// Any additional props are spread onto the rendered element.
-	// eslint-disable-next-line @typescript-eslint/no-explicit-any
-	[key: string]: any;
 }
 
 interface TruncateState {
@@ -130,13 +130,13 @@ class TextTruncate extends Component<TruncateProps, TruncateState> {
 		if (scopeWidth < measureWidth(resolvedText, font)) {
 			let currentPos = 1;
 			const maxTextLength = resolvedText.length;
-			let truncatedText = '';
-			let splitPos = 0;
+			let truncatedText;
+			let splitPos;
 			let startPos = 0;
 			let displayLine = resolvedLine;
-			let width = 0;
+			let width;
 			let lastIsEng = false;
-			let lastSpaceIndex = -1;
+			let lastSpaceIndex;
 
 			while (displayLine !== 0) {
 				let ext = '';
@@ -157,7 +157,7 @@ class TextTruncate extends Component<TruncateProps, TruncateState> {
 				}
 
 				while (currentPos <= maxTextLength) {
-					truncatedText = resolvedText.substr(startPos, currentPos);
+					truncatedText = resolvedText.slice(startPos, startPos + currentPos);
 					width =
 						measureWidth(truncatedText + ext, font) +
 						extraWidthDueToPrefixStyle;
@@ -175,15 +175,24 @@ class TextTruncate extends Component<TruncateProps, TruncateState> {
 						let lastWidth = 0;
 						do {
 							currentPos -= 1;
-							truncatedText = resolvedText.substr(startPos, currentPos);
+							truncatedText = resolvedText.slice(
+								startPos,
+								startPos + currentPos
+							);
 							if (truncatedText[truncatedText.length - 1] === ' ') {
-								truncatedText = resolvedText.substr(startPos, currentPos - 1);
+								truncatedText = resolvedText.slice(
+									startPos,
+									startPos + currentPos - 1
+								);
 							}
 							if (lastIsEng) {
 								lastSpaceIndex = truncatedText.lastIndexOf(' ');
 								if (lastSpaceIndex > -1) {
 									currentPos = lastSpaceIndex;
-									truncatedText = resolvedText.substr(startPos, currentPos);
+									truncatedText = resolvedText.slice(
+										startPos,
+										startPos + currentPos
+									);
 								}
 							}
 							width =
@@ -210,7 +219,7 @@ class TextTruncate extends Component<TruncateProps, TruncateState> {
 			}
 
 			if (startPos !== maxTextLength) {
-				outputText = `${resolvedText.substr(0, startPos)}${resolvedTruncateText} `;
+				outputText = `${resolvedText.slice(0, startPos)}${resolvedTruncateText} `;
 				child = textTruncateChild;
 			}
 		}

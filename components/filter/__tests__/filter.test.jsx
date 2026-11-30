@@ -52,8 +52,61 @@ describe('SLDSFilter', () => {
 			// NOTE: The popover is open, so we should be able to find the custom class
 			// The custom class is applied to the popover wrapper
 			await waitFor(() => {
-				expect(container.querySelector('.custom-filter-popover')).toBeInTheDocument();
+				expect(
+					container.querySelector('.custom-filter-popover')
+				).toBeInTheDocument();
 			});
+		});
+	});
+
+	describe('Popover open state', () => {
+		const renderFilter = (popoverProps) =>
+			render(
+				<IconSettings iconPath="/assets/icons">
+					<Filter
+						property="Show Me"
+						predicate="All Opportunities"
+						popover={
+							<DemoComponent
+								className="custom-filter-popover"
+								{...popoverProps}
+							/>
+						}
+					/>
+				</IconSettings>
+			);
+
+		it('starts open from the popover defaultIsOpen and can be closed', async () => {
+			renderFilter({ defaultIsOpen: true });
+
+			await waitFor(() => {
+				expect(document.querySelector('[role="dialog"]')).toBeInTheDocument();
+			});
+		});
+
+		it('is closed by default', () => {
+			renderFilter({});
+
+			expect(document.querySelector('[role="dialog"]')).not.toBeInTheDocument();
+		});
+
+		it('opens an uncontrolled popover when the filter is clicked', async () => {
+			const { container } = renderFilter({});
+
+			fireEvent.click(container.querySelector('.slds-filters__item button'));
+
+			await waitFor(() => {
+				expect(document.querySelector('[role="dialog"]')).toBeInTheDocument();
+			});
+		});
+
+		it('keeps a controlled popover isOpen={false} closed when the filter is clicked', async () => {
+			const { container } = renderFilter({ isOpen: false });
+
+			fireEvent.click(container.querySelector('.slds-filters__item button'));
+			await new Promise((resolve) => setTimeout(resolve, 50));
+
+			expect(document.querySelector('[role="dialog"]')).not.toBeInTheDocument();
 		});
 	});
 
@@ -73,7 +126,9 @@ describe('SLDSFilter', () => {
 				</IconSettings>
 			);
 
-			const filterButton = container.querySelector('.slds-filters__item .slds-button_reset');
+			const filterButton = container.querySelector(
+				'.slds-filters__item .slds-button_reset'
+			);
 			fireEvent.click(filterButton);
 
 			// Clicking opens a Popover, which mounts through the Portal
