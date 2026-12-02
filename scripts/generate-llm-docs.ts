@@ -40,7 +40,11 @@ const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')) as {
 	name: string;
 	version: string;
 	description: string;
+	homepage: string;
 };
+/** The hosted docs site; links in the output are absolute URLs on it. */
+const site = pkg.homepage.replace(/\/?$/, '/');
+const componentUrl = (dir: string) => `${site}components/${dir}.md`;
 
 /** Hand-written guides to ship alongside the component files. */
 const GUIDES: { path: string; title: string; description: string }[] = [];
@@ -58,6 +62,7 @@ interface ComponentJson {
 	component: string;
 	classKey?: string;
 	'display-name'?: string;
+	'url-slug'?: string;
 	'site-stories'?: { heading: string; path: string }[];
 }
 
@@ -125,6 +130,15 @@ for (const component of components.values()) {
 	);
 }
 
+/** 0.10.x docs-site slug (`buttons`) to component directory (`button`) */
+const dirBySlug = new Map(
+	[...components.values()].flatMap((component) =>
+		component.json['url-slug']
+			? [[component.json['url-slug'], component.dir]]
+			: []
+	)
+);
+
 const declarationFile = (modulePath: string): string | undefined =>
 	[
 		join(typesDir, 'components', `${modulePath}.d.ts`),
@@ -169,9 +183,24 @@ const cell = (text: string) =>
 		.replace(/\n/g, ' ')
 		.replace(/\|/g, '\\|');
 
-/** Relative links pointed at the 0.10.x docs site; keep the text only. */
-const stripSiteLinks = (text: string) =>
-	text.replace(/\[([^\]]+)\]\(\/[^)]*\)/g, '$1');
+/**
+ * Links in the JSDoc that point at the 0.10.x docs site (`/components/buttons/`,
+ * `https://react.lightningdesignsystem.com/components/buttons/`) go to that
+ * component's file on the hosted site. Other relative links (source files) have
+ * no target there, so they keep the text only.
+ */
+const rewriteLinks = (text: string) =>
+	text.replace(
+		/\[([^\]]+)\]\(([^)\s]+)\)/g,
+		(link, label: string, url: string) => {
+			const slug = url.match(
+				/^(?:https?:\/\/react\.lightningdesignsystem\.com)?\/components\/([\w-]+)\/?$/
+			)?.[1];
+			const dir = slug && dirBySlug.get(slug);
+			if (dir) return `[${label}](${componentUrl(dir)})`;
+			return /^[a-z]+:/i.test(url) || url.startsWith('#') ? link : label;
+		}
+	);
 
 const withoutUndefined = (type: ts.Type): ts.Type[] =>
 	(type.isUnion() ? type.types : [type]).filter(
@@ -266,7 +295,7 @@ const describeProp = (symbol: ts.Symbol): Prop => {
 		type: declared === 'undefined' || declared === 'never' ? [] : [declared],
 		types: [type],
 		required: !(symbol.flags & ts.SymbolFlags.Optional),
-		description: stripSiteLinks(docText(symbol)),
+		description: rewriteLinks(docText(symbol)),
 		deprecated: deprecated ? tagText(deprecated) || 'Deprecated.' : undefined,
 		defaultValue: defaultTag ? tagText(defaultTag) : undefined,
 		references: referencedDeclarations(typeNode),
@@ -374,7 +403,7 @@ const describeEntry = (file: string, exportName: string): EntryInfo => {
 	if (!symbol) return { description: '', kind: 'untyped' };
 	if (symbol.flags & ts.SymbolFlags.Alias)
 		symbol = checker.getAliasedSymbol(symbol);
-	const description = stripSiteLinks(docText(symbol));
+	const description = rewriteLinks(docText(symbol));
 	const type = checker.getTypeOfSymbol(symbol);
 	if (type.flags & ts.TypeFlags.Any) return { description, kind: 'untyped' };
 	const signature =
@@ -481,7 +510,10 @@ const typesBlock = (entries: EntryInfo[], dir: string): string => {
 	}
 	const links = [...linked]
 		.sort(([a], [b]) => a.localeCompare(b))
-		.map(([name, owner]) => `- \`${name}\`: see [${owner}.md](${owner}.md)`);
+		.map(
+			([name, owner]) =>
+				`- \`${name}\`: see [${owner}.md](${componentUrl(owner)})`
+		);
 	if (!ordered.length) return links.join('\n');
 	const text = ordered
 		.map((declaration) => {
@@ -564,7 +596,7 @@ const sourceDescription = (modulePath: string, name: string): string => {
 				.map((doc) => ts.getTextOfJSDocComment(doc.comment) ?? '')
 				.join('\n')
 				.trim();
-			if (comment) return stripSiteLinks(comment);
+			if (comment) return rewriteLinks(comment);
 		}
 	}
 	return '';
@@ -631,7 +663,10 @@ const renderComponent = (component: Component): Rendered => {
 		const info = infos[index];
 		const name = entry.names[0];
 		lines.push(`## ${name}${info.kind === 'component' ? ' props' : ''}`, '');
-		if (index > 0 && info.description) lines.push(info.description, '');
+		const description =
+			index > 0 &&
+			(info.description || sourceDescription(entry.modulePath, name));
+		if (description) lines.push(description, '');
 		if (info.kind === 'untyped') {
 			lines.push('Its props are not typed (`any`) in this release.', '');
 			return;
@@ -764,7 +799,7 @@ const llmsTxt = [
 	'',
 	...rendered.map(
 		(component) =>
-			`- [${component.title}](components/${component.dir}.md): ${component.summary}${
+			`- [${component.title}](${componentUrl(component.dir)}): ${component.summary}${
 				component.related.length
 					? ` Also: ${component.related.join(', ')}.`
 					: ''
@@ -776,14 +811,15 @@ const llmsTxt = [
 				'## Guides',
 				'',
 				...guides.map(
-					(guide) => `- [${guide.title}](${guide.path}): ${guide.description}`
+					(guide) =>
+						`- [${guide.title}](${site}${guide.path}): ${guide.description}`
 				),
 				'',
 			]
 		: []),
 	'## Optional',
 	'',
-	'- [llms-full.txt](llms-full.txt): every component file in this index, in one file',
+	`- [llms-full.txt](${site}llms-full.txt): every component file in this index, in one file`,
 	'',
 ].join('\n');
 

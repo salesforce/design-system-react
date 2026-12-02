@@ -62,7 +62,9 @@ describe('generate-llm-docs', () => {
 
 		const index = read('llms.txt');
 		for (const dir of publicDirs) {
-			expect(index).toContain(`(components/${dir}.md)`);
+			expect(index).toContain(
+				`(https://opensource.salesforce.com/design-system-react/components/${dir}.md)`
+			);
 		}
 		expect(written).not.toContain('utilities.md');
 		expect(written).not.toContain('settings.md');
@@ -89,6 +91,20 @@ describe('generate-llm-docs', () => {
 		expect(read('components/breadcrumb.md').split('\n')[2]).toBe(
 			'Use breadcrumbs to note the path of a record and help the user navigate back to the parent.'
 		);
+	});
+
+	it('links to the hosted site, including the 0.10.x docs links in JSDoc', () => {
+		const site = 'https://opensource.salesforce.com/design-system-react/';
+		expect(read('llms.txt')).toContain(`[llms-full.txt](${site}llms-full.txt)`);
+		// SplitViewHeader's JSDoc links the 0.10.x page-headers page.
+		expect(read('components/split-view.md')).toContain(
+			`[PageHeader](${site}components/page-header.md)`
+		);
+		const relative = /\]\((?!https?:|#)[^)]*\)/;
+		for (const file of ['llms.txt', 'llms-full.txt']) {
+			const prose = read(file).replace(/```[\s\S]*?```/g, '');
+			expect(prose).not.toMatch(relative);
+		}
 	});
 
 	it('marks required props', () => {
