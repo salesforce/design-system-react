@@ -1,7 +1,7 @@
 /* Copyright (c) 2015-present, salesforce.com, inc. All rights reserved */
 /* Licensed under BSD 3-Clause - see LICENSE.txt or git.io/sfdc-license */
 
-import type { Flexibility } from './types';
+import type { Flexibility } from '../types';
 
 /** Every token `flexibility` accepts, in LBC order. */
 export const FLEXIBILITY_TOKENS: readonly Flexibility[] = [

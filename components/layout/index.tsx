@@ -4,12 +4,7 @@
 import Layout from './layout';
 import LayoutItem from './layout-item';
 
-type LayoutWithItem = typeof Layout & { Item: typeof LayoutItem };
-
-const LayoutRoot = Layout as LayoutWithItem;
-LayoutRoot.Item = LayoutItem;
-
-export { LayoutRoot as Layout, LayoutItem };
+export { Layout, LayoutItem };
 export type {
 	LayoutProps,
 	LayoutItemProps,
@@ -18,4 +13,4 @@ export type {
 	LayoutItemPadding,
 } from './types';
 
-export default LayoutRoot;
+export default Layout;

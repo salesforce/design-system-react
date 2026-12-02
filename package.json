@@ -104,6 +104,7 @@
     "./components/filter/private/*": null,
     "./components/forms/private/*": null,
     "./components/input/private/*": null,
+    "./components/layout/private/*": null,
     "./components/page-header/private/*": null,
     "./components/panel/filtering/private/*": null,
     "./components/pill-container/private/*": null,

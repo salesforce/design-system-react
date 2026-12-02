@@ -5,10 +5,10 @@ import { forwardRef } from 'react';
 import classNames from 'classnames';
 import { LAYOUT_ITEM } from '../../utilities/constants';
 import checkProps from './check-props';
-import normalizeFlexibility from './normalize-flexibility';
+import normalizeFlexibility from './private/normalize-flexibility';
 import type { Flexibility, LayoutItemPadding, LayoutItemProps } from './types';
 
-export const FLEX_CLASS: Record<Flexibility, string> = {
+const FLEX_CLASS: Record<Flexibility, string> = {
 	auto: 'slds-col',
 	grow: 'slds-grow',
 	shrink: 'slds-shrink',

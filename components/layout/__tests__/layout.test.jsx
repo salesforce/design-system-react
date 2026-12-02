@@ -155,6 +155,17 @@ describe('LayoutItem dev warnings', () => {
 		spy.mockRestore();
 	});
 
+	it('warns once per rule, not on every render', () => {
+		const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
+		const { rerender } = render(
+			<LayoutItem flexibility={['auto', 'no-flex']} />
+		);
+		rerender(<LayoutItem flexibility={['auto', 'no-flex']} />);
+		render(<LayoutItem flexibility="auto, no-flex" />);
+		expect(spy).toHaveBeenCalledTimes(1);
+		spy.mockRestore();
+	});
+
 	it('ignores Object.prototype keys used as flexibility tokens', () => {
 		const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
 		['constructor', 'toString', '__proto__', 'hasOwnProperty'].forEach(
@@ -235,11 +246,7 @@ describe('Layout', () => {
 
 describe('Layout package entry', () => {
 	it('exposes Layout and LayoutItem from the index', () => {
-		expect(LayoutFromIndex).toBeDefined();
-		expect(LayoutItemFromIndex).toBeDefined();
-	});
-
-	it('attaches LayoutItem as Layout.Item', () => {
-		expect(LayoutFromIndex.Item).toBe(LayoutItemFromIndex);
+		expect(LayoutFromIndex).toBe(Layout);
+		expect(LayoutItemFromIndex).toBe(LayoutItem);
 	});
 });
