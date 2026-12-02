@@ -60,6 +60,13 @@ html[data-dsr-scheme='dark'] {
 	font-family: var(--dsr-chrome-font);
 }
 
+/* Fixed-width sidebar: hide Storybook's drag handle on the sidebar's right
+   edge. display: none also removes it from the tab order, so the arrow-key
+   resize goes too. The addon panel's handle stays. */
+[role='separator'][aria-label='Sidebar resize handle'] {
+	display: none;
+}
+
 /* Brand: the title text ("Design System <i>for</i> React") is the theme's
    brandTitle in manager.js; this adds the Salesforce cloud before it. */
 .sidebar-header {
