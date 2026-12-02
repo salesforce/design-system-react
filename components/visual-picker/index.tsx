@@ -4,17 +4,18 @@
 import React, { useId, type ReactNode, type ReactElement } from 'react';
 import classNames from 'classnames';
 import { VISUAL_PICKER } from '../../utilities/constants';
+import type { ChildrenOf } from '../../types/common';
+import type { CheckboxProps } from '../checkbox';
+import type { RadioProps } from '../radio';
+import type { VisualPickerLinkProps } from './link';
 
 /**
  * Visual picker size options
  */
 export type VisualPickerSize = 'medium' | 'large';
 
-/**
- * Props for child elements that can be cloned
- */
-export interface VisualPickerChildProps {
-	index?: string;
+/** Props the picker passes to each option when the option doesn't set them */
+interface VisualPickerOptionProps {
 	coverable?: boolean;
 	variant?: string;
 	name?: string;
@@ -22,13 +23,13 @@ export interface VisualPickerChildProps {
 	vertical?: boolean;
 }
 
-/**
- * Props for the VisualPicker component
- */
-export interface VisualPickerProps {
-	/** Visual Picker children (Checkbox, Radio, VisualPickerLink) */
-	children?: ReactNode;
-	/** CSS classes */
+interface VisualPickerOptionsProps {
+	/**
+	 * `Checkbox` or `Radio` elements. Each option gets `variant: 'visual-picker'`, a shared `name`,
+	 * and the picker's `coverable`, `size` and `vertical`, unless the option sets them itself.
+	 */
+	children?: ChildrenOf<CheckboxProps | RadioProps>;
+	/** CSS classes for the `fieldset` */
 	className?: string | string[] | Record<string, boolean>;
 	/** Whether items are coverable on selection */
 	coverable?: boolean;
@@ -37,7 +38,7 @@ export interface VisualPickerProps {
 	/** Label for the visual picker */
 	label?: string;
 	/** Whether the picker has links as children */
-	links?: boolean;
+	links?: false;
 	/** Size of the picker */
 	size?: VisualPickerSize;
 	/** Whether layout is vertical */
@@ -45,18 +46,43 @@ export interface VisualPickerProps {
 }
 
 /**
+ * A picker of `VisualPickerLink` elements. It renders a bare container with no
+ * `fieldset`, legend, `id` or class, so none of the options props apply.
+ */
+interface VisualPickerLinksProps {
+	/** `VisualPickerLink` elements */
+	children?: ChildrenOf<VisualPickerLinkProps>;
+	/** Whether the picker has links as children */
+	links: true;
+	className?: never;
+	coverable?: never;
+	id?: never;
+	label?: never;
+	size?: never;
+	vertical?: never;
+}
+
+/**
+ * Props for the VisualPicker component: a union on `links`, because the links
+ * picker renders a different, bare container.
+ */
+export type VisualPickerProps =
+	VisualPickerOptionsProps | VisualPickerLinksProps;
+
+/**
  * Visual Picker allows users to select an option from a set of visual choices.
  */
-const VisualPicker = ({
-	children,
-	className,
-	coverable,
-	id: propId,
-	label,
-	links = false,
-	size = 'medium',
-	vertical = false,
-}: VisualPickerProps): React.ReactElement => {
+const VisualPicker = (props: VisualPickerProps): React.ReactElement => {
+	const {
+		children,
+		className,
+		coverable,
+		id: propId,
+		label,
+		links = false,
+		size = 'medium',
+		vertical,
+	} = props as VisualPickerOptionsProps & { links?: boolean };
 	const generatedId = useId();
 	const id = propId || generatedId;
 
@@ -85,13 +111,13 @@ const VisualPicker = ({
 			);
 		}
 
-		return React.cloneElement(option as ReactElement<VisualPickerChildProps>, {
-			index: `${id}-${index}`,
-			coverable,
-			variant: 'visual-picker',
-			name: `${id}_options`,
-			size,
-			vertical: !!vertical,
+		const optionProps = option.props as VisualPickerOptionProps;
+		return React.cloneElement(option as ReactElement<VisualPickerOptionProps>, {
+			coverable: optionProps.coverable ?? coverable,
+			variant: optionProps.variant ?? 'visual-picker',
+			name: optionProps.name ?? `${id}_options`,
+			size: optionProps.size ?? size,
+			vertical: optionProps.vertical ?? vertical,
 		});
 	};
 
@@ -100,8 +126,10 @@ const VisualPicker = ({
 	);
 
 	return (
-		<fieldset id={id} className={classNames('slds-form-element', className as string)}>
-			<legend className="slds-form-element__legend slds-form-element__label">{label}</legend>
+		<fieldset id={id} className={classNames('slds-form-element', className)}>
+			<legend className="slds-form-element__legend slds-form-element__label">
+				{label}
+			</legend>
 			<div className="slds-form-element__control">{options}</div>
 		</fieldset>
 	);
@@ -110,17 +138,3 @@ const VisualPicker = ({
 VisualPicker.displayName = VISUAL_PICKER;
 
 export default VisualPicker;
-
-
-
-
-
-
-
-
-
-
-
-
-
-

@@ -9,6 +9,14 @@ export type {
 	DatePickerAssistiveText,
 	DatePickerLabels,
 	DatePickerChangeData,
+	DatePickerChangeHandler,
+	DatePickerChangeProps,
+	DatePickerCloseData,
+	DatePickerFocusDirection,
+	DatePickerRequestCloseData,
+	DatePickerRequestCloseTrigger,
+	DatePickerRequestOpenData,
+	DatePickerRequestOpenTrigger,
 } from './date-picker';
 
 /**

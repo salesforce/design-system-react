@@ -5,6 +5,7 @@ import React, {
 	useId,
 	useRef,
 	useCallback,
+	useEffect,
 	forwardRef,
 	type ReactNode,
 	type ReactElement,
@@ -12,7 +13,9 @@ import React, {
 	type FocusEvent,
 	type KeyboardEvent,
 	type MouseEvent,
-	type FormEvent,
+	type InputEvent,
+	type SubmitEvent,
+	type SyntheticEvent,
 	type CSSProperties,
 	type AriaAttributes,
 } from 'react';
@@ -23,9 +26,11 @@ import InnerInput from './private/inner-input';
 import Label from '../utilities/label/index';
 import FieldLevelHelpTooltip from '../tooltip/private/field-level-help-tooltip';
 import type { TooltipProps } from '../tooltip/index';
+import type { InputIconProps } from '../icon/input-icon';
 
 import checkProps from './check-props';
 import { INPUT } from '../../utilities/constants';
+import KEYS from '../../utilities/key-code';
 import componentDoc from './component.json';
 
 const COUNTER = 'counter';
@@ -68,8 +73,6 @@ export interface InputAssistiveText {
 	decrement?: string;
 	/** Text for increment button in counter variant */
 	increment?: string;
-	/** Text for field level help button */
-	fieldLevelHelpButton?: string;
 }
 
 /**
@@ -83,9 +86,9 @@ export interface InputChangeData {
 }
 
 /**
- * Props for the Input component
+ * Props shared by every Input variant and label form
  */
-export interface InputProps {
+export interface InputBaseProps {
 	/** ID of the currently active child in a composite widget */
 	'aria-activedescendant'?: string;
 	/** Indicates if suggestions complete the textbox input */
@@ -104,32 +107,24 @@ export interface InputProps {
 	'aria-owns'?: string;
 	/** Whether input is required */
 	'aria-required'?: boolean;
-	/** Assistive text for accessibility */
-	assistiveText?: InputAssistiveText;
 	/** Browser autocomplete attribute */
 	autoComplete?: string;
 	/** Elements added after the input */
 	children?: ReactNode;
 	/** CSS classes for the outer container */
 	className?: string | string[] | Record<string, boolean>;
-	/** Initial value for uncontrolled usage */
-	defaultValue?: string | number;
 	/** Disables the input */
 	disabled?: boolean;
 	/** Error message (highlights input as error) */
 	errorText?: ReactNode;
 	/** Tooltip component for field-level help */
 	fieldLevelHelpTooltip?: ReactElement<TooltipProps> | null;
-	/** Fixed text/node on the left */
-	fixedTextLeft?: ReactNode;
-	/** Fixed text/node on the right */
-	fixedTextRight?: ReactNode;
 	/** Shows loading spinner inside input */
 	hasSpinner?: boolean;
-	/** Left-aligned icon (InputIcon instance) */
-	iconLeft?: ReactNode;
-	/** Right-aligned icon (InputIcon instance) */
-	iconRight?: ReactNode;
+	/** Left-aligned `InputIcon`. The input sets its `iconPosition` to `left` unless the element sets one. */
+	iconLeft?: ReactElement<InputIconProps> | null;
+	/** Right-aligned `InputIcon`. The input sets its `iconPosition` to `right` unless the element sets one. */
+	iconRight?: ReactElement<InputIconProps> | null;
 	/** HTML id attribute */
 	id?: string;
 	/** Help text below the input */
@@ -140,40 +135,44 @@ export interface InputProps {
 	inputRef?: (element: HTMLInputElement | null) => void;
 	/** Displays value statically (static input pattern) */
 	isStatic?: boolean;
-	/** Label text above input */
-	label?: string;
 	/** Maximum character length */
-	maxLength?: string | number;
-	/** Maximum value for counter variant */
-	maxValue?: number;
+	maxLength?: number;
 	/** Minimum character length */
-	minLength?: string | number;
-	/** Minimum value for counter variant */
-	minValue?: number;
+	minLength?: number;
 	/** Form parameter name */
 	name?: string;
 	/** Blur event handler */
 	onBlur?: (event: FocusEvent<HTMLInputElement>) => void;
-	/** Change event handler */
-	onChange?: (event: ChangeEvent<HTMLInputElement> | MouseEvent | KeyboardEvent, data: InputChangeData) => void;
+	/**
+	 * Called with the requested value when the user types or, for the counter
+	 * variant, presses the increment/decrement buttons. Input is controlled: set
+	 * `value` from `data.value` (or `data.number`) to accept the change.
+	 */
+	onChange?: (
+		event: ChangeEvent<HTMLInputElement> | MouseEvent | KeyboardEvent,
+		data: InputChangeData
+	) => void;
 	/** Click event handler */
 	onClick?: (event: MouseEvent<HTMLInputElement>) => void;
 	/** Focus event handler */
 	onFocus?: (event: FocusEvent<HTMLInputElement>) => void;
 	/** Input event handler */
-	onInput?: (event: FormEvent<HTMLInputElement>) => void;
+	onInput?: (event: InputEvent<HTMLInputElement>) => void;
 	/** Invalid event handler */
-	onInvalid?: (event: FormEvent<HTMLInputElement>) => void;
+	onInvalid?: (event: SyntheticEvent<HTMLInputElement>) => void;
 	/** Key down event handler */
 	onKeyDown?: (event: KeyboardEvent<HTMLInputElement>) => void;
-	/** Key press event handler */
+	/**
+	 * @deprecated `keypress` is a deprecated DOM event. Use `onKeyDown` and read
+	 * `event.key` instead. Still works, and warns.
+	 */
 	onKeyPress?: (event: KeyboardEvent<HTMLInputElement>) => void;
 	/** Key up event handler */
 	onKeyUp?: (event: KeyboardEvent<HTMLInputElement>) => void;
 	/** Select event handler */
-	onSelect?: (event: FormEvent<HTMLInputElement>) => void;
+	onSelect?: (event: SyntheticEvent<HTMLInputElement>) => void;
 	/** Submit event handler */
-	onSubmit?: (event: FormEvent<HTMLInputElement>) => void;
+	onSubmit?: (event: SubmitEvent<HTMLInputElement>) => void;
 	/** Placeholder text */
 	placeholder?: string;
 	/** Makes input read-only */
@@ -182,20 +181,86 @@ export interface InputProps {
 	required?: boolean;
 	/** ARIA role */
 	role?: string;
-	/** Step size for counter variant */
-	step?: number;
 	/** Tab index */
-	tabIndex?: string | number;
+	tabIndex?: number;
 	/** Custom styles for container */
 	styleContainer?: CSSProperties;
 	/** Custom styles for input element */
 	styleInput?: CSSProperties;
 	/** Input type */
 	type?: InputType;
-	/** Controlled value */
+	/**
+	 * The input's value. Input is controlled: update `value` in `onChange`.
+	 * The counter variant steps from this value. (`defaultValue` was removed
+	 * in v11.)
+	 */
 	value?: string | number;
+}
+
+/** The plain input, and the default. Counter-only props are not accepted. */
+interface InputBaseVariantProps {
 	/** Input variant */
-	variant?: InputVariant;
+	variant?: 'base';
+	maxValue?: never;
+	minValue?: never;
+	step?: never;
+}
+
+/** A number input with increment and decrement buttons. Its `type` is always `number`. */
+interface InputCounterVariantProps {
+	/** Input variant */
+	variant: 'counter';
+	/** Maximum value */
+	maxValue?: number;
+	/** Minimum value */
+	minValue?: number;
+	/** Step size */
+	step?: number;
+}
+
+/** A visible `label`, or `assistiveText.label` for a visually hidden one, not both. */
+type InputLabelProps =
+	| {
+			/** Label text above input */
+			label?: string;
+			/** Assistive text for accessibility */
+			assistiveText?: InputAssistiveText & { label?: never };
+	  }
+	| {
+			label?: undefined;
+			/** Assistive text for accessibility */
+			assistiveText?: InputAssistiveText;
+	  };
+
+/** Fixed text on one side of the input, not both. */
+type InputFixedTextProps =
+	| {
+			/** Fixed text/node on the left */
+			fixedTextLeft?: ReactNode;
+			fixedTextRight?: never;
+	  }
+	| {
+			fixedTextLeft?: never;
+			/** Fixed text/node on the right */
+			fixedTextRight?: ReactNode;
+	  };
+
+/**
+ * Props for the Input component: a union on `variant` (counter-only props),
+ * with `label`/`assistiveText.label` and `fixedTextLeft`/`fixedTextRight`
+ * exclusive.
+ */
+export type InputProps = InputBaseProps &
+	(InputBaseVariantProps | InputCounterVariantProps) &
+	InputLabelProps &
+	InputFixedTextProps;
+
+/**
+ * Props removed from the public API. Still destructured so they never reach
+ * the DOM, and reported by `checkProps`.
+ */
+interface InputRemovedProps {
+	defaultValue?: unknown;
 }
 
 const defaultAssistiveText: InputAssistiveText = {
@@ -266,7 +331,7 @@ const Input = forwardRef<HTMLDivElement, InputProps>(
 			type = 'text',
 			value,
 			variant = 'base',
-		},
+		}: InputProps & InputRemovedProps,
 		ref
 	) => {
 		const generatedId = useId();
@@ -276,10 +341,10 @@ const Input = forwardRef<HTMLDivElement, InputProps>(
 		const errorId = errorText ? generatedErrorId : undefined;
 		const inlineHelpId = inlineHelpText ? generatedInlineHelpId : undefined;
 		const describedby =
-			[ariaDescribedby, inlineHelpId, errorId].filter((v): v is string => Boolean(v)).join(' ') ||
-			undefined;
+			[ariaDescribedby, inlineHelpId, errorId]
+				.filter((v): v is string => Boolean(v))
+				.join(' ') || undefined;
 
-		const inputElementRef = useRef<HTMLInputElement | null>(null);
 		const steppingRef = useRef({
 			currentDelay: 500,
 			initialDelay: 500,
@@ -287,77 +352,84 @@ const Input = forwardRef<HTMLDivElement, InputProps>(
 			timeout: null as ReturnType<typeof setTimeout> | null,
 		});
 		const lastStepEventRef = useRef<MouseEvent | KeyboardEvent | null>(null);
+		// Latest `value`, so a held-down counter button steps from the value the
+		// parent rendered after the previous step rather than a stale closure.
+		const valueRef = useRef(value);
+		useEffect(() => {
+			valueRef.current = value;
+		}, [value]);
 
 		const assistiveText = { ...defaultAssistiveText, ...propAssistiveText };
 
 		// Check props in development
-		checkProps(INPUT, {
-			'aria-activedescendant': ariaActivedescendant,
-			'aria-autocomplete': ariaAutocomplete,
-			'aria-controls': ariaControls,
-			'aria-describedby': ariaDescribedby,
-			'aria-expanded': ariaExpanded,
-			'aria-haspopup': ariaHaspopup,
-			'aria-labelledby': ariaLabelledby,
-			'aria-owns': ariaOwns,
-			'aria-required': ariaRequired,
-			assistiveText,
-			autoComplete,
-			children,
-			className,
-			defaultValue,
-			disabled,
-			errorText,
-			fieldLevelHelpTooltip,
-			fixedTextLeft,
-			fixedTextRight,
-			hasSpinner,
-			iconLeft: propIconLeft,
-			iconRight: propIconRight,
-			id,
-			inlineHelpText,
-			inlineEditTrigger,
-			inputRef: propInputRef,
-			isStatic,
-			label,
-			maxLength,
-			maxValue,
-			minLength,
-			minValue,
-			name,
-			onBlur,
-			onChange,
-			onClick,
-			onFocus,
-			onInput,
-			onInvalid,
-			onKeyDown,
-			onKeyPress,
-			onKeyUp,
-			onSelect,
-			onSubmit,
-			placeholder,
-			readOnly,
-			required,
-			role,
-			step,
-			tabIndex,
-			styleContainer,
-			styleInput,
-			type,
-			value,
-			variant,
-		}, componentDoc);
+		checkProps(
+			INPUT,
+			{
+				'aria-activedescendant': ariaActivedescendant,
+				'aria-autocomplete': ariaAutocomplete,
+				'aria-controls': ariaControls,
+				'aria-describedby': ariaDescribedby,
+				'aria-expanded': ariaExpanded,
+				'aria-haspopup': ariaHaspopup,
+				'aria-labelledby': ariaLabelledby,
+				'aria-owns': ariaOwns,
+				'aria-required': ariaRequired,
+				assistiveText,
+				autoComplete,
+				children,
+				className,
+				defaultValue,
+				disabled,
+				errorText,
+				fieldLevelHelpTooltip,
+				fixedTextLeft,
+				fixedTextRight,
+				hasSpinner,
+				iconLeft: propIconLeft,
+				iconRight: propIconRight,
+				id,
+				inlineHelpText,
+				inlineEditTrigger,
+				inputRef: propInputRef,
+				isStatic,
+				label,
+				maxLength,
+				maxValue,
+				minLength,
+				minValue,
+				name,
+				onBlur,
+				onChange,
+				onClick,
+				onFocus,
+				onInput,
+				onInvalid,
+				onKeyDown,
+				onKeyPress,
+				onKeyUp,
+				onSelect,
+				onSubmit,
+				placeholder,
+				readOnly,
+				required,
+				role,
+				step,
+				tabIndex,
+				styleContainer,
+				styleInput,
+				type,
+				value,
+				variant,
+			},
+			componentDoc
+		);
 
-		const getValueAsNumber = useCallback((): number => {
-			if (value !== undefined) {
-				return Number(value);
-			}
-			if (inputElementRef.current) {
-				return Number(inputElementRef.current.value);
-			}
-			return 0;
-		}, [value]);
+		// The counter steps from the `value` prop only; it never reads or writes
+		// the DOM value.
+		const toNumber = (currentValue: string | number | undefined): number =>
+			currentValue === undefined || currentValue === ''
+				? 0
+				: Number(currentValue);
 
 		const stopStepping = useCallback(() => {
 			if (steppingRef.current.timeout) {
@@ -368,7 +440,10 @@ const Input = forwardRef<HTMLDivElement, InputProps>(
 		}, []);
 
 		const performStep = useCallback(
-			(direction: typeof INCREMENT | typeof DECREMENT, event?: MouseEvent | KeyboardEvent) => {
+			(
+				direction: typeof INCREMENT | typeof DECREMENT,
+				event?: MouseEvent | KeyboardEvent
+			) => {
 				if (steppingRef.current.timeout) {
 					clearTimeout(steppingRef.current.timeout);
 				}
@@ -379,18 +454,28 @@ const Input = forwardRef<HTMLDivElement, InputProps>(
 				const stepEvent = event ?? lastStepEventRef.current ?? undefined;
 
 				const stepSize = step !== undefined ? Number(step) : 1;
-				let currentValue = getValueAsNumber();
+				let currentValue = toNumber(valueRef.current);
 				let valueChanged = false;
 
-				if (direction === DECREMENT && maxValue !== undefined && currentValue > maxValue) {
+				if (
+					direction === DECREMENT &&
+					maxValue !== undefined &&
+					currentValue > maxValue
+				) {
 					currentValue = Number(maxValue);
 					valueChanged = true;
-				} else if (direction === INCREMENT && minValue !== undefined && currentValue < minValue) {
+				} else if (
+					direction === INCREMENT &&
+					minValue !== undefined &&
+					currentValue < minValue
+				) {
 					currentValue = Number(minValue);
 					valueChanged = true;
 				} else {
 					const decimalPlaces =
-						String(stepSize).search(/\./) >= 0 ? String(stepSize).split('.')[1].length : 0;
+						String(stepSize).search(/\./) >= 0
+							? String(stepSize).split('.')[1].length
+							: 0;
 					let minOverflow = 0;
 
 					if (minValue !== undefined) {
@@ -403,7 +488,10 @@ const Input = forwardRef<HTMLDivElement, InputProps>(
 								? currentValue - minOverflow
 								: currentValue + (stepSize - minOverflow);
 					} else {
-						currentValue = direction === DECREMENT ? currentValue - stepSize : currentValue + stepSize;
+						currentValue =
+							direction === DECREMENT
+								? currentValue - stepSize
+								: currentValue + stepSize;
 					}
 
 					currentValue = Number(currentValue.toFixed(decimalPlaces));
@@ -417,10 +505,6 @@ const Input = forwardRef<HTMLDivElement, InputProps>(
 				}
 
 				if (valueChanged) {
-					if (value === undefined && inputElementRef.current) {
-						// Uncontrolled mode
-						inputElementRef.current.value = String(currentValue);
-					}
 					if (onChange && stepEvent) {
 						onChange(stepEvent, {
 							number: currentValue,
@@ -430,8 +514,12 @@ const Input = forwardRef<HTMLDivElement, InputProps>(
 				}
 
 				if (
-					(direction === INCREMENT && maxValue !== undefined && currentValue >= maxValue) ||
-					(direction === DECREMENT && minValue !== undefined && currentValue <= minValue)
+					(direction === INCREMENT &&
+						maxValue !== undefined &&
+						currentValue >= maxValue) ||
+					(direction === DECREMENT &&
+						minValue !== undefined &&
+						currentValue <= minValue)
 				) {
 					stopStepping();
 				} else {
@@ -441,17 +529,7 @@ const Input = forwardRef<HTMLDivElement, InputProps>(
 					}, steppingRef.current.currentDelay);
 				}
 			},
-			[getValueAsNumber, maxValue, minValue, onChange, step, stopStepping, value]
-		);
-
-		const setInputRef = useCallback(
-			(element: HTMLInputElement | null) => {
-				inputElementRef.current = element;
-				if (propInputRef) {
-					propInputRef(element);
-				}
-			},
-			[propInputRef]
+			[maxValue, minValue, onChange, step, stopStepping]
 		);
 
 		const handleChange = useCallback(
@@ -471,14 +549,20 @@ const Input = forwardRef<HTMLDivElement, InputProps>(
 			[onChange, variant]
 		);
 
-		const getCounterButtonIcon = (direction: typeof INCREMENT | typeof DECREMENT) => {
-			const currentValue = getValueAsNumber();
+		const getCounterButtonIcon = (
+			direction: typeof INCREMENT | typeof DECREMENT
+		) => {
+			const currentValue = toNumber(value);
 			let isDisabled = false;
 
 			if (
 				disabled ||
-				(direction === INCREMENT && maxValue !== undefined && currentValue >= maxValue) ||
-				(direction === DECREMENT && minValue !== undefined && currentValue <= minValue)
+				(direction === INCREMENT &&
+					maxValue !== undefined &&
+					currentValue >= maxValue) ||
+				(direction === DECREMENT &&
+					minValue !== undefined &&
+					currentValue <= minValue)
 			) {
 				isDisabled = true;
 			}
@@ -486,7 +570,9 @@ const Input = forwardRef<HTMLDivElement, InputProps>(
 			return (
 				<Button
 					assistiveText={{
-						icon: assistiveText[direction.toLowerCase() as 'decrement' | 'increment'],
+						icon: assistiveText[
+							direction.toLowerCase() as 'decrement' | 'increment'
+						],
 					}}
 					className={classNames(
 						'slds-button_icon-small',
@@ -496,7 +582,7 @@ const Input = forwardRef<HTMLDivElement, InputProps>(
 					iconCategory="utility"
 					iconName={direction === DECREMENT ? 'ban' : 'new'}
 					onKeyDown={(event: KeyboardEvent) => {
-						if (event.keyCode === 13) {
+						if (event.key === KEYS.ENTER) {
 							performStep(direction, event);
 						}
 					}}
@@ -516,27 +602,26 @@ const Input = forwardRef<HTMLDivElement, InputProps>(
 		let iconRight: ReactNode = null;
 
 		if (propIconLeft) {
-			iconLeft = React.isValidElement(propIconLeft)
-				? React.cloneElement(propIconLeft as React.ReactElement<{ iconPosition?: string }>, {
-						iconPosition: 'left',
-				  })
+			iconLeft = React.isValidElement<InputIconProps>(propIconLeft)
+				? React.cloneElement(propIconLeft, {
+						iconPosition: propIconLeft.props.iconPosition ?? 'left',
+					})
 				: propIconLeft;
 		} else if (variant === COUNTER && !isStatic && !readOnly) {
 			iconLeft = getCounterButtonIcon(DECREMENT);
 		}
 
 		if (propIconRight) {
-			iconRight = React.isValidElement(propIconRight)
-				? React.cloneElement(propIconRight as React.ReactElement<{ iconPosition?: string }>, {
-						iconPosition: 'right',
-				  })
+			iconRight = React.isValidElement<InputIconProps>(propIconRight)
+				? React.cloneElement(propIconRight, {
+						iconPosition: propIconRight.props.iconPosition ?? 'right',
+					})
 				: propIconRight;
 		} else if (variant === COUNTER && !isStatic && !readOnly) {
 			iconRight = getCounterButtonIcon(INCREMENT);
 		}
 
 		const hasRenderedLabel = label || assistiveText?.label;
-		const inputRefToUse = variant === COUNTER ? setInputRef : propInputRef;
 
 		return (
 			<div
@@ -559,9 +644,6 @@ const Input = forwardRef<HTMLDivElement, InputProps>(
 				/>
 				{fieldLevelHelpTooltip && hasRenderedLabel ? (
 					<FieldLevelHelpTooltip
-						assistiveText={{
-							triggerLearnMoreIcon: assistiveText.fieldLevelHelpButton,
-						}}
 						fieldLevelHelpTooltip={fieldLevelHelpTooltip}
 					/>
 				) : null}
@@ -583,7 +665,6 @@ const Input = forwardRef<HTMLDivElement, InputProps>(
 					containerProps={{
 						className: 'slds-form-element__control',
 					}}
-					defaultValue={defaultValue}
 					disabled={disabled}
 					fixedTextLeft={fixedTextLeft}
 					fixedTextRight={fixedTextRight}
@@ -610,7 +691,7 @@ const Input = forwardRef<HTMLDivElement, InputProps>(
 					onSelect={onSelect}
 					onSubmit={onSubmit}
 					placeholder={placeholder}
-					inputRef={inputRefToUse}
+					inputRef={propInputRef}
 					readOnly={readOnly}
 					required={required}
 					role={role}

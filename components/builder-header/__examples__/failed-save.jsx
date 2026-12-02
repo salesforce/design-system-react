@@ -9,7 +9,7 @@ import BuilderHeaderNavLink from '~/components/builder-header/nav-link';
 import BuilderHeaderNavDropdown from '~/components/builder-header/nav-dropdown';
 import BuilderHeaderToolbar from '~/components/builder-header/toolbar';
 
-const Example = (props) => (
+const Example = () => (
 	<IconSettings iconPath="/assets/icons">
 		<BuilderHeader
 			assistiveText={{
@@ -48,20 +48,21 @@ const Example = (props) => (
 				assistiveText={{
 					actions: 'Document Actions',
 				}}
-				onRenderActions={() => (
+				actions={
 					<div>
 						<Tooltip
 							id="status-tooltip"
 							align="bottom"
 							content="Last modified on June 1, 2018 by SysAdmin"
-						>
-							<button
-								type="button"
-								className="slds-button slds-color__text_gray-10 slds-align-middle slds-m-right_x-small"
-							>
-								Saved 45 mins ago
-							</button>
-						</Tooltip>
+							trigger={
+								<button
+									type="button"
+									className="slds-button slds-color__text_gray-10 slds-align-middle slds-m-right_x-small"
+								>
+									Saved 45 mins ago
+								</button>
+							}
+						/>
 						<Popover
 							align="top left"
 							body={
@@ -69,7 +70,7 @@ const Example = (props) => (
 									<p className="slds-p-bottom_x-small">
 										Pellentesque magna tellus, dapibus vitae placerat nec,
 										viverra vel mi.{' '}
-										<a href="#" title="Learn More">
+										<a href="#learn-more" title="Learn More">
 											Learn More
 										</a>
 									</p>
@@ -86,7 +87,6 @@ const Example = (props) => (
 								iconName="error"
 								iconSize="medium"
 								iconVariant="container"
-								colorVariant="error"
 								variant="icon"
 							/>
 						</Popover>
@@ -99,7 +99,7 @@ const Example = (props) => (
 						<Button label="Save As" />
 						<Button label="Save" variant="brand" />
 					</div>
-				)}
+				}
 			>
 				<ButtonGroup label="Canvas Actions" id="button-group-canvas-actions">
 					<Button

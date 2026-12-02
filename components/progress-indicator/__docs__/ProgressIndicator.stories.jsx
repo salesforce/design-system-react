@@ -10,6 +10,18 @@ const steps = [
 	{ id: 4, label: 'Step 5: Complete' },
 ];
 
+const stages = [
+	{ id: 0, label: 'Contacted' },
+	{ id: 1, label: 'Open' },
+	{ id: 2, label: 'Unqualified' },
+	{ id: 3, label: 'Nurturing' },
+	{ id: 4, label: 'Closed' },
+];
+
+// Returns copies of `list` with `statuses[index]` as each step's `status`
+const withStatus = (list, statuses) =>
+	list.map((step, index) => ({ ...step, status: statuses[index] }));
+
 export default {
 	title: 'Components/ProgressIndicator',
 	component: ProgressIndicator,
@@ -27,9 +39,13 @@ export default {
 			control: { type: 'select' },
 			options: ['horizontal', 'vertical'],
 		},
+		type: {
+			control: { type: 'select' },
+			options: ['base', 'path'],
+		},
 		variant: {
 			control: { type: 'select' },
-			options: ['base', 'modal', 'setup-assistant'],
+			options: ['base', 'shade', 'modal', 'setup-assistant'],
 		},
 	},
 };
@@ -38,9 +54,8 @@ export default {
 export const Default = {
 	render: () => (
 		<ProgressIndicator
-			steps={steps}
-			selectedStep={steps[2]}
-			completedSteps={[steps[0], steps[1]]}
+			steps={withStatus(steps, ['completed', 'completed'])}
+			selectedStep={2}
 		/>
 	),
 };
@@ -56,14 +71,11 @@ const InteractiveExample = () => {
 		}
 	};
 
-	const completedSteps = steps.slice(0, currentStep);
-
 	return (
 		<div>
 			<ProgressIndicator
-				steps={steps}
-				selectedStep={steps[currentStep]}
-				completedSteps={completedSteps}
+				steps={withStatus(steps, Array(currentStep).fill('completed'))}
+				selectedStep={currentStep}
 				onStepClick={handleStepClick}
 			/>
 			<div className="slds-m-top_large slds-grid slds-grid_align-center">
@@ -76,7 +88,9 @@ const InteractiveExample = () => {
 				</button>
 				<button
 					className="slds-button slds-button_brand"
-					onClick={() => setCurrentStep(Math.min(steps.length - 1, currentStep + 1))}
+					onClick={() =>
+						setCurrentStep(Math.min(steps.length - 1, currentStep + 1))
+					}
 					disabled={currentStep === steps.length - 1}
 				>
 					Next
@@ -94,9 +108,8 @@ export const Interactive = {
 export const Vertical = {
 	render: () => (
 		<ProgressIndicator
-			steps={steps}
-			selectedStep={steps[2]}
-			completedSteps={[steps[0], steps[1]]}
+			steps={withStatus(steps, ['completed', 'completed'])}
+			selectedStep={2}
 			orientation="vertical"
 		/>
 	),
@@ -106,10 +119,8 @@ export const Vertical = {
 export const WithError = {
 	render: () => (
 		<ProgressIndicator
-			steps={steps}
-			selectedStep={steps[2]}
-			completedSteps={[steps[0], steps[1]]}
-			errorSteps={[steps[2]]}
+			steps={withStatus(steps, ['completed', 'completed', 'error'])}
+			selectedStep={2}
 		/>
 	),
 };
@@ -118,11 +129,28 @@ export const WithError = {
 export const WithDisabledSteps = {
 	render: () => (
 		<ProgressIndicator
-			steps={steps}
-			selectedStep={steps[1]}
-			completedSteps={[steps[0]]}
-			disabledSteps={[steps[3], steps[4]]}
+			steps={withStatus(steps, [
+				'completed',
+				undefined,
+				undefined,
+				'disabled',
+				'disabled',
+			])}
+			selectedStep={1}
 		/>
+	),
+};
+
+// Shade variant
+export const ShadeVariant = {
+	render: () => (
+		<div className="slds-theme_shade slds-p-around_medium">
+			<ProgressIndicator
+				steps={withStatus(steps, ['completed', 'completed'])}
+				selectedStep={2}
+				variant="shade"
+			/>
+		</div>
 	),
 };
 
@@ -130,9 +158,8 @@ export const WithDisabledSteps = {
 export const ModalVariant = {
 	render: () => (
 		<ProgressIndicator
-			steps={steps}
-			selectedStep={steps[2]}
-			completedSteps={[steps[0], steps[1]]}
+			steps={withStatus(steps, ['completed', 'completed'])}
+			selectedStep={2}
 			variant="modal"
 		/>
 	),
@@ -142,9 +169,8 @@ export const ModalVariant = {
 export const SetupAssistantVariant = {
 	render: () => (
 		<ProgressIndicator
-			steps={steps}
-			selectedStep={steps[2]}
-			completedSteps={[steps[0], steps[1]]}
+			steps={withStatus(steps, ['completed', 'completed'])}
+			selectedStep={2}
 			variant="setup-assistant"
 		/>
 	),
@@ -154,9 +180,44 @@ export const SetupAssistantVariant = {
 export const AllComplete = {
 	render: () => (
 		<ProgressIndicator
-			steps={steps}
-			selectedStep={steps[4]}
-			completedSteps={steps}
+			steps={withStatus(steps, Array(5).fill('completed'))}
+			selectedStep={4}
 		/>
 	),
+};
+
+// Path type
+export const Path = {
+	render: () => (
+		<ProgressIndicator
+			type="path"
+			steps={withStatus(stages, ['completed', 'completed'])}
+			selectedStep={2}
+		/>
+	),
+};
+
+// Interactive path: click a stage, or Tab to the path and use the arrow keys
+const InteractivePathExample = () => {
+	const [currentStage, setCurrentStage] = useState(1);
+
+	const handleStepClick = (event, { step }) => {
+		const stageIndex = stages.findIndex((s) => s.id === step.id);
+		if (stageIndex !== -1) {
+			setCurrentStage(stageIndex);
+		}
+	};
+
+	return (
+		<ProgressIndicator
+			type="path"
+			steps={withStatus(stages, Array(currentStage).fill('completed'))}
+			selectedStep={currentStage}
+			onStepClick={handleStepClick}
+		/>
+	);
+};
+
+export const InteractivePath = {
+	render: () => <InteractivePathExample />,
 };

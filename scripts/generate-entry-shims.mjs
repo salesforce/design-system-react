@@ -12,7 +12,13 @@
  * `accordion/index.js` that simply re-exports the index. One star pattern then
  * resolves every historical import shape.
  */
-import { readdirSync, statSync, existsSync, writeFileSync } from 'fs';
+import {
+	readdirSync,
+	readFileSync,
+	statSync,
+	existsSync,
+	writeFileSync,
+} from 'fs';
 import { join, relative } from 'path';
 import { fileURLToPath } from 'url';
 
@@ -25,13 +31,21 @@ const OUTPUTS = [
 	{ dir: 'dist/types', ext: 'd.ts', kind: 'dts' },
 ];
 
-const shimBody = (kind, indexSpecifier) => {
+// `export *` never forwards `default`, so it is re-exported explicitly — but only
+// when the index has one, since re-exporting a missing `default` is a link error
+// in ESM.
+const DEFAULT_EXPORT_RE =
+	/\bexport\s+default\b|\bas\s+default\b|\bexport\s*\{\s*default\b/;
+
+const shimBody = (kind, indexSpecifier, indexSource) => {
 	if (kind === 'cjs') {
 		return `module.exports = require('${indexSpecifier}.cjs');\n`;
 	}
-	const spec =
-		kind === 'dts' ? indexSpecifier : `${indexSpecifier}.js`;
-	return `export * from '${spec}';\nexport { default } from '${spec}';\n`;
+	const spec = kind === 'dts' ? indexSpecifier : `${indexSpecifier}.js`;
+	const body = `export * from '${spec}';\n`;
+	return DEFAULT_EXPORT_RE.test(indexSource)
+		? `${body}export { default } from '${spec}';\n`
+		: body;
 };
 
 let created = 0;
@@ -41,6 +55,8 @@ const walk = (outDir, ext, kind, absDir) => {
 	for (const entry of readdirSync(absDir)) {
 		const abs = join(absDir, entry);
 		if (!statSync(abs).isDirectory()) continue;
+		// `private/` folders are internal, blocked in the `exports` map: no shims.
+		if (entry === 'private') continue;
 
 		const indexFile = join(abs, `index.${ext}`);
 		if (existsSync(indexFile)) {
@@ -48,7 +64,10 @@ const walk = (outDir, ext, kind, absDir) => {
 			const shimPath = `${abs}.${ext}`;
 			if (!existsSync(shimPath)) {
 				const name = entry;
-				writeFileSync(shimPath, shimBody(kind, `./${name}/index`));
+				writeFileSync(
+					shimPath,
+					shimBody(kind, `./${name}/index`, readFileSync(indexFile, 'utf8'))
+				);
 				created += 1;
 			}
 		}
@@ -59,11 +78,10 @@ const walk = (outDir, ext, kind, absDir) => {
 for (const { dir, ext, kind } of OUTPUTS) {
 	const abs = join(root, dir);
 	if (!existsSync(abs)) continue;
-	// Only shim under components/ and utilities/ (the published deep-import roots).
-	for (const sub of ['components', 'utilities']) {
-		const subAbs = join(abs, sub);
-		if (existsSync(subAbs)) walk(dir, ext, kind, subAbs);
-	}
+	// Only shim under components/, the published deep-import root. `utilities/`
+	// is internal and not in the `exports` map.
+	const componentsAbs = join(abs, 'components');
+	if (existsSync(componentsAbs)) walk(dir, ext, kind, componentsAbs);
 }
 
 // eslint-disable-next-line no-console

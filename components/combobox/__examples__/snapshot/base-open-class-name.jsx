@@ -14,13 +14,13 @@ const accounts = [
 		id: '1',
 		label: 'Acme',
 		subTitle: 'Account • San Francisco',
-		type: 'account',
+		category: 'account',
 	},
 	{
 		id: '2',
 		label: 'Salesforce.com, Inc.',
 		subTitle: 'Account • San Francisco',
-		type: 'account',
+		category: 'account',
 	},
 ];
 
@@ -31,7 +31,7 @@ const accountsWithIcon = accounts.map((elem) => ({
 			<Icon
 				assistiveText={{ label: 'Account' }}
 				category="standard"
-				name={elem.type}
+				name={elem.category}
 			/>
 		),
 	},
@@ -65,7 +65,7 @@ class Example extends React.Component {
 						console.log('onChange', value);
 						this.setState({ inputValue: value });
 					}}
-					onRequestRemoveSelectedOption={(event, data) => {
+					onRequestRemoveSelectedOption={() => {
 						this.setState({
 							inputValue: '',
 							selection: [],

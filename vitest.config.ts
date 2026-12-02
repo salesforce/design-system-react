@@ -22,27 +22,18 @@ const resolve = {
 	alias: aliasEntries,
 };
 
-// The `browser` project pre-bundles deps through vite 8's Rolldown optimizer,
-// which mis-resolves `column-resizer`'s UMD default export (see
-// test/shims/column-resizer.js). Alias the bare specifier to the shim using an
-// anchored regex so the shim's own `column-resizer/dist/...` import is NOT
-// rewritten. The jsdom project uses the SSR transform and doesn't need this.
-const columnResizerShim = path.resolve(
-	__dirname,
-	'./test/shims/column-resizer.js'
-);
-const browserResolve = {
-	dedupe: ['react', 'react-dom'],
-	alias: [
-		{ find: /^column-resizer$/, replacement: columnResizerShim },
-		...aliasEntries,
-	],
-};
-
 export default defineConfig({
 	plugins: [react()],
 	resolve,
 	test: {
+		// `default` and, on GitHub Actions, `github-actions` are what Vitest uses
+		// when no reporter is set; the console reporter lists unexpected console
+		// output and fails the run past its budget.
+		reporters: [
+			'default',
+			...(process.env.GITHUB_ACTIONS === 'true' ? ['github-actions'] : []),
+			'./scripts/vitest-console-reporter.ts',
+		],
 		coverage: {
 			provider: 'v8',
 			reporter: ['text', 'json', 'html'],
@@ -61,8 +52,8 @@ export default defineConfig({
 		// Two projects:
 		//  - `unit`    : the fast jsdom suite (the vast majority of tests).
 		//  - `browser` : a small suite of `*.browser.test.*` files that need a real
-		//                browser — focus traversal, text-truncation measurement, and
-		//                real element widths — which jsdom cannot provide.
+		//                browser — focus traversal and text-truncation measurement
+		//                — which jsdom cannot provide.
 		projects: [
 			{
 				extends: true,
@@ -73,6 +64,7 @@ export default defineConfig({
 					setupFiles: './vitest.setup.ts',
 					include: [
 						'components/**/__tests__/*.{test,spec}.{ts,tsx,js,jsx}',
+						'utilities/**/__tests__/*.{test,spec}.{ts,tsx,js,jsx}',
 					],
 					// Browser-only specs live alongside as `*.browser.test.*`; keep
 					// them out of the jsdom run.
@@ -85,7 +77,20 @@ export default defineConfig({
 			},
 			{
 				extends: true,
-				resolve: browserResolve,
+				// Node-only tests for repo tooling in `scripts/` (they spawn git) and
+				// the local lint rules in `eslint-rules/`.
+				test: {
+					name: 'scripts',
+					environment: 'node',
+					include: [
+						'scripts/__tests__/*.test.mjs',
+						'eslint-rules/__tests__/*.test.mjs',
+					],
+					testTimeout: 30000,
+				},
+			},
+			{
+				extends: true,
 				// Pre-bundle the component runtime deps so the browser optimizer does
 				// not discover them mid-run and reload the page (which flakes tests).
 				optimizeDeps: {
@@ -101,7 +106,6 @@ export default defineConfig({
 						'prop-types',
 						'react-modal',
 						'warning',
-						'column-resizer',
 						'lodash.reject',
 						'memoize-one',
 					],
@@ -110,9 +114,7 @@ export default defineConfig({
 					name: 'browser',
 					globals: true,
 					setupFiles: './vitest.setup.browser.ts',
-					include: [
-						'components/**/__tests__/*.browser.test.{ts,tsx,js,jsx}',
-					],
+					include: ['components/**/__tests__/*.browser.test.{ts,tsx,js,jsx}'],
 					exclude: ['**/node_modules/**', '**/dist/**'],
 					browser: {
 						enabled: true,

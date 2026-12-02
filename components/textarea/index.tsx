@@ -3,18 +3,18 @@
 
 import {
 	useId,
+	useEffect,
 	forwardRef,
 	type ChangeEvent,
-	type FocusEvent,
 	type KeyboardEvent,
-	type MouseEvent,
-	type FormEvent,
-	type CSSProperties,
 	type ReactNode,
+	type TextareaHTMLAttributes,
 } from 'react';
 import classNames from 'classnames';
 import getAriaProps from '../../utilities/get-aria-props';
 import { TEXTAREA } from '../../utilities/constants';
+import checkProps from './check-props';
+import componentDoc from './component.json';
 
 /**
  * Assistive text for Textarea
@@ -25,85 +25,83 @@ export interface TextareaAssistiveText {
 }
 
 /**
- * Props for the Textarea component
+ * Labels for Textarea
  */
-export interface TextareaProps {
-	/** Assistive text for accessibility */
-	assistiveText?: TextareaAssistiveText | string;
-	/** aria-activedescendant for composite widgets */
-	'aria-activedescendant'?: string;
-	/** aria-autocomplete for suggestions */
-	'aria-autocomplete'?: string;
-	/** aria-controls to relate with another region */
-	'aria-controls'?: string;
-	/** aria-describedby for descriptions */
-	'aria-describedby'?: string;
-	/** aria-expanded for collapsible content */
-	'aria-expanded'?: boolean;
-	/** aria-haspopup for popup menus */
-	'aria-haspopup'?: boolean;
-	/** aria-labelledby for labels */
-	'aria-labelledby'?: string;
-	/** aria-owns for related elements */
-	'aria-owns'?: string;
-	/** aria-required for form validation */
-	'aria-required'?: boolean;
-	/** Autofocus on load (poor UX) */
-	autoFocus?: boolean;
-	/** Elements added after textarea */
+export interface TextareaLabels {
+	/** Error message shown below the textarea while `hasError` is true */
+	error?: ReactNode;
+	/** Visible label above the textarea */
+	label?: ReactNode;
+}
+
+/**
+ * Data passed to `onChange`
+ */
+export interface TextareaChangeData {
+	/** The new text */
+	value: string;
+}
+
+/**
+ * Props removed in v11. They are ignored at runtime and warn in development.
+ */
+interface TextareaRemovedProps {
+	/** @removed Textarea is controlled: pass `value` and update it in `onChange`. */
+	defaultValue?: unknown;
+}
+
+/**
+ * Props for the Textarea component.
+ *
+ * Other `<textarea>` attributes (`rows`, `cols`, `autoComplete`, `readOnly`,
+ * …) pass through to the element via `TextareaHTMLAttributes` — the same
+ * approach as `Button` / `ButtonHTMLAttributes`, and equivalent to
+ * `React.ComponentProps<'textarea'>` without `ref` (ref is via `forwardRef`).
+ */
+export interface TextareaProps extends Omit<
+	TextareaHTMLAttributes<HTMLTextAreaElement>,
+	'children' | 'className' | 'defaultValue' | 'onChange' | 'value'
+> {
+	/**
+	 * **Assistive text for accessibility**
+	 * * `label`: Visually hidden label. Use instead of `labels.label`.
+	 */
+	assistiveText?: TextareaAssistiveText;
+	/** Elements rendered after the textarea, inside the form element */
 	children?: ReactNode;
 	/** CSS class for textarea element */
 	className?: string | string[] | Record<string, boolean>;
 	/** CSS class for container */
 	classNameContainer?: string | string[] | Record<string, boolean>;
-	/** Disable the textarea */
-	disabled?: boolean;
-	/** Error message (shows error state) */
+	/** @deprecated Use `labels.error` and `hasError` instead. */
 	errorText?: string;
-	/** Unique ID */
-	id?: string;
-	/** Label above textarea */
+	/** Puts the textarea in an error state and shows `labels.error` */
+	hasError?: boolean;
+	/** @deprecated Use `labels.label` instead. */
 	label?: string;
-	/** Maximum character count */
-	maxLength?: string;
-	/** Form parameter name */
-	name?: string;
-	/** Blur event handler */
-	onBlur?: (event: FocusEvent<HTMLTextAreaElement>) => void;
-	/** Change event handler */
-	onChange?: (event: ChangeEvent<HTMLTextAreaElement>) => void;
-	/** Click event handler */
-	onClick?: (event: MouseEvent<HTMLTextAreaElement>) => void;
-	/** Focus event handler */
-	onFocus?: (event: FocusEvent<HTMLTextAreaElement>) => void;
-	/** Input event handler */
-	onInput?: (event: FormEvent<HTMLTextAreaElement>) => void;
-	/** Invalid event handler */
-	onInvalid?: (event: FormEvent<HTMLTextAreaElement>) => void;
-	/** Key down event handler */
-	onKeyDown?: (event: KeyboardEvent<HTMLTextAreaElement>) => void;
-	/** Key press event handler */
+	/**
+	 * **Text labels for internationalization**
+	 * * `error`: Error message shown below the textarea while `hasError` is true
+	 * * `label`: Visible label. Use `assistiveText.label` for a visually hidden label.
+	 */
+	labels?: TextareaLabels;
+	/**
+	 * Called when the text changes. Textarea is controlled: update `value` from
+	 * `data.value`, or the text won't change.
+	 */
+	onChange: (
+		event: ChangeEvent<HTMLTextAreaElement>,
+		data: TextareaChangeData
+	) => void;
+	/**
+	 * @deprecated `keypress` is a deprecated DOM event. Use `onKeyDown` and read
+	 * `event.key` instead. Still works, and warns.
+	 */
 	onKeyPress?: (event: KeyboardEvent<HTMLTextAreaElement>) => void;
-	/** Key up event handler */
-	onKeyUp?: (event: KeyboardEvent<HTMLTextAreaElement>) => void;
-	/** Select event handler */
-	onSelect?: (event: FormEvent<HTMLTextAreaElement>) => void;
-	/** Submit event handler */
-	onSubmit?: (event: FormEvent<HTMLTextAreaElement>) => void;
-	/** Placeholder text */
-	placeholder?: string;
-	/** Mark as required field */
-	required?: boolean;
-	/** ARIA role */
-	role?: string;
-	/** Controlled value */
-	value?: string;
-	/** Initial uncontrolled value */
-	defaultValue?: string;
+	/** The text in the textarea. Required: Textarea is controlled. */
+	value: string;
 	/** Text wrapping mode */
 	wrap?: 'soft' | 'hard';
-	/** Custom styles */
-	style?: CSSProperties;
 }
 
 /**
@@ -113,35 +111,24 @@ const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
 	(props, ref) => {
 		const {
 			assistiveText,
-			autoFocus,
 			children,
 			className,
 			classNameContainer,
-			disabled,
 			errorText,
+			hasError: hasErrorProp,
 			id: propId,
-			label,
+			label: labelProp,
+			labels,
 			maxLength,
-			name,
-			onBlur,
 			onChange,
-			onClick,
-			onFocus,
-			onInput,
-			onInvalid,
-			onKeyDown,
 			onKeyPress,
-			onKeyUp,
-			onSelect,
-			onSubmit,
-			placeholder,
 			required,
-			role,
-			value,
-			defaultValue,
-			wrap,
+			// Removed in v11: destructured so it doesn't reach the DOM. check-props warns.
+			defaultValue: _defaultValue,
 			...restProps
-		} = props;
+		} = props as TextareaProps & TextareaRemovedProps;
+
+		checkProps(TEXTAREA, { ...props }, componentDoc);
 
 		const generatedId = useId();
 		const generatedErrorId = useId();
@@ -151,20 +138,30 @@ const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
 
 		const ariaProps = getAriaProps(restProps);
 
-		// Handle assistiveText as string or object
-		const assistiveTextLabel =
-			typeof assistiveText === 'string'
-				? assistiveText
-				: assistiveText?.label;
+		const assistiveTextLabel = assistiveText?.label;
 
+		// `label` is deprecated
+		const label = labels?.label ?? labelProp;
 		const labelText = label || assistiveTextLabel;
+
+		// `errorText` is deprecated: it sets both the error state and the message
+		const hasError = hasErrorProp ?? !!errorText;
+		const errorMessage = hasError ? (labels?.error ?? errorText) : undefined;
+
+		useEffect(() => {
+			checkProps(
+				TEXTAREA,
+				{ assistiveText, errorText, label: labelProp, labels, onKeyPress },
+				componentDoc
+			);
+		}, [assistiveText, errorText, labelProp, labels, onKeyPress]);
 
 		return (
 			<div
 				className={classNames(
 					'slds-form-element',
 					{
-						'slds-has-error': errorText,
+						'slds-has-error': hasError,
 					},
 					classNameContainer as string
 				)}
@@ -186,37 +183,31 @@ const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
 				)}
 				<div className="slds-form-element__control">
 					<textarea
-						className={classNames('slds-textarea', className as string)}
-						autoFocus={autoFocus}
-						disabled={disabled}
-						id={getId()}
-						maxLength={maxLength ? parseInt(maxLength, 10) : undefined}
-						name={name}
-						onBlur={onBlur}
-						onChange={onChange}
-						onClick={onClick}
-						onFocus={onFocus}
-						onInput={onInput}
-						onInvalid={onInvalid}
-						onKeyDown={onKeyDown}
-						onKeyPress={onKeyPress}
-						onKeyUp={onKeyUp}
-						onSelect={onSelect}
-						onSubmit={onSubmit}
-						placeholder={placeholder}
-						ref={ref}
-						role={role}
-						required={required}
-						wrap={wrap}
-						value={value}
-						defaultValue={defaultValue}
-						aria-describedby={errorText ? getErrorId() : (ariaProps as Record<string, unknown>)['aria-describedby'] as string | undefined}
+						{...restProps}
 						{...ariaProps}
+						className={classNames('slds-textarea', className as string)}
+						id={getId()}
+						maxLength={
+							// Strings are still accepted at runtime for untyped callers; check-props warns.
+							typeof maxLength === 'string'
+								? parseInt(maxLength, 10)
+								: maxLength
+						}
+						onChange={(event) => {
+							onChange?.(event, { value: event.target.value });
+						}}
+						// eslint-disable-next-line local/no-deprecated -- forwards the deprecated `onKeyPress` prop until 11.0
+						onKeyPress={onKeyPress}
+						ref={ref}
+						required={required}
+						aria-describedby={
+							errorMessage ? getErrorId() : restProps['aria-describedby']
+						}
 					/>
 				</div>
-				{errorText && (
+				{errorMessage && (
 					<div id={getErrorId()} className="slds-form-element__help">
-						{errorText}
+						{errorMessage}
 					</div>
 				)}
 				{children}
@@ -228,4 +219,3 @@ const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
 Textarea.displayName = TEXTAREA;
 
 export default Textarea;
-

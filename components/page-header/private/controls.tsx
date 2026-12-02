@@ -4,8 +4,8 @@
 import React, { Component, type ReactNode } from 'react';
 import classnames from 'classnames';
 
-// ## Constants
-import { PAGE_HEADER_CONTROL } from '../../../utilities/constants';
+import PageHeaderControl from '../control';
+import isElementOfType from '../../../utilities/is-element-of-type';
 
 const displayName = 'PageHeaderControls';
 
@@ -19,92 +19,38 @@ export interface PageHeaderControlsProps {
 	 */
 	type?: 'actions' | 'controls';
 	/**
-	 * Render prop for the actions column.
+	 * Content for the actions column.
 	 */
-	onRenderActions?: () => ReactNode;
+	actions?: ReactNode;
 	/**
-	 * Render prop for the controls column.
+	 * Content for the controls column.
 	 */
-	onRenderControls?: () => ReactNode;
-	/**
-	 * Legacy content for the right/actions column.
-	 */
-	contentRight?: ReactNode;
-	/**
-	 * Legacy content for the right/controls column.
-	 */
-	navRight?: ReactNode;
+	controls?: ReactNode;
 }
 
 class Controls extends Component<PageHeaderControlsProps> {
 	static displayName = displayName;
 
 	render() {
-		let controls: ReactNode;
-		let isUsingLegacyProp = false;
-		let legacyControls: ReactNode;
+		const controls =
+			this.props.type === 'actions' ? this.props.actions : this.props.controls;
 		let vettedControls: ReactNode;
-
-		if (this.props.type === 'actions') {
-			if (this.props.onRenderActions) {
-				controls = this.props.onRenderActions();
-			} else if (this.props.contentRight) {
-				controls = this.props.contentRight;
-				isUsingLegacyProp = true;
-			}
-		} else if (this.props.onRenderControls) {
-			controls = this.props.onRenderControls();
-		} else if (this.props.navRight) {
-			controls = this.props.navRight;
-			isUsingLegacyProp = true;
-		}
 
 		if (controls) {
 			const controlsElement = controls as React.ReactElement & {
-				type?: { displayName?: string };
 				props?: { children?: ReactNode };
 			};
-			if (
-				controlsElement.type &&
-				controlsElement.type.displayName === PAGE_HEADER_CONTROL
-			) {
+			if (isElementOfType(controls, PageHeaderControl)) {
 				vettedControls = controls;
 			} else if (controlsElement.props && controlsElement.props.children) {
 				const collected: ReactNode[] = [];
 
 				React.Children.forEach(controlsElement.props.children, (child) => {
-					const childElement = child as React.ReactElement & {
-						type?: { displayName?: string };
-					};
-					if (
-						childElement &&
-						childElement.type &&
-						childElement.type.displayName === PAGE_HEADER_CONTROL
-					) {
+					if (isElementOfType(child, PageHeaderControl)) {
 						collected.push(child);
 					}
 				});
 				vettedControls = collected;
-			}
-
-			// Backward compatibility for older 'contentRight' & 'navRight' structures.
-			if (
-				isUsingLegacyProp &&
-				(!vettedControls ||
-					(Array.isArray(vettedControls) && vettedControls.length < 1))
-			) {
-				if (typeof controls !== 'string') {
-					legacyControls = (
-						<div
-							className="slds-page-header__controls"
-							{...controlsElement.props}
-						/>
-					);
-				} else {
-					legacyControls = (
-						<div className="slds-page-header__controls">{controls}</div>
-					);
-				}
 			}
 
 			return (
@@ -114,9 +60,7 @@ class Controls extends Component<PageHeaderControlsProps> {
 						this.props.className
 					)}
 				>
-					{legacyControls || (
-						<div className="slds-page-header__controls">{vettedControls}</div>
-					)}
+					<div className="slds-page-header__controls">{vettedControls}</div>
 				</div>
 			);
 		}

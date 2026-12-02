@@ -61,7 +61,7 @@ Commit to the prop contract before implementing:
 ### 3. Implement `[component-name].tsx`
 
 - Functional component, `forwardRef` typed to the **actual rendered root element** (`HTMLButtonElement`, not generic `HTMLElement`) — [Functional Components with Hooks](#functional-components-with-hooks).
-- `className` lands only on the node carrying `.slds-[component]`; every other node's class prop is suffixed (`classNameMenu`) — [DOM Node & Ref Conventions](#dom-node--ref-conventions).
+- `className`, `style`, and the forwarded `ref` land on the outermost element the component renders; every other node's class prop is suffixed (`classNameMenu`, `styleMenu`) — [DOM Node & Ref Conventions](#dom-node--ref-conventions).
 - No local state for anything the parent could hold as a prop, and never mirror a prop into `useState` — [State & Coupling Principles](#state--coupling-principles).
 - Use SLDS markup/classes, not bespoke CSS; follow the `variant`/`theme` split and don't render CSS-hidden elements — [Converting SLDS Markup to React](#converting-slds-markup-to-react).
 - Callbacks are `(event, data) => void`, existence-checked before calling, never used for return-value contracts — [Callback Details](#callback-details).
@@ -192,13 +192,14 @@ Notice what this example does and why, tying back to the steps above: `value`/`m
 - [ ] Component maps to an approved SLDS pattern
 - [ ] `types.ts`: no unnecessary optional props; mutually exclusive forms are a discriminated union
 - [ ] `forwardRef` typed to the real root element, not a generic one
-- [ ] `className` on the `.slds-[component]` root only; other targets use suffixed `className*` props
+- [ ] `className`, `style`, and `ref` on the outermost rendered element; other targets use suffixed `className*`/`style*` props
 - [ ] No prop mirrored into state; no `useState(props.x)`
 - [ ] All visible/assistive text is a prop, grouped under `labels`/`assistiveText`
 - [ ] Callbacks are `(event, data) => void`, existence-checked, no return-value contract
 - [ ] Keyboard interaction and focus management implemented (and owned by the composing component if applicable)
 - [ ] Overlay content, if any, portals rather than relying on consumer `overflow` overrides
 - [ ] Tests cover every prop, callback, and interaction; ≥90% coverage
+- [ ] Story HTML snapshots regenerated (`npm test -- --run -u`) and the diff reviewed
 - [ ] No new dependency added without a bundle-size/risk writeup
 - [ ] File(s) under 500 lines; split into `private/` sub-components if not
 - [ ] Docs status (`component.json`, Storybook) reflects reality (`prod` vs. `prototype`)
@@ -217,7 +218,7 @@ design-system-react/
 │       ├── private/            # Internal sub-components
 │       └── __docs__/
 │           └── Component.stories.tsx
-├── utilities/            # Shared utilities (not public API)
+├── utilities/            # Shared utilities (not public API, not importable)
 │   ├── hooks/            # Custom React hooks
 │   └── constants.ts      # Component display names
 ├── types/                # Shared TypeScript types
@@ -239,9 +240,11 @@ Each component follows this structure:
 
 Components not in a `private` folder are considered public API and fall within the scope of semantic versioning for breaking changes.
 
+**Public surface.** The package `exports` map is the contract. The public entry points are the root (`.` and `./components`), `./components/<name>`, and documented subcomponent files such as `components/accordion/panel`. `utilities/**`, every `private/` folder, and the `check-props` modules are blocked (`ERR_PACKAGE_PATH_NOT_EXPORTED`), and no internal `.d.ts` is an entry point. A type used in a public prop signature must be declared in a public file, never under `utilities/` or `private/`, and exported by name from a public entry point: put shared ones in `types/common.ts` and re-export them from the root and the component; put a component's own in its `types.ts` (private files import them from there) and export them from its `index`. `npm run build` checks all of this (`scripts/check-package-exports.mjs`).
+
 ### Other Top-Level Directories
 
-- `scripts/` - Build and release tooling
+- `scripts/` - Build and release tooling. New scripts are TypeScript (`.ts`, run with `tsx`, type-checked by `tsconfig.scripts.json`); older `.mjs`/`.js` ones are converted when substantially changed
 - `styles/` - Supplemental styles; use sparingly, prefer SLDS classes (see [SLDS Alignment](#slds-alignment))
 - `utilities/` - Shared, non-component helpers (DOM/event helpers, ID generation, dev-only prop warnings — see [Deprecation Warnings](#deprecation-warnings))
 
@@ -301,6 +304,7 @@ export default MyComponent;
 
 ### State & Coupling Principles
 
+- **Data is controlled; ephemeral UI state may be uncontrolled.** Anything that is app state (values, `checked`, dates, and any selection that drives other parts of the UI, such as the selected tab, row, or list item) is a required controlled prop with an `onChange` — no `default*` twin, no internal copy. The change callback is required too, since without it the control can't change, unless the control is `disabled` (or `readOnly`, where that prop exists): type it as a union such as `{ onChange: H } | { disabled: true; onChange?: H }` (see `CheckboxChangeProps`), and warn when it is missing through `utilities/warning/required-property` in `check-props.js`. Ephemeral UI state (`isOpen`, current carousel panel, hover/focus) may live inside the component (selection that is only a visual state of a menu, such as `aria-selected` on a highlighted option, also qualifies), with an optional controlled prop and optional `default*` prop. Rule of thumb: if the value would reasonably be stored in app (Redux) state, it is controlled. Decide controlled-vs-uncontrolled by whether the value prop is `!== undefined`, never by whether a callback was passed. In function components, use `useControllableState(props.isOpen, props.defaultIsOpen ?? false)` from `utilities/hooks`, and always call the callback with the requested state. A removed `default*` data prop is destructured so it never reaches the DOM, and warns through `check-props.js` with `utilities/warning/sunset-property`.
 - **Limit component state.** If the parent application's state can handle it via a prop, don't introduce local state. New components should start out controlled and only add internal (uncontrolled) state if a real use case requires it.
 - **One stateful component, many stateless sub-components.** Prefer a single top-level component that owns state, with child components driven purely by props (e.g. a `Tree` holds state, a `TreeNode` does not; frequently reused primitives like badges, pills, and icons generally shouldn't have state).
 - **Group related form elements together.** Variants of the same underlying element (e.g. checkbox styles) belong in one component rather than duplicated across components, so fixes in one visual variant carry over to the others.
@@ -325,6 +329,8 @@ export default MyComponent;
 | `onRequest*`          | Pre-state-change callbacks | `onRequestClose`, `onRequestOpen` |
 | `*Ref`                | Ref callbacks              | `inputRef`, `buttonRef`           |
 | `className*`          | Additional class names     | `className`, `classNameContainer` |
+
+**Exception:** props that pass straight through to a DOM element keep their HTML attribute name and take no `is*`/`has*` prefix (`disabled`, `checked`, `required`, `readOnly`, `hidden`). The prefix applies to library-defined booleans such as `isDismissible` or `isInverse`.
 
 ### Callback Conventions
 
@@ -382,7 +388,8 @@ Use non-optional (required) properties in your `types.ts` interface whenever a p
 
 ### DOM Node & Ref Conventions
 
-- The `className` prop should land on a single, consistent node: the one carrying the root `.slds-[COMPONENT]` class — never on a wrapping container or a child of it. Any other node's classes should use a suffixed prop, e.g. `classNameMenu`, `classNameContainer`.
+- `className`, `style`, and the forwarded `ref` all land on the same node: the outermost element the component renders. For most components that's the node carrying `.slds-[COMPONENT]`. Where the component adds a wrapper around it (Popover's trigger wrapper, Spinner's `.slds-spinner_container`), the wrapper is the root and the SLDS node gets a suffixed prop (`classNameDialog`, `classNameSpinner`). For portal-rendered components, the root is the outermost element the component renders inside the portal (Modal's `section.slds-modal`), and the portal node gets `classNamePortal`.
+- Every other node's classes and inline styles use a suffixed prop named for the part: `classNameMenu`, `classNameContainer`, `styleFooter`. Never prefix (`menuClassName`, `footerStyle`).
 - Limit `ref` usage to tasks like measuring or focusing a DOM node — not as a general escape hatch.
 - No global `window`/`document` access without checking for existence first; their presence isn't guaranteed (e.g. SSR).
 - Don't attach listeners directly to `window` inside a component. If a component needs to respond to viewport changes, let the consuming application listen and drive it via props.
@@ -392,12 +399,17 @@ Use non-optional (required) properties in your `types.ts` interface whenever a p
 
 - Event callbacks should never communicate back to the component via a return value — use `event.preventDefault()` or explicit data-object keys instead.
 - Public callback props should be checked for existence before being invoked (`props.onClick?.(...)`). Use required props internally for callbacks a private child component can't function without.
-- Render props — callbacks that determine what gets rendered instead of responding to an event — should use an `onRender` prefix, e.g. `onRenderItem`.
+- `on*` names are for events only. Consumer-supplied content is a slot or a render prop, following shadcn/Radix (slots), React Aria and Base UI (render props):
+  - **Slot**: content that doesn't depend on the component's state. Accept a `ReactNode` with a noun name (`actions`, `content`, `figure`), not a zero-argument function.
+  - **Render prop**: content that depends on the component's data or state. Name it `render<Part>` and type it `(data) => ReactNode`, e.g. `renderItem({ item })` or `renderMenuItem({ isSelected, option })`. Pass one data object, with `is*` names for state, so fields can be added later. The component calls the function; it doesn't mount it as a component, so don't accept `ComponentType` props for content. Consumers with a component write `renderMenuItem={(data) => <MyItem {...data} />}`.
+  - **Element prop**: an element the component configures, not just renders, by cloning it or reading its props (e.g. Combobox `input` and `popover`, Input `fieldLevelHelpTooltip`, File `icon`). Type it `ReactElement<XProps>`. Everything else that is only rendered, including slots and render prop return values, is `ReactNode`, even when an example passes a single element.
+  - The component keeps the element that carries roles, ARIA, focus, and `key`; the render prop returns what goes inside it. Table rows are the exception: `renderSubHeadingRow` returns the `<tr>`, because the table body has no wrapper to keep.
 - All DOM `id` attributes should be unique to the page. A top-level component's `id` prop should be generated by default (this codebase uses `nanoid` via `utilities/generate-id`) but remain overridable by the consumer, which keeps DOM snapshots deterministic. Sub-component IDs should be derived from the parent's `id`, e.g. `` `tab-panel-${componentId}-${panelId}` ``.
+- Type IDs as `string`, never `string | number`: the `id` prop, item and option `id`s (`CarouselItemData.id`, `PillOption.id`), and any ID passed to a callback. IDs end up in DOM `id`s, `key`s and `aria-*` references, which are strings, and a union makes every consumer handler accept both. Examples and tests pass string IDs (`id: '1'`, not `id: 1`).
 
 ### Component Composition Over Prop Drilling
 
-Prefer accepting a pre-configured child component instance over adding new props that just alias an existing component's API — e.g. `<DataTableRowActions dropdown={<Dropdown options={...} />} />` rather than inventing `dropdownOptions` on the parent. The parent shallow-merges its own props into the passed component, with the caller's props taking precedence. This keeps each piece separately documented and avoids duplicate PropType/interface surface area, at the cost of being easier to misuse — use with caution, since overriding internal logic this way can break a component.
+Prefer accepting a pre-configured child component instance over adding new props that just alias an existing component's API — e.g. `<SimpleDataTableRowActions dropdown={<Dropdown options={...} />} />` rather than inventing `dropdownOptions` on the parent. The parent shallow-merges its own props into the passed component, with the caller's props taking precedence. This keeps each piece separately documented and avoids duplicate PropType/interface surface area, at the cost of being easier to misuse — use with caution, since overriding internal logic this way can break a component.
 
 ### Illegal States Unrepresentable
 
@@ -416,6 +428,8 @@ Independently optional booleans (`isPopover?: boolean; isReadonly?: boolean; ...
 ### Named Props Over Positional Contracts
 
 Expose behavior-determining structure through named props, not through the order of `children` (e.g. `<Tabs><Tab /><Tab /></Tabs>` where position implies meaning). Positional contracts are strongly connascent — reordering children silently changes behavior, and you can't deprecate one "slot" independently of the others. Prefer named props (`primaryTab`, `items={[...]}`) or named slot props (`renderHeader`) so each piece of the contract can evolve on its own.
+
+**Exception — library-component children.** A parent may read or `cloneElement` props on its children when every accepted child is an existing library component with typed props (e.g. `Tabs` → `TabsPanel`, `RadioGroup` → `Radio`, `Accordion` → `AccordionPanel`). Type the accepted children (`ChildrenOf<XProps>` from `types/common`, `ReactElement<XProps>`, or exported subcomponents), keep injected props out of the child's public type (an internal `XInjectedProps` interface that the implementation takes alongside `XProps`), and match by component reference with `isElementOfType` (`utilities/is-element-of-type`) rather than `displayName`. When the parent merges a child element's props with its own, the consumer's props win when present; `mergeProps` (`utilities/merge-props`) does this and also composes handlers and refs and joins `className`. Slots that accept arbitrary consumer elements (a popover or tooltip trigger, a custom menu trigger) are not covered; use a named prop, render prop, or slot instead. Triggers use a `trigger` prop typed `TriggerRender<TriggerProps>`: an element, merged with `mergeProps`, or a function that receives the trigger props (`renderTrigger` handles both). `Popover` is the exception: its `children` is the element it attaches to, which may be a non-interactive anchor such as a walkthrough target (`openOn="none"`, which leaves the anchor untouched), so it stays a child.
 
 ### Decoupled Interactive Behavior
 
@@ -531,7 +545,7 @@ This library should include only components that have an approved pattern in [Sa
 
 ### Avoid Inline Styles and Non-SLDS Classes
 
-Prefer existing SLDS CSS over inline styles or bespoke classes. If SLDS is missing something you need, file a bug against the [SLDS repository](https://github.com/salesforce-ux/design-system) (or the internal bug system) rather than working around it locally — some rare or temporary exceptions are approved case by case. When inline styles are unavoidable, use the design tokens shipped in this library (see [`utilities/design-tokens`](https://github.com/salesforce/design-system-react/blob/master/utilities/design-tokens/README.md)) rather than hardcoded values.
+Prefer existing SLDS CSS over inline styles or bespoke classes. If SLDS is missing something you need, file a bug against the [SLDS repository](https://github.com/salesforce-ux/design-system) (or the internal bug system) rather than working around it locally — some rare or temporary exceptions are approved case by case. When inline styles are unavoidable, use SLDS 2 global styling hooks (`var(--slds-g-*)`) rather than hardcoded values, so the style follows the active theme and dark mode.
 
 ---
 
@@ -573,8 +587,8 @@ describe('Button', () => {
 		);
 	});
 
-	it('is disabled when isDisabled is true', () => {
-		render(<Button label="Test" isDisabled />);
+	it('is disabled when disabled is true', () => {
+		render(<Button label="Test" disabled />);
 		expect(screen.getByRole('button')).toBeDisabled();
 	});
 });
@@ -592,15 +606,18 @@ A breaking change should always cause at least one test to fail — if it wouldn
 
 ### Coverage Expectations
 
-Aim for 90%+ test coverage per component, checked via the coverage summary from `npm test -- --coverage`. High coverage doesn't guarantee correct logic, but low coverage is a reliable signal of insufficient testing. Components should also be able to render without a DOM available — guard any `document`/`window` access accordingly.
+Aim for 90%+ test coverage per component, checked via the coverage summary from `npm run test:coverage`. High coverage doesn't guarantee correct logic, but low coverage is a reliable signal of insufficient testing. Components should also be able to render without a DOM available — guard any `document`/`window` access accordingly.
 
 ### Running Tests
 
 ```bash
-npm test                    # Run all tests
+npm test -- --run           # Run all tests once (bare `npm test` is watch mode)
+npm test -- --run -u        # Also regenerate story HTML snapshots
 npm run test:ui             # Run with Vitest UI
-npm test -- --coverage      # Run with coverage
+npm run test:coverage       # Run once with coverage
 ```
+
+Every Storybook story (except portal-rendered ones, which can't be server-rendered) is also rendered into an HTML snapshot (`components/__tests__/__snapshots__/story-snapshots.test.jsx.snap`), so stories are test fixtures as well as documentation. A run filtered to one component's folder does not include that suite — finish with an unfiltered run.
 
 ---
 
@@ -713,20 +730,65 @@ const buttonClass = classNames('slds-button', {
 
 ## Maintainability & Versioning
 
+### Versioning & Support Policy
+
+DSR follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html) from 11.0.0 on. The [Breaking-Change Taxonomy](#breaking-change-taxonomy) below defines what counts as breaking.
+
+| Release   | May contain                                                                                                                                                                                                |
+| --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Major** | Any API or behavior break as defined by the taxonomy, and removal of anything deprecated in an earlier minor.                                                                                              |
+| **Minor** | Additions (components, props, callback data, exported types, entry points), deprecations, and layout or visual changes, including bumps of the `@salesforce-ux/design-system-2` stylesheet DSR depends on. |
+| **Patch** | Fixes only: bugs, accessibility and security fixes that leave every documented contract in place.                                                                                                          |
+
+**Deprecation.** A deprecated prop, value, callback shape or component keeps working for at least one minor release before a major removes it. Each deprecation:
+
+- is listed under `### Deprecated` in [CHANGELOG.md](../CHANGELOG.md), with its replacement and the major that removes it (for 11.x, 12.0.0);
+- logs a one-time development warning through `utilities/warning/deprecated-property.js` (see [Deprecation Warnings](#deprecation-warnings)), and nothing in production builds;
+- is marked `@deprecated` in `types.ts`, so editors flag it in the generated `.d.ts`.
+
+**CHANGELOG.** Every release has a section in [CHANGELOG.md](../CHANGELOG.md), in [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format. The section an entry sits under gives its level: `Added` and `Deprecated` are minor, `Fixed` is patch, `Removed` is major, and `Changed` is minor unless it starts with **BREAKING**. A **BREAKING** entry needs a major after 11.0.0 (during the 11.0.0 prereleases, any `alpha`/`beta`/`rc` can carry one) and says what to change.
+
+**Fix forward.** There are no long-lived maintenance branches for 11.x. Security, accessibility and bug fixes land on `master` and ship in the next patch or minor of the current major. This works because of the rules above and the [testing-query contract](#breaking-change-taxonomy): nothing is removed or renamed within 11, and role- and label-based tests keep passing, so upgrading to the latest 11.x is the way to get fixes. Consumers who want to control when changes arrive should:
+
+- depend on a tilde range (`~11.y.0`) to take patches automatically and minors deliberately;
+- run their own CI against the `rc` dist-tag (`npm install @salesforce/design-system-react@rc`) before each stable release.
+
+The 0.10.x line predates this policy and gets maintenance releases from the [`0.10.x` branch](https://github.com/salesforce/design-system-react/tree/0.10.x) only.
+
 ### Breaking-Change Taxonomy
 
-Publish this taxonomy alongside any SemVer policy so consumers know what a minor/patch release can and cannot change:
+Consumers should know what a minor or patch release can and cannot change. The rule for rendered output: **a change is breaking if it can fail a consumer's [React Testing Library](https://testing-library.com/docs/queries/about/#priority) test that uses `getByRole` or `getByLabelText`.** Those two queries sit at the top of RTL's priority list. The other queries match content the consumer supplies or can override, so they are outside DSR's contract.
 
-- **Breaking:** prop rename, prop type narrowing, or prop removal.
-- **Breaking:** removing or renaming a styling hook (a `className*` target or documented SLDS class consumers style against).
-- **Breaking:** adding a default value to a prop that was previously required or had no default, if it changes rendered output for existing callers (see [Boolean Props & Defaults](#boolean-props--defaults)).
-- **Not breaking:** markup/DOM-structure changes, _provided_ any externally exposed `ref` continues to resolve to an equivalent element. This is also why [Ref Typing](#compatibility--support) matters — a ref typed to the wrong element makes "equivalent element" ambiguous.
+**Breaking: what `getByRole` sees.** For the same props, a minor or patch may not change:
 
-This is the concrete version of the general backward-compatibility policy already stated under [Deprecation Warnings](#deprecation-warnings) — that section covers the _process_ (console warnings, major-version bump); this taxonomy covers _what counts_.
+- **Role:** each element's implicit or explicit `role`, including composite children (`option`, `menuitem`, `tab`, `treeitem`, `row`/`gridcell`).
+- **Where the accessible name comes from:** if the name comes from a prop (e.g. `label`, `assistiveText.*`), it keeps coming from that prop. Default string _values_ are not part of the contract; consumers can override them.
+- **State filters:** `checked`, `selected`, `expanded`, `pressed`, `current`, `level`, `hidden`, `disabled`/`aria-disabled`. If the open combobox matches `expanded: true` today, it keeps matching.
+- **Interactions that change those states:** if `user.click(trigger)` or `user.keyboard('{ArrowDown}')` exposes a `listbox` or `menu` today, or sets `selected` on an `option`, it keeps doing so.
+
+**Breaking: what `getByLabelText` sees.** Only that the label stays attached to its form control (`<label for>`, a wrapping label, or `aria-labelledby`), so `getByLabelText(consumerLabel)` still returns the input, select or textarea. The label text itself belongs to the consumer.
+
+**Breaking: API surface.**
+
+- Prop rename, prop type narrowing, or prop removal.
+- Changing a callback signature: argument order, the event object, or the shape of the data object.
+- Narrowing an exported type: removing a union member, making an optional field required, or changing a generic.
+- Removing or renaming a public entry point (a subpath in the `exports` map: `.`, `./components`, `./components/<name>`) or a named export from one. `utilities/` and `private/` are not entry points, so changing them is never breaking.
+- Raising the minimum version of a peer dependency (`react`, `react-dom`, `@salesforce-ux/design-system`).
+- Removing or renaming a styling hook (a `className*` target or documented SLDS class consumers style against).
+- Adding a default value to a prop that was previously required or had no default, if it changes rendered output for existing callers (see [Boolean Props & Defaults](#boolean-props--defaults)).
+
+**Not breaking:**
+
+- Markup and DOM-structure changes, _provided_ every `getByRole` and `getByLabelText` query still resolves the same way, and any externally exposed `ref` still resolves to an equivalent element. This is also why [Ref Typing](#compatibility--support) matters: a ref typed to the wrong element makes "equivalent element" ambiguous.
+- Anything neither query can see: wrapper elements, element order inside a role, class names other than the styling hooks above, `id` values, and default visible text.
+- Results of `getByText`, `getByPlaceholderText`, `getByDisplayValue`, `getByAltText`, `getByTitle`, `getByTestId` and `container.querySelector`. These are not part of the contract; write consumer tests with role and label queries.
+
+This is the concrete version of the backward-compatibility policy under [Deprecation Warnings](#deprecation-warnings): that section covers the _process_ (console warnings, major-version bump); this taxonomy covers _what counts_.
 
 ### Private-Component Enforcement
 
-The `private/` folder exemption (see [Component Folder Structure](#component-folder-structure)) is currently a naming convention, not a lint-enforced boundary — there's no rule today that fails a build if code outside a component imports from another component's `private/` path. Treat closing that gap (e.g. an ESLint `no-restricted-imports` rule scoped to `**/private/**`) as a maintainability requirement, not a nice-to-have: without it, the exemption can be silently violated and the "private" folder stops meaning what it claims to.
+For consumers, the `private/` folder exemption (see [Component Folder Structure](#component-folder-structure)) is enforced by the `exports` map, which blocks every `private/` path. Inside the repo it is still a naming convention, not a lint-enforced boundary — there's no rule today that fails a build if code outside a component imports from another component's `private/` path. Treat closing that gap (e.g. an ESLint `no-restricted-imports` rule scoped to `**/private/**`) as a maintainability requirement, not a nice-to-have: without it, the exemption can be silently violated and the "private" folder stops meaning what it claims to.
 
 ### Development Diagnostics Scope
 

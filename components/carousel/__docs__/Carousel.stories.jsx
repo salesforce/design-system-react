@@ -95,6 +95,7 @@ export const WithAutoplay = {
 		<Carousel
 			items={sampleItems}
 			hasAutoplay
+			isInfinite
 			autoplayInterval={3000}
 			onItemClick={(event, data) => console.log('Item clicked:', data.item)}
 		/>
@@ -126,11 +127,18 @@ export const InfiniteLoop = {
 	),
 };
 
+// Twelve items so three per panel makes four panels, with a unique id for each
+const twelveItems = Array.from({ length: 12 }, (_, index) => ({
+	...sampleItems[index % sampleItems.length],
+	id: `${index + 1}`,
+	heading: `${sampleItems[index % sampleItems.length].heading} (${index + 1})`,
+}));
+
 // Three items per panel
 export const ThreeItemsPerPanel = {
 	render: () => (
 		<Carousel
-			items={[...sampleItems, ...sampleItems.slice(0, 2)]}
+			items={twelveItems}
 			itemsPerPanel={3}
 			hasPreviousNextPanelNavigation
 			onItemClick={(event, data) => console.log('Item clicked:', data.item)}
@@ -147,7 +155,9 @@ export const Controlled = {
 		return (
 			<div>
 				<div className="slds-m-bottom_medium">
-					<span className="slds-m-right_small">Current Panel: {currentPanel}</span>
+					<span className="slds-m-right_small">
+						Current Panel: {currentPanel}
+					</span>
 					<span>Autoplay: {isAutoplayOn ? 'On' : 'Off'}</span>
 				</div>
 				<Carousel
@@ -162,7 +172,7 @@ export const Controlled = {
 					}}
 					onRequestAutoplayToggle={(event, data) => {
 						console.log('Autoplay toggle requested:', data);
-						setIsAutoplayOn(!data.isAutoplayOn);
+						setIsAutoplayOn(data.isAutoplayOn);
 					}}
 					onItemClick={(event, data) => console.log('Item clicked:', data.item)}
 				/>

@@ -3,6 +3,7 @@ import PageHeader from '../';
 import Icon from '../../icon';
 import Button from '../../button';
 import ButtonGroup from '../../button-group';
+import PageHeaderControl from '../control';
 
 export default {
 	title: 'Components/PageHeader',
@@ -44,30 +45,34 @@ export const ObjectHome = {
 			icon={<Icon category="standard" name="opportunity" size="large" />}
 			title="Opportunities"
 			info="10 items • Updated 13 minutes ago"
-			onRenderActions={() => (
-				<ButtonGroup>
-					<Button label="New" variant="neutral" />
-					<Button label="Import" variant="neutral" />
-				</ButtonGroup>
-			)}
-			onRenderControls={() => (
-				<ButtonGroup>
-					<Button
-						assistiveText={{ icon: 'Chart' }}
-					iconCategory="utility"
-					iconName="chart"
-						iconVariant="border"
-					variant="icon"
-				/>
-					<Button
-						assistiveText={{ icon: 'Filter List' }}
-					iconCategory="utility"
-					iconName="filterList"
-						iconVariant="border"
-					variant="icon"
-					/>
-				</ButtonGroup>
-			)}
+			actions={
+				<PageHeaderControl>
+					<ButtonGroup>
+						<Button label="New" variant="neutral" />
+						<Button label="Import" variant="neutral" />
+					</ButtonGroup>
+				</PageHeaderControl>
+			}
+			controls={
+				<PageHeaderControl>
+					<ButtonGroup>
+						<Button
+							assistiveText={{ icon: 'Chart' }}
+							iconCategory="utility"
+							iconName="chart"
+							iconVariant="border"
+							variant="icon"
+						/>
+						<Button
+							assistiveText={{ icon: 'Filter List' }}
+							iconCategory="utility"
+							iconName="filterList"
+							iconVariant="border"
+							variant="icon"
+						/>
+					</ButtonGroup>
+				</PageHeaderControl>
+			}
 		/>
 	),
 };
@@ -85,13 +90,15 @@ export const RecordHome = {
 				{ label: 'Amount', content: '$25,000.00' },
 				{ label: 'Close Date', content: '11/30/2016' },
 			]}
-			onRenderActions={() => (
-				<ButtonGroup>
-					<Button label="Follow" variant="neutral" />
-					<Button label="Edit" variant="neutral" />
-					<Button label="Delete" variant="neutral" />
-				</ButtonGroup>
-			)}
+			actions={
+				<PageHeaderControl>
+					<ButtonGroup>
+						<Button label="Follow" variant="neutral" />
+						<Button label="Edit" variant="neutral" />
+						<Button label="Delete" variant="neutral" />
+					</ButtonGroup>
+				</PageHeaderControl>
+			}
 		/>
 	),
 };
@@ -105,24 +112,26 @@ export const RelatedList = {
 			title="Contacts"
 			label="Acme"
 			trail={[
-				<a key="1" href="#" onClick={(e) => e.preventDefault()}>
+				<a key="1" href="#accounts" onClick={(e) => e.preventDefault()}>
 					Accounts
 				</a>,
-				<a key="2" href="#" onClick={(e) => e.preventDefault()}>
+				<a key="2" href="#acme" onClick={(e) => e.preventDefault()}>
 					Acme
 				</a>,
 			]}
 			info="10 items • Sorted by Name"
-			onRenderActions={() => (
-				<ButtonGroup>
-					<Button label="Add Contact" variant="neutral" />
-				</ButtonGroup>
-			)}
+			actions={
+				<PageHeaderControl>
+					<ButtonGroup>
+						<Button label="Add Contact" variant="neutral" />
+					</ButtonGroup>
+				</PageHeaderControl>
+			}
 		/>
 	),
 };
 
-// Joined with DataTable
+// Joined with SimpleDataTable
 export const Joined = {
 	render: () => (
 		<PageHeader

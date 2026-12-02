@@ -2,9 +2,11 @@
 /* Licensed under BSD 3-Clause - see LICENSE.txt or git.io/sfdc-license */
 
 import React, {
+	useId,
 	useState,
 	useRef,
 	useCallback,
+	useMemo,
 	useEffect,
 	useContext,
 	type ReactNode,
@@ -16,7 +18,6 @@ import find from 'lodash.find';
 import reject from 'lodash.reject';
 import { dequal as isEqual } from 'dequal';
 import findIndex from 'lodash.findindex';
-import isFunction from 'lodash.isfunction';
 
 import classNames from 'classnames';
 
@@ -24,9 +25,19 @@ import Button from '../button';
 import Dialog from '../utilities/dialog';
 import InnerInput from '../input/private/inner-input';
 import InputIcon from '../icon/input-icon';
-import Menu, { type ComboboxOption } from './private/menu';
+import Menu, { getOptionLabel } from './private/menu';
+import type {
+	ComboboxOption,
+	ComboboxItemOption,
+	ComboboxActionOption,
+	ComboboxDeselectOption,
+	ComboboxMenuRenderMenuItemData,
+	ComboboxOptionIcon,
+} from './types';
 import Label from '../forms/private/label';
-import Popover from '../popover';
+import Popover, { type PopoverProps } from '../popover';
+import type { InputProps } from '../input';
+import type { TooltipProps } from '../tooltip';
 import SelectedListBox from '../pill-container/private/selected-listbox';
 
 import FieldLevelHelpTooltip from '../tooltip/private/field-level-help-tooltip';
@@ -40,9 +51,9 @@ import checkProps from './check-props';
 
 import { COMBOBOX } from '../../utilities/constants';
 import type { SelectedListBoxOption } from '../pill-container/private/selected-listbox';
-import generateId from '../../utilities/generate-id';
 import componentDoc from './component.json';
 import { IconSettingsContext } from '../icon-settings';
+import { useControllableState, useLatestRef } from '../../utilities/hooks';
 
 let currentOpenDropdown: { handleClose: () => void } | undefined;
 const documentDefined = typeof document !== 'undefined';
@@ -75,20 +86,126 @@ export interface ComboboxLabels {
 
 export interface ComboboxEvents {
 	onBlur?: (event: React.FocusEvent) => void;
-	onChange?: (event: React.ChangeEvent<HTMLInputElement>, data: { value: string }) => void;
-	onClose?: (event: React.SyntheticEvent | undefined, data: Record<string, unknown>) => void;
+	onChange?: (
+		event: React.ChangeEvent<HTMLInputElement>,
+		data: { value: string }
+	) => void;
+	/**
+	 * Fires after the menu has closed (uncontrolled), or when a controlled
+	 * `isOpen` changes to `false`. `event` is the event of the close request,
+	 * when there was one.
+	 */
+	onClose?: (
+		event: React.SyntheticEvent | undefined,
+		data: Record<string, unknown>
+	) => void;
 	onFocus?: (event: React.FocusEvent, data: Record<string, unknown>) => void;
-	onOpen?: (event: React.SyntheticEvent | undefined, data: Record<string, unknown>) => void;
-	onRequestClose?: (event: React.SyntheticEvent, data: Record<string, unknown>) => void;
-	onRequestOpen?: () => void;
-	onRequestRemoveSelectedOption?: (event: React.SyntheticEvent, data: { selection: ComboboxOption[] }) => void;
-	onSelect?: (event: React.SyntheticEvent, data: { selection: ComboboxOption[] }) => void;
+	/** Fires after the menu has opened and rendered, controlled or not. */
+	onOpen?: (
+		event: React.SyntheticEvent | undefined,
+		data: Record<string, unknown>
+	) => void;
+	/**
+	 * Fires when the user asks to close the menu (Escape, blur, selecting an
+	 * option, the popover buttons). With a controlled `isOpen`, set it to
+	 * `false` to close.
+	 */
+	onRequestClose?: (
+		event: React.SyntheticEvent,
+		data: Record<string, unknown>
+	) => void;
+	/**
+	 * Fires when the user asks to open the menu (typing, clicking the input,
+	 * Down, Enter) while it is closed. With a controlled `isOpen`, set it to
+	 * `true` to open.
+	 */
+	onRequestOpen?: (
+		event: React.SyntheticEvent | undefined,
+		data: Record<string, unknown>
+	) => void;
+	onRequestRemoveSelectedOption?: (
+		event: React.SyntheticEvent,
+		data: { selection: ComboboxOption[] }
+	) => void;
+	/**
+	 * Fires with the requested selection when an option is chosen. `selection`
+	 * is controlled, so update it to accept the change.
+	 */
+	onSelect?: (
+		event: React.SyntheticEvent,
+		data: { selection: ComboboxOption[] }
+	) => void;
+	/** Fires when an `optionsSearchEntity` or `optionsAddItem` row is chosen by
+	 * click or Enter. `value` is the current input text. */
+	onSelectActionItem?: (
+		event: React.MouseEvent | React.KeyboardEvent,
+		data: { option: ComboboxActionItem; value: string }
+	) => void;
 	onSubmit?: (event: React.KeyboardEvent, data: { value: string }) => void;
 }
 
-export interface ComboboxProps {
-	/** Assistive text for accessibility */
+/**
+ * An action row in the menu: `optionsSearchEntity` items render above the
+ * options, `optionsAddItem` items below them. Choosing one (click or Enter)
+ * calls `events.onSelectActionItem` and closes the menu. Action rows are
+ * commands, not records, so they never fire `onSelect` or enter the selection.
+ */
+export interface ComboboxActionItem {
+	id?: string;
+	icon?: ComboboxOptionIcon;
+	label?: string | ((searchTerm: string) => ReactNode);
+	disabled?: boolean;
+	/** @deprecated Use `events.onSelectActionItem`. If both are set, both are
+	 * called, this one first. */
+	onClick?: (
+		event: React.MouseEvent | React.KeyboardEvent,
+		data: { option: ComboboxActionItem }
+	) => void;
+}
+
+// A menu row built from a `ComboboxActionItem`. The original item is stored
+// under a module-private symbol, so consumer data in `options` (which may come
+// from untyped JS and carry arbitrary keys) can't impersonate one.
+const ACTION_ITEM = Symbol('actionItem');
+
+type ActionItemRow = ComboboxActionOption & {
+	[ACTION_ITEM]: ComboboxActionItem;
+};
+
+const isActionItemRow = (option: ComboboxOption): option is ActionItemRow =>
+	ACTION_ITEM in option;
+
+const toActionItemRow = (
+	item: ComboboxActionItem,
+	type: ActionItemRow['type']
+): ActionItemRow => ({
+	id: item.id || '',
+	icon: item.icon,
+	label: item.label,
+	disabled: item.disabled,
+	type,
+	[ACTION_ITEM]: item,
+});
+
+/**
+ * Argument passed to `renderMenuItem`
+ */
+export interface ComboboxRenderMenuItemData extends ComboboxMenuRenderMenuItemData {
+	/** The combobox's assistive text */
+	assistiveText: ComboboxAssistiveText;
+}
+
+/**
+ * Component accepted by the deprecated `onRenderMenuItem` and `menuItem` props
+ */
+type ComboboxLegacyMenuItem = React.ComponentType<{
 	assistiveText?: ComboboxAssistiveText;
+	selected: boolean;
+	/** Custom renderers only receive selectable rows */
+	option: ComboboxItemOption | ComboboxDeselectOption;
+}>;
+
+interface ComboboxBaseProps {
 	/** aria-describedby attribute */
 	'aria-describedby'?: string;
 	/** CSS classes for combobox container */
@@ -99,9 +216,12 @@ export interface ComboboxProps {
 	classNameMenu?: string | string[] | Record<string, boolean>;
 	/** CSS classes for menu sub header */
 	classNameMenuSubHeader?: string | string[] | Record<string, boolean>;
-	/** Default input value for uncontrolled usage */
-	defaultValue?: string;
-	/** Whether component is disabled */
+	/**
+	 * Initial open state when `isOpen` is not set. Ignored when `isOpen` is
+	 * set.
+	 */
+	defaultIsOpen?: boolean;
+	/** Disables the input and keeps the menu closed. Applies to every variant. */
 	disabled?: boolean;
 	/** Entity combobox for grouped comboboxes */
 	entityCombobox?: ReactNode;
@@ -123,11 +243,20 @@ export interface ComboboxProps {
 	id?: string;
 	/** Sets dialog width inheritance */
 	inheritWidthOf?: 'target' | 'menu' | 'none';
-	/** Custom input component */
-	input?: ReactElement;
+	/**
+	 * An `Input` element whose props are passed to the combobox's input. They win over the
+	 * combobox's own, except `onChange`, which is called with `(event, { value })` alongside
+	 * the combobox's handler.
+	 */
+	input?: ReactElement<Partial<InputProps>>;
 	/** Callback to get input ref */
 	inputRef?: (ref: HTMLInputElement | null) => void;
-	/** Whether the dropdown is open (controlled) */
+	/**
+	 * Whether the menu is open. Leave unset to let the combobox open and close
+	 * itself (start state from `defaultIsOpen`). When set, the combobox only
+	 * reports open and close requests through `events.onRequestOpen` and
+	 * `events.onRequestClose`; update `isOpen` to act on them.
+	 */
 	isOpen?: boolean;
 	/** Text labels */
 	labels?: ComboboxLabels;
@@ -139,43 +268,81 @@ export interface ComboboxProps {
 	menuPosition?: 'absolute' | 'overflowBoundaryElement' | 'relative';
 	/** Whether multiple selection is allowed */
 	multiple?: boolean;
-	/** Custom menu item renderer */
-	onRenderMenuItem?: React.ComponentType<{
-		assistiveText?: ComboboxAssistiveText;
-		selected: boolean;
-		option: ComboboxOption;
-	}>;
-	/** Menu options */
-	options?: ComboboxOption[];
-	/** Options to add items */
-	optionsAddItem?: Array<{ id?: string; icon?: ReactNode; label?: string | ((searchTerm: string) => ReactNode) }>;
-	/** Options for search entity */
-	optionsSearchEntity?: Array<{ id?: string; icon?: ReactNode; label?: string | ((searchTerm: string) => ReactNode) }>;
-	/** Popover component for popover variant */
-	popover?: ReactElement;
+	/**
+	 * @deprecated Use `renderMenuItem`, which is called as a function with
+	 * `{ assistiveText, isSelected, option }`.
+	 */
+	onRenderMenuItem?: ComboboxLegacyMenuItem;
+	/** Action items shown below the options, such as "New Account" */
+	optionsAddItem?: ComboboxActionItem[];
+	/** Action items shown above the options, such as "Search in Accounts" */
+	optionsSearchEntity?: ComboboxActionItem[];
 	/** Whether only predefined options are allowed */
 	predefinedOptionsOnly?: boolean;
 	/** Whether field is required */
 	required?: boolean;
-	/** Selected options */
+	/**
+	 * Selected options. Controlled: `events.onSelect` and
+	 * `events.onRequestRemoveSelectedOption` report the requested selection;
+	 * update `selection` to accept it.
+	 */
 	selection: ComboboxOption[];
 	/** Callback to get selected listbox ref */
 	selectedListboxRef?: (ref: HTMLUListElement | null) => void;
-	/** Whether single input is disabled */
+	/** @deprecated Use `disabled`, which now disables the input in every variant. */
 	singleInputDisabled?: boolean;
-	/** Tooltip for disabled menu items */
-	tooltipMenuItemDisabled?: ReactElement;
-	/** Input value (controlled) */
+	/**
+	 * A `Tooltip` element shown on disabled menu items. Its props win over the combobox's
+	 * defaults; an option's `tooltipContent` wins over its `content`.
+	 */
+	tooltipMenuItemDisabled?: ReactElement<Partial<TooltipProps>>;
+	/**
+	 * Text in the input. Controlled: update it from `events.onChange`.
+	 * (`defaultValue` was removed in v11.)
+	 */
 	value?: string;
-	/** Combobox variant */
-	variant?: 'base' | 'inline-listbox' | 'popover' | 'readonly';
-	/** @deprecated Use menuItem instead */
-	menuItem?: React.ComponentType<{
-		assistiveText?: ComboboxAssistiveText;
-		selected: boolean;
-		option: ComboboxOption;
-	}>;
+	/**
+	 * Renders each option's content in place of the default label and icon.
+	 * Receives `{ assistiveText, isSelected, option }`.
+	 */
+	renderMenuItem?: (data: ComboboxRenderMenuItemData) => ReactNode;
+	/** @deprecated Use `renderMenuItem` instead. */
+	menuItem?: ComboboxLegacyMenuItem;
 }
+
+/**
+ * `variant` decides where the menu content comes from: `options` for the
+ * listbox variants, or a custom `popover` dialog.
+ */
+export type ComboboxVariantProps =
+	| {
+			/**
+			 * Listbox variants. Defaults to `base`. `inline-listbox` with
+			 * `multiple` is deprecated (SLDS deprecated the inline listbox):
+			 * use `base` with `multiple`, which lists the selections after the input.
+			 */
+			variant?: 'base' | 'inline-listbox' | 'readonly';
+			/** Assistive text for accessibility */
+			assistiveText?: ComboboxAssistiveText;
+			/** Menu options */
+			options: ComboboxOption[];
+			popover?: never;
+	  }
+	| {
+			/** Custom dialog content instead of a listbox */
+			variant: 'popover';
+			/** Assistive text for accessibility. `popoverLabel` labels the dialog. */
+			assistiveText: ComboboxAssistiveText & { popoverLabel: string };
+			options?: never;
+			/**
+			 * A `Popover` element rendered as the dialog. Its props win over the combobox's
+			 * defaults, except `body`, which the combobox wraps, and `children`, which the
+			 * combobox replaces with its input.
+			 */
+			popover: ReactElement<Partial<PopoverProps>>;
+	  };
+
+export type ComboboxProps = ComboboxBaseProps & ComboboxVariantProps;
 
 // ===== Default Props =====
 
@@ -203,8 +370,6 @@ const defaultLabels: Required<ComboboxLabels> = {
 	inputIconTitle: '',
 };
 
-const defaultEvents: ComboboxEvents = {};
-
 // ===== Component =====
 
 const Combobox: React.FC<ComboboxProps> = (props) => {
@@ -215,11 +380,11 @@ const Combobox: React.FC<ComboboxProps> = (props) => {
 		classNameContainer,
 		classNameMenu,
 		classNameMenuSubHeader,
-		defaultValue,
+		defaultIsOpen,
 		disabled,
 		entityCombobox,
 		errorText,
-		events: eventsProp = {},
+		events: eventsProp,
 		fieldLevelHelpTooltip,
 		hasDeselect,
 		hasInputSpinner,
@@ -248,13 +413,15 @@ const Combobox: React.FC<ComboboxProps> = (props) => {
 		tooltipMenuItemDisabled,
 		value,
 		variant = 'base',
+		renderMenuItem: renderMenuItemProp,
 		menuItem,
 	} = props;
 
 	// Merge with defaults
 	const assistiveText = assign({}, defaultAssistiveText, assistiveTextProp);
 	const labels = assign({}, defaultLabels, labelsProp);
-	const events = assign({}, defaultEvents, eventsProp);
+	// Handlers read the latest `events`, so a new `events` object each render doesn't rebuild them
+	const eventsRef = useLatestRef<ComboboxEvents>(eventsProp ?? {});
 
 	// Context
 	const iconSettingsContext = useContext(IconSettingsContext);
@@ -268,40 +435,75 @@ const Combobox: React.FC<ComboboxProps> = (props) => {
 	const menuKeyBuffer = useRef(new KeyBuffer());
 
 	// Generated IDs
-	const generatedId = useRef(generateId());
-	const generatedErrorId = useRef(generateId());
-	const getId = useCallback(() => idProp || generatedId.current, [idProp]);
+	const generatedId = useId();
+	const generatedErrorId = useId();
+	const getId = useCallback(() => idProp || generatedId, [idProp, generatedId]);
 	const deselectId = `${getId()}-deselect`;
 
 	// State
-	const [activeOption, setActiveOption] = useState<ComboboxOption | undefined>(undefined);
-	const [activeOptionIndex, setActiveOptionIndex] = useState(-1);
-	const [activeSelectedOption, setActiveSelectedOption] = useState<ComboboxOption | undefined>(
-		selection?.[0]
+	const [activeOption, setActiveOption] = useState<ComboboxOption | undefined>(
+		undefined
 	);
+	const [activeOptionIndex, setActiveOptionIndex] = useState(-1);
 	const [activeSelectedOptionIndex, setActiveSelectedOptionIndex] = useState(0);
+	// Keep the active pill, and so its roving tabindex, inside `selection`. When
+	// a controlled parent shrinks `selection` through any path other than the
+	// built-in remove handler, an index past the end would leave no pill with
+	// tabindex=0 and the selected-pill listbox unreachable by keyboard (WCAG
+	// 2.1.1 / 2.4.3). An emptied selection starts again from the first pill.
+	const maxSelectedOptionIndex = Math.max(selection.length - 1, 0);
+	if (activeSelectedOptionIndex > maxSelectedOptionIndex) {
+		setActiveSelectedOptionIndex(maxSelectedOptionIndex);
+	}
+	const activeSelectedOption = selection[activeSelectedOptionIndex];
 	const [listboxHasFocus, setListboxHasFocus] = useState(false);
-	const [isOpenState, setIsOpenState] = useState(typeof isOpenProp === 'boolean' ? isOpenProp : false);
+	// `isOpen` is ephemeral UI state: controlled when the prop is set,
+	// otherwise internal and seeded by `defaultIsOpen`.
+	const [isOpen, setIsOpen, isOpenControlled] = useControllableState(
+		isOpenProp,
+		defaultIsOpen ?? false
+	);
+	// Latest `isOpen` for close requests made from timers and for swallowing a
+	// duplicate request within one event.
+	const isOpenRef = useRef(isOpen);
+	useEffect(() => {
+		isOpenRef.current = isOpen;
+	}, [isOpen]);
+	// Event of the latest close request, reported by `events.onClose`.
+	const closeEventRef = useRef<React.SyntheticEvent | undefined>(undefined);
+	// Reset the highlighted option whenever the menu closes, however it closed.
+	const [prevIsOpen, setPrevIsOpen] = useState(isOpen);
+	if (prevIsOpen !== isOpen) {
+		setPrevIsOpen(isOpen);
+		if (!isOpen) {
+			setActiveOption(undefined);
+			setActiveOptionIndex(-1);
+		}
+	}
 	const [inputRendered, setInputRendered] = useState(false);
 
 	// Check props on mount
 	useEffect(() => {
-		checkProps(COMBOBOX, props as unknown as Record<string, unknown>, componentDoc);
+		checkProps(
+			COMBOBOX,
+			props as unknown as Record<string, unknown>,
+			componentDoc
+		);
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, []);
 
 	// Derived state
-	const getIsOpen = useCallback(() => {
-		return !!(typeof isOpenProp === 'boolean' ? isOpenProp : isOpenState);
-	}, [isOpenProp, isOpenState]);
+	// `singleInputDisabled` is the deprecated name for `disabled`.
+	const isInputDisabled = !!(disabled || singleInputDisabled);
+	const getIsOpen = useCallback(() => !!isOpen, [isOpen]);
 
 	const getIsActiveOption = useCallback(() => {
 		return activeOption && activeOptionIndex !== -1;
 	}, [activeOption, activeOptionIndex]);
 
 	const getErrorId = useCallback(() => {
-		return ariaDescribedby || (errorText && generatedErrorId.current);
-	}, [ariaDescribedby, errorText]);
+		return ariaDescribedby || (errorText && generatedErrorId);
+	}, [ariaDescribedby, errorText, generatedErrorId]);
 
 	// Build options list
 	const getOptions = useCallback(() => {
@@ -312,17 +514,13 @@ const Combobox: React.FC<ComboboxProps> = (props) => {
 			type: 'deselect',
 		};
 
-		const localOptionsSearchEntity = optionsSearchEntity.map((entity) => ({
-			...entity,
-			type: 'header' as const,
-			id: entity.id || '',
-		}));
+		const localOptionsSearchEntity = optionsSearchEntity.map((item) =>
+			toActionItemRow(item, 'header')
+		);
 
-		const localOptionsAddItem = optionsAddItem.map((entity) => ({
-			...entity,
-			type: 'footer' as const,
-			id: entity.id || '',
-		}));
+		const localOptionsAddItem = optionsAddItem.map((item) =>
+			toActionItemRow(item, 'footer')
+		);
 
 		return [
 			...(localOptionsSearchEntity.length > 0 ? localOptionsSearchEntity : []),
@@ -330,73 +528,113 @@ const Combobox: React.FC<ComboboxProps> = (props) => {
 			...(options && options.length > 0 ? options : []),
 			...(localOptionsAddItem.length > 0 ? localOptionsAddItem : []),
 		];
-	}, [deselectId, labels.deselectOption, optionsSearchEntity, optionsAddItem, hasDeselect, options]);
+	}, [
+		deselectId,
+		labels.deselectOption,
+		optionsSearchEntity,
+		optionsAddItem,
+		hasDeselect,
+		options,
+	]);
 
-	const isSelected = useCallback(({ selection: sel, option }: { selection: ComboboxOption[]; option: ComboboxOption }) => {
-		return !!find(sel, option);
-	}, []);
+	// When the options change, keep the highlight on the same option, or clear
+	// it if that option is gone. Only sets state when the index is out of date,
+	// so it settles after one extra render.
+	if (activeOption) {
+		const index = findIndex(getOptions(), (item) =>
+			isEqual(item, activeOption)
+		);
+		if (index === -1) {
+			setActiveOption(undefined);
+			setActiveOptionIndex(-1);
+		} else if (index !== activeOptionIndex) {
+			setActiveOptionIndex(index);
+		}
+	}
+
+	const isSelected = useCallback(
+		({
+			selection: sel,
+			option,
+		}: {
+			selection: ComboboxOption[];
+			option: ComboboxOption;
+		}) => {
+			return !!find(sel, option);
+		},
+		[]
+	);
 
 	// Get new active option index (for navigation)
-	const getNewActiveOptionIndex = useCallback(({
-		activeOptionIndex: currentIndex,
-		offset,
-		options: opts,
-	}: {
-		activeOptionIndex: number;
-		offset: number;
-		options: ComboboxOption[];
-	}) => {
-		const nextIndex = currentIndex + offset;
-		const skipIndex =
-			opts.length > nextIndex &&
-			nextIndex >= 0 &&
-			opts[nextIndex].type === 'separator';
-		const newIndex = skipIndex ? nextIndex + offset : nextIndex;
-		const hasNewIndex = opts.length > nextIndex && nextIndex >= 0;
-		return hasNewIndex ? newIndex : currentIndex;
-	}, []);
+	const getNewActiveOptionIndex = useCallback(
+		({
+			activeOptionIndex: currentIndex,
+			offset,
+			options: opts,
+		}: {
+			activeOptionIndex: number;
+			offset: number;
+			options: ComboboxOption[];
+		}) => {
+			// Skip every separator in a row (`addSubheadings` keeps the
+			// subheading of a category with no matches, so two can be adjacent),
+			// and stay put when no option is left in that direction.
+			let newIndex = currentIndex + offset;
+			while (
+				newIndex >= 0 &&
+				newIndex < opts.length &&
+				opts[newIndex].type === 'separator'
+			) {
+				newIndex += offset;
+			}
+			return newIndex >= 0 && newIndex < opts.length ? newIndex : currentIndex;
+		},
+		[]
+	);
 
 	// ===== Event Handlers =====
 
-	const handleClose = useCallback((event?: React.SyntheticEvent, { trigger }: { trigger?: string } = {}) => {
-		const isOpen = getIsOpen();
-
-		if (isOpen) {
-			if (currentOpenDropdown && currentOpenDropdown.handleClose === handleClose) {
-				currentOpenDropdown = undefined;
-			}
-
-			setActiveOption(undefined);
-			setActiveOptionIndex(-1);
-			setIsOpenState(false);
-
-			if (variant === 'popover' && trigger === 'cancel') {
-				const popoverProps = popover?.props as { onClose?: (event: unknown, data: { trigger: string }) => void } | undefined;
-				if (popoverProps?.onClose) {
-					popoverProps.onClose(event, { trigger });
+	// Every internal close path (Escape, blur, selecting an option, the popover
+	// buttons, a click outside) goes through `requestClose`. It reports the
+	// request through `events.onRequestClose` and closes only when `isOpen` is
+	// uncontrolled; a controlled `isOpen` closes when the parent updates it.
+	const requestClose = useCallback(
+		(event?: React.SyntheticEvent, { trigger }: { trigger?: string } = {}) => {
+			if (isOpenRef.current) {
+				if (!isOpenControlled) {
+					// Swallow a second request in the same event (for example
+					// Escape handled by both the input and the popover).
+					isOpenRef.current = false;
 				}
+				closeEventRef.current = event;
+
+				if (variant === 'popover' && trigger === 'cancel') {
+					const popoverProps = popover?.props as
+						| { onClose?: (event: unknown, data: { trigger: string }) => void }
+						| undefined;
+					if (popoverProps?.onClose) {
+						popoverProps.onClose(event, { trigger });
+					}
+				}
+
+				if (eventsRef.current.onRequestClose) {
+					eventsRef.current.onRequestClose(event as React.SyntheticEvent, {});
+				}
+
+				setIsOpen(false);
 			}
+		},
+		[isOpenControlled, variant, popover, eventsRef, setIsOpen]
+	);
 
-			if (events.onClose) {
-				events.onClose(event, {});
-			}
-		}
-	}, [getIsOpen, variant, popover, events]);
+	// Called by the menu `Dialog` (or `Popover`) once it has rendered, so
+	// `events.onOpen` fires on a real open whether `isOpen` is controlled or not.
+	const handleOpen = useCallback(
+		(event?: React.SyntheticEvent, data?: Record<string, unknown>) => {
+			currentOpenDropdown = { handleClose: requestClose };
 
-	const handleOpen = useCallback((event?: React.SyntheticEvent, data?: Record<string, unknown>) => {
-		const isOpen = getIsOpen();
-
-		if (!isOpen) {
-			if (currentOpenDropdown && isFunction(currentOpenDropdown.handleClose)) {
-				currentOpenDropdown.handleClose();
-			}
-		} else {
-			currentOpenDropdown = { handleClose };
-
-			setIsOpenState(true);
-
-			if (events.onOpen) {
-				events.onOpen(event, data || {});
+			if (eventsRef.current.onOpen) {
+				eventsRef.current.onOpen(event, data || {});
 			}
 
 			if (variant === 'readonly') {
@@ -413,204 +651,276 @@ const Combobox: React.FC<ComboboxProps> = (props) => {
 					});
 				}
 			}
-		}
-	}, [getIsOpen, handleClose, events, variant, getOptions, selection]);
+		},
+		[requestClose, eventsRef, variant, getOptions, selection]
+	);
 
-	const handleRequestClose = useCallback((event: React.SyntheticEvent, data: Record<string, unknown>) => {
-		if (events.onRequestClose) {
-			events.onRequestClose(event, data);
-		}
-		if (getIsOpen()) {
-			handleClose(event, { trigger: 'cancel' });
-		}
-	}, [events, getIsOpen, handleClose]);
+	// Every internal open path (typing, clicking the input, Down, Enter) goes
+	// through `requestOpen`. It reports the request through
+	// `events.onRequestOpen` and opens only when `isOpen` is uncontrolled.
+	const requestOpen = useCallback(
+		(event?: React.SyntheticEvent) => {
+			if (!isOpen) {
+				if (eventsRef.current.onRequestOpen) {
+					eventsRef.current.onRequestOpen(event, {});
+				}
+				setIsOpen(true);
+			}
+		},
+		[isOpen, eventsRef, setIsOpen]
+	);
 
-	const openDialog = useCallback(() => {
-		if (events.onRequestOpen) {
-			events.onRequestOpen();
-		} else {
-			setIsOpenState(true);
-		}
-	}, [events]);
+	const requestOpenMenu = useCallback(
+		(event?: React.SyntheticEvent) => {
+			const isInlineSingleSelectionAndIsNotSelected =
+				!multiple && selection.length === 0 && variant === 'inline-listbox';
 
-	const requestOpenMenu = useCallback(() => {
-		const isInlineSingleSelectionAndIsNotSelected =
-			!multiple &&
-			selection.length === 0 &&
-			variant === 'inline-listbox';
-
-		if (
-			isInlineSingleSelectionAndIsNotSelected ||
-			multiple ||
-			variant === 'readonly'
-		) {
-			openDialog();
-		}
-	}, [multiple, selection.length, variant, openDialog]);
-
-	const handleClickOutside = useCallback((event: MouseEvent | TouchEvent) => {
-		handleRequestClose(event as unknown as React.SyntheticEvent, {});
-	}, [handleRequestClose]);
-
-	const handleSelect = useCallback((event: React.SyntheticEvent, { selection: sel, option }: { selection: ComboboxOption[]; option: ComboboxOption }) => {
-		let newSelection: ComboboxOption[];
-		const selected = isSelected({ selection: sel, option });
-		const singleSelectAndSelectedWasNotClicked = !multiple && !selected;
-		const multiSelectAndSelectedWasNotClicked = multiple && !selected;
-		const deselectWasClicked = option.id === deselectId;
-
-		if (deselectWasClicked) {
-			newSelection = [];
-		} else if (singleSelectAndSelectedWasNotClicked) {
-			newSelection = [option];
-		} else if (multiSelectAndSelectedWasNotClicked) {
-			newSelection = [...selection, option];
-		} else {
-			newSelection = reject(selection, option);
-		}
-
-		if (events.onSelect) {
-			events.onSelect(event, { selection: newSelection });
-		}
-
-		handleClose();
-	}, [isSelected, multiple, deselectId, selection, events, handleClose]);
-
-	const handleInputBlur = useCallback((event: React.FocusEvent) => {
-		setTimeout(() => {
-			const activeElement = documentDefined ? document.activeElement : null;
 			if (
-				activeElement &&
-				activeElement.tagName === 'DIV' &&
-				activeElement.id === `${getId()}-listbox`
+				isInlineSingleSelectionAndIsNotSelected ||
+				multiple ||
+				variant === 'readonly'
 			) {
-				if (inputRef.current) {
-					inputRef.current.focus();
-				}
-			} else if (!popover) {
-				handleClose(event);
+				requestOpen(event);
 			}
-		}, 200);
+		},
+		[multiple, selection.length, variant, requestOpen]
+	);
 
-		if (events.onBlur) {
-			events.onBlur(event);
-		}
-	}, [getId, popover, handleClose, events]);
+	const handleSelect = useCallback(
+		(
+			event: React.SyntheticEvent,
+			{
+				selection: sel,
+				option,
+			}: { selection: ComboboxOption[]; option: ComboboxOption }
+		) => {
+			// A separator is a subheading, never a selectable option
+			if (option.type === 'separator') {
+				return;
+			}
 
-	const handleInputChange = useCallback((event: React.ChangeEvent<HTMLInputElement>) => {
-		requestOpenMenu();
-		if (events.onChange) {
-			events.onChange(event, { value: event.target.value });
-		}
-	}, [requestOpenMenu, events]);
+			if (isActionItemRow(option)) {
+				const actionItem = option[ACTION_ITEM];
+				const actionEvent = event as React.MouseEvent | React.KeyboardEvent;
+				actionItem.onClick?.(actionEvent, { option: actionItem });
+				eventsRef.current.onSelectActionItem?.(actionEvent, {
+					option: actionItem,
+					value: value ?? '',
+				});
+				requestClose(event);
+				return;
+			}
 
-	const handleInputFocus = useCallback((event: React.FocusEvent) => {
-		if (events.onFocus) {
-			events.onFocus(event, {});
-		}
-	}, [events]);
+			let newSelection: ComboboxOption[];
+			const selected = isSelected({ selection: sel, option });
+			const singleSelectAndSelectedWasNotClicked = !multiple && !selected;
+			const multiSelectAndSelectedWasNotClicked = multiple && !selected;
+			const deselectWasClicked = option.id === deselectId;
 
-	const handleInputSubmit = useCallback((event: React.KeyboardEvent) => {
-		if (activeOption === undefined && activeOptionIndex === -1) {
-			if (!isOpenState) {
-				if (!event.shiftKey) {
-					openDialog();
-				}
+			if (deselectWasClicked) {
+				newSelection = [];
+			} else if (singleSelectAndSelectedWasNotClicked) {
+				newSelection = [option];
+			} else if (multiSelectAndSelectedWasNotClicked) {
+				newSelection = [...selection, option];
 			} else {
-				handleRequestClose(event, {});
+				newSelection = reject(selection, option);
 			}
-		}
 
-		if (activeOption?.disabled) {
-			return;
-		}
+			if (eventsRef.current.onSelect) {
+				eventsRef.current.onSelect(event, { selection: newSelection });
+			}
 
-		if (
-			activeOption &&
-			(activeOption.type === 'header' || activeOption.type === 'footer')
-		) {
-			activeOption.onClick?.(event as unknown as React.MouseEvent);
-			return;
-		}
+			requestClose(event);
+		},
+		[
+			isSelected,
+			multiple,
+			deselectId,
+			selection,
+			eventsRef,
+			requestClose,
+			value,
+		]
+	);
 
-		if (getIsActiveOption()) {
-			handleSelect(event, {
-				option: activeOption!,
-				selection,
-			});
-		} else if (
-			!predefinedOptionsOnly &&
-			(event.target as HTMLInputElement).value !== '' &&
-			events.onSubmit
-		) {
-			events.onSubmit(event, {
-				value: (event.target as HTMLInputElement).value,
-			});
-		}
-	}, [activeOption, activeOptionIndex, isOpenState, openDialog, handleRequestClose, getIsActiveOption, handleSelect, selection, predefinedOptionsOnly, events]);
+	const handleInputBlur = useCallback(
+		(event: React.FocusEvent) => {
+			setTimeout(() => {
+				const activeElement = documentDefined ? document.activeElement : null;
+				if (
+					activeElement &&
+					activeElement.tagName === 'DIV' &&
+					activeElement.id === `${getId()}-listbox`
+				) {
+					if (inputRef.current) {
+						inputRef.current.focus();
+					}
+				} else if (!popover) {
+					requestClose(event);
+				}
+			}, 200);
 
-	const handleNavigateListboxMenu = useCallback((event: React.KeyboardEvent, { direction }: { direction: 'next' | 'previous' }) => {
-		const offsets = { next: 1, previous: -1 };
-		const opts = getOptions();
-		const newIndex = getNewActiveOptionIndex({
+			if (eventsRef.current.onBlur) {
+				eventsRef.current.onBlur(event);
+			}
+		},
+		[getId, popover, requestClose, eventsRef]
+	);
+
+	const handleInputChange = useCallback(
+		(event: React.ChangeEvent<HTMLInputElement>) => {
+			requestOpenMenu(event);
+			if (eventsRef.current.onChange) {
+				eventsRef.current.onChange(event, { value: event.target.value });
+			}
+		},
+		[requestOpenMenu, eventsRef]
+	);
+
+	const handleInputFocus = useCallback(
+		(event: React.FocusEvent) => {
+			if (eventsRef.current.onFocus) {
+				eventsRef.current.onFocus(event, {});
+			}
+		},
+		[eventsRef]
+	);
+
+	const handleInputSubmit = useCallback(
+		(event: React.KeyboardEvent) => {
+			if (activeOption === undefined && activeOptionIndex === -1) {
+				if (!isOpen) {
+					if (!event.shiftKey) {
+						requestOpen(event);
+					}
+				} else {
+					requestClose(event, { trigger: 'cancel' });
+				}
+			}
+
+			if (activeOption?.disabled) {
+				return;
+			}
+
+			// Legacy: `type: 'header' | 'footer'` rows passed directly in `options`
+			// keep their pre-v11 Enter behavior of calling `option.onClick`.
+			if (
+				activeOption &&
+				!isActionItemRow(activeOption) &&
+				(activeOption.type === 'header' || activeOption.type === 'footer')
+			) {
+				activeOption.onClick?.(event as unknown as React.MouseEvent);
+				return;
+			}
+
+			if (activeOption && getIsActiveOption()) {
+				handleSelect(event, {
+					option: activeOption,
+					selection,
+				});
+			} else if (
+				!predefinedOptionsOnly &&
+				(event.target as HTMLInputElement).value !== '' &&
+				eventsRef.current.onSubmit
+			) {
+				eventsRef.current.onSubmit(event, {
+					value: (event.target as HTMLInputElement).value,
+				});
+			}
+		},
+		[
+			activeOption,
 			activeOptionIndex,
-			offset: offsets[direction],
-			options: opts,
-		});
+			isOpen,
+			requestOpen,
+			requestClose,
+			getIsActiveOption,
+			handleSelect,
+			selection,
+			predefinedOptionsOnly,
+			eventsRef,
+		]
+	);
 
-		if (getIsOpen() && menuRef.current) {
-			menuItemSelectScroll({
-				container: menuRef.current,
-				focusedIndex: newIndex,
-			});
-		}
-
-		setActiveOption(opts[newIndex]);
-		setActiveOptionIndex(newIndex);
-	}, [getOptions, getNewActiveOptionIndex, activeOptionIndex, getIsOpen]);
-
-	const handleNavigateSelectedListbox = useCallback((event: React.SyntheticEvent, { direction }: { direction: 'next' | 'previous' }) => {
-		const offsets = { next: 1, previous: -1 };
-		const isLastOptionAndRightIsPressed =
-			activeSelectedOptionIndex + 1 === selection.length && direction === 'next';
-		const isFirstOptionAndLeftIsPressed =
-			activeSelectedOptionIndex === 0 && direction === 'previous';
-
-		if (isLastOptionAndRightIsPressed) {
-			setActiveSelectedOption(selection[0]);
-			setActiveSelectedOptionIndex(0);
-			setListboxHasFocus(true);
-		} else if (isFirstOptionAndLeftIsPressed) {
-			setActiveSelectedOption(selection[selection.length - 1]);
-			setActiveSelectedOptionIndex(selection.length - 1);
-			setListboxHasFocus(true);
-		} else {
+	const handleNavigateListboxMenu = useCallback(
+		(
+			event: React.KeyboardEvent,
+			{ direction }: { direction: 'next' | 'previous' }
+		) => {
+			const offsets = { next: 1, previous: -1 };
+			const opts = getOptions();
 			const newIndex = getNewActiveOptionIndex({
-				activeOptionIndex: activeSelectedOptionIndex,
+				activeOptionIndex,
 				offset: offsets[direction],
-				options: selection,
+				options: opts,
 			});
-			setActiveSelectedOption(selection[newIndex]);
-			setActiveSelectedOptionIndex(newIndex);
-			setListboxHasFocus(true);
-		}
-	}, [activeSelectedOptionIndex, selection, getNewActiveOptionIndex]);
 
-	const handleKeyDownDown = useCallback((event: React.KeyboardEvent) => {
-		if (!event.shiftKey) {
-			openDialog();
-		}
+			if (getIsOpen() && menuRef.current) {
+				menuItemSelectScroll({
+					container: menuRef.current,
+					focusedIndex: newIndex,
+				});
+			}
 
-		if (variant !== 'popover') {
-			handleNavigateListboxMenu(event, { direction: 'next' });
-		}
-	}, [openDialog, variant, handleNavigateListboxMenu]);
+			setActiveOption(opts[newIndex]);
+			setActiveOptionIndex(newIndex);
+		},
+		[getOptions, getNewActiveOptionIndex, activeOptionIndex, getIsOpen]
+	);
 
-	const handleKeyDownUp = useCallback((event: React.KeyboardEvent) => {
-		if (!event.shiftKey && getIsOpen()) {
-			handleNavigateListboxMenu(event, { direction: 'previous' });
-		}
-	}, [getIsOpen, handleNavigateListboxMenu]);
+	const handleNavigateSelectedListbox = useCallback(
+		(
+			event: React.SyntheticEvent,
+			{ direction }: { direction: 'next' | 'previous' }
+		) => {
+			const offsets = { next: 1, previous: -1 };
+			const isLastOptionAndRightIsPressed =
+				activeSelectedOptionIndex + 1 === selection.length &&
+				direction === 'next';
+			const isFirstOptionAndLeftIsPressed =
+				activeSelectedOptionIndex === 0 && direction === 'previous';
+
+			if (isLastOptionAndRightIsPressed) {
+				setActiveSelectedOptionIndex(0);
+				setListboxHasFocus(true);
+			} else if (isFirstOptionAndLeftIsPressed) {
+				setActiveSelectedOptionIndex(selection.length - 1);
+				setListboxHasFocus(true);
+			} else {
+				const newIndex = getNewActiveOptionIndex({
+					activeOptionIndex: activeSelectedOptionIndex,
+					offset: offsets[direction],
+					options: selection,
+				});
+				setActiveSelectedOptionIndex(newIndex);
+				setListboxHasFocus(true);
+			}
+		},
+		[activeSelectedOptionIndex, selection, getNewActiveOptionIndex]
+	);
+
+	const handleKeyDownDown = useCallback(
+		(event: React.KeyboardEvent) => {
+			if (!event.shiftKey) {
+				requestOpen(event);
+			}
+
+			if (variant !== 'popover') {
+				handleNavigateListboxMenu(event, { direction: 'next' });
+			}
+		},
+		[requestOpen, variant, handleNavigateListboxMenu]
+	);
+
+	const handleKeyDownUp = useCallback(
+		(event: React.KeyboardEvent) => {
+			if (!event.shiftKey && getIsOpen()) {
+				handleNavigateListboxMenu(event, { direction: 'previous' });
+			}
+		},
+		[getIsOpen, handleNavigateListboxMenu]
+	);
 
 	const handleKeyDownTab = useCallback(() => {
 		if (selectedListboxRef.current) {
@@ -618,119 +928,162 @@ const Combobox: React.FC<ComboboxProps> = (props) => {
 		}
 	}, []);
 
-	const handleKeyDownOther = useCallback((event: React.KeyboardEvent) => {
-		const opts = getOptions();
-		const newActiveOptionIndex = keyLetterMenuItemSelect({
-			key: event.key,
-			keyBuffer: menuKeyBuffer.current,
-			keyCode: event.keyCode,
-			options: opts,
-		});
+	const handleKeyDownOther = useCallback(
+		(event: React.KeyboardEvent) => {
+			const opts = getOptions();
+			const newActiveOptionIndex = keyLetterMenuItemSelect({
+				key: event.key,
+				keyBuffer: menuKeyBuffer.current,
+				options: opts,
+			});
 
-		if (newActiveOptionIndex !== undefined) {
-			if (getIsOpen() && menuRef.current) {
-				menuItemSelectScroll({
-					container: menuRef.current,
-					focusedIndex: newActiveOptionIndex,
-				});
+			if (newActiveOptionIndex !== undefined) {
+				if (getIsOpen() && menuRef.current) {
+					menuItemSelectScroll({
+						container: menuRef.current,
+						focusedIndex: newActiveOptionIndex,
+					});
+				}
+
+				setActiveOption(opts[newActiveOptionIndex]);
+				setActiveOptionIndex(newActiveOptionIndex);
 			}
+		},
+		[getOptions, getIsOpen]
+	);
 
-			setActiveOption(opts[newActiveOptionIndex]);
-			setActiveOptionIndex(newActiveOptionIndex);
-		}
-	}, [getOptions, getIsOpen]);
-
-	const handleKeyDown = useCallback((event: React.KeyboardEvent) => {
-		const callbacks: Record<number | string, { callback: (e: React.KeyboardEvent) => void; stopPropagation?: boolean } | undefined> = {
-			[KEYS.DOWN]: { callback: handleKeyDownDown },
-			[KEYS.ENTER]: { callback: handleInputSubmit },
-			[KEYS.ESCAPE]: { callback: handleClose as (e: React.KeyboardEvent) => void },
-			[KEYS.UP]: { callback: handleKeyDownUp },
-		};
-
-		if (variant === 'readonly') {
-			if (selection.length > 2) {
-				callbacks[KEYS.TAB] = { callback: handleKeyDownTab };
-			} else {
-				callbacks[KEYS.TAB] = undefined;
-			}
-			callbacks.other = {
-				callback: handleKeyDownOther,
-				stopPropagation: false,
+	const handleKeyDown = useCallback(
+		(event: React.KeyboardEvent) => {
+			const callbacks: Record<
+				number | string,
+				| {
+						callback: (e: React.KeyboardEvent) => void;
+						stopPropagation?: boolean;
+				  }
+				| undefined
+			> = {
+				[KEYS.DOWN]: { callback: handleKeyDownDown },
+				[KEYS.ENTER]: { callback: handleInputSubmit },
+				[KEYS.ESCAPE]: {
+					callback: requestClose as (e: React.KeyboardEvent) => void,
+				},
+				[KEYS.UP]: { callback: handleKeyDownUp },
 			};
-		}
 
-		const stopPropagation = getIsOpen();
+			if (variant === 'readonly') {
+				if (selection.length > 2) {
+					callbacks[KEYS.TAB] = { callback: handleKeyDownTab };
+				} else {
+					callbacks[KEYS.TAB] = undefined;
+				}
+				callbacks.other = {
+					callback: handleKeyDownOther,
+					stopPropagation: false,
+				};
+			}
 
-		mapKeyEventCallbacks(event, { callbacks, stopPropagation });
-	}, [handleKeyDownDown, handleInputSubmit, handleClose, handleKeyDownUp, variant, selection.length, handleKeyDownTab, handleKeyDownOther, getIsOpen]);
+			const stopPropagation = getIsOpen();
+
+			mapKeyEventCallbacks(event, { callbacks, stopPropagation });
+		},
+		[
+			handleKeyDownDown,
+			handleInputSubmit,
+			requestClose,
+			handleKeyDownUp,
+			variant,
+			selection.length,
+			handleKeyDownTab,
+			handleKeyDownOther,
+			getIsOpen,
+		]
+	);
 
 	const handleBlurPill = useCallback(() => {
 		setListboxHasFocus(false);
 	}, []);
 
-	const handlePillFocus = useCallback((event: React.FocusEvent, { option, index }: { option: ComboboxOption; index: number }) => {
-		if (!listboxHasFocus) {
-			setActiveSelectedOption(option);
-			setActiveSelectedOptionIndex(index);
-			setListboxHasFocus(true);
-		}
-	}, [listboxHasFocus]);
+	const handlePillFocus = useCallback(
+		(
+			event: React.FocusEvent,
+			{ index }: { option: ComboboxOption; index: number }
+		) => {
+			if (!listboxHasFocus) {
+				setActiveSelectedOptionIndex(index);
+				setListboxHasFocus(true);
+			}
+		},
+		[listboxHasFocus]
+	);
 
-	const handleRemoveSelectedOption = useCallback((event: React.SyntheticEvent, { option, index }: { option: ComboboxOption; index?: number }) => {
-		event.preventDefault();
-		const onlyOnePillAndInputExists = selection.length === 1;
-		const isReadOnlyAndTwoPillsExists =
-			selection.length === 2 && variant === 'readonly' && multiple;
-		const lastPillWasRemoved = index !== undefined && index + 1 === selection.length;
+	const handleRemoveSelectedOption = useCallback(
+		(
+			event: React.SyntheticEvent,
+			{ option, index }: { option: ComboboxOption; index?: number }
+		) => {
+			event.preventDefault();
+			const onlyOnePillAndInputExists = selection.length === 1;
+			const isReadOnlyAndTwoPillsExists =
+				selection.length === 2 && variant === 'readonly' && multiple;
+			const lastPillWasRemoved =
+				index !== undefined && index + 1 === selection.length;
 
-		if (
-			(onlyOnePillAndInputExists || isReadOnlyAndTwoPillsExists) &&
-			inputRef.current
-		) {
-			inputRef.current.focus();
-		} else if (lastPillWasRemoved && index !== undefined) {
-			setActiveSelectedOption(selection[index - 1]);
-			setActiveSelectedOptionIndex(index - 1);
-			setListboxHasFocus(true);
-		} else if (index !== undefined) {
-			setActiveSelectedOption(selection[index + 1]);
-			setActiveSelectedOptionIndex(index);
-			setListboxHasFocus(true);
-		}
+			if (
+				(onlyOnePillAndInputExists || isReadOnlyAndTwoPillsExists) &&
+				inputRef.current
+			) {
+				inputRef.current.focus();
+			} else if (lastPillWasRemoved && index !== undefined) {
+				setActiveSelectedOptionIndex(index - 1);
+				setListboxHasFocus(true);
+			} else if (index !== undefined) {
+				setActiveSelectedOptionIndex(index);
+				setListboxHasFocus(true);
+			}
 
-		if (events.onRequestRemoveSelectedOption) {
-			events.onRequestRemoveSelectedOption(event, {
-				selection: reject(selection, option),
-			});
-		}
-	}, [selection, variant, multiple, events]);
+			if (eventsRef.current.onRequestRemoveSelectedOption) {
+				eventsRef.current.onRequestRemoveSelectedOption(event, {
+					selection: reject(selection, option),
+				});
+			}
+		},
+		[selection, variant, multiple, eventsRef]
+	);
 
-	const handleRequestFocusSelectedListbox = useCallback((event: React.SyntheticEvent, { ref }: { ref: HTMLElement | null }) => {
-		if (ref) {
-			activeSelectedOptionRef.current = ref;
-			activeSelectedOptionRef.current.focus();
-		}
-	}, []);
+	const handleRequestFocusSelectedListbox = useCallback(
+		(event: React.SyntheticEvent, { ref }: { ref: HTMLElement | null }) => {
+			if (ref) {
+				activeSelectedOptionRef.current = ref;
+				activeSelectedOptionRef.current.focus();
+			}
+		},
+		[]
+	);
 
 	// ===== Refs =====
 
-	const setInputRefCallback = useCallback((component: HTMLInputElement | null) => {
-		inputRef.current = component;
-		if (!inputRendered) {
-			setInputRendered(true);
-		}
-		if (inputRefCallback) {
-			inputRefCallback(component);
-		}
-	}, [inputRendered, inputRefCallback]);
+	const setInputRefCallback = useCallback(
+		(component: HTMLInputElement | null) => {
+			inputRef.current = component;
+			if (!inputRendered) {
+				setInputRendered(true);
+			}
+			if (inputRefCallback) {
+				inputRefCallback(component);
+			}
+		},
+		[inputRendered, inputRefCallback]
+	);
 
-	const setSelectedListboxRefCallback = useCallback((ref: HTMLUListElement | null) => {
-		selectedListboxRef.current = ref;
-		if (selectedListboxRefCallback) {
-			selectedListboxRefCallback(ref);
-		}
-	}, [selectedListboxRefCallback]);
+	const setSelectedListboxRefCallback = useCallback(
+		(ref: HTMLUListElement | null) => {
+			selectedListboxRef.current = ref;
+			if (selectedListboxRefCallback) {
+				selectedListboxRefCallback(ref);
+			}
+		},
+		[selectedListboxRefCallback]
+	);
 
 	const setMenuRefCallback = useCallback((ref: HTMLUListElement | null) => {
 		menuRef.current = ref;
@@ -740,57 +1093,51 @@ const Combobox: React.FC<ComboboxProps> = (props) => {
 
 	// ===== Effects =====
 
-	// Sync controlled isOpen prop
+	// `events.onClose` fires when the menu really closes: after an
+	// uncontrolled close, or when the parent sets a controlled `isOpen` to
+	// `false`. It does not fire for a close request a controlled parent ignores.
+	const wasOpenRef = useRef(isOpen);
 	useEffect(() => {
-		if (typeof isOpenProp === 'boolean') {
-			setIsOpenState(isOpenProp);
-			if (!isOpenProp) {
-				setActiveOption(undefined);
-				setActiveOptionIndex(-1);
+		if (wasOpenRef.current !== isOpen) {
+			wasOpenRef.current = isOpen;
+			if (!isOpen) {
+				if (
+					currentOpenDropdown &&
+					currentOpenDropdown.handleClose === requestClose
+				) {
+					currentOpenDropdown = undefined;
+				}
+				if (eventsRef.current.onClose) {
+					eventsRef.current.onClose(closeEventRef.current, {});
+				}
 			}
 		}
-	}, [isOpenProp]);
-
-	// Handle options change - maintain active highlight
-	useEffect(() => {
-		const opts = getOptions();
-		if (activeOption) {
-			const index = findIndex(opts, (item) => isEqual(item, activeOption));
-			if (index !== -1) {
-				setActiveOptionIndex(index);
-			} else {
-				setActiveOption(undefined);
-				setActiveOptionIndex(-1);
-			}
-		}
-	}, [options, getOptions, activeOption]);
-
-	// Handle selection change - update active selected option
-	useEffect(() => {
-		if (selection.length > 0 && !activeSelectedOption) {
-			setActiveSelectedOption(selection[0]);
-			setActiveSelectedOptionIndex(0);
-		}
-	}, [selection, activeSelectedOption]);
+		closeEventRef.current = undefined;
+	});
 
 	// Cleanup on unmount
 	useEffect(() => {
 		return () => {
-			if (currentOpenDropdown && currentOpenDropdown.handleClose === handleClose) {
+			if (
+				currentOpenDropdown &&
+				currentOpenDropdown.handleClose === requestClose
+			) {
 				currentOpenDropdown = undefined;
 			}
 		};
-	}, [handleClose]);
+	}, [requestClose]);
 
 	// ===== Render Helpers =====
 
-	const getCustomPopoverProps = useCallback((body: ReactNode) => {
+	const customPopoverProps = useMemo(() => {
+		const popoverPropsFromProp = popover?.props as
+			Record<string, unknown> | undefined;
 		const popoverBody = (
 			<div>
 				<div className="slds-assistive-text" id={`${getId()}-label`}>
 					{assistiveText.popoverLabel}
 				</div>
-				{body}
+				{popoverPropsFromProp?.body as ReactNode}
 			</div>
 		);
 
@@ -799,13 +1146,15 @@ const Combobox: React.FC<ComboboxProps> = (props) => {
 				<Button
 					label={labels.cancelButton}
 					onClick={(e: React.MouseEvent) => {
-						handleClose(e, { trigger: 'cancel' });
+						requestClose(e, { trigger: 'cancel' });
 					}}
 				/>
 				<Button
 					label={labels.doneButton}
 					variant="brand"
-					onClick={handleClose as unknown as (event: React.MouseEvent<HTMLButtonElement>) => void}
+					onClick={(e: React.MouseEvent) => {
+						requestClose(e);
+					}}
 				/>
 			</div>
 		);
@@ -814,59 +1163,120 @@ const Combobox: React.FC<ComboboxProps> = (props) => {
 			ariaLabelledby: `${getId()}-label`,
 			align: 'bottom',
 			body: popoverBody,
-			className: 'slds-popover_full-width',
+			classNameDialog: 'slds-popover_full-width',
 			footer: popoverFooter,
-			footerClassName: 'slds-popover__footer_form',
+			classNameFooter: 'slds-popover__footer_form',
 			hasNoNubbin: true,
 			id: getId(),
-			isOpen: isOpenState,
+			isOpen,
 			hasNoTriggerStyles: true,
 			onOpen: handleOpen,
-			onClose: handleClose,
-			onRequestClose: handleClose,
+			// The combobox owns the popover's open state; `events.onClose` is
+			// fired by the combobox itself when `isOpen` turns `false`.
+			onRequestClose: (
+				event: React.SyntheticEvent,
+				data?: { trigger?: string }
+			) => {
+				requestClose(event, { trigger: data?.trigger });
+			},
 		};
 
-		const popoverPropsFromProp = popover?.props as Record<string, unknown> | undefined;
-		const popoverProps = assign(
-			defaultPopoverProps,
-			popoverPropsFromProp || {}
-		);
-		popoverProps.body = popoverBody;
+		const popoverProps: Record<string, unknown> = {
+			...defaultPopoverProps,
+			...popoverPropsFromProp,
+			body: popoverBody,
+		};
 
 		delete popoverProps.children;
 		return popoverProps;
-	}, [getId, assistiveText.popoverLabel, labels.cancelButton, labels.doneButton, handleClose, isOpenState, handleOpen, popover]);
+	}, [
+		getId,
+		assistiveText.popoverLabel,
+		labels.cancelButton,
+		labels.doneButton,
+		requestClose,
+		isOpen,
+		handleOpen,
+		popover,
+	]);
 
-	const getDialog = useCallback(({ menuRenderer }: { menuRenderer: ReactNode }) => {
-		const position = menuPosition;
+	// The listbox only renders while open and enabled (see `getDialog`), so the
+	// input must not report it as expanded or point `aria-controls` at it
+	// otherwise.
+	const getIsListboxRendered = useCallback(
+		() => !isInputDisabled && getIsOpen(),
+		[isInputDisabled, getIsOpen]
+	);
+	const getListboxControlsId = () =>
+		getIsListboxRendered() ? `${getId()}-listbox` : undefined;
 
-		if (!disabled && getIsOpen()) {
-			const dialogProps = {
-				align: 'bottom left' as const,
-				context: iconSettingsContext,
-				hasStaticAlignment,
-				inheritWidthOf,
-				onClose: handleClose,
-				onMouseDown: (event: React.MouseEvent) => {
-					event.preventDefault();
-				},
-				onOpen: handleOpen,
-				onRequestTargetElement: getTargetElement,
-				position,
-				containerProps: {
-					id: `${getId()}-listbox`,
-					role: 'listbox',
-				},
-			};
-			return (
-				// eslint-disable-next-line @typescript-eslint/no-explicit-any
-				<Dialog {...(dialogProps as any)}>
-					{menuRenderer}
-				</Dialog>
-			);
-		}
-		return null;
-	}, [menuPosition, disabled, getIsOpen, iconSettingsContext, hasStaticAlignment, inheritWidthOf, handleClose, handleOpen, getTargetElement, getId]);
+	// ARIA 1.2 combobox role and state for the input. `popupId` is the id of the
+	// rendered popup, or `undefined` while it isn't rendered.
+	const getComboboxAriaProps = (
+		popup: 'listbox' | 'dialog',
+		popupId: string | undefined
+	) => ({
+		'aria-controls': popupId,
+		'aria-expanded': !!popupId,
+		'aria-haspopup': popup,
+		role: 'combobox',
+	});
+
+	const getDialog = useCallback(
+		({ menuRenderer }: { menuRenderer: ReactNode }) => {
+			const position = menuPosition;
+
+			if (getIsListboxRendered()) {
+				const dialogProps = {
+					align: 'bottom left' as const,
+					context: iconSettingsContext,
+					hasStaticAlignment,
+					inheritWidthOf,
+					onMouseDown: (event: React.MouseEvent) => {
+						event.preventDefault();
+					},
+					onOpen: handleOpen,
+					onRequestTargetElement: getTargetElement,
+					position,
+					containerProps: {
+						id: `${getId()}-listbox`,
+						role: 'listbox',
+					},
+				};
+				return (
+					// eslint-disable-next-line @typescript-eslint/no-explicit-any
+					<Dialog {...(dialogProps as any)}>{menuRenderer}</Dialog>
+				);
+			}
+			return null;
+		},
+		[
+			menuPosition,
+			getIsListboxRendered,
+			iconSettingsContext,
+			hasStaticAlignment,
+			inheritWidthOf,
+			handleOpen,
+			getTargetElement,
+			getId,
+		]
+	);
+
+	// `onRenderMenuItem` and `menuItem` are deprecated: they take a component instead of a function
+	const LegacyMenuItem = onRenderMenuItem || menuItem;
+	let renderMenuItem:
+		((data: ComboboxMenuRenderMenuItemData) => ReactNode) | undefined;
+	if (renderMenuItemProp) {
+		renderMenuItem = (data) => renderMenuItemProp({ ...data, assistiveText });
+	} else if (LegacyMenuItem) {
+		renderMenuItem = ({ isSelected, option }) => (
+			<LegacyMenuItem
+				assistiveText={assistiveText}
+				selected={isSelected}
+				option={option}
+			/>
+		);
+	}
 
 	const renderMenu = useCallback(() => {
 		const menuVariant: Record<string, 'icon-title-subtitle' | 'checkbox'> = {
@@ -895,17 +1305,63 @@ const Combobox: React.FC<ComboboxProps> = (props) => {
 				menuRef={setMenuRefCallback}
 				maxWidth={menuMaxWidth}
 				options={getOptions()}
-				onSelect={handleSelect as (event: React.MouseEvent, data: { option: ComboboxOption; selection?: ComboboxOption[] }) => void}
-				onRenderMenuItem={onRenderMenuItem || menuItem}
+				onSelect={
+					handleSelect as (
+						event: React.MouseEvent,
+						data: { option: ComboboxOption; selection?: ComboboxOption[] }
+					) => void
+				}
+				renderMenuItem={renderMenuItem}
 				selection={selection}
 				tooltipMenuItemDisabled={tooltipMenuItemDisabled}
 				variant={menuVariant[variant]}
 			/>
 		);
-	}, [variant, assistiveText, activeOption, activeOptionIndex, classNameMenu, classNameMenuSubHeader, inheritWidthOf, getId, value, isSelected, menuItemVisibleLength, labels.noOptionsFound, hasMenuSpinner, menuPosition, setMenuRefCallback, menuMaxWidth, getOptions, handleSelect, onRenderMenuItem, menuItem, selection, tooltipMenuItemDisabled]);
+	}, [
+		variant,
+		assistiveText,
+		activeOption,
+		activeOptionIndex,
+		classNameMenu,
+		classNameMenuSubHeader,
+		inheritWidthOf,
+		getId,
+		value,
+		isSelected,
+		menuItemVisibleLength,
+		labels.noOptionsFound,
+		hasMenuSpinner,
+		menuPosition,
+		setMenuRefCallback,
+		menuMaxWidth,
+		getOptions,
+		handleSelect,
+		renderMenuItem,
+		selection,
+		tooltipMenuItemDisabled,
+	]);
 
-	// User defined props from input
-	const userDefinedInputProps = input?.props || {};
+	// The `input` element's props are spread last so they win, except `onChange`: `Input`'s
+	// is `(event, data)` and InnerInput's is native, so call it alongside the combobox's own.
+	const { onChange: inputOnChange, ...userDefinedInputProps } = (input?.props ??
+		{}) as Partial<InputProps> & Record<string, unknown>;
+	const handleInnerInputChange = useCallback(
+		(event: React.ChangeEvent<HTMLInputElement>) => {
+			inputOnChange?.(event, { value: event.target.value });
+			handleInputChange(event);
+		},
+		[inputOnChange, handleInputChange]
+	);
+	// The single-selection variants ignore typing once an option is selected
+	const handleInnerInputChangeWhileUnselected = useCallback(
+		(event: React.ChangeEvent<HTMLInputElement>) => {
+			inputOnChange?.(event, { value: event.target.value });
+			if (!selection.length) {
+				handleInputChange(event);
+			}
+		},
+		[inputOnChange, handleInputChange, selection.length]
+	);
 
 	// ===== Sub-renders =====
 
@@ -924,14 +1380,10 @@ const Combobox: React.FC<ComboboxProps> = (props) => {
 						},
 						className
 					)}
-					role="combobox"
-					aria-expanded={getIsOpen()}
-					aria-haspopup="listbox"
-					aria-owns={getIsOpen() ? `${getId()}-listbox` : undefined}
 				>
 					<InnerInput
 						aria-autocomplete="list"
-						aria-controls={getIsOpen() ? `${getId()}-listbox` : undefined}
+						{...getComboboxAriaProps('listbox', getListboxControlsId())}
 						aria-activedescendant={
 							activeOption
 								? `${getId()}-listbox-option-${activeOption.id}`
@@ -952,21 +1404,20 @@ const Combobox: React.FC<ComboboxProps> = (props) => {
 								title={labels.inputIconTitle}
 							/>
 						}
+						disabled={isInputDisabled}
 						id={getId()}
 						onFocus={handleInputFocus}
 						onBlur={handleInputBlur}
 						onKeyDown={handleKeyDown}
 						inputRef={setInputRefCallback}
-						onClick={() => openDialog()}
-						onChange={handleInputChange}
+						onClick={(event: React.MouseEvent) => requestOpen(event)}
+						onChange={handleInnerInputChange}
 						placeholder={labels.placeholder}
-						defaultValue={defaultValue}
 						readOnly={!!(predefinedOptionsOnly && activeOption)}
 						required={required}
-						role="textbox"
 						value={
 							predefinedOptionsOnly
-								? (activeOption?.label as string) || value
+								? getOptionLabel(activeOption) || value
 								: value
 						}
 						{...userDefinedInputProps}
@@ -977,20 +1428,43 @@ const Combobox: React.FC<ComboboxProps> = (props) => {
 			<SelectedListBox
 				activeOption={activeSelectedOption as SelectedListBoxOption}
 				activeOptionIndex={activeSelectedOptionIndex}
-				assistiveText={assistiveText as unknown as { removePill?: string; selectedListboxLabel?: string; [key: string]: unknown }}
+				assistiveText={
+					assistiveText as unknown as {
+						removePill?: string;
+						selectedListboxLabel?: string;
+						[key: string]: unknown;
+					}
+				}
 				events={{
 					onBlurPill: handleBlurPill,
-					onPillFocus: handlePillFocus as (event: React.FocusEvent, data: { index: number; option: SelectedListBoxOption }) => void,
-					onRequestFocus: handleRequestFocusSelectedListbox as (event: unknown, data: { ref: HTMLElement | null }) => void,
-					onRequestFocusOnNextPill: handleNavigateSelectedListbox as (event: React.SyntheticEvent, data: { direction: 'next' | 'previous' }) => void,
-					onRequestFocusOnPreviousPill: handleNavigateSelectedListbox as (event: React.SyntheticEvent, data: { direction: 'next' | 'previous' }) => void,
-					onRequestRemove: handleRemoveSelectedOption as (event: React.MouseEvent | React.KeyboardEvent | React.SyntheticEvent, data: { index?: number; option: SelectedListBoxOption }) => void,
+					onPillFocus: handlePillFocus as (
+						event: React.FocusEvent,
+						data: { index: number; option: SelectedListBoxOption }
+					) => void,
+					onRequestFocus: handleRequestFocusSelectedListbox as (
+						event: unknown,
+						data: { ref: HTMLElement | null }
+					) => void,
+					onRequestFocusOnNextPill: handleNavigateSelectedListbox as (
+						event: React.SyntheticEvent,
+						data: { direction: 'next' | 'previous' }
+					) => void,
+					onRequestFocusOnPreviousPill: handleNavigateSelectedListbox as (
+						event: React.SyntheticEvent,
+						data: { direction: 'next' | 'previous' }
+					) => void,
+					onRequestRemove: handleRemoveSelectedOption as (
+						event:
+							React.MouseEvent | React.KeyboardEvent | React.SyntheticEvent,
+						data: { index?: number; option: SelectedListBoxOption }
+					) => void,
 				}}
 				id={`${getId()}-selected-listbox`}
 				labels={labels}
 				selectedListboxRef={setSelectedListboxRefCallback}
 				selection={selection as SelectedListBoxOption[]}
 				listboxHasFocus={listboxHasFocus}
+				multiselectable={multiple}
 			/>
 			{errorText && (
 				<div className="slds-has-error">
@@ -1016,24 +1490,47 @@ const Combobox: React.FC<ComboboxProps> = (props) => {
 					<SelectedListBox
 						activeOption={activeSelectedOption as SelectedListBoxOption}
 						activeOptionIndex={activeSelectedOptionIndex}
-						assistiveText={assistiveText as unknown as { removePill?: string; selectedListboxLabel?: string; [key: string]: unknown }}
+						assistiveText={
+							assistiveText as unknown as {
+								removePill?: string;
+								selectedListboxLabel?: string;
+								[key: string]: unknown;
+							}
+						}
 						containerRole="listbox"
 						containerAriaOrientation="horizontal"
 						listboxRole="group"
 						listboxAriaOrientation={null}
 						events={{
 							onBlurPill: handleBlurPill,
-							onPillFocus: handlePillFocus as (event: React.FocusEvent, data: { index: number; option: SelectedListBoxOption }) => void,
-							onRequestFocus: handleRequestFocusSelectedListbox as (event: unknown, data: { ref: HTMLElement | null }) => void,
-							onRequestFocusOnNextPill: handleNavigateSelectedListbox as (event: React.SyntheticEvent, data: { direction: 'next' | 'previous' }) => void,
-							onRequestFocusOnPreviousPill: handleNavigateSelectedListbox as (event: React.SyntheticEvent, data: { direction: 'next' | 'previous' }) => void,
-							onRequestRemove: handleRemoveSelectedOption as (event: React.MouseEvent | React.KeyboardEvent | React.SyntheticEvent, data: { index?: number; option: SelectedListBoxOption }) => void,
+							onPillFocus: handlePillFocus as (
+								event: React.FocusEvent,
+								data: { index: number; option: SelectedListBoxOption }
+							) => void,
+							onRequestFocus: handleRequestFocusSelectedListbox as (
+								event: unknown,
+								data: { ref: HTMLElement | null }
+							) => void,
+							onRequestFocusOnNextPill: handleNavigateSelectedListbox as (
+								event: React.SyntheticEvent,
+								data: { direction: 'next' | 'previous' }
+							) => void,
+							onRequestFocusOnPreviousPill: handleNavigateSelectedListbox as (
+								event: React.SyntheticEvent,
+								data: { direction: 'next' | 'previous' }
+							) => void,
+							onRequestRemove: handleRemoveSelectedOption as (
+								event:
+									React.MouseEvent | React.KeyboardEvent | React.SyntheticEvent,
+								data: { index?: number; option: SelectedListBoxOption }
+							) => void,
 						}}
 						id={`${getId()}-selected-listbox`}
 						labels={labels}
 						selectedListboxRef={setSelectedListboxRefCallback}
 						selection={selection as SelectedListBoxOption[]}
 						listboxHasFocus={listboxHasFocus}
+						multiselectable={multiple}
 					/>
 				) : null}
 				<div
@@ -1048,20 +1545,16 @@ const Combobox: React.FC<ComboboxProps> = (props) => {
 						},
 						className
 					)}
-					role="combobox"
-					aria-expanded={getIsOpen()}
-					aria-haspopup="listbox"
 				>
 					<InnerInput
 						aria-autocomplete="list"
-						aria-controls={getIsOpen() ? `${getId()}-listbox` : undefined}
+						{...getComboboxAriaProps('listbox', getListboxControlsId())}
 						aria-activedescendant={
 							activeOption
 								? `${getId()}-listbox-option-${activeOption.id}`
 								: undefined
 						}
 						aria-describedby={getErrorId()}
-						defaultValue={defaultValue}
 						autoComplete="off"
 						className="slds-combobox__input"
 						containerProps={{
@@ -1076,20 +1569,20 @@ const Combobox: React.FC<ComboboxProps> = (props) => {
 								title={labels.inputIconTitle}
 							/>
 						}
+						disabled={isInputDisabled}
 						id={getId()}
 						onFocus={handleInputFocus}
 						onBlur={handleInputBlur}
 						onKeyDown={handleKeyDown}
 						inputRef={setInputRefCallback}
-						onClick={() => openDialog()}
-						onChange={handleInputChange}
+						onClick={(event: React.MouseEvent) => requestOpen(event)}
+						onChange={handleInnerInputChange}
 						placeholder={labels.placeholder}
 						readOnly={!!(predefinedOptionsOnly && activeOption)}
 						required={required}
-						role="textbox"
 						value={
 							predefinedOptionsOnly
-								? (activeOption?.label as string) || value
+								? getOptionLabel(activeOption) || value
 								: value
 						}
 						{...userDefinedInputProps}
@@ -1111,13 +1604,12 @@ const Combobox: React.FC<ComboboxProps> = (props) => {
 			selectedIcon && React.isValidElement(selectedIcon)
 				? React.cloneElement(selectedIcon, {
 						containerClassName: 'slds-combobox__input-entity-icon',
-				  } as Record<string, unknown>)
+					} as Record<string, unknown>)
 				: null;
 
-		const inputValue =
-			selection[0]?.label
-				? selection[0].label as string
-				: value;
+		const inputValue = selection[0]?.label
+			? getOptionLabel(selection[0])
+			: value;
 
 		return (
 			<div className="slds-form-element__control">
@@ -1138,14 +1630,10 @@ const Combobox: React.FC<ComboboxProps> = (props) => {
 							},
 							className
 						)}
-						role="combobox"
-						aria-expanded={getIsOpen()}
-						aria-haspopup="listbox"
 					>
 						<InnerInput
-							defaultValue={defaultValue}
 							aria-autocomplete="list"
-							aria-controls={getIsOpen() ? `${getId()}-listbox` : undefined}
+							{...getComboboxAriaProps('listbox', getListboxControlsId())}
 							aria-activedescendant={
 								activeOption
 									? `${getId()}-listbox-option-${activeOption.id}`
@@ -1158,7 +1646,7 @@ const Combobox: React.FC<ComboboxProps> = (props) => {
 								className: 'slds-combobox__form-element',
 								role: 'none',
 							}}
-							disabled={singleInputDisabled}
+							disabled={isInputDisabled}
 							hasSpinner={hasInputSpinner}
 							iconRight={
 								selection.length ? (
@@ -1188,22 +1676,16 @@ const Combobox: React.FC<ComboboxProps> = (props) => {
 							onBlur={handleInputBlur}
 							onKeyDown={handleKeyDown}
 							inputRef={setInputRefCallback}
-							onClick={() => requestOpenMenu()}
-							onChange={(event: React.ChangeEvent<HTMLInputElement>) => {
-								if (!selection.length) {
-									handleInputChange(event);
-								}
-							}}
+							onClick={(event: React.MouseEvent) => requestOpenMenu(event)}
+							onChange={handleInnerInputChangeWhileUnselected}
 							placeholder={labels.placeholder}
 							readOnly={
-								!!(predefinedOptionsOnly && activeOption) ||
-								!!selection.length
+								!!(predefinedOptionsOnly && activeOption) || !!selection.length
 							}
 							required={required}
-							role="textbox"
 							value={
 								predefinedOptionsOnly
-									? (activeOption?.label as string) || value
+									? getOptionLabel(activeOption) || value
 									: inputValue
 							}
 							{...userDefinedInputProps}
@@ -1223,8 +1705,13 @@ const Combobox: React.FC<ComboboxProps> = (props) => {
 	};
 
 	const renderPopover = () => {
-		const popoverPropsFromProp = popover?.props as { body?: ReactNode } | undefined;
-		const popoverProps = getCustomPopoverProps(popoverPropsFromProp?.body);
+		const popoverProps = customPopoverProps;
+		// Popover renders its dialog as `${id}-popover`, and `popover` props may
+		// override the id.
+		const popoverId = (popover?.props as { id?: string } | undefined)?.id;
+		const popoverControlsId = getIsOpen()
+			? `${popoverId ?? getId()}-popover`
+			: undefined;
 
 		return (
 			<div className="slds-form-element__control">
@@ -1241,17 +1728,11 @@ const Combobox: React.FC<ComboboxProps> = (props) => {
 							},
 							className
 						)}
-						role="combobox"
-						aria-expanded={getIsOpen()}
-						aria-haspopup="dialog"
 					>
-						{/* @ts-expect-error - popoverProps contains body from getCustomPopoverProps */}
-					<Popover {...popoverProps}>
+						{/* @ts-expect-error - popoverProps contains body from customPopoverProps */}
+						<Popover {...popoverProps}>
 							<InnerInput
-								aria-autocomplete="none"
-								aria-controls={
-									getIsOpen() ? `${getId()}-popover` : undefined
-								}
+								{...getComboboxAriaProps('dialog', popoverControlsId)}
 								aria-describedby={getErrorId()}
 								autoComplete="off"
 								className="slds-combobox__input"
@@ -1266,17 +1747,17 @@ const Combobox: React.FC<ComboboxProps> = (props) => {
 										variant="combobox"
 									/>
 								}
+								disabled={isInputDisabled}
 								id={getId()}
 								onFocus={handleInputFocus}
 								onBlur={handleInputBlur}
 								onKeyDown={handleKeyDown}
 								inputRef={setInputRefCallback}
-								onClick={() => openDialog()}
-								onChange={handleInputChange}
+								onClick={(event: React.MouseEvent) => requestOpen(event)}
+								onChange={handleInnerInputChange}
 								placeholder={labels.placeholder}
 								readOnly
 								required={required}
-								role="textbox"
 								value={value}
 							/>
 						</Popover>
@@ -1300,8 +1781,8 @@ const Combobox: React.FC<ComboboxProps> = (props) => {
 		const displayValue =
 			selection.length > 1
 				? labels.multipleOptionsSelected ||
-				  `${selection.length} options selected`
-				: (selection[0]?.label as string) || '';
+					`${selection.length} options selected`
+				: getOptionLabel(selection[0]) || '';
 
 		return (
 			<div className="slds-form-element__control">
@@ -1318,14 +1799,9 @@ const Combobox: React.FC<ComboboxProps> = (props) => {
 							},
 							className
 						)}
-						role="combobox"
-						aria-expanded={getIsOpen()}
-						aria-haspopup="listbox"
 					>
 						<InnerInput
-							defaultValue={defaultValue}
-							aria-autocomplete="list"
-							aria-controls={getIsOpen() ? `${getId()}-listbox` : undefined}
+							{...getComboboxAriaProps('listbox', getListboxControlsId())}
 							aria-activedescendant={
 								activeOption
 									? `${getId()}-listbox-option-${activeOption.id}`
@@ -1341,21 +1817,17 @@ const Combobox: React.FC<ComboboxProps> = (props) => {
 							iconRight={
 								<InputIcon category="utility" name="down" variant="combobox" />
 							}
+							disabled={isInputDisabled}
 							id={getId()}
 							onFocus={handleInputFocus}
 							onBlur={handleInputBlur}
 							onKeyDown={handleKeyDown}
 							inputRef={setInputRefCallback}
-							onClick={() => requestOpenMenu()}
-							onChange={(event: React.ChangeEvent<HTMLInputElement>) => {
-								if (!selection.length) {
-									handleInputChange(event);
-								}
-							}}
+							onClick={(event: React.MouseEvent) => requestOpenMenu(event)}
+							onChange={handleInnerInputChangeWhileUnselected}
 							placeholder={labels.placeholderReadOnly}
 							readOnly
 							required={required}
-							role="textbox"
 							value={displayValue}
 							{...userDefinedInputProps}
 						/>
@@ -1365,14 +1837,36 @@ const Combobox: React.FC<ComboboxProps> = (props) => {
 				<SelectedListBox
 					activeOption={activeSelectedOption as SelectedListBoxOption}
 					activeOptionIndex={activeSelectedOptionIndex}
-					assistiveText={assistiveText as unknown as { removePill?: string; selectedListboxLabel?: string; [key: string]: unknown }}
+					assistiveText={
+						assistiveText as unknown as {
+							removePill?: string;
+							selectedListboxLabel?: string;
+							[key: string]: unknown;
+						}
+					}
 					events={{
 						onBlurPill: handleBlurPill,
-						onPillFocus: handlePillFocus as (event: React.FocusEvent, data: { index: number; option: SelectedListBoxOption }) => void,
-						onRequestFocus: handleRequestFocusSelectedListbox as (event: unknown, data: { ref: HTMLElement | null }) => void,
-						onRequestFocusOnNextPill: handleNavigateSelectedListbox as (event: React.SyntheticEvent, data: { direction: 'next' | 'previous' }) => void,
-						onRequestFocusOnPreviousPill: handleNavigateSelectedListbox as (event: React.SyntheticEvent, data: { direction: 'next' | 'previous' }) => void,
-						onRequestRemove: handleRemoveSelectedOption as (event: React.MouseEvent | React.KeyboardEvent | React.SyntheticEvent, data: { index?: number; option: SelectedListBoxOption }) => void,
+						onPillFocus: handlePillFocus as (
+							event: React.FocusEvent,
+							data: { index: number; option: SelectedListBoxOption }
+						) => void,
+						onRequestFocus: handleRequestFocusSelectedListbox as (
+							event: unknown,
+							data: { ref: HTMLElement | null }
+						) => void,
+						onRequestFocusOnNextPill: handleNavigateSelectedListbox as (
+							event: React.SyntheticEvent,
+							data: { direction: 'next' | 'previous' }
+						) => void,
+						onRequestFocusOnPreviousPill: handleNavigateSelectedListbox as (
+							event: React.SyntheticEvent,
+							data: { direction: 'next' | 'previous' }
+						) => void,
+						onRequestRemove: handleRemoveSelectedOption as (
+							event:
+								React.MouseEvent | React.KeyboardEvent | React.SyntheticEvent,
+							data: { index?: number; option: SelectedListBoxOption }
+						) => void,
 					}}
 					id={`${getId()}-selected-listbox`}
 					labels={labels}
@@ -1381,6 +1875,7 @@ const Combobox: React.FC<ComboboxProps> = (props) => {
 					listboxHasFocus={listboxHasFocus}
 					variant={variant}
 					renderAtSelectionLength={2}
+					multiselectable={multiple}
 				/>
 				{errorText && (
 					<div className="slds-has-error">
@@ -1397,8 +1892,8 @@ const Combobox: React.FC<ComboboxProps> = (props) => {
 	};
 
 	const renderReadOnlySingle = () => {
-		const activeOptionLabel = activeOption?.label as string | undefined;
-		const selectedOptionLabel = selection[0]?.label as string | undefined;
+		const activeOptionLabel = getOptionLabel(activeOption);
+		const selectedOptionLabel = getOptionLabel(selection[0]);
 		let inputValue = activeOptionLabel || selectedOptionLabel || '';
 
 		if (selection[0]?.value === '') {
@@ -1420,14 +1915,9 @@ const Combobox: React.FC<ComboboxProps> = (props) => {
 							},
 							className
 						)}
-						role="combobox"
-						aria-expanded={getIsOpen()}
-						aria-haspopup="listbox"
 					>
 						<InnerInput
-							defaultValue={defaultValue}
-							aria-autocomplete="list"
-							aria-controls={getIsOpen() ? `${getId()}-listbox` : undefined}
+							{...getComboboxAriaProps('listbox', getListboxControlsId())}
 							aria-activedescendant={
 								activeOption
 									? `${getId()}-listbox-option-${activeOption.id}`
@@ -1440,7 +1930,7 @@ const Combobox: React.FC<ComboboxProps> = (props) => {
 								className: 'slds-combobox__form-element',
 								role: 'none',
 							}}
-							disabled={singleInputDisabled}
+							disabled={isInputDisabled}
 							iconRight={
 								<InputIcon category="utility" name="down" variant="combobox" />
 							}
@@ -1449,16 +1939,11 @@ const Combobox: React.FC<ComboboxProps> = (props) => {
 							onBlur={handleInputBlur}
 							onKeyDown={handleKeyDown}
 							inputRef={setInputRefCallback}
-							onClick={() => requestOpenMenu()}
-							onChange={(event: React.ChangeEvent<HTMLInputElement>) => {
-								if (!selection.length) {
-									handleInputChange(event);
-								}
-							}}
+							onClick={(event: React.MouseEvent) => requestOpenMenu(event)}
+							onChange={handleInnerInputChangeWhileUnselected}
 							placeholder={labels.placeholderReadOnly}
 							readOnly
 							required={required}
-							role="textbox"
 							value={inputValue}
 							{...userDefinedInputProps}
 						/>
@@ -1501,12 +1986,15 @@ const Combobox: React.FC<ComboboxProps> = (props) => {
 	const variantRenderer = subRenders[variant]?.[multipleOrSingle];
 
 	const mainCombobox = (
-		<div
-			className={classNames('slds-form-element', classNameContainer)}
-		>
+		<div className={classNames('slds-form-element', classNameContainer)}>
 			{entityCombobox ? null : (
 				<Label
-					assistiveText={assistiveText as unknown as { label?: string; [key: string]: unknown }}
+					assistiveText={
+						assistiveText as unknown as {
+							label?: string;
+							[key: string]: unknown;
+						}
+					}
 					htmlFor={getId()}
 					label={labels.label}
 					required={required}
@@ -1518,16 +2006,16 @@ const Combobox: React.FC<ComboboxProps> = (props) => {
 					fieldLevelHelpTooltip={fieldLevelHelpTooltip as any}
 				/>
 			) : null}
-			{variantRenderer
-				? variantRenderer()
-				: subRenders.base.multiple()}
+			{variantRenderer ? variantRenderer() : subRenders.base.multiple()}
 		</div>
 	);
 
 	return entityCombobox ? (
 		<div className="slds-form-element">
 			<Label
-				assistiveText={assistiveText as unknown as { label?: string; [key: string]: unknown }}
+				assistiveText={
+					assistiveText as unknown as { label?: string; [key: string]: unknown }
+				}
 				htmlFor={getId()}
 				label={labels.label}
 				required={required}
@@ -1552,4 +2040,3 @@ const Combobox: React.FC<ComboboxProps> = (props) => {
 Combobox.displayName = COMBOBOX;
 
 export default Combobox;
-

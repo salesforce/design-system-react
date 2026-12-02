@@ -1,6 +1,7 @@
 /* Copyright (c) 2015-present, salesforce.com, inc. All rights reserved */
 /* Licensed under BSD 3-Clause - see LICENSE.txt or git.io/sfdc-license */
 
+import type { DatePickerFocusDirection } from '../date-picker';
 import React, { type SyntheticEvent } from 'react';
 
 // ### classNames
@@ -28,7 +29,10 @@ export interface DayProps {
 	/** Date that has focus */
 	focusedDate?: Date;
 	/** Called when focus moves off calendar */
-	onCalendarBlur: (event: SyntheticEvent, data: { direction: string }) => void;
+	onCalendarBlur: (
+		event: SyntheticEvent,
+		data: { direction: DatePickerFocusDirection }
+	) => void;
 	/** Called on next day keyboard navigation */
 	onKeyboardNavigateToNextDay: (
 		event: SyntheticEvent,
@@ -98,7 +102,7 @@ const handleKeyDown = (
 		direction,
 	}: DayHandlerProps
 ) => {
-	const keyDownCallbacks: Record<number, () => void> = {
+	const keyDownCallbacks: Record<string, () => void> = {
 		[KEYS.SPACE]: () => {
 			onSelectDate(event, { date });
 		},
@@ -130,19 +134,19 @@ const handleKeyDown = (
 		},
 	};
 
-	const shiftKeyDownCallbacks: Record<number, () => void> = {
+	const shiftKeyDownCallbacks: Record<string, () => void> = {
 		[KEYS.TAB]: () => {
 			onCalendarBlur(event, { direction: 'previous' });
 		},
 	};
 
-	if (event.keyCode) {
-		if (event.shiftKey && keyDownCallbacks[event.keyCode]) {
+	if (event.key) {
+		if (event.shiftKey && shiftKeyDownCallbacks[event.key]) {
 			EventUtil.trapEvent(event);
-			shiftKeyDownCallbacks[event.keyCode]();
-		} else if (keyDownCallbacks[event.keyCode]) {
+			shiftKeyDownCallbacks[event.key]();
+		} else if (keyDownCallbacks[event.key]) {
 			EventUtil.trapEvent(event);
-			keyDownCallbacks[event.keyCode]();
+			keyDownCallbacks[event.key]();
 		}
 	}
 };

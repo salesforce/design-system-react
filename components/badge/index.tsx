@@ -8,7 +8,8 @@ import { BADGE } from '../../utilities/constants';
 /**
  * Badge color variants
  */
-export type BadgeColor = 'default' | 'inverse' | 'light' | 'success' | 'warning' | 'error';
+export type BadgeColor =
+	'default' | 'inverse' | 'light' | 'info' | 'success' | 'warning' | 'error';
 
 /**
  * Badge icon alignment
@@ -31,8 +32,10 @@ export interface BadgeProps {
 	iconAlignment?: BadgeIconAlignment;
 	/** Unique identifier */
 	id?: string;
-	/** Custom styles */
+	/** Custom styles for the badge */
 	style?: CSSProperties;
+	/** Custom styles for the icon container. Only applies when `icon` is set */
+	styleIcon?: CSSProperties;
 }
 
 /**
@@ -46,6 +49,7 @@ const Badge = ({
 	iconAlignment = 'left',
 	id: propId,
 	style,
+	styleIcon,
 }: BadgeProps): React.ReactElement => {
 	const generatedId = useId();
 	const id = propId || generatedId;
@@ -56,7 +60,7 @@ const Badge = ({
 				'slds-badge__icon',
 				`slds-badge__icon_${iconAlignment}`
 			)}
-			style={style}
+			style={styleIcon}
 		>
 			{icon}
 		</span>
@@ -70,12 +74,14 @@ const Badge = ({
 				{
 					'slds-badge_inverse': color === 'inverse',
 					'slds-badge_lightest': color === 'light',
+					'slds-theme_info': color === 'info',
 					'slds-theme_success': color === 'success',
 					'slds-theme_warning': color === 'warning',
 					'slds-theme_error': color === 'error',
 				},
 				className as string
 			)}
+			style={style}
 		>
 			{iconAlignment === 'left' ? (
 				<>
@@ -95,18 +101,3 @@ const Badge = ({
 Badge.displayName = BADGE;
 
 export default Badge;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

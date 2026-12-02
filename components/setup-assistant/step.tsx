@@ -1,7 +1,11 @@
 /* Copyright (c) 2015-present, salesforce.com, inc. All rights reserved */
 /* Licensed under BSD 3-Clause - see LICENSE.txt or git.io/sfdc-license */
 
-import React, { type ReactNode, type CSSProperties, type SyntheticEvent } from 'react';
+import React, {
+	type ReactNode,
+	type CSSProperties,
+	type SyntheticEvent,
+} from 'react';
 import classNames from 'classnames';
 
 import assign from 'lodash.assign';
@@ -14,7 +18,10 @@ import componentDoc from './component.json';
 import Button from '../button';
 import ProgressRing from '../progress-ring';
 
-import { ICON, SETUP_ASSISTANT_STEP } from '../../utilities/constants';
+import Icon, { type IconProps } from '../icon';
+
+import { SETUP_ASSISTANT_STEP } from '../../utilities/constants';
+import isElementOfType from '../../utilities/is-element-of-type';
 import generateId from '../../utilities/generate-id';
 
 export interface StepAssistiveText {
@@ -22,9 +29,15 @@ export interface StepAssistiveText {
 	expandStep?: string;
 }
 
+/**
+ * Data passed to `onToggleIsOpen`
+ */
 export interface StepToggleData {
+	/** Index of the step within the Setup Assistant (set by the parent `SetupAssistant`) */
 	index?: number;
+	/** Requested (next) open state: `true` to expand the step, `false` to collapse it */
 	isOpen: boolean;
+	/** Props of the step being toggled */
 	step: StepProps;
 }
 
@@ -57,31 +70,41 @@ export interface StepProps {
 	 */
 	id?: string;
 	/**
-	 * Index of the step within the step array
-	 */
-	index?: number;
-	/**
 	 * Dictates whether the step can be expanded / collapsed
 	 */
 	isExpandable?: boolean;
 	/**
-	 * If `isExpandable` is true, this prop can be used to control the expanded state. If not provided state will be used instead
+	 * Expanded state of an `isExpandable` step when it is controlled. When set, the step only expands and
+	 * collapses when this prop changes: update it from `onToggleIsOpen` (or the parent's
+	 * `onStepToggleIsOpen`). Leave it `undefined` for an uncontrolled step (see `defaultIsOpen`).
 	 */
 	isOpen?: boolean;
 	/**
-	 * Function that is called to render a step's available action(s). Typically returns a Button, Button of variant "link," or Checkbox of variant "toggle"
+	 * Initial expanded state of an uncontrolled `isExpandable` step (`isOpen` is `undefined`). Defaults to `false`.
 	 */
+	defaultIsOpen?: boolean;
+	/**
+	 * A step's available action(s). Typically a Button, Button of variant "link," or Checkbox of variant "toggle"
+	 */
+	action?: ReactNode;
+	/**
+	 * Step content shown when an expandable step is open. Typically a ProgressIndicator and/or ScopedNotification component
+	 */
+	content?: ReactNode;
+	/**
+	 * Content within the media figure. Expects an Icon or ProgressRing component. An Icon is rendered at size `small`.
+	 */
+	figure?: ReactNode;
+	/** @deprecated Use `action` instead. */
 	onRenderAction?: () => ReactNode;
-	/**
-	 * Function that is called to render step content. Typically returns a ProgressIndicator and/or ScopedNotification component
-	 */
+	/** @deprecated Use `content` instead. */
 	onRenderContent?: () => ReactNode;
+	/** @deprecated Use `figure` instead. */
+	onRenderFigure?: () => ReactNode;
 	/**
-	 * Function that is called to render content within the media figure. Expects to be returned an Icon or ProgressRing component
-	 */
-	onRenderFigure?: () => React.ReactElement | null;
-	/**
-	 * Function to handle requests to expand / collapse the step
+	 * Called when the step requests to expand / collapse, controlled or not. `data.isOpen` is the
+	 * requested (next) state. Set by the parent `SetupAssistant` from `onStepToggleIsOpen` unless the
+	 * step passes its own.
 	 */
 	onToggleIsOpen?: (event: SyntheticEvent, data: StepToggleData) => void;
 	/**
@@ -92,6 +115,12 @@ export interface StepProps {
 	 * Display number for the step. Only appears if progress indicator is enabled. Determined automatically by parent if not provided.
 	 */
 	stepNumber?: number;
+}
+
+/** Props the parent `SetupAssistant` injects. They aren't part of the public props. */
+export interface StepInjectedProps {
+	/** Index of the step within the Setup Assistant */
+	index?: number;
 }
 
 interface StepState {
@@ -106,24 +135,20 @@ const defaultProps: Partial<StepProps> = {
  * Setup Assistant Step component is used to specify individual items within the Setup Assistant
  * filled with learning and task links along with a recommended sequence that may have progress tracking
  */
-class Step extends React.Component<StepProps, StepState> {
+class Step extends React.Component<StepProps & StepInjectedProps, StepState> {
 	static displayName = SETUP_ASSISTANT_STEP;
 
 	static defaultProps = defaultProps;
 
 	generatedId: string;
 
-	constructor(props: StepProps) {
+	constructor(props: StepProps & StepInjectedProps) {
 		super(props);
 		this.generatedId = generateId();
 		this.state = {
-			isOpen: props.isOpen || false,
+			isOpen: props.defaultIsOpen ?? false,
 		};
-		(checkProps as (name: string, props: unknown, doc?: unknown) => void)(
-			SETUP_ASSISTANT_STEP,
-			this.props,
-			componentDoc
-		);
+		checkProps(SETUP_ASSISTANT_STEP, { ...this.props }, componentDoc);
 	}
 
 	getId() {
@@ -136,16 +161,19 @@ class Step extends React.Component<StepProps, StepState> {
 			: this.state.isOpen;
 	}
 
+	// Controlled when `isOpen` is set: the step reports the requested state and waits for the prop.
 	toggleIsOpen = (event: SyntheticEvent) => {
-		if (this.props.onToggleIsOpen) {
-			this.props.onToggleIsOpen(event, {
-				index: this.props.index,
-				isOpen: this.getIsOpen(),
-				step: this.props,
-			});
-		} else {
-			this.setState({ isOpen: !this.getIsOpen() });
+		const isOpen = !this.getIsOpen();
+
+		if (this.props.isOpen === undefined) {
+			this.setState({ isOpen });
 		}
+
+		this.props.onToggleIsOpen?.(event, {
+			index: this.props.index,
+			isOpen,
+			step: this.props,
+		});
 	};
 
 	renderMediaContent() {
@@ -168,14 +196,16 @@ class Step extends React.Component<StepProps, StepState> {
 					<p>{this.props.description}</p>
 				</div>
 				<div className="slds-media__figure slds-media__figure_reverse">
-					{this.props.onRenderAction ? this.props.onRenderAction() : null}
+					{this.props.action ?? this.props.onRenderAction?.() ?? null}
 					{this.props.estimatedTime ? (
 						<p
 							className={classNames(
 								'slds-text-align_right',
 								'slds-text-color_weak',
 								{
-									'slds-p-top_medium': this.props.onRenderAction !== undefined,
+									'slds-p-top_medium':
+										this.props.action !== undefined ||
+										this.props.onRenderAction !== undefined,
 								}
 							)}
 						>
@@ -201,17 +231,12 @@ class Step extends React.Component<StepProps, StepState> {
 			progressRingTheme = 'complete';
 		}
 
-		if (this.props.onRenderFigure) {
-			const renderedFigure = this.props.onRenderFigure();
+		if (this.props.figure !== undefined || this.props.onRenderFigure) {
+			const renderedFigure =
+				this.props.figure ?? this.props.onRenderFigure?.() ?? null;
 
-			if (
-				renderedFigure &&
-				renderedFigure.type &&
-				(renderedFigure.type as { displayName?: string }).displayName === ICON
-			) {
-				const figureProps = renderedFigure.props as {
-					containerStyle?: CSSProperties;
-				};
+			if (isElementOfType<IconProps>(renderedFigure, Icon)) {
+				const figureProps = renderedFigure.props;
 				let containerStyle: CSSProperties = {
 					position: 'relative',
 					top: this.props.isExpandable ? '5px' : '-3px',
@@ -304,9 +329,9 @@ class Step extends React.Component<StepProps, StepState> {
 									id={`${this.getId()}-detail-content`}
 								>
 									<div className="slds-setup-assistant__step-detail">
-										{this.props.onRenderContent
-											? this.props.onRenderContent()
-											: null}
+										{this.props.content ??
+											this.props.onRenderContent?.() ??
+											null}
 									</div>
 								</div>
 							</div>
@@ -320,4 +345,4 @@ class Step extends React.Component<StepProps, StepState> {
 	}
 }
 
-export default Step;
+export default Step as React.ComponentType<StepProps>;

@@ -6,10 +6,12 @@
 // Implements the [FileActions design pattern](https://www.lightningdesignsystem.com/components/files/) in React.
 
 import React, { type ReactElement } from 'react';
+import classNames from 'classnames';
 
 import { FILES_ACTIONS } from '../../../utilities/constants';
 import Button from '../../button';
 import Icon from '../../icon';
+import type { MenuDropdownProps } from '../../menu-dropdown';
 
 export interface FileActionsAssistiveText {
 	download?: string;
@@ -28,7 +30,7 @@ export interface FileActionsProps {
 	/**
 	 *  Dropdown for More Actions; doesn't show More actions button if empty
 	 */
-	moreActionsDropdown?: ReactElement<Record<string, unknown>>;
+	moreActionsDropdown?: ReactElement<Partial<MenuDropdownProps>>;
 	/**
 	 *  Action to be done on clicking download button; doesnt show download button if empty
 	 */
@@ -40,6 +42,7 @@ export interface FileActionsProps {
  */
 const FileActions = (props: FileActionsProps) => {
 	const assistiveText = props.assistiveText ?? {};
+	const { moreActionsDropdown } = props;
 	const actions = (
 		<div className="slds-file__actions-menu">
 			<div className="slds-button-group" role="group">
@@ -61,14 +64,29 @@ const FileActions = (props: FileActionsProps) => {
 						/>
 					</Button>
 				) : null}
-				{props.moreActionsDropdown
-					? React.cloneElement(props.moreActionsDropdown, {
-							assistiveText: { icon: assistiveText.moreActions },
-							overlay: false,
-							buttonVariant: 'icon',
-							buttonInverse: props.hasNoVisibleTitle,
-							className: 'dsr-file__more-actions-dropdown ',
-							triggerClassName: 'dsr-file__more-actions',
+				{moreActionsDropdown
+					? React.cloneElement(moreActionsDropdown, {
+							assistiveText: {
+								icon: assistiveText.moreActions,
+								...moreActionsDropdown.props.assistiveText,
+							},
+							overlay: moreActionsDropdown.props.overlay ?? false,
+							// SLDS clips `.slds-file__title_scrim` (`overflow: hidden`), so
+							// render the menu outside the file instead of inside the scrim.
+							menuPosition:
+								moreActionsDropdown.props.menuPosition ??
+								'overflowBoundaryElement',
+							buttonVariant: moreActionsDropdown.props.buttonVariant ?? 'icon',
+							buttonInverse:
+								moreActionsDropdown.props.buttonInverse ??
+								props.hasNoVisibleTitle,
+							// The trigger wraps the button, so SLDS's
+							// `.slds-button-group .slds-button:first-child` would round
+							// its left corners; `slds-button_last` rounds the right ones.
+							triggerClassName: classNames(
+								'slds-button_last',
+								moreActionsDropdown.props.triggerClassName
+							),
 						})
 					: null}
 			</div>

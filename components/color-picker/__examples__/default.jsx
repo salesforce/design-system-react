@@ -7,12 +7,30 @@ import ColorPicker from '~/components/color-picker';
 class Example extends React.Component {
 	static displayName = 'ColorPickerExample';
 
+	state = {
+		value: '',
+		isOpen: false,
+	};
+
 	render() {
 		return (
 			<IconSettings iconPath="/assets/icons">
 				<ColorPicker
+					events={{
+						onChange: (event, data) => {
+							this.setState({ value: data.color });
+						},
+						onRequestOpen: () => {
+							this.setState({ isOpen: true });
+						},
+						onRequestClose: () => {
+							this.setState({ isOpen: false });
+						},
+					}}
+					isOpen={this.state.isOpen}
 					labels={{ label: 'Choose Color' }}
 					id="default-color-picker"
+					value={this.state.value}
 				/>
 			</IconSettings>
 		);

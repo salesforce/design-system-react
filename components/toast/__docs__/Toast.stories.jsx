@@ -4,6 +4,9 @@ import Toast from '../';
 export default {
 	title: 'Components/Toast',
 	component: Toast,
+	args: {
+		dismissible: true,
+	},
 	decorators: [
 		(Story) => (
 			<div className="slds-p-around_medium">
@@ -96,7 +99,8 @@ export const WithCloseCallback = {
 			heading: 'Closable Toast',
 			details: 'Click the X to trigger onRequestClose callback.',
 		},
-		onRequestClose: () => console.log('Toast close requested'),
+		onRequestClose: (event, { trigger }) =>
+			console.log('Toast close requested', trigger),
 	},
 };
 
@@ -109,7 +113,8 @@ export const WithDuration = {
 			details: 'This toast will disappear after 5 seconds.',
 		},
 		duration: 5000,
-		onRequestClose: () => console.log('Toast dismissed by duration'),
+		onRequestClose: (event, { trigger }) =>
+			console.log('Toast close requested', trigger),
 	},
 };
 
@@ -118,18 +123,22 @@ export const AllVariants = {
 	render: () => (
 		<div className="slds-grid slds-grid_vertical slds-gutters">
 			<Toast
+				dismissible
 				variant="info"
 				labels={{ heading: 'Info', details: 'Information message' }}
 			/>
 			<Toast
+				dismissible
 				variant="success"
 				labels={{ heading: 'Success', details: 'Success message' }}
 			/>
 			<Toast
+				dismissible
 				variant="warning"
 				labels={{ heading: 'Warning', details: 'Warning message' }}
 			/>
 			<Toast
+				dismissible
 				variant="error"
 				labels={{ heading: 'Error', details: 'Error message' }}
 			/>

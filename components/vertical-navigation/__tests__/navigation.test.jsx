@@ -1,6 +1,7 @@
+import { createRef, useState } from 'react';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect, vi, afterEach } from 'vitest';
 
 import VerticalNavigation from '../index';
 import { sampleReportCategories } from '../../../utilities/sample-data/vertical-navigation';
@@ -9,6 +10,8 @@ const defaultProps = {
 	id: 'sample-navigation',
 	className: 'sample-navigation',
 	categories: sampleReportCategories,
+	onSelect: () => {},
+	selectedId: 'recent_reports',
 };
 
 describe('SLDSVerticalNavigation', () => {
@@ -19,13 +22,15 @@ describe('SLDSVerticalNavigation', () => {
 			const structure = { reports: 5, folders: 3 };
 			Object.entries(structure).forEach(([categoryId, itemCount]) => {
 				// Find category header
-				const header = container.querySelector(`#sample-navigation-${categoryId}`);
+				const header = container.querySelector(
+					`#sample-navigation-${categoryId}`
+				);
 				expect(header).toBeInTheDocument();
 				expect(header.tagName).toBe('H2');
 
 				// Find items described by this header
 				const links = container.querySelectorAll(
-					`a[aria-describedby="sample-navigation-${categoryId}"]`
+					`[aria-describedby="sample-navigation-${categoryId}"]`
 				);
 				expect(links).toHaveLength(itemCount);
 			});
@@ -40,12 +45,16 @@ describe('SLDSVerticalNavigation', () => {
 			expect(nav).toHaveClass('slds-nav-vertical', 'sample-navigation');
 
 			// Should have sections for each category
-			const sections = container.querySelectorAll('.slds-nav-vertical__section');
+			const sections = container.querySelectorAll(
+				'.slds-nav-vertical__section'
+			);
 			expect(sections).toHaveLength(2); // reports and folders
 
 			// Each section should have a title and list
 			sections.forEach((section) => {
-				expect(section.querySelector('h2.slds-nav-vertical__title')).toBeInTheDocument();
+				expect(
+					section.querySelector('h2.slds-nav-vertical__title')
+				).toBeInTheDocument();
 				expect(section.querySelector('ul')).toBeInTheDocument();
 			});
 		});
@@ -56,10 +65,10 @@ describe('SLDSVerticalNavigation', () => {
 			);
 
 			const selectedLink = container.querySelector('a[data-id="my_folders"]');
-			expect(selectedLink).toHaveAttribute('aria-current', 'true');
+			expect(selectedLink).toHaveAttribute('aria-current', 'page');
 
 			// Other links should not have aria-current
-			const otherLink = container.querySelector('a[data-id="recent_reports"]');
+			const otherLink = container.querySelector('[data-id="recent_reports"]');
 			expect(otherLink).not.toHaveAttribute('aria-current');
 		});
 	});
@@ -81,16 +90,75 @@ describe('SLDSVerticalNavigation', () => {
 			expect(link).toBeInTheDocument();
 		});
 
-		it('defaults to first item when no selectedId provided', () => {
-			const { container } = render(<VerticalNavigation {...defaultProps} />);
+		it('selects no item when selectedId is null', () => {
+			const { container } = render(
+				<VerticalNavigation {...defaultProps} selectedId={null} />
+			);
 
-			// First item should be selected by default
-			const firstItem = container.querySelector('li.slds-is-active');
-			expect(firstItem).toBeInTheDocument();
+			expect(container.querySelector('li.slds-is-active')).toBeNull();
+			expect(container.querySelector('[aria-current]')).toBeNull();
+		});
 
-			// Should be the first item from the first category
-			const link = firstItem.querySelector('a[data-id="recent_reports"]');
-			expect(link).toBeInTheDocument();
+		describe('when selectedId is missing', () => {
+			afterEach(() => {
+				vi.restoreAllMocks();
+			});
+
+			it('no longer defaults to the first item, and warns', () => {
+				const consoleError = vi
+					.spyOn(console, 'error')
+					.mockImplementation(() => {});
+				const { container } = render(
+					<VerticalNavigation {...defaultProps} selectedId={undefined} />
+				);
+
+				expect(container.querySelector('li.slds-is-active')).toBeNull();
+				expect(consoleError).toHaveBeenCalledWith(
+					expect.stringContaining('`selectedId` is required')
+				);
+			});
+		});
+
+		it('honors the controlled selectedId: clicking does not change the selection', async () => {
+			const onSelect = vi.fn((event) => event.preventDefault());
+			const { container } = render(
+				<VerticalNavigation {...defaultProps} onSelect={onSelect} />
+			);
+
+			await userEvent.click(container.querySelector('a[data-id="my_folders"]'));
+
+			expect(onSelect).toHaveBeenCalledTimes(1);
+			expect(onSelect.mock.calls[0][1].item.id).toBe('my_folders');
+			expect(
+				container
+					.querySelector('li.slds-is-active .slds-nav-vertical__action')
+					.getAttribute('data-id')
+			).toBe('recent_reports');
+		});
+
+		it('changes the selection when the parent updates selectedId from onSelect', async () => {
+			const Controlled = () => {
+				const [selectedId, setSelectedId] = useState('recent_reports');
+				return (
+					<VerticalNavigation
+						{...defaultProps}
+						onSelect={(event, { item }) => {
+							event.preventDefault();
+							setSelectedId(item.id);
+						}}
+						selectedId={selectedId}
+					/>
+				);
+			};
+			const { container } = render(<Controlled />);
+
+			await userEvent.click(container.querySelector('a[data-id="my_folders"]'));
+
+			expect(
+				container
+					.querySelector('li.slds-is-active .slds-nav-vertical__action')
+					.getAttribute('data-id')
+			).toBe('my_folders');
 		});
 
 		it('marks only one item as selected', () => {
@@ -105,7 +173,7 @@ describe('SLDSVerticalNavigation', () => {
 
 	describe('Item rendering', () => {
 		it('renders all categories and items', () => {
-			const { container } = render(<VerticalNavigation {...defaultProps} />);
+			render(<VerticalNavigation {...defaultProps} />);
 
 			// Check Reports category
 			expect(screen.getByText('Reports')).toBeInTheDocument();
@@ -133,7 +201,7 @@ describe('SLDSVerticalNavigation', () => {
 
 			// Each item should have a link with proper class
 			items.forEach((item) => {
-				const link = item.querySelector('a.slds-nav-vertical__action');
+				const link = item.querySelector('.slds-nav-vertical__action');
 				expect(link).toBeInTheDocument();
 			});
 		});
@@ -144,16 +212,26 @@ describe('SLDSVerticalNavigation', () => {
 			// The "my_folders" item has a url in the sample data
 			const myFoldersLink = container.querySelector('a[data-id="my_folders"]');
 			expect(myFoldersLink).toHaveAttribute('href', 'http://www.google.com');
+		});
 
-			// Items without url should have href="#"
-			const recentReportsLink = container.querySelector('a[data-id="recent_reports"]');
-			expect(recentReportsLink).toHaveAttribute('href', '#');
+		it('renders items without url as buttons', () => {
+			const { container } = render(
+				<VerticalNavigation {...defaultProps} selectedId="recent_reports" />
+			);
+
+			expect(container.querySelector('[href="#"]')).toBeNull();
+			const recent = container.querySelector('[data-id="recent_reports"]');
+			expect(recent.tagName).toBe('BUTTON');
+			expect(recent).toHaveAttribute('type', 'button');
+			expect(recent).toHaveClass('slds-nav-vertical__action');
+			expect(recent).toHaveAttribute('aria-current', 'page');
 		});
 	});
 
 	describe('Item interaction', () => {
 		it('calls onSelect when item is clicked', async () => {
-			const onSelect = vi.fn();
+			// jsdom cannot follow the item's href
+			const onSelect = vi.fn((event) => event.preventDefault());
 			const { container } = render(
 				<VerticalNavigation {...defaultProps} onSelect={onSelect} />
 			);
@@ -179,8 +257,10 @@ describe('SLDSVerticalNavigation', () => {
 				<VerticalNavigation {...defaultProps} onSelect={onSelect} />
 			);
 
-			const link = container.querySelector('a[data-id="recent_reports"]');
-			await userEvent.click(link);
+			const button = container.querySelector(
+				'button[data-id="recent_reports"]'
+			);
+			await userEvent.click(button);
 
 			expect(onSelect).toHaveBeenCalledTimes(1);
 			expect(onSelect).toHaveBeenCalledWith(
@@ -194,20 +274,17 @@ describe('SLDSVerticalNavigation', () => {
 			);
 		});
 
-		it('prevents default for items without url', async () => {
-			const onSelect = vi.fn((event) => {
-				// Check if preventDefault was called
-				expect(event.defaultPrevented).toBe(true);
-			});
-
+		it('selects items without url from the keyboard', async () => {
+			const onSelect = vi.fn();
 			const { container } = render(
 				<VerticalNavigation {...defaultProps} onSelect={onSelect} />
 			);
 
-			const link = container.querySelector('a[data-id="recent_reports"]');
-			await userEvent.click(link);
+			container.querySelector('button[data-id="recent_reports"]').focus();
+			await userEvent.keyboard('{Enter}');
+			await userEvent.keyboard(' ');
 
-			expect(onSelect).toHaveBeenCalled();
+			expect(onSelect).toHaveBeenCalledTimes(2);
 		});
 	});
 
@@ -223,10 +300,7 @@ describe('SLDSVerticalNavigation', () => {
 
 		it('works without className', () => {
 			const { container } = render(
-				<VerticalNavigation
-					{...defaultProps}
-					className={undefined}
-				/>
+				<VerticalNavigation {...defaultProps} className={undefined} />
 			);
 
 			const nav = container.querySelector('nav');
@@ -245,14 +319,20 @@ describe('SLDSVerticalNavigation', () => {
 			expect(nav).toBeInTheDocument();
 
 			// Category IDs should be based on the nav id
-			expect(container.querySelector('#custom-nav-id-reports')).toBeInTheDocument();
-			expect(container.querySelector('#custom-nav-id-folders')).toBeInTheDocument();
+			expect(
+				container.querySelector('#custom-nav-id-reports')
+			).toBeInTheDocument();
+			expect(
+				container.querySelector('#custom-nav-id-folders')
+			).toBeInTheDocument();
 		});
 
 		it('generates id when not provided', () => {
 			const { container } = render(
 				<VerticalNavigation
 					categories={sampleReportCategories}
+					onSelect={() => {}}
+					selectedId={null}
 				/>
 			);
 
@@ -265,12 +345,19 @@ describe('SLDSVerticalNavigation', () => {
 	describe('Empty categories', () => {
 		it('handles empty categories array', () => {
 			const { container } = render(
-				<VerticalNavigation id="empty-nav" categories={[]} />
+				<VerticalNavigation
+					id="empty-nav"
+					categories={[]}
+					onSelect={() => {}}
+					selectedId={null}
+				/>
 			);
 
 			const nav = container.querySelector('nav#empty-nav');
 			expect(nav).toBeInTheDocument();
-			expect(nav.querySelector('.slds-nav-vertical__section')).not.toBeInTheDocument();
+			expect(
+				nav.querySelector('.slds-nav-vertical__section')
+			).not.toBeInTheDocument();
 		});
 
 		it('handles category with empty items', () => {
@@ -283,11 +370,29 @@ describe('SLDSVerticalNavigation', () => {
 			];
 
 			render(
-				<VerticalNavigation id="nav-empty-items" categories={emptyCategory} />
+				<VerticalNavigation
+					id="nav-empty-items"
+					categories={emptyCategory}
+					onSelect={() => {}}
+					selectedId={null}
+				/>
 			);
 
 			expect(screen.getByText('Empty Category')).toBeInTheDocument();
 			// Should render the category but no items
+		});
+	});
+
+	describe('className and ref', () => {
+		it('puts className and ref on the root nav.slds-nav-vertical element', () => {
+			const ref = createRef();
+			const { container } = render(
+				<VerticalNavigation {...defaultProps} ref={ref} />
+			);
+			const root = container.firstChild;
+			expect(root.tagName).toBe('NAV');
+			expect(root).toHaveClass('slds-nav-vertical', 'sample-navigation');
+			expect(ref.current).toBe(root);
 		});
 	});
 });

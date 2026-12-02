@@ -12,16 +12,17 @@ import {
 	type ReactNode,
 } from 'react';
 import classNames from 'classnames';
-import KEYS from '../../utilities/key-code';
-import EventUtil from '../../utilities/event';
 import getAriaProps from '../../utilities/get-aria-props';
 import { CHECKBOX } from '../../utilities/constants';
 import Icon from '../icon/index';
+import { checkDeprecatedProps, checkRequiredProps } from './check-props';
+import componentDoc from './component.json';
 
 /**
  * Checkbox variant types
  */
-export type CheckboxVariant = 'base' | 'toggle' | 'button-group' | 'visual-picker';
+export type CheckboxVariant =
+	'base' | 'toggle' | 'button-group' | 'visual-picker';
 
 /**
  * Checkbox size for visual picker
@@ -55,9 +56,32 @@ export interface CheckboxChangeData {
 }
 
 /**
- * Props for the Checkbox component
+ * Called when the user toggles the checkbox, with the requested next state in
+ * `data`. The rendered state only changes when `checked`/`indeterminate` are
+ * updated.
  */
-export interface CheckboxProps {
+export type CheckboxChangeHandler = (
+	event: ChangeEvent<HTMLInputElement>,
+	data: CheckboxChangeData
+) => void;
+
+/**
+ * Checkbox is controlled, so `onChange` is required unless the checkbox is
+ * `disabled` or `readOnly`: without it, clicking the checkbox does nothing.
+ */
+export type CheckboxChangeProps =
+	| {
+			/**
+			 * Called when the user toggles the checkbox, with the requested next state
+			 * in `data`. The rendered state only changes when `checked`/`indeterminate`
+			 * are updated. Required unless `disabled` or `readOnly` is set.
+			 */
+			onChange: CheckboxChangeHandler;
+	  }
+	| { disabled: true; onChange?: CheckboxChangeHandler }
+	| { readOnly: true; onChange?: CheckboxChangeHandler };
+
+interface CheckboxCommonProps {
 	/** aria-controls for related regions */
 	'aria-controls'?: string;
 	/** aria-describedby for descriptions */
@@ -69,71 +93,162 @@ export interface CheckboxProps {
 	/** aria-required for validation */
 	'aria-required'?: boolean;
 	/** Assistive text for accessibility */
-	assistiveText?: CheckboxAssistiveText | string;
-	/** Controlled checked state */
-	checked?: boolean;
+	assistiveText?: CheckboxAssistiveText;
 	/**
-	 * Preserves the legacy `onChange(event, { checked })` parameter order used
-	 * by the deprecated `components/forms/checkbox` alias. Not for new code.
+	 * Whether the checkbox is checked. Checkbox is controlled: update this prop
+	 * from `onChange`, which reports the requested value in `data.checked`.
 	 */
-	oldEventParameterOrder?: boolean;
-	/** Initial uncontrolled checked state */
-	defaultChecked?: boolean;
-	/** CSS class for container */
-	className?: string | string[] | Record<string, boolean>;
+	checked: boolean;
 	/** Disable the checkbox */
 	disabled?: boolean;
-	/** Error message */
-	errorText?: string;
 	/** Unique ID */
 	id?: string;
-	/** Indeterminate state (partial selection) */
-	indeterminate?: boolean;
 	/** Text labels */
 	labels?: CheckboxLabels;
 	/** Form parameter name */
 	name?: string;
 	/** Blur event handler */
 	onBlur?: (event: FocusEvent<HTMLInputElement>) => void;
-	/** Change event handler */
-	onChange?: (event: ChangeEvent<HTMLInputElement>, data: CheckboxChangeData) => void;
 	/** Focus event handler */
 	onFocus?: (event: FocusEvent<HTMLInputElement>) => void;
 	/** Key down event handler */
 	onKeyDown?: (event: KeyboardEvent<HTMLInputElement>) => void;
-	/** Key press event handler */
+	/**
+	 * @deprecated `keypress` is a deprecated DOM event. Use `onKeyDown` and read
+	 * `event.key` instead. Still works, and warns.
+	 */
 	onKeyPress?: (event: KeyboardEvent<HTMLInputElement>) => void;
 	/** Key up event handler */
 	onKeyUp?: (event: KeyboardEvent<HTMLInputElement>) => void;
-	/** Request focus callback */
+	/**
+	 * @deprecated Focus the checkbox through `ref`, which is forwarded to the `<input>`.
+	 * Called with the `<input>` when `requestFocus` is set. Still works, and warns.
+	 */
 	onRequestFocus?: (element: HTMLInputElement) => void;
-	/** Read-only mode */
+	/**
+	 * Shows the checked state without letting the user change it. The checkbox stays focusable
+	 * and is announced as read-only; clicks and Space do not toggle it or call `onChange`.
+	 */
 	readOnly?: boolean;
-	/** Trigger onRequestFocus */
+	/**
+	 * @deprecated Focus the checkbox through `ref`, which is forwarded to the `<input>`.
+	 * Still works, and warns.
+	 */
 	requestFocus?: boolean;
-	/** Mark as required */
-	required?: boolean;
 	/** ARIA role */
 	role?: string;
+	/** Label ID for label element */
+	labelId?: string;
+}
+
+/** Props of the standalone `base` and `toggle` checkboxes (not the picker variants). */
+interface CheckboxFieldProps {
+	/** CSS class for container */
+	className?: string | string[] | Record<string, boolean>;
+	/** Error message */
+	errorText?: string;
+	/** Mark as required */
+	required?: boolean;
 	/** Tab index */
-	tabIndex?: string;
-	/** Checkbox variant */
-	variant?: CheckboxVariant;
+	tabIndex?: number;
+}
+
+/** Props only the visual picker takes. */
+interface CheckboxVisualPickerProps {
 	/** Coverable visual picker */
 	coverable?: boolean;
 	/** Vertical visual picker */
 	vertical?: boolean;
-	/** Render function for visual picker */
+	/** Visual picker figure content, rendered inside `.slds-visual-picker__figure` when not `coverable` */
+	visualPickerFigure?: ReactNode;
+	/** Coverable visual picker figure content shown when selected */
+	visualPickerFigureSelected?: ReactNode;
+	/** Coverable visual picker figure content shown when not selected */
+	visualPickerFigureNotSelected?: ReactNode;
+	/** @deprecated Use `visualPickerFigure` instead. */
 	onRenderVisualPicker?: () => ReactNode;
-	/** Render function for selected visual picker */
+	/** @deprecated Use `visualPickerFigureSelected` instead. */
 	onRenderVisualPickerSelected?: () => ReactNode;
-	/** Render function for not selected visual picker */
+	/** @deprecated Use `visualPickerFigureNotSelected` instead. */
 	onRenderVisualPickerNotSelected?: () => ReactNode;
 	/** Size for visual picker */
 	size?: CheckboxSize;
-	/** Label ID for label element */
-	labelId?: string;
 }
+
+/** The plain checkbox, and the default. Supports every field prop. */
+interface CheckboxBaseVariantProps
+	extends CheckboxCommonProps, CheckboxFieldProps {
+	/** Checkbox variant */
+	variant?: 'base';
+	/**
+	 * Indeterminate state (partial selection). Controlled: it is applied to the
+	 * DOM node on every change and cleared when this prop is `false` or
+	 * `undefined`. Clicking an indeterminate checkbox reports
+	 * `{ checked: true, indeterminate: false }`.
+	 */
+	indeterminate?: boolean;
+}
+
+/** A toggle switch. A toggle is on or off, so there is no `indeterminate`. */
+interface CheckboxToggleVariantProps
+	extends CheckboxCommonProps, CheckboxFieldProps {
+	/** Checkbox variant */
+	variant: 'toggle';
+	indeterminate?: never;
+}
+
+/**
+ * A button inside a `ButtonGroup`. The group owns the container, error text and
+ * tab order, so `className`, `errorText`, `required` and `tabIndex` are not accepted.
+ */
+interface CheckboxButtonGroupVariantProps extends CheckboxCommonProps {
+	/** Checkbox variant */
+	variant: 'button-group';
+	/**
+	 * Indeterminate state (partial selection). Controlled: it is applied to the
+	 * DOM node on every change and cleared when this prop is `false` or
+	 * `undefined`. Clicking an indeterminate checkbox reports
+	 * `{ checked: true, indeterminate: false }`.
+	 */
+	indeterminate?: boolean;
+	className?: never;
+	errorText?: never;
+	required?: never;
+	tabIndex?: never;
+}
+
+/**
+ * An option inside a `VisualPicker`. The picker owns the container, error text
+ * and tab order, so `className`, `errorText`, `required` and `tabIndex` are not accepted.
+ */
+interface CheckboxVisualPickerVariantProps
+	extends CheckboxCommonProps, CheckboxVisualPickerProps {
+	/** Checkbox variant */
+	variant: 'visual-picker';
+	/**
+	 * Indeterminate state (partial selection). Controlled: it is applied to the
+	 * DOM node on every change and cleared when this prop is `false` or
+	 * `undefined`. Clicking an indeterminate checkbox reports
+	 * `{ checked: true, indeterminate: false }`.
+	 */
+	indeterminate?: boolean;
+	className?: never;
+	errorText?: never;
+	required?: never;
+	tabIndex?: never;
+}
+
+type CheckboxVariantProps =
+	| CheckboxBaseVariantProps
+	| CheckboxToggleVariantProps
+	| CheckboxButtonGroupVariantProps
+	| CheckboxVisualPickerVariantProps;
+
+/**
+ * Props for the Checkbox component: a union on `variant`, so a prop that a
+ * variant drops is a compile error instead of being ignored.
+ */
+export type CheckboxProps = CheckboxVariantProps & CheckboxChangeProps;
 
 const defaultLabels: CheckboxLabels = {
 	toggleDisabled: 'Disabled',
@@ -148,6 +263,8 @@ const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>((props, ref) => {
 	const {
 		assistiveText: assistiveTextProp,
 		checked,
+		// Removed in v11 (Checkbox is controlled). Destructured so it never
+		// reaches the DOM; `checkDeprecatedProps` warns about it.
 		defaultChecked,
 		className,
 		disabled,
@@ -171,13 +288,23 @@ const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>((props, ref) => {
 		variant = 'base',
 		coverable,
 		vertical,
+		visualPickerFigure,
+		visualPickerFigureSelected,
+		visualPickerFigureNotSelected,
 		onRenderVisualPicker,
 		onRenderVisualPickerSelected,
 		onRenderVisualPickerNotSelected,
 		size = 'medium',
 		labelId,
 		...restProps
-	} = props;
+	} = props as CheckboxCommonProps &
+		Partial<CheckboxFieldProps & CheckboxVisualPickerProps> &
+		CheckboxChangeProps & {
+			indeterminate?: boolean;
+			variant?: CheckboxVariant;
+		} & {
+			defaultChecked?: boolean;
+		};
 
 	const generatedId = useId();
 	const internalRef = useRef<HTMLInputElement | null>(null);
@@ -186,10 +313,7 @@ const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>((props, ref) => {
 	const getErrorId = () => (errorText ? `${getId()}-error-text` : undefined);
 
 	// Merge assistive text
-	const assistiveText: CheckboxAssistiveText =
-		typeof assistiveTextProp === 'string'
-			? { label: assistiveTextProp }
-			: { ...assistiveTextProp };
+	const assistiveText: CheckboxAssistiveText = { ...assistiveTextProp };
 
 	// Merge labels
 	const labels: CheckboxLabels = {
@@ -197,10 +321,43 @@ const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>((props, ref) => {
 		...labelsProp,
 	};
 
-	// Handle indeterminate state
 	useEffect(() => {
-		if (internalRef.current && indeterminate !== undefined) {
-			internalRef.current.indeterminate = indeterminate;
+		checkDeprecatedProps(
+			CHECKBOX,
+			{
+				defaultChecked,
+				onKeyPress,
+				onRenderVisualPicker,
+				onRenderVisualPickerSelected,
+				onRenderVisualPickerNotSelected,
+				onRequestFocus,
+				requestFocus,
+			},
+			componentDoc
+		);
+	}, [
+		defaultChecked,
+		onKeyPress,
+		onRequestFocus,
+		requestFocus,
+		onRenderVisualPicker,
+		onRenderVisualPickerSelected,
+		onRenderVisualPickerNotSelected,
+	]);
+
+	useEffect(() => {
+		checkRequiredProps(
+			CHECKBOX,
+			{ disabled, onChange, readOnly },
+			componentDoc
+		);
+	});
+
+	// `indeterminate` only exists as a DOM property. Apply it whenever the prop
+	// changes, including clearing it when the prop goes back to false/undefined.
+	useEffect(() => {
+		if (internalRef.current) {
+			internalRef.current.indeterminate = !!indeterminate;
 		}
 	}, [indeterminate]);
 
@@ -220,20 +377,21 @@ const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>((props, ref) => {
 	};
 
 	const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
-		if (onChange) {
-			onChange(event, {
-				checked: indeterminate ? true : !checked,
-				indeterminate: false,
-			});
+		// Read-only: skip `onChange`, so React restores the controlled `checked`. (Calling
+		// `preventDefault` on the click instead conflicts with that restore and unchecks the box.)
+		if (readOnly) {
+			return;
 		}
-	};
-
-	const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
-		if (event.keyCode === KEYS.ENTER || event.keyCode === KEYS.SPACE) {
-			EventUtil.trapImmediate(event);
-			handleChange(event as unknown as ChangeEvent<HTMLInputElement>);
+		onChange?.(event, {
+			checked: indeterminate ? true : !checked,
+			indeterminate: false,
+		});
+		// A click clears the DOM `indeterminate` flag natively. React restores a
+		// controlled `checked` but not this property, so put the prop value back;
+		// if the parent accepts the change, the effect above applies the new one.
+		if (internalRef.current) {
+			internalRef.current.indeterminate = !!indeterminate;
 		}
-		onKeyDown?.(event);
 	};
 
 	const ariaProps = getAriaProps(restProps);
@@ -241,16 +399,17 @@ const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>((props, ref) => {
 	// Common input props
 	const inputProps = {
 		disabled,
-		...(checked !== undefined ? { checked } : { defaultChecked }),
+		checked: !!checked,
 		id: getId(),
 		name,
 		onBlur,
 		onChange: handleChange,
 		onFocus,
-		onKeyDown: handleKeyDown,
+		onKeyDown,
 		onKeyPress,
 		onKeyUp,
 		role,
+		'aria-readonly': readOnly || undefined,
 		required,
 		type: 'checkbox' as const,
 		...ariaProps,
@@ -269,7 +428,13 @@ const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>((props, ref) => {
 	// Button Group Variant
 	if (variant === 'button-group') {
 		return (
-			<span className="slds-button slds-checkbox_button">
+			<span
+				className={classNames(
+					'slds-button',
+					'slds-checkbox_button',
+					className as string
+				)}
+			>
 				<input
 					{...inputProps}
 					ref={setRef}
@@ -343,7 +508,8 @@ const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>((props, ref) => {
 				className={classNames(
 					'slds-visual-picker',
 					`slds-visual-picker_${size}`,
-					vertical && 'slds-visual-picker_vertical'
+					vertical && 'slds-visual-picker_vertical',
+					className as string
 				)}
 			>
 				<input
@@ -351,19 +517,20 @@ const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>((props, ref) => {
 					ref={setRef}
 					aria-describedby={getAriaDescribedBy()}
 				/>
-				<label className="slds-checkbox_button__label" htmlFor={getId()}>
+				<label htmlFor={getId()}>
 					{coverable ? (
 						<div className="slds-visual-picker__figure slds-visual-picker__icon slds-align_absolute-center">
 							<span className="slds-is-selected">
-								{onRenderVisualPickerSelected?.()}
+								{visualPickerFigureSelected ?? onRenderVisualPickerSelected?.()}
 							</span>
 							<span className="slds-is-not-selected">
-								{onRenderVisualPickerNotSelected?.()}
+								{visualPickerFigureNotSelected ??
+									onRenderVisualPickerNotSelected?.()}
 							</span>
 						</div>
 					) : (
 						<span className="slds-visual-picker__figure slds-visual-picker__text slds-align_absolute-center">
-							{onRenderVisualPicker?.()}
+							{visualPickerFigure ?? onRenderVisualPicker?.()}
 						</span>
 					)}
 					{!vertical && (
@@ -419,7 +586,7 @@ const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>((props, ref) => {
 					<input
 						{...inputProps}
 						ref={setRef}
-						tabIndex={tabIndex ? parseInt(tabIndex, 10) : undefined}
+						tabIndex={tabIndex}
 						aria-describedby={getAriaDescribedBy()}
 					/>
 					<label
@@ -449,4 +616,3 @@ const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>((props, ref) => {
 Checkbox.displayName = CHECKBOX;
 
 export default Checkbox;
-

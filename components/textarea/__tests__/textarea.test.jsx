@@ -1,17 +1,75 @@
-import { render } from '@testing-library/react';
-import { describe, it, expect } from 'vitest';
+import { render, fireEvent } from '@testing-library/react';
+import { describe, it, expect, vi, afterEach } from 'vitest';
 
 import Textarea from '../';
 
 describe('SLDS TEXTAREA', () => {
 	const defaultProps = {
+		onChange: () => {},
 		placeholder: 'Placeholder Text',
+		value: '',
 	};
+
+	describe('Controlled value', () => {
+		it('calls onChange with `{ value }` and only shows the `value` prop', () => {
+			const onChange = vi.fn();
+			const { container, rerender } = render(
+				<Textarea
+					labels={{ label: 'Textarea Label' }}
+					onChange={onChange}
+					value="before"
+				/>
+			);
+			const textarea = container.querySelector('textarea');
+
+			fireEvent.change(textarea, { target: { value: 'after' } });
+			expect(onChange).toHaveBeenCalledTimes(1);
+			expect(onChange.mock.calls[0][0].target).toBe(textarea);
+			expect(onChange.mock.calls[0][1]).toEqual({ value: 'after' });
+			// The parent didn't update `value`, so the text is unchanged.
+			expect(textarea.value).toBe('before');
+
+			rerender(
+				<Textarea
+					labels={{ label: 'Textarea Label' }}
+					onChange={onChange}
+					value="after"
+				/>
+			);
+			expect(textarea.value).toBe('after');
+		});
+	});
+
+	describe('Removed props', () => {
+		it('ignores `defaultValue` and warns once', () => {
+			const consoleError = vi
+				.spyOn(console, 'error')
+				.mockImplementation(() => {});
+			try {
+				const { container, rerender } = render(
+					<Textarea {...defaultProps} defaultValue="stale" />
+				);
+				rerender(<Textarea {...defaultProps} defaultValue="stale" />);
+
+				expect(container.querySelector('textarea').value).toBe('');
+				const sunsetCalls = consoleError.mock.calls.filter((args) =>
+					args.join(' ').includes('defaultValue')
+				);
+				expect(sunsetCalls).toHaveLength(1);
+			} finally {
+				consoleError.mockRestore();
+			}
+		});
+	});
 
 	describe('Standard Textarea with Label', () => {
 		it('is wrapped in div with class "slds-form-element"', () => {
 			const { container } = render(
-				<Textarea {...defaultProps} label="Textarea Label" id="custom-id" />
+				<Textarea
+					{...defaultProps}
+					labels={{ label: 'Textarea Label' }}
+					id="custom-id"
+				/>
 			);
 
 			const wrapper = container.querySelector('.slds-form-element');
@@ -21,7 +79,11 @@ describe('SLDS TEXTAREA', () => {
 
 		it('renders label', () => {
 			const { container } = render(
-				<Textarea {...defaultProps} label="Textarea Label" id="custom-id" />
+				<Textarea
+					{...defaultProps}
+					labels={{ label: 'Textarea Label' }}
+					id="custom-id"
+				/>
 			);
 
 			const label = container.querySelector('.slds-form-element__label');
@@ -31,7 +93,11 @@ describe('SLDS TEXTAREA', () => {
 
 		it('renders textarea element with class "slds-textarea"', () => {
 			const { container } = render(
-				<Textarea {...defaultProps} label="Textarea Label" id="custom-id" />
+				<Textarea
+					{...defaultProps}
+					labels={{ label: 'Textarea Label' }}
+					id="custom-id"
+				/>
 			);
 
 			const textarea = container.querySelector('textarea');
@@ -41,7 +107,7 @@ describe('SLDS TEXTAREA', () => {
 
 		it('has an id', () => {
 			const { container } = render(
-				<Textarea {...defaultProps} label="Textarea Label" />
+				<Textarea {...defaultProps} labels={{ label: 'Textarea Label' }} />
 			);
 
 			const textarea = container.querySelector('textarea');
@@ -50,7 +116,11 @@ describe('SLDS TEXTAREA', () => {
 
 		it('can pass custom id', () => {
 			const { container } = render(
-				<Textarea {...defaultProps} label="Textarea Label" id="custom-id" />
+				<Textarea
+					{...defaultProps}
+					labels={{ label: 'Textarea Label' }}
+					id="custom-id"
+				/>
 			);
 
 			const textarea = container.querySelector('textarea');
@@ -59,11 +129,33 @@ describe('SLDS TEXTAREA', () => {
 
 		it('renders placeholder text', () => {
 			const { container } = render(
-				<Textarea {...defaultProps} label="Textarea Label" id="custom-id" />
+				<Textarea
+					{...defaultProps}
+					labels={{ label: 'Textarea Label' }}
+					id="custom-id"
+				/>
 			);
 
 			const textarea = container.querySelector('textarea');
 			expect(textarea).toHaveAttribute('placeholder', 'Placeholder Text');
+		});
+
+		it('passes native textarea attributes such as rows and cols through', () => {
+			const { container } = render(
+				<Textarea
+					{...defaultProps}
+					labels={{ label: 'Textarea Label' }}
+					id="custom-id"
+					rows={5}
+					cols={40}
+					readOnly
+				/>
+			);
+
+			const textarea = container.querySelector('textarea');
+			expect(textarea).toHaveAttribute('rows', '5');
+			expect(textarea).toHaveAttribute('cols', '40');
+			expect(textarea).toHaveAttribute('readonly');
 		});
 	});
 
@@ -98,8 +190,8 @@ describe('SLDS TEXTAREA', () => {
 		it('each textarea has unique generated id', () => {
 			const { container } = render(
 				<div>
-					<Textarea {...defaultProps} label="Textarea One" />
-					<Textarea {...defaultProps} label="Textarea Two" />
+					<Textarea {...defaultProps} labels={{ label: 'Textarea One' }} />
+					<Textarea {...defaultProps} labels={{ label: 'Textarea Two' }} />
 				</div>
 			);
 
@@ -120,9 +212,9 @@ describe('SLDS TEXTAREA', () => {
 			const { container } = render(
 				<Textarea
 					{...defaultProps}
-					label="Textarea Label"
+					hasError
+					labels={{ label: 'Textarea Label', error: 'Error Message' }}
 					required={true}
-					errorText="Error Message"
 				/>
 			);
 
@@ -135,9 +227,9 @@ describe('SLDS TEXTAREA', () => {
 			const { container } = render(
 				<Textarea
 					{...defaultProps}
-					label="Textarea Label"
+					hasError
+					labels={{ label: 'Textarea Label', error: 'Error Message' }}
 					required={true}
-					errorText="Error Message"
 				/>
 			);
 
@@ -149,15 +241,119 @@ describe('SLDS TEXTAREA', () => {
 			const { container } = render(
 				<Textarea
 					{...defaultProps}
-					label="Textarea Label"
+					hasError
+					labels={{ label: 'Textarea Label', error: 'Error Message' }}
 					required={true}
-					errorText="Error Message"
 				/>
 			);
 
 			const error = container.querySelector('.slds-form-element__help');
 			expect(error).toBeInTheDocument();
 			expect(error.textContent).toBe('Error Message');
+		});
+	});
+
+	describe('maxLength', () => {
+		it('passes a numeric maxLength to the textarea', () => {
+			const { container } = render(
+				<Textarea
+					{...defaultProps}
+					labels={{ label: 'Textarea Label' }}
+					maxLength={100}
+				/>
+			);
+
+			expect(container.querySelector('textarea')).toHaveAttribute(
+				'maxlength',
+				'100'
+			);
+		});
+
+		it('still accepts a string maxLength from untyped callers and warns', () => {
+			const consoleError = vi
+				.spyOn(console, 'error')
+				.mockImplementation(() => {});
+
+			const { container } = render(
+				<Textarea
+					{...defaultProps}
+					labels={{ label: 'Textarea Label' }}
+					maxLength="50"
+				/>
+			);
+
+			expect(container.querySelector('textarea')).toHaveAttribute(
+				'maxlength',
+				'50'
+			);
+			expect(consoleError).toHaveBeenCalledWith(
+				expect.stringContaining('`maxLength` as a string has been deprecated')
+			);
+			consoleError.mockRestore();
+		});
+	});
+
+	describe('Error labels', () => {
+		afterEach(() => {
+			vi.restoreAllMocks();
+		});
+
+		it('does not show labels.error until hasError is true', () => {
+			const { container, rerender } = render(
+				<Textarea
+					labels={{ label: 'Textarea Label', error: 'Error Message' }}
+				/>
+			);
+
+			expect(container.querySelector('.slds-form-element')).not.toHaveClass(
+				'slds-has-error'
+			);
+			expect(container.querySelector('.slds-form-element__help')).toBeNull();
+
+			rerender(
+				<Textarea
+					hasError
+					labels={{ label: 'Textarea Label', error: 'Error Message' }}
+				/>
+			);
+
+			const error = container.querySelector('.slds-form-element__help');
+			expect(container.querySelector('.slds-form-element')).toHaveClass(
+				'slds-has-error'
+			);
+			expect(error).toHaveTextContent('Error Message');
+			expect(container.querySelector('textarea')).toHaveAttribute(
+				'aria-describedby',
+				error.id
+			);
+		});
+
+		it('still accepts the deprecated label and errorText props and warns', () => {
+			const consoleError = vi
+				.spyOn(console, 'error')
+				.mockImplementation(() => {});
+
+			const { container } = render(
+				<Textarea label="Old Label" errorText="Old Error" />
+			);
+
+			expect(
+				container.querySelector('.slds-form-element__label')
+			).toHaveTextContent('Old Label');
+			expect(container.querySelector('.slds-form-element')).toHaveClass(
+				'slds-has-error'
+			);
+			expect(
+				container.querySelector('.slds-form-element__help')
+			).toHaveTextContent('Old Error');
+
+			const messages = consoleError.mock.calls.map((args) => args.join(' '));
+			expect(messages.some((m) => m.includes('`errorText`'))).toBe(true);
+			expect(
+				messages.some(
+					(m) => m.includes('`label`') && m.includes('labels.label')
+				)
+			).toBe(true);
 		});
 	});
 });

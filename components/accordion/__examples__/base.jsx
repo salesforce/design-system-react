@@ -40,7 +40,7 @@ class Example extends React.Component {
 				iconCategory="utility"
 				iconName="down"
 				iconVariant="border-filled"
-				onSelect={(option) => {
+				onSelect={(event, { option }) => {
 					if (option.label === 'delete') {
 						this.setState((state) => ({
 							...state,
@@ -88,7 +88,7 @@ class Example extends React.Component {
 		return (
 			<IconSettings iconPath="/assets/icons">
 				<Accordion id="base-example-accordion">
-					{this.state.items.map((item, i) => {
+					{this.state.items.map((item) => {
 						return (
 							<AccordionPanel
 								expanded={!!this.state.expandedPanels[item.id]}

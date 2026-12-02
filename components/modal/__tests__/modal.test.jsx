@@ -1,5 +1,14 @@
+import { createRef } from 'react';
 import { render, fireEvent } from '@testing-library/react';
-import { describe, it, expect, vi, beforeAll, afterAll } from 'vitest';
+import {
+	describe,
+	it,
+	expect,
+	vi,
+	beforeAll,
+	afterAll,
+	afterEach,
+} from 'vitest';
 
 import Modal from '../';
 import IconSettings from '../../icon-settings';
@@ -43,13 +52,13 @@ describe('SLDSModal', () => {
 		document.body.querySelector('[role="alertdialog"]');
 
 	describe('Styling', () => {
-		it('has correct containerClassName, contentClassName, contentStyle, and portalClassName', () => {
+		it('has correct classNameContainer, classNameContent, styleContent, and classNamePortal', () => {
 			renderModal({
-				containerClassName: 'container-class-name-test',
-				contentClassName: 'content-class-name-test',
-				contentStyle: { height: '500px' },
+				classNameContainer: 'container-class-name-test',
+				classNameContent: 'content-class-name-test',
+				styleContent: { height: '500px' },
 				isOpen: true,
-				portalClassName: 'portal-class-name-test',
+				classNamePortal: 'portal-class-name-test',
 			});
 
 			const modalContainer = getModalNode().querySelector(
@@ -67,6 +76,91 @@ describe('SLDSModal', () => {
 				'.portal-class-name-test'
 			);
 			expect(modalPortal).toBeInTheDocument();
+		});
+	});
+
+	describe('Deprecated class and style props', () => {
+		afterEach(() => {
+			vi.restoreAllMocks();
+		});
+
+		it('still apply, merged with the new props, and warn', () => {
+			const consoleError = vi
+				.spyOn(console, 'error')
+				.mockImplementation(() => {});
+
+			render(
+				<Modal
+					ariaHideApp={false}
+					classNameContent="new-content"
+					containerClassName="old-container"
+					contentClassName="old-content"
+					contentStyle={{ height: '200px', width: '50px' }}
+					footer={<button type="button">OK</button>}
+					footerClassName="old-footer"
+					heading="Heading"
+					headerClassName="old-header"
+					isOpen
+					portalClassName="old-portal"
+					styleContent={{ height: '300px' }}
+				>
+					hello
+				</Modal>
+			);
+
+			const modal = getModalNode();
+			expect(modal.querySelector('.slds-modal__container')).toHaveClass(
+				'old-container'
+			);
+			const content = modal.querySelector('.slds-modal__content');
+			expect(content).toHaveClass('old-content', 'new-content');
+			expect(content).toHaveStyle({ height: '300px', width: '50px' });
+			expect(modal.querySelector('.slds-modal__header')).toHaveClass(
+				'old-header'
+			);
+			expect(modal.querySelector('.slds-modal__footer')).toHaveClass(
+				'old-footer'
+			);
+			expect(document.body.querySelector('.old-portal')).toBeInTheDocument();
+
+			const messages = consoleError.mock.calls.map((call) => call.join(' '));
+			[
+				['containerClassName', 'classNameContainer'],
+				['contentClassName', 'classNameContent'],
+				['contentStyle', 'styleContent'],
+				['footerClassName', 'classNameFooter'],
+				['headerClassName', 'classNameHeader'],
+				['portalClassName', 'classNamePortal'],
+			].forEach(([oldProp, newProp]) => {
+				expect(
+					messages.some(
+						(m) =>
+							m.includes(`\`${oldProp}\` will be removed`) &&
+							m.includes(`Use \`${newProp}\` instead.`)
+					)
+				).toBe(true);
+			});
+		});
+	});
+
+	describe('Prompt', () => {
+		it('themes the header without the legacy SLDS 1 alert texture class', () => {
+			renderModal({ isOpen: true, prompt: 'error', heading: 'Heading' });
+			const modal = getModalNode();
+			expect(modal).toHaveClass('slds-modal_prompt');
+			const header = modal.querySelector('.slds-modal__header');
+			expect(header).toHaveClass('slds-theme_error');
+			// SLDS 2 does not define slds-theme_alert-texture
+			expect(header).not.toHaveClass('slds-theme_alert-texture');
+		});
+	});
+
+	describe('ref', () => {
+		it('forwards ref to the root section.slds-modal element', () => {
+			const ref = createRef();
+			renderModal({ isOpen: true, ref });
+			expect(ref.current).toBe(getModalNode());
+			expect(ref.current.tagName).toBe('SECTION');
 		});
 	});
 
@@ -124,7 +218,7 @@ describe('SLDSModal', () => {
 		it('adds custom classname from modal container prop', () => {
 			renderModal({
 				isOpen: true,
-				containerClassName: 'my-custom-class',
+				classNameContainer: 'my-custom-class',
 			});
 			const modal = getModalNode();
 			expect(modal.firstChild).toHaveClass('my-custom-class');
@@ -152,6 +246,68 @@ describe('SLDSModal', () => {
 			const closeBtn = modal.querySelector('.slds-modal__close');
 			fireEvent.click(closeBtn);
 			expect(onRequestClose).toHaveBeenCalledTimes(1);
+			const [event, data] = onRequestClose.mock.calls[0];
+			expect(event).toEqual(expect.objectContaining({ type: 'click' }));
+			expect(data).toEqual({ trigger: 'close-button' });
+		});
+
+		it('calls onRequestClose with trigger "click-outside" when clicking outside the container', () => {
+			const onRequestClose = vi.fn();
+			renderModal({
+				isOpen: true,
+				onRequestClose,
+			});
+			fireEvent.click(getModalNode());
+			expect(onRequestClose).toHaveBeenCalledTimes(1);
+			const [event, data] = onRequestClose.mock.calls[0];
+			expect(event).toEqual(expect.objectContaining({ type: 'click' }));
+			expect(data).toEqual({ trigger: 'click-outside' });
+		});
+
+		it('calls onRequestClose with trigger "click-outside" when react-modal reports an overlay click', () => {
+			const onRequestClose = vi.fn();
+			renderModal({
+				isOpen: true,
+				onRequestClose,
+			});
+			fireEvent.click(document.body.querySelector('.ReactModal__Overlay'));
+			expect(onRequestClose).toHaveBeenCalledTimes(1);
+			const [event, data] = onRequestClose.mock.calls[0];
+			expect(event).toEqual(expect.objectContaining({ type: 'click' }));
+			expect(data).toEqual({ trigger: 'click-outside' });
+		});
+
+		it('does not call onRequestClose for clicks inside the modal content', () => {
+			const onRequestClose = vi.fn();
+			renderModal({
+				isOpen: true,
+				onRequestClose,
+			});
+			fireEvent.click(getModalNode().querySelector('.slds-modal__content'));
+			expect(onRequestClose).not.toHaveBeenCalled();
+		});
+
+		it('does not call onRequestClose on outside click when dismissOnClickOutside is false', () => {
+			const onRequestClose = vi.fn();
+			renderModal({
+				isOpen: true,
+				dismissOnClickOutside: false,
+				onRequestClose,
+			});
+			fireEvent.click(getModalNode());
+			expect(onRequestClose).not.toHaveBeenCalled();
+		});
+
+		it('does not call onRequestClose on Escape or outside click when disableClose is set', () => {
+			const onRequestClose = vi.fn();
+			renderModal({
+				isOpen: true,
+				disableClose: true,
+				onRequestClose,
+			});
+			fireEvent.keyDown(getModalNode(), { key: 'Escape', code: 'Escape' });
+			fireEvent.click(getModalNode());
+			expect(onRequestClose).not.toHaveBeenCalled();
 		});
 	});
 
@@ -189,7 +345,7 @@ describe('SLDSModal', () => {
 		it('adds the custom header class', () => {
 			renderModal({
 				header: <div id="art-vandelay">Art vandelay</div>,
-				headerClassName: 'art-vandelay',
+				classNameHeader: 'art-vandelay',
 				isOpen: true,
 			});
 			const modal = getModalNode();
@@ -246,6 +402,18 @@ describe('SLDSModal', () => {
 			expect(header).toHaveClass('slds-theme_warning');
 		});
 
+		it('does not render a close button', () => {
+			// SLDS 1 hid it with `.slds-modal_prompt .slds-modal__close`; SLDS 2 does not.
+			renderModal({
+				isOpen: true,
+				prompt: 'warning',
+				heading: 'are you sure?',
+				footer: <div className="toes">Toes</div>,
+			});
+			const modal = getModalNode();
+			expect(modal.querySelector('.slds-modal__close')).not.toBeInTheDocument();
+		});
+
 		it('adds the footer html content', () => {
 			renderModal({
 				isOpen: true,
@@ -290,9 +458,14 @@ describe('SLDSModal', () => {
 			});
 
 			const modal = getModalNode();
-			fireEvent.keyDown(modal, { key: 'Escape', keyCode: 27 });
+			fireEvent.keyDown(modal, { key: 'Escape', code: 'Escape' });
 
 			expect(onRequestClose).toHaveBeenCalledTimes(1);
+			const [event, data] = onRequestClose.mock.calls[0];
+			expect(event).toEqual(
+				expect.objectContaining({ type: 'keydown', key: 'Escape' })
+			);
+			expect(data).toEqual({ trigger: 'escape' });
 		});
 
 		// Real browser focus behavior (focus-on-open, Enter-activates-button,

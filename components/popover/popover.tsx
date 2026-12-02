@@ -3,14 +3,13 @@
 /* Licensed under BSD 3-Clause - see LICENSE.txt or git.io/sfdc-license */
 
 import React, {
-	useState,
+	forwardRef,
 	useEffect,
 	useRef,
 	useCallback,
 	useId,
 	useContext,
 	type ReactNode,
-	type ReactElement,
 	type MouseEvent,
 	type KeyboardEvent,
 	type FocusEvent,
@@ -22,10 +21,16 @@ import Button from '../button';
 import MediaObject from '../media-object';
 import Icon from '../icon';
 import Dialog from '../utilities/dialog';
+import { useClickOutside, useControllableState } from '../../utilities/hooks';
 import keyboardNavigableDialog from '../../utilities/keyboard-navigable-dialog';
 import KEYS from '../../utilities/key-code';
 import { POPOVER } from '../../utilities/constants';
 import { IconSettingsContext } from '../icon-settings';
+import deprecatedProperty from '../../utilities/warning/deprecated-property';
+import sunsetProperty from '../../utilities/warning/sunset-property';
+import mergeProps from '../../utilities/merge-props';
+import getComponentDocFn from '../../utilities/get-component-doc';
+import componentDoc from './component.json';
 
 const documentDefined = typeof document !== 'undefined';
 
@@ -45,7 +50,7 @@ if (documentDefined) {
 let currentOpenPopover: {
 	handleClose: (
 		event: MouseEvent | KeyboardEvent | undefined,
-		data: { trigger: string; id: string }
+		data: PopoverRequestCloseData
 	) => void;
 	getId: () => string;
 } | null = null;
@@ -70,7 +75,8 @@ export type PopoverAlign =
 /**
  * Popover position options
  */
-export type PopoverPosition = 'absolute' | 'overflowBoundaryElement' | 'relative';
+export type PopoverPosition =
+	'absolute' | 'overflowBoundaryElement' | 'relative';
 
 /**
  * Popover variant options
@@ -91,34 +97,94 @@ export interface PopoverAssistiveText {
 }
 
 /**
- * Props for the Popover component
+ * What caused `onRequestClose` to fire:
+ * * `cancel`: the close button was clicked or Escape was pressed
+ * * `clickOutside`: a click landed outside the popover
+ * * `mouseLeave`: the mouse left the trigger/popover (`openOn` `hover`/`hybrid`) and `hoverCloseDelay` elapsed
+ * * `newPopover`: another Popover opened (only one can be open at a time)
+ * * `triggerClick`: the trigger was clicked while the popover was open
  */
-export interface PopoverProps {
+export type PopoverRequestCloseTrigger =
+	'cancel' | 'clickOutside' | 'mouseLeave' | 'newPopover' | 'triggerClick';
+
+/**
+ * Data passed to `onRequestClose`
+ */
+export interface PopoverRequestCloseData {
+	/** What caused the close request */
+	trigger: PopoverRequestCloseTrigger;
+	/** HTML id of the popover being closed. Only present when `trigger` is `newPopover`. */
+	id?: string;
+}
+
+/**
+ * What caused `onRequestOpen` to fire:
+ * * `focus`: the trigger received focus (`openOn` `hover`)
+ * * `mouseEnter`: the mouse entered the trigger (`openOn` `hover`)
+ * * `triggerClick`: the trigger was clicked while the popover was closed
+ */
+export type PopoverRequestOpenTrigger = 'focus' | 'mouseEnter' | 'triggerClick';
+
+/**
+ * Data passed to `onRequestOpen`
+ */
+export interface PopoverRequestOpenData {
+	/** What caused the open request */
+	trigger: PopoverRequestOpenTrigger;
+}
+
+/**
+ * Data passed to `onOpen`
+ */
+export interface PopoverOpenData {
+	/** The rendered popover dialog element */
+	portal?: HTMLElement;
+}
+
+/**
+ * Data passed to `onClose`
+ */
+export interface PopoverCloseData {
+	/** `true` when the popover dialog is closing because it is being unmounted */
+	componentWillUnmount: boolean;
+}
+
+/**
+ * Props every Popover takes
+ */
+export interface PopoverBaseProps {
 	/** Alignment relative to trigger */
 	align?: PopoverAlign;
 	/** Accessibility labels */
 	assistiveText?: PopoverAssistiveText;
-	/** HTML id of heading for aria-labelledby */
-	ariaLabelledby?: string;
-	/** Trigger element (first child) and optional other children */
+	/**
+	 * The element the popover attaches to (the first child), and optional other children rendered
+	 * beside it. The first child is the trigger: Popover adds `id`, `aria-haspopup`, `tabIndex` and
+	 * its open handlers to it, unless `openOn` is `'none'`, which leaves it as it is.
+	 */
 	children: ReactNode;
 	/** Popover body content */
 	body: ReactNode;
-	/** CSS classes for body */
+	/** CSS classes for the `.slds-popover__body` element */
 	classNameBody?: string | string[] | Record<string, boolean>;
-	/** CSS classes for footer */
+	/** CSS classes for the `.slds-popover__footer` element */
 	classNameFooter?: string | string[] | Record<string, boolean>;
-	/** @deprecated Use classNameFooter */
+	/** @deprecated Use `classNameFooter`. */
 	footerClassName?: string | string[] | Record<string, boolean>;
-	/** CSS classes for popover container */
+	/**
+	 * CSS classes for the root element: the `div` that wraps the trigger. To style the
+	 * `.slds-popover` dialog (for example `slds-popover_large`), use `classNameDialog`.
+	 */
 	className?: string | string[] | Record<string, boolean>;
-	/** CSS classes for contents wrapper */
+	/** CSS classes for the `.slds-popover` dialog element */
+	classNameDialog?: string | string[] | Record<string, boolean>;
+	/** @deprecated Use `classNameDialog`, which lands on the same element. */
 	contentsClassName?: string | string[] | Record<string, boolean>;
 	/** Disable the popover */
 	disabled?: boolean;
 	/** Footer content */
 	footer?: ReactNode;
-	/** Footer styles */
+	/** @deprecated Use `styleFooter`. */
 	footerStyle?: CSSProperties;
 	/** Walkthrough footer actions */
 	footerWalkthroughActions?: ReactNode | ReactNode[];
@@ -130,23 +196,20 @@ export interface PopoverProps {
 	hasStaticAlignment?: boolean;
 	/** Remove trigger inline-block style */
 	hasNoTriggerStyles?: boolean;
-	/** Popover heading */
-	heading?: ReactNode;
-	/** Icon for feature variant */
-	icon?: ReactNode;
 	/** HTML id */
 	id?: string;
-	/** Controlled open state */
+	/**
+	 * Open state when the popover is controlled. When `isOpen` is set, the popover only opens and closes
+	 * when this prop changes: handle `onRequestOpen` and `onRequestClose` to update it. Leave it
+	 * `undefined` for an uncontrolled popover (see `defaultIsOpen`).
+	 */
 	isOpen?: boolean;
-	/** Offset from target */
-	offset?: string;
+	/** Initial open state of an uncontrolled popover (`isOpen` is `undefined`). Defaults to `false`. */
+	defaultIsOpen?: boolean;
 	/** Click handler */
 	onClick?: (event: MouseEvent) => void;
-	/** Close callback */
-	onClose?: (
-		event: MouseEvent | KeyboardEvent | undefined,
-		data: { componentWillUnmount?: boolean }
-	) => void;
+	/** Called after the popover dialog has closed (unmounted). There is no triggering event, so `event` is `undefined`. */
+	onClose?: (event: undefined, data: PopoverCloseData) => void;
 	/** Focus handler */
 	onFocus?: (event: FocusEvent) => void;
 	/** Key down handler */
@@ -157,33 +220,100 @@ export interface PopoverProps {
 	onMouseEnter?: (event: MouseEvent) => void;
 	/** Mouse leave handler */
 	onMouseLeave?: (event: MouseEvent) => void;
-	/** Open callback */
-	onOpen?: (event?: unknown, data?: { portal?: HTMLElement }) => void;
-	/** Close request callback */
+	/** Called after the popover dialog has opened and rendered. There is no triggering event, so `event` is `undefined`. */
+	onOpen?: (event: undefined, data: PopoverOpenData) => void;
+	/**
+	 * Called when the popover requests to open (trigger click, or hover/focus with `openOn` `hover`),
+	 * controlled or not. `data.trigger` says why. A controlled popover opens only if the parent sets
+	 * `isOpen` to `true`.
+	 */
+	onRequestOpen?: (
+		event: MouseEvent | FocusEvent,
+		data: PopoverRequestOpenData
+	) => void;
+	/**
+	 * Called when the popover requests to close, controlled or not. `data.trigger` says why. `event` is
+	 * the triggering click or key event, or `undefined` when there is none (`mouseLeave` timer,
+	 * `newPopover`). A controlled popover closes only if the parent sets `isOpen` to `false`.
+	 */
 	onRequestClose?: (
 		event: MouseEvent | KeyboardEvent | undefined,
-		data: { trigger?: string }
+		data: PopoverRequestCloseData
 	) => void;
 	/** Custom target element getter */
 	onRequestTargetElement?: () => HTMLElement | null;
-	/** Open trigger type */
-	openOn?: 'click' | 'hover' | 'hybrid';
+	/**
+	 * What on the first child opens the popover: `click` (the default), `hover`, or `hybrid` (click
+	 * or hover). `none` makes the first child only an anchor that the popover points at, such as
+	 * the target of a walkthrough step: Popover leaves its markup and handlers alone, and the
+	 * parent opens and closes the popover through `isOpen`.
+	 */
+	openOn?: 'click' | 'hover' | 'hybrid' | 'none';
 	/** Overlay for click-outside on iframes */
-	overlay?: boolean | ((isOpen: boolean, overlayElement: HTMLElement) => void);
+	overlay?:
+		boolean | ((isOpen: boolean, overlayElement: HTMLSpanElement) => void);
 	/** Positioning strategy */
 	position?: PopoverPosition;
 	/** Walkthrough step text */
 	stepText?: string;
-	/** Custom styles */
+	/** Styles for the root element: the `div` that wraps the trigger. To style the dialog, use `styleDialog`. */
 	style?: CSSProperties;
-	/** CSS classes for trigger wrapper */
+	/** Styles for the `.slds-popover` dialog element */
+	styleDialog?: CSSProperties;
+	/** Styles for the `.slds-popover__footer` element */
+	styleFooter?: CSSProperties;
+	/** @deprecated Use `className`, which lands on the same element. */
 	triggerClassName?: string | string[] | Record<string, boolean>;
-	/** Popover variant */
-	variant?: PopoverVariant;
 	/** Delay before closing on hover (ms) */
 	hoverCloseDelay?: number;
-	/** @deprecated Use assistiveText.closeButton */
-	closeButtonAssistiveText?: string;
+}
+
+/** The `feature` variant, the only one with an `icon`. */
+interface PopoverFeatureVariantProps {
+	/** Popover variant */
+	variant: 'feature';
+	/** Icon for the feature variant */
+	icon?: ReactNode;
+}
+
+/** Every other variant. */
+interface PopoverOtherVariantProps {
+	/** Popover variant */
+	variant?: Exclude<PopoverVariant, 'feature'>;
+	icon?: never;
+}
+
+/**
+ * The dialog is named by `heading`, or by the `id` of another element in
+ * `ariaLabelledby`, not both.
+ */
+export type PopoverLabelProps =
+	| {
+			/** Popover heading */
+			heading?: ReactNode;
+			ariaLabelledby?: never;
+	  }
+	| {
+			heading?: never;
+			/** HTML id of the heading element that labels the dialog. Use instead of `heading`. */
+			ariaLabelledby: string;
+	  };
+
+/**
+ * Props for the Popover component: `icon` is feature-only, and `heading`
+ * and `ariaLabelledby` are exclusive.
+ */
+export type PopoverProps = PopoverBaseProps &
+	(PopoverFeatureVariantProps | PopoverOtherVariantProps) &
+	PopoverLabelProps;
+
+/**
+ * Props removed from the public API. Still destructured so they never reach
+ * the DOM, and reported on mount.
+ */
+interface PopoverRemovedProps {
+	closeButtonAssistiveText?: unknown;
+	offset?: unknown;
 }
 
 // Nubbin positions for export (legacy)
@@ -205,61 +335,109 @@ const defaultAssistiveText: PopoverAssistiveText = {
  * trigger such as a Button. It traps focus from the page and must be exited if focus
  * needs to be outside the Popover.
  */
-const Popover = ({
-	align = 'right',
-	assistiveText: propAssistiveText,
-	ariaLabelledby,
-	children,
-	body,
-	classNameBody,
-	classNameFooter,
-	footerClassName,
-	className,
-	contentsClassName,
-	disabled = false,
-	footer,
-	footerStyle,
-	footerWalkthroughActions,
-	hasNoCloseButton = false,
-	hasNoNubbin = false,
-	hasStaticAlignment = false,
-	hasNoTriggerStyles = false,
-	heading,
-	icon,
-	id: propId,
-	isOpen: controlledIsOpen,
-	offset,
-	onClick,
-	onClose,
-	onFocus,
-	onKeyDown,
-	onMouseDown,
-	onMouseEnter,
-	onMouseLeave,
-	onOpen,
-	onRequestClose,
-	onRequestTargetElement,
-	openOn = 'click',
-	overlay: overlayProp,
-	position = 'absolute',
-	stepText,
-	style,
-	triggerClassName,
-	variant = 'base',
-	hoverCloseDelay = 300,
-	closeButtonAssistiveText,
-}: PopoverProps): ReactElement => {
+const Popover = forwardRef<HTMLDivElement, PopoverProps>((props, ref) => {
+	const {
+		align = 'right',
+		assistiveText: propAssistiveText,
+		ariaLabelledby,
+		children,
+		body,
+		classNameBody,
+		classNameFooter,
+		footerClassName,
+		className,
+		classNameDialog,
+		contentsClassName,
+		disabled = false,
+		footer,
+		footerStyle,
+		footerWalkthroughActions,
+		hasNoCloseButton = false,
+		hasNoNubbin = false,
+		hasStaticAlignment = false,
+		hasNoTriggerStyles = false,
+		heading,
+		icon,
+		id: propId,
+		isOpen: controlledIsOpen,
+		defaultIsOpen = false,
+		offset,
+		onClick,
+		onClose,
+		onFocus,
+		onKeyDown,
+		onMouseDown,
+		onMouseEnter,
+		onMouseLeave,
+		onOpen,
+		onRequestOpen,
+		onRequestClose,
+		onRequestTargetElement,
+		openOn = 'click',
+		overlay: overlayProp,
+		position = 'absolute',
+		stepText,
+		style,
+		styleDialog,
+		styleFooter,
+		triggerClassName,
+		variant = 'base',
+		hoverCloseDelay = 300,
+		closeButtonAssistiveText,
+	} = props as PopoverBaseProps &
+		PopoverRemovedProps & {
+			ariaLabelledby?: string;
+			heading?: ReactNode;
+			icon?: ReactNode;
+			variant?: PopoverVariant;
+		};
+
+	// `check-props.js` is not wired up (its trigger and heading checks predate v11), so the
+	// renamed and removed props are checked here.
+	useEffect(() => {
+		if (process.env.NODE_ENV !== 'production') {
+			const createDocUrl = getComponentDocFn(componentDoc);
+			const renamedProps: [string, unknown, string][] = [
+				['contentsClassName', contentsClassName, 'classNameDialog'],
+				['footerClassName', footerClassName, 'classNameFooter'],
+				['footerStyle', footerStyle, 'styleFooter'],
+				['triggerClassName', triggerClassName, 'className'],
+			];
+			renamedProps.forEach(([oldProp, value, newProp]) => {
+				deprecatedProperty(
+					POPOVER,
+					value,
+					oldProp,
+					newProp,
+					createDocUrl(newProp)
+				);
+			});
+			const removedProps: [string, unknown, string | undefined][] = [
+				[
+					'closeButtonAssistiveText',
+					closeButtonAssistiveText,
+					"Use `assistiveText={{ closeButton: '...' }}` instead.",
+				],
+				['offset', offset, undefined],
+			];
+			removedProps.forEach(([oldProp, value, comment]) => {
+				sunsetProperty(POPOVER, value, oldProp, comment);
+			});
+		}
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, []); // Only run on mount
+
 	const generatedId = useId();
 	const id = propId || generatedId;
 	const context = useContext(IconSettingsContext);
 
 	const assistiveText = { ...defaultAssistiveText, ...propAssistiveText };
-	const finalCloseButtonAssistiveText =
-		closeButtonAssistiveText || assistiveText.closeButton;
 
 	// State
-	const [internalIsOpen, setInternalIsOpen] = useState(false);
-	const [inputRendered, setInputRendered] = useState(false);
+	const [currentIsOpen, setIsOpen] = useControllableState(
+		controlledIsOpen,
+		defaultIsOpen
+	);
 
 	// Refs
 	const triggerRef = useRef<HTMLDivElement>(null);
@@ -270,9 +448,7 @@ const Popover = ({
 	const isUnmountingRef = useRef(false);
 
 	// Derived state
-	const isOpen =
-		!disabled &&
-		(controlledIsOpen !== undefined ? controlledIsOpen : internalIsOpen);
+	const isOpen = !disabled && currentIsOpen;
 
 	// Get target element for positioning
 	const getTargetElement = useCallback(() => {
@@ -286,7 +462,7 @@ const Popover = ({
 	// Handle dialog close (when unmounted)
 	const handleDialogClose = useCallback(
 		(
-			event?: React.MouseEvent | React.KeyboardEvent | MouseEvent | KeyboardEvent,
+			_event?: React.SyntheticEvent,
 			data?: { componentWillUnmount?: boolean }
 		) => {
 			const componentWillUnmount = data?.componentWillUnmount || false;
@@ -296,53 +472,75 @@ const Popover = ({
 			}
 
 			if (onClose) {
-				onClose(event, { componentWillUnmount });
+				onClose(undefined, { componentWillUnmount });
 			}
 		},
 		[id, onClose]
 	);
 
+	// Handle dialog open (after it has rendered)
+	const handleDialogOpen = useCallback(
+		(_event?: unknown, data?: { portal?: HTMLElement }) => {
+			if (onOpen) {
+				onOpen(undefined, { portal: data?.portal });
+			}
+		},
+		[onOpen]
+	);
+
 	// Handle close
 	const handleClose = useCallback(
 		(
-			event?: MouseEvent | KeyboardEvent,
-			data?: { trigger?: string }
+			event: MouseEvent | KeyboardEvent | undefined,
+			data: PopoverRequestCloseData
 		) => {
 			if (isOpen) {
 				if (onRequestClose) {
-					onRequestClose(event, data || {});
+					onRequestClose(event, data);
 				}
 
 				if (currentOpenPopover?.getId() === id) {
 					currentOpenPopover = null;
 				}
 
-				setInternalIsOpen(false);
+				setIsOpen(false);
 				isHoverRef.current = false;
 			}
 		},
-		[isOpen, id, onRequestClose]
+		[isOpen, id, onRequestClose, setIsOpen]
 	);
 
+	// Latest `handleClose`, so the "close the other open popover" path does not call a stale
+	// closure from when this popover opened (whose `isOpen` was still `false`).
+	const handleCloseRef = useRef(handleClose);
+	useEffect(() => {
+		handleCloseRef.current = handleClose;
+	}, [handleClose]);
+
 	// Handle open
-	const handleOpen = useCallback(() => {
-		if (!isOpen) {
-			// Close any other open popover
-			if (currentOpenPopover && currentOpenPopover.getId() !== id) {
-				currentOpenPopover.handleClose(undefined, {
-					trigger: 'newPopover',
-					id: currentOpenPopover.getId(),
-				});
+	const handleOpen = useCallback(
+		(event: MouseEvent | FocusEvent, trigger: PopoverRequestOpenTrigger) => {
+			if (!isOpen && !disabled) {
+				onRequestOpen?.(event, { trigger });
+
+				// Close any other open popover
+				if (currentOpenPopover && currentOpenPopover.getId() !== id) {
+					currentOpenPopover.handleClose(undefined, {
+						trigger: 'newPopover',
+						id: currentOpenPopover.getId(),
+					});
+				}
+
+				currentOpenPopover = {
+					handleClose: (event, data) => handleCloseRef.current(event, data),
+					getId: () => id,
+				};
+
+				setIsOpen(true);
 			}
-
-			currentOpenPopover = {
-				handleClose: (event, data) => handleClose(event as MouseEvent | KeyboardEvent, data),
-				getId: () => id,
-			};
-
-			setInternalIsOpen(true);
-		}
-	}, [isOpen, id, handleClose]);
+		},
+		[isOpen, disabled, id, onRequestOpen, setIsOpen]
+	);
 
 	// Handle cancel (close button or escape)
 	const handleCancel = useCallback(
@@ -352,13 +550,18 @@ const Popover = ({
 		[handleClose]
 	);
 
-	// Handle click outside
+	// Request a close on a mousedown outside the popover. The container holds the trigger
+	// and an inline dialog; a dialog in a portal carries the ignore class instead.
 	const handleClickOutside = useCallback(
-		(event: MouseEvent) => {
-			handleClose(event, { trigger: 'clickOutside' });
+		(event: globalThis.MouseEvent | TouchEvent) => {
+			handleClose(event as unknown as MouseEvent, { trigger: 'clickOutside' });
 		},
 		[handleClose]
 	);
+	useClickOutside(triggerRef, handleClickOutside, {
+		enabled: isOpen,
+		ignoreClass: `ignore-click-${id}`,
+	});
 
 	// Handle mouse enter
 	const handleMouseEnter = useCallback(
@@ -366,7 +569,7 @@ const Popover = ({
 			isHoverRef.current = true;
 
 			if (!isOpen && openOn === 'hover') {
-				handleOpen();
+				handleOpen(event, 'mouseEnter');
 			} else {
 				if (isClosingRef.current) {
 					clearTimeout(isClosingRef.current);
@@ -385,7 +588,7 @@ const Popover = ({
 		(event: MouseEvent) => {
 			if (isOpen) {
 				isClosingRef.current = setTimeout(() => {
-					handleClose();
+					handleClose(undefined, { trigger: 'mouseLeave' });
 				}, hoverCloseDelay);
 			}
 
@@ -400,9 +603,9 @@ const Popover = ({
 	const handleClick = useCallback(
 		(event: MouseEvent, triggerOnClickCallback?: (e: MouseEvent) => void) => {
 			if (!isOpen) {
-				handleOpen();
+				handleOpen(event, 'triggerClick');
 			} else {
-				handleClose(event);
+				handleClose(event, { trigger: 'triggerClick' });
 			}
 
 			if (onClick) {
@@ -420,7 +623,7 @@ const Popover = ({
 	const handleFocus = useCallback(
 		(event: FocusEvent) => {
 			if (!isOpen) {
-				handleOpen();
+				handleOpen(event, 'focus');
 			}
 
 			if (onFocus) {
@@ -431,29 +634,29 @@ const Popover = ({
 	);
 
 	// Toggle from keyboard
+	// `handleKeyDown` is only attached to the open dialog, so this only ever closes it (Escape).
 	const toggleOpenFromKeyboard = useCallback(
 		(event: KeyboardEvent) => {
 			if (isOpen) {
 				handleCancel(event);
-			} else {
-				handleOpen();
 			}
 		},
-		[isOpen, handleCancel, handleOpen]
+		[isOpen, handleCancel]
 	);
 
 	// Handle key down
 	const handleKeyDown = useCallback(
 		(event: KeyboardEvent) => {
-			if (event.keyCode) {
-				if (event.keyCode !== KEYS.TAB) {
+			if (event.key) {
+				if (event.key !== KEYS.TAB) {
 					keyboardNavigableDialog({
 						event,
 						isOpen,
 						handleClick: (e: MouseEvent) => handleClick(e),
-						keyCode: event.keyCode,
+						key: event.key,
 						eventTarget: event.target,
-						toggleOpen: toggleOpenFromKeyboard,
+						// keyboardNavigableDialog calls `toggleOpen()` without the event; pass it through
+						toggleOpen: () => toggleOpenFromKeyboard(event),
 						trigger: triggerRef.current,
 					});
 				}
@@ -470,7 +673,12 @@ const Popover = ({
 		(shouldShow: boolean) => {
 			if (typeof overlayProp === 'function' && documentDefined) {
 				overlayProp(shouldShow, overlay);
-			} else if (overlayProp && shouldShow && !overlayRef.current && documentDefined) {
+			} else if (
+				overlayProp &&
+				shouldShow &&
+				!overlayRef.current &&
+				documentDefined
+			) {
 				overlayRef.current = overlay;
 				document.querySelector('body')?.appendChild(overlay);
 			} else if (!shouldShow && overlayRef.current?.parentNode) {
@@ -482,16 +690,22 @@ const Popover = ({
 	);
 
 	// Container ref callback
-	const setContainerRef = useCallback((component: HTMLDivElement | null) => {
-		(triggerRef as React.MutableRefObject<HTMLDivElement | null>).current = component;
-		if (component && !inputRendered) {
-			setInputRendered(true);
-		}
-	}, [inputRendered]);
+	const setContainerRef = useCallback(
+		(component: HTMLDivElement | null) => {
+			(triggerRef as React.RefObject<HTMLDivElement | null>).current =
+				component;
+			if (typeof ref === 'function') {
+				ref(component);
+			} else if (ref) {
+				ref.current = component;
+			}
+		},
+		[ref]
+	);
 
 	// Dialog ref callback
 	const setMenuRef = useCallback((component: HTMLElement | null) => {
-		(dialogRef as React.MutableRefObject<HTMLElement | null>).current = component;
+		(dialogRef as React.RefObject<HTMLElement | null>).current = component;
 	}, []);
 
 	// Cleanup on unmount
@@ -515,13 +729,19 @@ const Popover = ({
 		const hasThemedHeader = variant === 'error' || variant === 'warning';
 		const hasDefinedHeader = heading || hasThemedHeader;
 
-		if (!hasDefinedHeader || variant === 'walkthrough-action' || variant === 'feature') {
+		if (
+			!hasDefinedHeader ||
+			variant === 'walkthrough-action' ||
+			variant === 'feature'
+		) {
 			return null;
 		}
 
 		const headerIcon = {
 			error: <Icon category="utility" name="error" size="x-small" inverse />,
-			warning: <Icon category="utility" name="warning" size="x-small" inverse />,
+			warning: (
+				<Icon category="utility" name="warning" size="x-small" inverse />
+			),
 		};
 
 		if (hasThemedHeader) {
@@ -585,7 +805,12 @@ const Popover = ({
 					<div className="slds-media">
 						<div className="slds-media__figure">
 							{variant === 'walkthrough-action' ? (
-								<Icon category="utility" name="touch_action" size="small" inverse />
+								<Icon
+									category="utility"
+									name="touch_action"
+									size="small"
+									inverse
+								/>
 							) : (
 								icon
 							)}
@@ -621,16 +846,19 @@ const Popover = ({
 
 	// Render footer
 	const renderFooter = () => {
+		const footerClassNames = classNames(
+			'slds-popover__footer',
+			footerClassName,
+			classNameFooter
+		);
+		const footerStyles =
+			footerStyle || styleFooter
+				? { ...footerStyle, ...styleFooter }
+				: undefined;
+
 		if (footer) {
 			return (
-				<footer
-					className={classNames(
-						'slds-popover__footer',
-						classNameFooter as string,
-						footerClassName as string
-					)}
-					style={footerStyle}
-				>
+				<footer className={footerClassNames} style={footerStyles}>
 					{footer}
 				</footer>
 			);
@@ -641,7 +869,7 @@ const Popover = ({
 			(footerWalkthroughActions || stepText)
 		) {
 			return (
-				<footer className="slds-popover__footer">
+				<footer className={footerClassNames} style={footerStyles}>
 					<div className="slds-grid slds-grid_vertical-align-center">
 						{stepText && <span className="slds-text-title">{stepText}</span>}
 						{footerWalkthroughActions && (
@@ -671,7 +899,7 @@ const Popover = ({
 				hasNubbin={!hasNoNubbin}
 				align={align}
 				contentsClassName={classNames(
-					contentsClassName as string,
+					contentsClassName,
 					'ignore-react-onclickoutside',
 					'slds-popover',
 					{ 'slds-popover_error': variant === 'error' },
@@ -681,24 +909,24 @@ const Popover = ({
 							variant === 'walkthrough-action' ||
 							variant === 'feature',
 					},
-					{ 'slds-popover_walkthrough-alt': variant === 'walkthrough-action' },
+					{
+						'slds-popover_walkthrough-alt': variant === 'walkthrough-action',
+					},
 					{ 'slds-popover_feature': variant === 'feature' },
 					{ 'slds-popover_warning': variant === 'warning' },
-					className as string
+					classNameDialog
 				)}
 				context={context}
 				hasStaticAlignment={hasStaticAlignment}
-				offset={offset}
-				onCancel={handleClose}
 				onClose={handleDialogClose}
-				onOpen={onOpen}
+				onOpen={handleDialogOpen}
 				onKeyDown={handleKeyDown}
 				onMouseEnter={openOn === 'hover' ? handleMouseEnter : undefined}
 				onMouseLeave={openOn === 'hover' ? handleMouseLeave : undefined}
 				outsideClickIgnoreClass={outsideClickIgnoreClass}
 				onRequestTargetElement={getTargetElement}
 				position={position}
-				style={style}
+				style={styleDialog}
 				variant="popover"
 				ref={setMenuRef}
 				containerProps={{
@@ -709,7 +937,7 @@ const Popover = ({
 			>
 				{!hasNoCloseButton && (
 					<Button
-						assistiveText={{ icon: finalCloseButtonAssistiveText }}
+						assistiveText={{ icon: assistiveText.closeButton }}
 						iconCategory="utility"
 						iconName="close"
 						className={classNames(
@@ -738,25 +966,44 @@ const Popover = ({
 	let clonedTrigger: ReactNode = null;
 
 	React.Children.forEach(children, (child, index) => {
-		if (index === 0 && React.isValidElement(child)) {
+		if (index === 0 && openOn === 'none') {
+			// An anchor only: the popover is positioned against it, nothing more
+			clonedTrigger = child;
+		} else if (index === 0 && React.isValidElement(child)) {
 			const childProps = child.props as Record<string, unknown>;
-			const triggerProps: Record<string, unknown> = {
-				'aria-haspopup': 'dialog',
-				id,
-				onClick:
-					openOn === 'click' || openOn === 'hybrid'
-						? (event: MouseEvent) => {
-								handleClick(event, childProps.onClick as (e: MouseEvent) => void);
-						  }
-						: childProps.onClick,
-				onFocus: openOn === 'hover' ? handleFocus : undefined,
-				onMouseDown,
-				onMouseEnter:
-					openOn === 'hover' || openOn === 'hybrid' ? handleMouseEnter : undefined,
-				onMouseLeave:
-					openOn === 'hover' || openOn === 'hybrid' ? handleMouseLeave : undefined,
-				tabIndex: (childProps.tabIndex as number) || 0,
-			};
+			// The trigger's own handlers run alongside the popover's instead of being replaced.
+			// `onClick` already calls the trigger's after the popover's (see `handleClick`).
+			const childOnClick = childProps.onClick;
+			const triggerProps = mergeProps(
+				{
+					'aria-haspopup': 'dialog',
+					id,
+					onClick:
+						openOn === 'click' || openOn === 'hybrid'
+							? (event: MouseEvent) => {
+									handleClick(event, childOnClick as (e: MouseEvent) => void);
+								}
+							: childOnClick,
+					onFocus: openOn === 'hover' ? handleFocus : undefined,
+					onMouseDown,
+					onMouseEnter:
+						openOn === 'hover' || openOn === 'hybrid'
+							? handleMouseEnter
+							: undefined,
+					onMouseLeave:
+						openOn === 'hover' || openOn === 'hybrid'
+							? handleMouseLeave
+							: undefined,
+					// `??` so a trigger can opt out of the tab order with -1 (or 0 as a string)
+					tabIndex: childProps.tabIndex ?? 0,
+				},
+				{
+					onFocus: childProps.onFocus,
+					onMouseDown: childProps.onMouseDown,
+					onMouseEnter: childProps.onMouseEnter,
+					onMouseLeave: childProps.onMouseLeave,
+				}
+			);
 			clonedTrigger = React.cloneElement(child, triggerProps);
 		} else if (child) {
 			otherChildren.push(child);
@@ -765,11 +1012,12 @@ const Popover = ({
 
 	const containerStyles: CSSProperties = {
 		display: hasNoTriggerStyles ? undefined : 'inline-block',
+		...style,
 	};
 
 	return (
 		<div
-			className={triggerClassName as string}
+			className={classNames(triggerClassName, className) || undefined}
 			style={containerStyles}
 			ref={setContainerRef}
 		>
@@ -778,9 +1026,8 @@ const Popover = ({
 			{renderDialog()}
 		</div>
 	);
-};
+});
 
 Popover.displayName = POPOVER;
 
 export default Popover;
-

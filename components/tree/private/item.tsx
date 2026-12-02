@@ -43,7 +43,9 @@ export interface ItemProps {
 	treeId?: string;
 	treeIndex: string;
 	flattenedNodes: FlattenedNode[];
-	selectedNodeIndexes: string[];
+	isNodeSelected: (node: TreeNode) => boolean;
+	isNodeExpanded: (node: TreeNode) => boolean;
+	tabStopIndex?: string;
 	focusedNodeIndex?: string;
 	onNodeBlur?: () => void;
 	treeHasFocus?: boolean;
@@ -65,7 +67,7 @@ const handleSelect = ({
 			event,
 			data: {
 				node: props.node,
-				select: !props.node.selected,
+				select: !props.isNodeSelected(props.node),
 				treeIndex: props.treeIndex,
 			},
 			fromFocus,
@@ -123,12 +125,14 @@ const handleKeyDownLeft = (event: React.KeyboardEvent, props: ItemProps) => {
 	const parent = props.parent as TreeNode;
 	const index = findIndex(nodes, { id: parent?.id });
 	if (index !== -1) {
+		// `select: true` marks a move to the parent node, not an expand/collapse request.
+		// Tree routes it to `onSelect` (or to the deprecated `onExpandClick`).
 		props.onExpand({
 			event,
 			data: {
 				node: parent,
 				select: true,
-				expand: !parent.expanded,
+				expand: !props.isNodeExpanded(parent),
 				treeIndex: props.flattenedNodes[index].treeIndex,
 			},
 		});
@@ -142,10 +146,18 @@ const handleKeyDownEnter = (event: React.KeyboardEvent, props: ItemProps) => {
 const handleKeyDown = (event: React.KeyboardEvent, props: ItemProps) => {
 	mapKeyEventCallbacks(event, {
 		callbacks: {
-			[KEYS.DOWN]: { callback: (evt: React.KeyboardEvent) => handleKeyDownDown(evt, props) },
-			[KEYS.UP]: { callback: (evt: React.KeyboardEvent) => handleKeyDownUp(evt, props) },
-			[KEYS.LEFT]: { callback: (evt: React.KeyboardEvent) => handleKeyDownLeft(evt, props) },
-			[KEYS.ENTER]: { callback: (evt: React.KeyboardEvent) => handleKeyDownEnter(evt, props) },
+			[KEYS.DOWN]: {
+				callback: (evt: React.KeyboardEvent) => handleKeyDownDown(evt, props),
+			},
+			[KEYS.UP]: {
+				callback: (evt: React.KeyboardEvent) => handleKeyDownUp(evt, props),
+			},
+			[KEYS.LEFT]: {
+				callback: (evt: React.KeyboardEvent) => handleKeyDownLeft(evt, props),
+			},
+			[KEYS.ENTER]: {
+				callback: (evt: React.KeyboardEvent) => handleKeyDownEnter(evt, props),
+			},
 		},
 	});
 };
@@ -160,18 +172,14 @@ const handleFocus = (event: React.FocusEvent, props: ItemProps) => {
 	}
 };
 
-const getTabIndex = (props: ItemProps): number => {
-	const initialFocus =
-		props.selectedNodeIndexes.length === 0 &&
-		props.treeIndex === props.flattenedNodes[0]?.treeIndex;
-	return props.treeIndex === props.focusedNodeIndex || initialFocus ? 0 : -1;
-};
+const getTabIndex = (props: ItemProps): number =>
+	props.treeIndex === props.tabStopIndex ? 0 : -1;
 
 /**
  * A Tree Item is a non-branching node in a hierarchical list.
  */
 const Item: React.FC<ItemProps> = (props) => {
-	const isSelected = props.node.selected;
+	const isSelected = props.isNodeSelected(props.node);
 	const isFocused = props.treeIndex === props.focusedNodeIndex;
 
 	return (
@@ -190,6 +198,7 @@ const Item: React.FC<ItemProps> = (props) => {
 				}
 			}}
 		>
+			{/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- keyboard selection is handled on the treeitem */}
 			<div
 				className={classNames('slds-tree__item', {
 					'slds-is-selected': isSelected,
@@ -197,13 +206,16 @@ const Item: React.FC<ItemProps> = (props) => {
 				onClick={(event) => handleSelect({ event, props })}
 			>
 				<Button
+					aria-hidden
 					tabIndex={-1}
 					assistiveText={{ icon: '' }}
 					iconCategory="utility"
 					iconName="chevronright"
 					iconSize="small"
 					variant="icon"
-					className="slds-m-right_small slds-is-disabled"
+					// `slds-hidden` keeps the chevron's space so leaf labels align with
+					// branch labels; SLDS 2 no longer hides `.slds-is-disabled` here.
+					className="slds-m-right_small slds-is-disabled slds-hidden"
 					disabled
 				/>
 				<span className="slds-size_1-of-1">
@@ -222,4 +234,3 @@ const Item: React.FC<ItemProps> = (props) => {
 Item.displayName = TREE_ITEM;
 
 export default Item;
-

@@ -5,61 +5,114 @@ import React, {
 	useState,
 	useRef,
 	useCallback,
+	useEffect,
 	useId,
-	type ReactNode,
 	type MouseEvent,
 	type KeyboardEvent,
 } from 'react';
 import classNames from 'classnames';
-import isFunction from 'lodash.isfunction';
 
 // Child components
 import TabsList from './private/tabs-list';
 import Tab from './private/tab';
 import TabPanel from './private/tab-panel';
+import type { TabsPanelProps } from './panel';
+import type { ChildrenOf } from '../../types/common';
 
 import { TABS } from '../../utilities/constants';
 import KEYS from '../../utilities/key-code';
 import EventUtil from '../../utilities/event';
+
+import checkProps from './check-props';
+import componentDoc from './component.json';
 
 /**
  * Tabs variant types
  */
 export type TabsVariant = 'default' | 'scoped' | 'vertical';
 
+/** @deprecated Use `TabsPanelProps` from `tabs/panel`. */
+export type TabChildProps = TabsPanelProps;
+
 /**
- * Tab child props (TabsPanel)
+ * Data passed to the Tabs `onSelect` callback
  */
-export interface TabChildProps {
-	label: ReactNode;
-	disabled?: boolean;
-	hasError?: boolean;
-	assistiveText?: {
-		withErrorIcon?: string;
-	};
-	children?: ReactNode;
-	key?: string | number;
+export interface TabsSelectData {
+	/**
+	 * `value` of the tab being selected: the panel's `value`, or its index as a
+	 * string (`'0'`, `'1'`, ...) when the panel has no `value`.
+	 */
+	value: string;
+	/**
+	 * `value` of the tab that was selected before this selection, or `undefined`
+	 * when no tab was selected.
+	 */
+	previousValue: string | undefined;
+	/** Index of the tab being selected */
+	selectedIndex: number;
+	/** Index of the tab that was selected before this selection, or `-1` when no tab was selected */
+	previousIndex: number;
+}
+
+/**
+ * Props shared by both ways of controlling the selected tab
+ */
+interface TabsBaseProps {
+	/** `TabsPanel` elements, one per tab. Tabs reads each panel's `label`, `value`, `disabled`, `hasError` and `assistiveText`. */
+	children: ChildrenOf<TabsPanelProps>;
+	/** CSS classes */
+	className?: string | string[] | Record<string, boolean>;
+	/** HTML id */
+	id?: string;
+	/**
+	 * Called when a tab is requested by click or arrow key. Receives the triggering event and
+	 * `{ value, previousValue, selectedIndex, previousIndex }`. Tabs is controlled: update `value`
+	 * from this callback to change tabs. It is not called for a disabled tab or for the tab that is
+	 * already selected.
+	 */
+	onSelect: (
+		event: MouseEvent<HTMLDivElement> | KeyboardEvent<HTMLDivElement>,
+		data: TabsSelectData
+	) => void;
+	/** Tab style variant */
+	variant?: TabsVariant;
+}
+
+/**
+ * Select the tab by the `value` of its `TabsPanel`.
+ */
+interface TabsValueProps {
+	/**
+	 * `value` of the selected `TabsPanel` (required, controlled). A panel without a `value` is
+	 * matched by its index as a string (`'0'`, `'1'`, ...). When no panel matches, no tab is selected.
+	 */
+	value: string;
+	selectedIndex?: never;
+}
+
+/**
+ * Select the tab by index (deprecated).
+ */
+interface TabsSelectedIndexProps {
+	value?: undefined;
+	/**
+	 * @deprecated Use `value` instead (set `value` on each `TabsPanel`, or use the index as a
+	 * string). Index of the selected tab, controlled. Used only when `value` is not passed.
+	 */
+	selectedIndex: number;
 }
 
 /**
  * Props for the Tabs component
  */
-export interface TabsProps {
-	/** TabsPanel children */
-	children: ReactNode;
-	/** CSS classes */
-	className?: string | string[] | Record<string, boolean>;
-	/** Default selected tab index */
-	defaultSelectedIndex?: number;
-	/** HTML id */
-	id?: string;
-	/** Selection callback - return false to prevent selection */
-	onSelect?: (selectedIndex: number, lastIndex: number) => boolean | void;
-	/** Currently selected tab index (controlled) */
-	selectedIndex?: number;
-	/** Tab style variant */
-	variant?: TabsVariant;
-}
+export type TabsProps = TabsBaseProps &
+	(TabsValueProps | TabsSelectedIndexProps);
+
+// The value a panel is matched by: its `value`, or its index as a string.
+const getPanelValue = (
+	child: React.ReactElement<TabsPanelProps>,
+	index: number
+): string => child.props.value ?? String(index);
 
 // Determine if a node from event.target is a Tab element
 function isTabNode(node: HTMLElement): boolean {
@@ -84,87 +137,126 @@ function isTabNodeDisabled(node: HTMLElement): boolean {
 }
 
 // Determine if a tab React element is disabled
-function isTabDisabled(tab: React.ReactElement<TabChildProps>): boolean {
+function isTabDisabled(tab: React.ReactElement<TabsPanelProps>): boolean {
 	return Boolean(tab.props?.disabled);
 }
 
 /**
  * Tabs keeps related content in a single container that is shown and hidden through navigation.
  */
-const Tabs = ({
-	children,
-	className,
-	defaultSelectedIndex = 0,
-	id: propId,
-	onSelect,
-	selectedIndex: controlledSelectedIndex,
-	variant = 'default',
-}: TabsProps): React.ReactElement => {
+const Tabs = (props: TabsProps): React.ReactElement => {
+	const {
+		children,
+		className,
+		id: propId,
+		onSelect,
+		selectedIndex: selectedIndexProp,
+		value,
+		variant = 'default',
+	} = props;
 	const generatedId = useId();
 	const id = propId || generatedId;
 
-	const [internalSelectedIndex, setInternalSelectedIndex] = useState(defaultSelectedIndex);
+	useEffect(() => {
+		checkProps(
+			TABS,
+			{
+				defaultSelectedIndex: (props as { defaultSelectedIndex?: number })
+					.defaultSelectedIndex,
+				selectedIndex: selectedIndexProp,
+				value,
+			},
+			componentDoc
+		);
+	});
+
 	const [focus, setFocus] = useState(false);
-	const tabsRef = useRef<Array<{ tab: React.ReactElement<TabChildProps>; node: HTMLElement | null }>>([]);
+	const tabsRef = useRef<
+		Array<{ tab: React.ReactElement<TabsPanelProps>; node: HTMLElement | null }>
+	>([]);
 	const tabsNodeRef = useRef<HTMLDivElement>(null);
 
-	const childArray = React.Children.toArray(children) as React.ReactElement<TabChildProps>[];
+	const childArray = React.Children.toArray(
+		children
+	) as React.ReactElement<TabsPanelProps>[];
 	const tabsCount = childArray.length;
 
-	// Use controlled or internal state
-	const selectedIndex = Number.isInteger(controlledSelectedIndex)
-		? controlledSelectedIndex!
-		: internalSelectedIndex;
+	// Selection is controlled: derived from `value`, or from the deprecated
+	// `selectedIndex` when `value` is not passed. There is no internal copy.
+	const selectedIndex =
+		value !== undefined
+			? childArray.findIndex(
+					(child, index) => getPanelValue(child, index) === value
+				)
+			: Number.isInteger(selectedIndexProp)
+				? (selectedIndexProp as number)
+				: -1;
 
-	const getNextTab = useCallback((index: number): number => {
-		// Look for non-disabled tab from index to the last tab
-		for (let i = index + 1; i < tabsCount; i++) {
-			const tab = tabsRef.current[i];
-			if (tab && !isTabDisabled(tab.tab)) {
-				return i;
+	const getNextTab = useCallback(
+		(index: number): number => {
+			// Look for non-disabled tab from index to the last tab
+			for (let i = index + 1; i < tabsCount; i++) {
+				const tab = tabsRef.current[i];
+				if (tab && !isTabDisabled(tab.tab)) {
+					return i;
+				}
 			}
-		}
-		// Continue from first tab
-		for (let i = 0; i < index; i++) {
-			const tab = tabsRef.current[i];
-			if (tab && !isTabDisabled(tab.tab)) {
-				return i;
+			// Continue from first tab
+			for (let i = 0; i < index; i++) {
+				const tab = tabsRef.current[i];
+				if (tab && !isTabDisabled(tab.tab)) {
+					return i;
+				}
 			}
-		}
-		return index;
-	}, [tabsCount]);
+			return index;
+		},
+		[tabsCount]
+	);
 
-	const getPrevTab = useCallback((index: number): number => {
-		// Look for non-disabled tab backwards
-		for (let i = index - 1; i >= 0; i--) {
-			const tab = tabsRef.current[i];
-			if (tab && !isTabDisabled(tab.tab)) {
-				return i;
+	const getPrevTab = useCallback(
+		(index: number): number => {
+			// Look for non-disabled tab backwards
+			for (let i = index - 1; i >= 0; i--) {
+				const tab = tabsRef.current[i];
+				if (tab && !isTabDisabled(tab.tab)) {
+					return i;
+				}
 			}
-		}
-		// Continue from last tab
-		for (let i = tabsCount - 1; i > index; i--) {
-			const tab = tabsRef.current[i];
-			if (tab && !isTabDisabled(tab.tab)) {
-				return i;
+			// Continue from last tab
+			for (let i = tabsCount - 1; i > index; i--) {
+				const tab = tabsRef.current[i];
+				if (tab && !isTabDisabled(tab.tab)) {
+					return i;
+				}
 			}
-		}
-		return index;
-	}, [tabsCount]);
+			return index;
+		},
+		[tabsCount]
+	);
 
-	const setSelected = useCallback((index: number, shouldFocus?: boolean) => {
-		if (index < 0 || index >= tabsCount) return;
+	const setSelected = useCallback(
+		(
+			event: MouseEvent<HTMLDivElement> | KeyboardEvent<HTMLDivElement>,
+			index: number,
+			shouldFocus?: boolean
+		) => {
+			if (index < 0 || index >= tabsCount || index === selectedIndex) return;
 
-		let shouldContinue: boolean | void = true;
-		if (isFunction(onSelect)) {
-			shouldContinue = onSelect(index, selectedIndex);
-		}
-
-		if (shouldContinue !== false && index !== internalSelectedIndex) {
-			setInternalSelectedIndex(index);
+			const previous =
+				selectedIndex >= 0 ? childArray[selectedIndex] : undefined;
+			onSelect?.(event, {
+				value: getPanelValue(childArray[index], index),
+				previousValue: previous
+					? getPanelValue(previous, selectedIndex)
+					: undefined,
+				selectedIndex: index,
+				previousIndex: selectedIndex,
+			});
+			// Focus follows the selection once the parent updates `value`.
 			setFocus(shouldFocus === true);
-		}
-	}, [tabsCount, onSelect, selectedIndex, internalSelectedIndex]);
+		},
+		[tabsCount, onSelect, selectedIndex, childArray]
+	);
 
 	const isTabFromContainer = useCallback((node: HTMLElement): boolean => {
 		if (!isTabNode(node)) return false;
@@ -178,46 +270,52 @@ const Tabs = ({
 		return false;
 	}, []);
 
-	const handleClick = useCallback((e: MouseEvent<HTMLDivElement>) => {
-		let node = e.target as HTMLElement;
-		do {
-			if (isTabFromContainer(node)) {
-				if (isTabNodeDisabled(node)) return;
+	const handleClick = useCallback(
+		(e: MouseEvent<HTMLDivElement>) => {
+			let node = e.target as HTMLElement;
+			do {
+				if (isTabFromContainer(node)) {
+					if (isTabNodeDisabled(node)) return;
 
-				let parentNode = node.parentNode as HTMLElement;
-				if (parentNode?.nodeName === 'LI') {
-					node = parentNode;
-					parentNode = node.parentNode as HTMLElement;
+					let parentNode = node.parentNode as HTMLElement;
+					if (parentNode?.nodeName === 'LI') {
+						node = parentNode;
+						parentNode = node.parentNode as HTMLElement;
+					}
+
+					const index = Array.from(parentNode.children).indexOf(node);
+					setSelected(e, index);
+					return;
+				}
+				node = node.parentNode as HTMLElement;
+			} while (node !== null);
+		},
+		[isTabFromContainer, setSelected]
+	);
+
+	const handleKeyDown = useCallback(
+		(event: KeyboardEvent<HTMLDivElement>) => {
+			if (isTabFromContainer(event.target as HTMLElement)) {
+				let index = selectedIndex;
+				let preventDefault = false;
+
+				if (event.key === KEYS.LEFT || event.key === KEYS.UP) {
+					index = getPrevTab(index);
+					preventDefault = true;
+				} else if (event.key === KEYS.RIGHT || event.key === KEYS.DOWN) {
+					index = getNextTab(index);
+					preventDefault = true;
 				}
 
-				const index = Array.from(parentNode.children).indexOf(node);
-				setSelected(index);
-				return;
+				if (preventDefault) {
+					EventUtil.trap(event);
+				}
+
+				setSelected(event, index, true);
 			}
-			node = node.parentNode as HTMLElement;
-		} while (node !== null);
-	}, [isTabFromContainer, setSelected]);
-
-	const handleKeyDown = useCallback((event: KeyboardEvent<HTMLDivElement>) => {
-		if (isTabFromContainer(event.target as HTMLElement)) {
-			let index = selectedIndex;
-			let preventDefault = false;
-
-			if (event.keyCode === KEYS.LEFT || event.keyCode === KEYS.UP) {
-				index = getPrevTab(index);
-				preventDefault = true;
-			} else if (event.keyCode === KEYS.RIGHT || event.keyCode === KEYS.DOWN) {
-				index = getNextTab(index);
-				preventDefault = true;
-			}
-
-			if (preventDefault) {
-				EventUtil.trap(event);
-			}
-
-			setSelected(index, true);
-		}
-	}, [isTabFromContainer, selectedIndex, getPrevTab, getNextTab, setSelected]);
+		},
+		[isTabFromContainer, selectedIndex, getPrevTab, getNextTab, setSelected]
+	);
 
 	const renderTabsList = () => (
 		<TabsList id={id} variant={variant}>
@@ -272,6 +370,7 @@ const Tabs = ({
 		});
 
 	return (
+		// eslint-disable-next-line jsx-a11y/no-static-element-interactions -- wrapper delegates events from the focusable tabs it contains
 		<div
 			id={id}
 			className={classNames(
@@ -296,4 +395,3 @@ const Tabs = ({
 Tabs.displayName = TABS;
 
 export default Tabs;
-

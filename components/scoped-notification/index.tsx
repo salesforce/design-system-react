@@ -1,10 +1,12 @@
 /* Copyright (c) 2015-present, salesforce.com, inc. All rights reserved */
 /* Licensed under BSD 3-Clause - see LICENSE.txt or git.io/sfdc-license */
 
-import React, { type ReactNode, type ReactElement } from 'react';
+import React, { useEffect, type ReactNode, type ReactElement } from 'react';
 import classNames from 'classnames';
-import Icon from '../icon';
+import Icon, { type IconProps } from '../icon';
 import { SCOPED_NOTIFICATION } from '../../utilities/constants';
+import checkProps from './check-props';
+import componentDoc from './component.json';
 
 /**
  * Theme options for ScopedNotification
@@ -29,10 +31,8 @@ export interface ScopedNotificationProps {
 	className?: string | string[] | Record<string, boolean>;
 	/** Content to display in the notification */
 	children?: ReactNode;
-	/** Custom icon (accepts Icon component) */
-	icon?: ReactElement;
-	/** Icon name when using default icon */
-	iconName?: string;
+	/** Custom `Icon`. Its own `assistiveText` wins over `assistiveText.icon`. */
+	icon?: ReactElement<IconProps>;
 	/** Theme for the notification */
 	theme?: ScopedNotificationTheme;
 }
@@ -48,30 +48,26 @@ const ScopedNotification = ({
 	icon: propIcon,
 	iconName,
 	theme,
-}: ScopedNotificationProps): React.ReactElement => {
+}: ScopedNotificationProps & {
+	// Removed in v11. Destructured so it never reaches the DOM.
+	iconName?: unknown;
+}): React.ReactElement => {
+	useEffect(() => {
+		checkProps(SCOPED_NOTIFICATION, { iconName }, componentDoc);
+	}, [iconName]);
+
 	// Build the icon element
 	let icon: ReactNode;
 
 	if (propIcon) {
 		// Clone the provided icon with merged assistive text
-		let iconAssistiveText: { label?: string } = {};
-		const iconProps = propIcon.props as Record<string, unknown>;
-
-		if (assistiveText?.icon) {
-			iconAssistiveText.label = assistiveText.icon;
-		}
-
-		if (iconProps.assistiveText) {
-			iconAssistiveText = {
-				...iconAssistiveText,
-				...(iconProps.assistiveText as { label?: string }),
-			};
-		}
-
+		const { assistiveText: iconAssistiveText } = propIcon.props;
 		icon = React.cloneElement(propIcon, {
-			...iconProps,
-			assistiveText: iconAssistiveText,
-		} as Record<string, unknown>);
+			assistiveText: {
+				label: assistiveText?.icon,
+				...iconAssistiveText,
+			},
+		});
 	} else {
 		// Use default icon
 		icon = (
@@ -80,7 +76,7 @@ const ScopedNotification = ({
 					label: assistiveText?.icon || 'Info',
 				}}
 				category="utility"
-				name={iconName || 'info'}
+				name="info"
 				colorVariant={theme === 'dark' ? 'base' : undefined}
 				size="small"
 			/>
@@ -110,4 +106,3 @@ const ScopedNotification = ({
 ScopedNotification.displayName = SCOPED_NOTIFICATION;
 
 export default ScopedNotification;
-

@@ -1,7 +1,7 @@
 /* Copyright (c) 2015-present, salesforce.com, inc. All rights reserved */
 /* Licensed under BSD 3-Clause - see LICENSE.txt or git.io/sfdc-license */
 
-import React, { useState, useCallback, useMemo } from 'react';
+import React, { useCallback, useContext, useMemo } from 'react';
 import classNames from 'classnames';
 
 import Button from '../button';
@@ -9,6 +9,8 @@ import Popover from '../popover';
 
 import { FILTER } from '../../utilities/constants';
 import generateId from '../../utilities/generate-id';
+import { useControllableState } from '../../utilities/hooks';
+import FilterErrorIdContext from './private/error-id-context';
 
 import {
 	FilterAssistiveText,
@@ -25,7 +27,15 @@ export interface FilterProps {
 	children?: React.ReactNode;
 	/** Custom CSS classes for slds-filters__item node */
 	className?: string | string[] | Record<string, boolean>;
-	/** Applies error state styling */
+	/**
+	 * Error message for a Filter inside a `PanelFilterList`. The list shows it below the
+	 * filter and sets `isError`. A standalone Filter doesn't render it.
+	 */
+	errorLabel?: string;
+	/**
+	 * Applies error state styling. Inside a `PanelFilterList` with `errorLabel`, the filter is
+	 * also described by the error message.
+	 */
 	isError?: boolean;
 	/** Unique ID for keyboard navigation and ARIA support */
 	id?: string;
@@ -78,10 +88,17 @@ const Filter: React.FC<FilterProps> = ({
 	// Generate stable ID
 	const generatedId = useMemo(() => generateId(), []);
 	const id = idProp || generatedId;
+	// Only describe the filter by an error element that is rendered
+	const errorId = useContext(FilterErrorIdContext);
+	const errorDescribedBy = isError ? errorId : undefined;
 
-	// Popover state - use popover's isOpen if provided
-	const [popoverIsOpen, setPopoverIsOpen] = useState(
-		(popover?.props as { isOpen?: boolean } | undefined)?.isOpen ?? false
+	// Popover state: controlled when the custom popover sets `isOpen`, otherwise internal and seeded
+	// from its `defaultIsOpen`
+	const popoverOpenProps = popover?.props as
+		{ isOpen?: boolean; defaultIsOpen?: boolean } | undefined;
+	const [popoverIsOpen, setPopoverIsOpen] = useControllableState(
+		popoverOpenProps?.isOpen,
+		popoverOpenProps?.defaultIsOpen ?? false
 	);
 
 	// Merge assistive text with defaults
@@ -100,12 +117,12 @@ const Filter: React.FC<FilterProps> = ({
 	const handleFilterClick = useCallback(() => {
 		setPopoverIsOpen(true);
 		onClick?.();
-	}, [onClick]);
+	}, [onClick, setPopoverIsOpen]);
 
 	// Handle popover close
 	const handleClose = useCallback(() => {
 		setPopoverIsOpen(false);
-	}, []);
+	}, [setPopoverIsOpen]);
 
 	// Handle change (Done button clicked)
 	const handleChange = useCallback(
@@ -113,7 +130,7 @@ const Filter: React.FC<FilterProps> = ({
 			setPopoverIsOpen(false);
 			onChange?.(event, { id });
 		},
-		[onChange, id]
+		[onChange, id, setPopoverIsOpen]
 	);
 
 	// Handle remove
@@ -148,14 +165,14 @@ const Filter: React.FC<FilterProps> = ({
 		body: popoverBody,
 		heading: '',
 		id,
-		isOpen: popoverIsOpen,
 		offset: align === 'right' ? '0px -35px' : undefined,
 		onClose: handleClose,
 		onRequestClose: handleClose,
 		position: 'overflowBoundaryElement' as const,
-		triggerClassName: 'slds-grow',
+		className: 'slds-grow',
 		// Merge with custom popover props if provided
 		...(popover?.props || {}),
+		isOpen: popoverIsOpen,
 		// Remove children from merged props
 		children: undefined,
 	};
@@ -191,7 +208,7 @@ const Filter: React.FC<FilterProps> = ({
 					<button
 						className="slds-button_reset slds-grow slds-has-blur-focus"
 						onClick={handleFilterClick}
-						aria-describedby={isError ? `${id}-error` : undefined}
+						aria-describedby={errorDescribedBy}
 						type="button"
 					>
 						{triggerContent}
@@ -199,7 +216,7 @@ const Filter: React.FC<FilterProps> = ({
 				</Popover>
 			) : (
 				<button
-					aria-describedby={isError ? `${id}-error` : undefined}
+					aria-describedby={errorDescribedBy}
 					className="slds-button_reset slds-grow slds-has-blur-focus"
 					disabled
 					type="button"
@@ -228,4 +245,3 @@ const Filter: React.FC<FilterProps> = ({
 Filter.displayName = FILTER;
 
 export default Filter;
-

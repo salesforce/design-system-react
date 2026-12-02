@@ -72,11 +72,12 @@ export const CustomIcon = {
 	),
 };
 
-// Shared nav used by the toolbar-bearing stories below.
-const BuilderNav = () => (
+// Shared nav used by the toolbar-bearing stories below. BuilderHeader picks
+// its children by displayName, so this must be an element, not a component.
+const builderNav = (
 	<BuilderHeaderNav>
 		<BuilderHeaderNavLink
-			assistiveText={{ label: 'Link' }}
+			assistiveText={{ icon: 'Link' }}
 			iconCategory="utility"
 			iconName="settings"
 			label="Link"
@@ -95,50 +96,53 @@ const BuilderNav = () => (
 	</BuilderHeaderNav>
 );
 
-// Shared canvas/edit button groups rendered inside the toolbar.
-const ToolbarButtonGroups = () => (
-	<>
-		<ButtonGroup label="Canvas Actions" id="button-group-canvas-actions">
-			<Button
-				assistiveText={{ icon: 'Undo' }}
-				iconCategory="utility"
-				iconName="undo"
-				iconVariant="border"
-				variant="icon"
-			/>
-			<Button
-				assistiveText={{ icon: 'Redo' }}
-				iconCategory="utility"
-				iconName="redo"
-				iconVariant="border"
-				variant="icon"
-			/>
-		</ButtonGroup>
-		<ButtonGroup label="Edit Actions" id="button-group-edit-actions">
-			<Button
-				assistiveText={{ icon: 'Cut' }}
-				iconCategory="utility"
-				iconName="cut"
-				iconVariant="border"
-				variant="icon"
-			/>
-			<Button
-				assistiveText={{ icon: 'Copy' }}
-				iconCategory="utility"
-				iconName="copy"
-				iconVariant="border"
-				variant="icon"
-			/>
-			<Button
-				assistiveText={{ icon: 'Paste' }}
-				iconCategory="utility"
-				iconName="paste"
-				iconVariant="border"
-				variant="icon"
-			/>
-		</ButtonGroup>
-	</>
-);
+// Shared canvas/edit button groups rendered inside the toolbar. The toolbar
+// only keeps direct ButtonGroup children, so this is an array, not a fragment.
+const toolbarButtonGroups = [
+	<ButtonGroup
+		key="canvas"
+		label="Canvas Actions"
+		id="button-group-canvas-actions"
+	>
+		<Button
+			assistiveText={{ icon: 'Undo' }}
+			iconCategory="utility"
+			iconName="undo"
+			iconVariant="border"
+			variant="icon"
+		/>
+		<Button
+			assistiveText={{ icon: 'Redo' }}
+			iconCategory="utility"
+			iconName="redo"
+			iconVariant="border"
+			variant="icon"
+		/>
+	</ButtonGroup>,
+	<ButtonGroup key="edit" label="Edit Actions" id="button-group-edit-actions">
+		<Button
+			assistiveText={{ icon: 'Cut' }}
+			iconCategory="utility"
+			iconName="cut"
+			iconVariant="border"
+			variant="icon"
+		/>
+		<Button
+			assistiveText={{ icon: 'Copy' }}
+			iconCategory="utility"
+			iconName="copy"
+			iconVariant="border"
+			variant="icon"
+		/>
+		<Button
+			assistiveText={{ icon: 'Paste' }}
+			iconCategory="utility"
+			iconName="paste"
+			iconVariant="border"
+			variant="icon"
+		/>
+	</ButtonGroup>,
+];
 
 // Save/Run/Save As action cluster shared by the save-state stories.
 const SaveActions = () => (
@@ -156,7 +160,12 @@ const SaveActions = () => (
 
 const builderProps = {
 	assistiveText: { backIcon: 'Back', helpIcon: 'Help', icon: 'Builder' },
-	labels: { back: 'Back', help: 'Help', pageType: 'Page Type', title: 'App Name' },
+	labels: {
+		back: 'Back',
+		help: 'Help',
+		pageType: 'Page Type',
+		title: 'App Name',
+	},
 	style: { position: 'relative' },
 };
 
@@ -170,16 +179,16 @@ export const WithToolbar = {
 				onClickHelp: () => console.log('onClickHelp'),
 			}}
 		>
-			<BuilderNav />
+			{builderNav}
 			<BuilderHeaderToolbar
 				assistiveText={{ actions: 'Document Actions' }}
-				onRenderActions={() => (
+				actions={
 					<div>
 						<SaveActions />
 					</div>
-				)}
+				}
 			>
-				<ToolbarButtonGroups />
+				{toolbarButtonGroups}
 			</BuilderHeaderToolbar>
 		</BuilderHeader>
 	),
@@ -195,7 +204,7 @@ export const WithUtilities = {
 				onClickHelp: () => console.log('onClickHelp'),
 			}}
 		>
-			<BuilderNav />
+			{builderNav}
 			<BuilderHeaderUtilities>
 				<BuilderHeaderNavLink
 					assistiveText={{ label: 'Back' }}
@@ -235,10 +244,10 @@ export const WithUtilities = {
 export const SuccessfulSave = {
 	render: () => (
 		<BuilderHeader {...builderProps}>
-			<BuilderNav />
+			{builderNav}
 			<BuilderHeaderToolbar
 				assistiveText={{ actions: 'Document Actions' }}
-				onRenderActions={() => (
+				actions={
 					<div>
 						<Icon
 							category="utility"
@@ -252,9 +261,9 @@ export const SuccessfulSave = {
 						</span>
 						<SaveActions />
 					</div>
-				)}
+				}
 			>
-				<ToolbarButtonGroups />
+				{toolbarButtonGroups}
 			</BuilderHeaderToolbar>
 		</BuilderHeader>
 	),
@@ -264,28 +273,29 @@ export const SuccessfulSave = {
 export const AfterSuccessfulSave = {
 	render: () => (
 		<BuilderHeader {...builderProps}>
-			<BuilderNav />
+			{builderNav}
 			<BuilderHeaderToolbar
 				assistiveText={{ actions: 'Document Actions' }}
-				onRenderActions={() => (
+				actions={
 					<div>
 						<Tooltip
 							id="status-tooltip"
 							align="bottom"
 							content="Last modified on June 1, 2018 by SysAdmin"
-						>
-							<span
-								className="slds-color__text_gray-10 slds-align-middle slds-m-right_small"
-								tabIndex={0} // eslint-disable-line jsx-a11y/no-noninteractive-tabindex
-							>
-								Saved 5 mins ago
-							</span>
-						</Tooltip>
+							trigger={
+								<span
+									className="slds-color__text_gray-10 slds-align-middle slds-m-right_small"
+									tabIndex={0} // eslint-disable-line jsx-a11y/no-noninteractive-tabindex
+								>
+									Saved 5 mins ago
+								</span>
+							}
+						/>
 						<SaveActions />
 					</div>
-				)}
+				}
 			>
-				<ToolbarButtonGroups />
+				{toolbarButtonGroups}
 			</BuilderHeaderToolbar>
 		</BuilderHeader>
 	),
@@ -295,23 +305,24 @@ export const AfterSuccessfulSave = {
 export const FailedSave = {
 	render: () => (
 		<BuilderHeader {...builderProps}>
-			<BuilderNav />
+			{builderNav}
 			<BuilderHeaderToolbar
 				assistiveText={{ actions: 'Document Actions' }}
-				onRenderActions={() => (
+				actions={
 					<div>
 						<Tooltip
 							id="status-tooltip"
 							align="bottom"
 							content="Last modified on June 1, 2018 by SysAdmin"
-						>
-							<button
-								type="button"
-								className="slds-button slds-color__text_gray-10 slds-align-middle slds-m-right_x-small"
-							>
-								Saved 45 mins ago
-							</button>
-						</Tooltip>
+							trigger={
+								<button
+									type="button"
+									className="slds-button slds-color__text_gray-10 slds-align-middle slds-m-right_x-small"
+								>
+									Saved 45 mins ago
+								</button>
+							}
+						/>
 						<Button
 							assistiveText={{ icon: 'Error' }}
 							iconCategory="utility"
@@ -319,14 +330,13 @@ export const FailedSave = {
 							iconName="error"
 							iconSize="medium"
 							iconVariant="container"
-							colorVariant="error"
 							variant="icon"
 						/>
 						<SaveActions />
 					</div>
-				)}
+				}
 			>
-				<ToolbarButtonGroups />
+				{toolbarButtonGroups}
 			</BuilderHeaderToolbar>
 		</BuilderHeader>
 	),

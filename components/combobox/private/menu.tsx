@@ -1,25 +1,22 @@
 /* Copyright (c) 2015-present, salesforce.com, inc. All rights reserved */
 /* Licensed under BSD 3-Clause - see LICENSE.txt or git.io/sfdc-license */
 
-import React, { type ReactNode, type ReactElement, type CSSProperties } from 'react';
+import React, {
+	type ReactNode,
+	type ReactElement,
+	type CSSProperties,
+} from 'react';
 import { dequal as isEqual } from 'dequal';
 import classNames from 'classnames';
 
 import Icon from '../../icon';
 import Spinner from '../../spinner';
-
-export interface ComboboxOption {
-	id: string;
-	label?: string | ((searchTerm: string) => ReactNode);
-	subTitle?: string;
-	title?: string;
-	type?: 'separator' | 'header' | 'footer' | 'deselect' | string;
-	icon?: ReactNode;
-	disabled?: boolean;
-	tooltipContent?: ReactNode;
-	value?: string;
-	onClick?: (event: React.MouseEvent) => void;
-}
+import type { TooltipProps } from '../../tooltip';
+import type {
+	ComboboxMenuRenderMenuItemData,
+	ComboboxOption,
+	ComboboxOptionIcon,
+} from '../types';
 
 export interface MenuAssistiveText {
 	loadingMenuItems?: string;
@@ -48,7 +45,10 @@ export interface MenuProps {
 	/** Input value for bolding matches */
 	inputValue?: string;
 	/** Function to check if option is selected */
-	isSelected: (params: { selection: ComboboxOption[]; option: ComboboxOption }) => boolean;
+	isSelected: (params: {
+		selection: ComboboxOption[];
+		option: ComboboxOption;
+	}) => boolean;
 	/** Determines the height of the menu */
 	itemVisibleLength?: 5 | 7 | 10 | null;
 	/** Text labels */
@@ -60,21 +60,21 @@ export interface MenuProps {
 	/** Menu position */
 	menuPosition?: 'absolute' | 'overflowBoundaryElement' | 'relative';
 	/** Ref for menu element */
-	menuRef?: React.RefCallback<HTMLUListElement> | React.RefObject<HTMLUListElement>;
-	/** Custom menu item renderer */
-	onRenderMenuItem?: React.ComponentType<{
-		assistiveText?: MenuAssistiveText;
-		selected: boolean;
-		option: ComboboxOption;
-	}>;
+	menuRef?:
+		React.RefCallback<HTMLUListElement> | React.RefObject<HTMLUListElement>;
+	/** Renders an option's content in place of the default label and icon */
+	renderMenuItem?: (data: ComboboxMenuRenderMenuItemData) => ReactNode;
 	/** Callback when option is selected */
-	onSelect: (event: React.MouseEvent, data: { option: ComboboxOption; selection?: ComboboxOption[] }) => void;
+	onSelect: (
+		event: React.MouseEvent,
+		data: { option: ComboboxOption; selection?: ComboboxOption[] }
+	) => void;
 	/** Menu options */
 	options: ComboboxOption[];
 	/** Selected options */
 	selection: ComboboxOption[];
 	/** Tooltip for disabled menu items */
-	tooltipMenuItemDisabled?: ReactElement;
+	tooltipMenuItemDisabled?: ReactElement<Partial<TooltipProps>>;
 	/** Menu variant */
 	variant?: 'icon-title-subtitle' | 'checkbox';
 }
@@ -87,19 +87,22 @@ const setBold = (label: string | undefined, searchTerm: string): ReactNode => {
 	if (position > -1) {
 		return (
 			<React.Fragment>
-				{label.substr(0, position)}
-				<span key="bold" className="slds-text-title_bold">{`${label.substr(
+				{label.slice(0, position)}
+				<span key="bold" className="slds-text-title_bold">{`${label.slice(
 					position,
-					searchTerm.length
+					position + searchTerm.length
 				)}`}</span>
-				{label.substr(position + searchTerm.length)}
+				{label.slice(position + searchTerm.length)}
 			</React.Fragment>
 		);
 	}
 	return label;
 };
 
-const renderLabel = (labelProp: string | ((searchTerm: string) => ReactNode) | undefined, searchTerm: string): ReactNode => {
+const renderLabel = (
+	labelProp: string | ((searchTerm: string) => ReactNode) | undefined,
+	searchTerm: string
+): ReactNode => {
 	if (labelProp == null || typeof labelProp === 'string') {
 		return labelProp;
 	}
@@ -111,16 +114,15 @@ const renderLabel = (labelProp: string | ((searchTerm: string) => ReactNode) | u
 // oversized in the menu (SLDS 2 no longer shrinks it via CSS the way SLDS 1
 // did). Clone the icon to enforce "small" unless the consumer set a size
 // themselves. Leaves non-<Icon> nodes untouched.
-const sizeOptionIcon = (icon: ReactNode): ReactNode => {
-	if (!React.isValidElement(icon)) {
-		return icon;
-	}
-	const iconProps = icon.props as { size?: unknown };
-	if (iconProps.size != null) {
-		return icon;
-	}
-	return React.cloneElement(icon, { size: 'small' } as Record<string, unknown>);
-};
+const sizeOptionIcon = (icon: ComboboxOptionIcon): ReactNode =>
+	icon.props.size != null ? icon : React.cloneElement(icon, { size: 'small' });
+
+/**
+ * The text of an option's label. A label render function (separator and action
+ * rows only) has no text, so it returns `undefined`.
+ */
+export const getOptionLabel = (option?: ComboboxOption): string | undefined =>
+	typeof option?.label === 'string' ? option.label : undefined;
 
 const Menu: React.FC<MenuProps> = ({
 	activeOption,
@@ -138,15 +140,17 @@ const Menu: React.FC<MenuProps> = ({
 	maxWidth,
 	menuPosition,
 	menuRef,
-	onRenderMenuItem: MenuItem,
+	renderMenuItem,
 	onSelect,
 	options,
 	selection,
 	tooltipMenuItemDisabled,
 	variant = 'icon-title-subtitle',
 }) => {
-	let menuMaxWidth: string | undefined = inheritWidthOf === 'menu' ? 'inherit' : undefined;
-	menuMaxWidth = inheritWidthOf === 'menu' && maxWidth ? maxWidth : menuMaxWidth;
+	let menuMaxWidth: string | undefined =
+		inheritWidthOf === 'menu' ? 'inherit' : undefined;
+	menuMaxWidth =
+		inheritWidthOf === 'menu' && maxWidth ? maxWidth : menuMaxWidth;
 
 	const menuOptions = options.map((optionData, index) => {
 		const active =
@@ -165,7 +169,9 @@ const Menu: React.FC<MenuProps> = ({
 			return optionData.label ? (
 				<li
 					className="slds-dropdown__header slds-truncate"
-					title={typeof optionData.label === 'string' ? optionData.label : undefined}
+					title={
+						typeof optionData.label === 'string' ? optionData.label : undefined
+					}
 					role="separator"
 					key={`menu-separator-${optionData.id}`}
 				>
@@ -175,7 +181,9 @@ const Menu: React.FC<MenuProps> = ({
 							classNameMenuSubHeader
 						)}
 					>
-						{typeof optionData.label === 'string' ? optionData.label : optionData.label?.(inputValue)}
+						{typeof optionData.label === 'string'
+							? optionData.label
+							: optionData.label?.(inputValue)}
 					</span>
 				</li>
 			) : (
@@ -194,15 +202,17 @@ const Menu: React.FC<MenuProps> = ({
 					role="presentation"
 					className="slds-listbox__item"
 				>
+					{/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/interactive-supports-focus -- focus stays on the combobox input, which drives options through aria-activedescendant */}
 					<div
 						onClick={
 							optionData.disabled
 								? undefined
 								: (event) => {
 										onSelect(event, { option: optionData });
-								  }
+									}
 						}
 						aria-selected={active}
+						aria-disabled={optionData.disabled || undefined}
 						id={`${inputId}-listbox-option-${optionData.id}`}
 						className={classNames(
 							'slds-media slds-listbox__option',
@@ -212,7 +222,7 @@ const Menu: React.FC<MenuProps> = ({
 						role="option"
 					>
 						<span className="slds-media__figure slds-listbox__option-icon">
-							{sizeOptionIcon(optionData.icon)}
+							{optionData.icon && sizeOptionIcon(optionData.icon)}
 						</span>
 						<span className="slds-media__body">
 							{renderLabel(optionData.label, inputValue)}
@@ -229,14 +239,16 @@ const Menu: React.FC<MenuProps> = ({
 					role="presentation"
 					className="slds-listbox__item"
 				>
+					{/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/interactive-supports-focus -- focus stays on the combobox input, which drives options through aria-activedescendant */}
 					<div
 						aria-selected={active}
+						aria-disabled={optionData.disabled || undefined}
 						onClick={
 							optionData.disabled
 								? undefined
 								: (event) => {
 										onSelect(event, { option: optionData });
-								  }
+									}
 						}
 						id={`${inputId}-listbox-option-${optionData.id}`}
 						className={classNames(
@@ -247,7 +259,7 @@ const Menu: React.FC<MenuProps> = ({
 						role="option"
 					>
 						<span className="slds-media__figure slds-listbox__option-icon">
-							{sizeOptionIcon(optionData.icon)}
+							{optionData.icon && sizeOptionIcon(optionData.icon)}
 						</span>
 						<span className="slds-media__body">
 							{renderLabel(optionData.label, inputValue)}
@@ -271,10 +283,12 @@ const Menu: React.FC<MenuProps> = ({
 			disabledProps.style = { cursor: 'default' };
 		}
 
-		const labelString = typeof optionData.label === 'string' ? optionData.label : undefined;
+		const labelString =
+			typeof optionData.label === 'string' ? optionData.label : undefined;
 
 		const menuItem: Record<string, ReactNode> = {
 			'icon-title-subtitle': (
+				// eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/interactive-supports-focus -- focus stays on the combobox input, which drives options through aria-activedescendant
 				<span
 					aria-selected={active}
 					{...disabledProps}
@@ -290,21 +304,17 @@ const Menu: React.FC<MenuProps> = ({
 							? undefined
 							: (event) => {
 									onSelect(event, { option: optionData });
-							  }
+								}
 					}
 					role="option"
 				>
-					{optionData.icon && !MenuItem ? (
+					{optionData.icon && !renderMenuItem ? (
 						<span className="slds-media__figure">
-							{sizeOptionIcon(optionData.icon)}
+							{optionData.icon && sizeOptionIcon(optionData.icon)}
 						</span>
 					) : null}
-					{MenuItem ? (
-						<MenuItem
-							assistiveText={assistiveText}
-							selected={selected}
-							option={optionData}
-						/>
+					{renderMenuItem ? (
+						renderMenuItem({ isSelected: selected, option: optionData })
 					) : (
 						<span className="slds-media__body">
 							<span
@@ -331,6 +341,7 @@ const Menu: React.FC<MenuProps> = ({
 				</span>
 			),
 			checkbox: (
+				// eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/interactive-supports-focus -- focus stays on the combobox input, which drives options through aria-activedescendant
 				<span
 					aria-selected={active}
 					{...disabledProps}
@@ -352,7 +363,7 @@ const Menu: React.FC<MenuProps> = ({
 										selection,
 										option: optionData,
 									});
-							  }
+								}
 					}
 					role="option"
 				>
@@ -365,12 +376,8 @@ const Menu: React.FC<MenuProps> = ({
 						/>
 					</span>
 					<span className="slds-media__body">
-						{MenuItem ? (
-							<MenuItem
-								assistiveText={assistiveText}
-								selected={selected}
-								option={optionData}
-							/>
+						{renderMenuItem ? (
+							renderMenuItem({ isSelected: selected, option: optionData })
 						) : (
 							<span
 								className={classNames('slds-truncate', {
@@ -397,7 +404,10 @@ const Menu: React.FC<MenuProps> = ({
 
 		let item: ReactNode;
 		if (optionData.disabled && tooltipMenuItemDisabled) {
-			const tooltipPropsFromElement = tooltipMenuItemDisabled.props as { content?: ReactNode; [key: string]: unknown };
+			const tooltipPropsFromElement = tooltipMenuItemDisabled.props as {
+				content?: ReactNode;
+				[key: string]: unknown;
+			};
 			const { content, ...userDefinedTooltipProps } = tooltipPropsFromElement;
 			const tooltipProps: Record<string, unknown> = {
 				align: 'top',
@@ -408,14 +418,11 @@ const Menu: React.FC<MenuProps> = ({
 				triggerStyle: { width: '100%' },
 				...userDefinedTooltipProps,
 			};
-			if (active) {
+			if (active && tooltipProps.isOpen === undefined) {
 				tooltipProps.isOpen = true;
 			}
-			item = React.cloneElement(
-				tooltipMenuItemDisabled,
-				tooltipProps,
-				menuItem[variant]
-			);
+			tooltipProps.trigger = menuItem[variant];
+			item = React.cloneElement(tooltipMenuItemDisabled, tooltipProps);
 		} else {
 			item = menuItem[variant];
 		}
@@ -469,7 +476,7 @@ const Menu: React.FC<MenuProps> = ({
 						<Spinner
 							assistiveText={{ label: assistiveText.loadingMenuItems }}
 							hasContainer={false}
-							isInline
+							placement="inline"
 							size="x-small"
 						/>
 					</div>
@@ -482,4 +489,3 @@ const Menu: React.FC<MenuProps> = ({
 Menu.displayName = 'Menu';
 
 export default Menu;
-

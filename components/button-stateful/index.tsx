@@ -2,24 +2,36 @@
 /* Licensed under BSD 3-Clause - see LICENSE.txt or git.io/sfdc-license */
 
 import React, {
-	useState,
 	useCallback,
+	useEffect,
+	useState,
 	type ReactNode,
 	type MouseEvent,
 	type FocusEvent,
 	type KeyboardEvent,
+	type ButtonHTMLAttributes,
 } from 'react';
 import classNames from 'classnames';
-import isFunction from 'lodash.isfunction';
 
 import ButtonIcon from '../icon/button-icon';
 import getAriaProps from '../../utilities/get-aria-props';
 import { BUTTON_STATEFUL } from '../../utilities/constants';
+import checkProps from './check-props';
+import componentDoc from './component.json';
 
 /**
  * Button stateful variant types
  */
-export type ButtonStatefulVariant = 'base' | 'neutral' | 'brand' | 'destructive' | 'icon' | 'icon-filled' | 'inverse';
+export type ButtonStatefulVariant =
+	| 'base'
+	| 'neutral'
+	| 'brand'
+	| 'destructive'
+	| 'icon'
+	| 'icon-filled'
+	| 'inverse'
+	| 'success'
+	| 'text';
 
 /**
  * State configuration for stateful button
@@ -42,13 +54,47 @@ export interface ButtonStatefulAssistiveText {
 }
 
 /**
- * Props for the ButtonStateful component
+ * Click event data for ButtonStateful
  */
-export interface ButtonStatefulProps {
-	/** Controlled active state */
+export interface ButtonStatefulClickData {
+	/** The requested next state: the inverse of the current `isActive`. */
+	isActive: boolean;
+}
+
+export type ButtonStatefulClickHandler = (
+	event: MouseEvent<HTMLButtonElement>,
+	data: ButtonStatefulClickData
+) => void;
+
+/**
+ * `onClick` is required unless the button is `disabled`: ButtonStateful is
+ * controlled, so without it clicking does nothing.
+ */
+export type ButtonStatefulClickProps =
+	| {
+			/**
+			 * Called on click with the requested next state in `data.isActive`. The
+			 * rendered state only changes when `isActive` is updated. Required
+			 * unless `disabled` is set.
+			 */
+			onClick: ButtonStatefulClickHandler;
+	  }
+	| { disabled: true; onClick?: ButtonStatefulClickHandler };
+
+interface ButtonStatefulBaseProps extends Omit<
+	ButtonHTMLAttributes<HTMLButtonElement>,
+	'children' | 'className' | 'disabled' | 'onClick' | 'tabIndex' | 'type'
+> {
+	/**
+	 * Whether the button is in its selected state. ButtonStateful is
+	 * controlled: update this prop from `onClick`, which reports the requested
+	 * next value in `data.isActive`.
+	 */
+	isActive: boolean;
+	/** @deprecated Use `isActive` instead. */
 	active?: boolean;
 	/** Assistive text */
-	assistiveText?: ButtonStatefulAssistiveText | string;
+	assistiveText?: ButtonStatefulAssistiveText;
 	/** CSS classes */
 	className?: string;
 	/** Disabled state */
@@ -63,13 +109,14 @@ export interface ButtonStatefulProps {
 	id?: string;
 	/** Blur handler */
 	onBlur?: (event: FocusEvent<HTMLButtonElement>) => void;
-	/** Click handler */
-	onClick?: (event: MouseEvent<HTMLButtonElement>) => void;
 	/** Focus handler */
 	onFocus?: (event: FocusEvent<HTMLButtonElement>) => void;
 	/** Key down handler */
 	onKeyDown?: (event: KeyboardEvent<HTMLButtonElement>) => void;
-	/** Key press handler */
+	/**
+	 * @deprecated `keypress` is a deprecated DOM event. Use `onKeyDown` and read
+	 * `event.key` instead. Still works, and warns.
+	 */
 	onKeyPress?: (event: KeyboardEvent<HTMLButtonElement>) => void;
 	/** Key up handler */
 	onKeyUp?: (event: KeyboardEvent<HTMLButtonElement>) => void;
@@ -77,7 +124,7 @@ export interface ButtonStatefulProps {
 	onMouseDown?: (event: MouseEvent<HTMLButtonElement>) => void;
 	/** Mouse enter handler */
 	onMouseEnter?: (event: MouseEvent<HTMLButtonElement>) => void;
-	/** Scale to full width on small screens */
+	/** Stretches the button to the full width of its container (`slds-button_stretch`) */
 	responsive?: boolean;
 	/** Initial/unselected state */
 	stateOne?: ButtonStatefulState;
@@ -86,23 +133,39 @@ export interface ButtonStatefulProps {
 	/** Deselect/hover state */
 	stateThree?: ButtonStatefulState;
 	/** Tab index */
-	tabIndex?: string;
-	/** Button variant */
+	tabIndex?: number;
+	/** Button variant. `text` renders a stateful button with no border or background. */
 	variant?: ButtonStatefulVariant;
 }
 
+/**
+ * Props for the ButtonStateful component
+ */
+export type ButtonStatefulProps = ButtonStatefulBaseProps &
+	ButtonStatefulClickProps;
+
 const defaultAssistiveText: ButtonStatefulAssistiveText = { icon: '' };
 
-const defaultStateOne: ButtonStatefulState = { iconName: 'add', label: 'Follow' };
-const defaultStateTwo: ButtonStatefulState = { iconName: 'check', label: 'Following' };
-const defaultStateThree: ButtonStatefulState = { iconName: 'close', label: 'Unfollow' };
+const defaultStateOne: ButtonStatefulState = {
+	iconName: 'add',
+	label: 'Follow',
+};
+const defaultStateTwo: ButtonStatefulState = {
+	iconName: 'check',
+	label: 'Following',
+};
+const defaultStateThree: ButtonStatefulState = {
+	iconName: 'close',
+	label: 'Unfollow',
+};
 
 /**
  * The ButtonStateful component is a variant of the Lightning Design System Button component.
  * It is used for buttons that have a state of unselected or selected.
  */
 const ButtonStateful = ({
-	active: controlledActive,
+	isActive: isActiveProp,
+	active,
 	assistiveText: propAssistiveText,
 	className,
 	disabled = false,
@@ -124,42 +187,64 @@ const ButtonStateful = ({
 	stateThree = defaultStateThree,
 	tabIndex,
 	variant,
+	// Injected by `ButtonGroup` into its last child; keep it off the DOM.
+	triggerClassName: _triggerClassName,
 	...rest
-}: ButtonStatefulProps): React.ReactElement => {
-	const [internalActive, setInternalActive] = useState(false);
+}: ButtonStatefulProps & {
+	triggerClassName?: unknown;
+}): React.ReactElement => {
+	useEffect(() => {
+		checkProps(
+			BUTTON_STATEFUL,
+			{ active, disabled, onClick, onKeyPress },
+			componentDoc
+		);
+	});
 
-	const isActive = typeof controlledActive === 'boolean' ? controlledActive : internalActive;
+	// `active` is the deprecated name; `isActive` wins when both are passed.
+	const isActive = !!(isActiveProp ?? active);
+
+	// SLDS shows the hover/focus text ("Unfollow") on a focused selected button.
+	// After a mouse click that would show the opposite of what was just chosen,
+	// so mark the click with `slds-is-selected-clicked` until focus leaves.
+	// Keyboard clicks (`detail === 0`) keep the focus text.
+	const [isClicked, setIsClicked] = useState(false);
 
 	const getClassName = useCallback(
 		(active: boolean) =>
 			classNames(className, 'slds-button', 'slds-button_stateful', {
-				'slds-button_neutral': variant !== 'icon' && variant !== 'icon-filled',
+				'slds-button_neutral':
+					variant !== 'icon' &&
+					variant !== 'icon-filled' &&
+					variant !== 'success' &&
+					variant !== 'text',
 				'slds-button_inverse': variant === 'inverse',
+				'slds-button_success': variant === 'success',
 				'slds-not-selected': !active,
-				'slds-is-selected': active,
-				'slds-max-small-button_stretch': responsive,
+				// SLDS uses one or the other: `:focus` on `slds-is-selected` would win
+				'slds-is-selected': active && !isClicked,
+				'slds-is-selected-clicked': active && isClicked,
+				'slds-button_stretch': responsive,
 				'slds-button_icon-border': variant === 'icon',
 				'slds-button_icon-border-filled': variant === 'icon-filled',
 			}),
-		[className, variant, responsive]
-	);
-
-	const handleBlur = useCallback(
-		(e: FocusEvent<HTMLButtonElement> | MouseEvent<HTMLButtonElement>) => {
-			if (onBlur && 'relatedTarget' in e) onBlur(e as FocusEvent<HTMLButtonElement>);
-			e.currentTarget.blur();
-		},
-		[onBlur]
+		[className, variant, responsive, isClicked]
 	);
 
 	const handleClick = useCallback(
 		(e: MouseEvent<HTMLButtonElement>) => {
-			if (isFunction(onClick)) onClick(e);
-			if (typeof controlledActive !== 'boolean') {
-				setInternalActive((prev) => !prev);
-			}
+			setIsClicked(e.detail > 0);
+			onClick?.(e, { isActive: !isActive });
 		},
-		[onClick, controlledActive]
+		[onClick, isActive]
+	);
+
+	const handleBlur = useCallback(
+		(e: FocusEvent<HTMLButtonElement>) => {
+			setIsClicked(false);
+			onBlur?.(e);
+		},
+		[onBlur]
 	);
 
 	const defaultIconProps = {
@@ -168,10 +253,8 @@ const ButtonStateful = ({
 		className: 'slds-button__icon_stateful',
 	};
 
-	const iconAssistiveText =
-		typeof propAssistiveText === 'string'
-			? propAssistiveText
-			: { ...defaultAssistiveText, ...propAssistiveText }.icon;
+	const iconAssistiveText = { ...defaultAssistiveText, ...propAssistiveText }
+		.icon;
 
 	// Accept aria-* props
 	let ariaProps = getAriaProps(rest);
@@ -183,6 +266,7 @@ const ButtonStateful = ({
 
 		return (
 			<button
+				{...rest}
 				{...ariaProps}
 				className={getClassName(isActive)}
 				disabled={disabled}
@@ -191,22 +275,25 @@ const ButtonStateful = ({
 				onClick={handleClick}
 				onFocus={onFocus}
 				onKeyDown={onKeyDown}
+				// eslint-disable-next-line local/no-deprecated -- forwards the deprecated `onKeyPress` prop until 11.0
 				onKeyPress={onKeyPress}
 				onKeyUp={onKeyUp}
 				onMouseDown={onMouseDown}
 				onMouseEnter={onMouseEnter}
-				onMouseLeave={handleBlur}
-				tabIndex={tabIndex ? parseInt(tabIndex, 10) : undefined}
+				tabIndex={tabIndex}
 				type="button"
 			>
 				{icon ? (
-					React.cloneElement(icon as React.ReactElement<Record<string, unknown>>, {
-						...defaultIconProps,
-						...((icon as React.ReactElement<Record<string, unknown>>).props || {}),
-					})
+					React.cloneElement(
+						icon as React.ReactElement<Record<string, unknown>>,
+						{
+							...defaultIconProps,
+							...((icon as React.ReactElement<Record<string, unknown>>).props ||
+								{}),
+						}
+					)
 				) : (
 					<ButtonIcon
-						disabled={disabled}
 						name={iconName}
 						size={iconSize as 'x-small' | 'small' | 'medium' | 'large'}
 						className="slds-button__icon_stateful"
@@ -219,7 +306,10 @@ const ButtonStateful = ({
 		);
 	}
 
-	const defaultIconPropsWithPosition = { ...defaultIconProps, position: 'left' as const };
+	const defaultIconPropsWithPosition = {
+		...defaultIconProps,
+		position: 'left' as const,
+	};
 
 	if (Object.keys(ariaProps).length === 0) {
 		ariaProps = { 'aria-live': 'assertive' as const };
@@ -227,6 +317,7 @@ const ButtonStateful = ({
 
 	return (
 		<button
+			{...rest}
 			{...ariaProps}
 			className={getClassName(isActive)}
 			disabled={disabled}
@@ -235,23 +326,27 @@ const ButtonStateful = ({
 			onClick={handleClick}
 			onFocus={onFocus}
 			onKeyDown={onKeyDown}
+			// eslint-disable-next-line local/no-deprecated -- forwards the deprecated `onKeyPress` prop until 11.0
 			onKeyPress={onKeyPress}
 			onKeyUp={onKeyUp}
+			onMouseDown={onMouseDown}
 			onMouseEnter={onMouseEnter}
-			onMouseLeave={handleBlur}
-			tabIndex={tabIndex ? parseInt(tabIndex, 10) : undefined}
+			tabIndex={tabIndex}
 			type="button"
 		>
 			<span className="slds-text-not-selected">
 				{stateOne.icon ? (
-					React.cloneElement(stateOne.icon as React.ReactElement<Record<string, unknown>>, {
-						...defaultIconPropsWithPosition,
-						...((stateOne.icon as React.ReactElement<Record<string, unknown>>).props || {}),
-						size: 'small',
-					})
+					React.cloneElement(
+						stateOne.icon as React.ReactElement<Record<string, unknown>>,
+						{
+							...defaultIconPropsWithPosition,
+							...((stateOne.icon as React.ReactElement<Record<string, unknown>>)
+								.props || {}),
+							size: 'small',
+						}
+					)
 				) : (
 					<ButtonIcon
-						disabled={disabled}
 						name={stateOne.iconName}
 						size="small"
 						position="left"
@@ -262,14 +357,17 @@ const ButtonStateful = ({
 			</span>
 			<span className="slds-text-selected">
 				{stateTwo.icon ? (
-					React.cloneElement(stateTwo.icon as React.ReactElement<Record<string, unknown>>, {
-						...defaultIconPropsWithPosition,
-						...((stateTwo.icon as React.ReactElement<Record<string, unknown>>).props || {}),
-						size: 'small',
-					})
+					React.cloneElement(
+						stateTwo.icon as React.ReactElement<Record<string, unknown>>,
+						{
+							...defaultIconPropsWithPosition,
+							...((stateTwo.icon as React.ReactElement<Record<string, unknown>>)
+								.props || {}),
+							size: 'small',
+						}
+					)
 				) : (
 					<ButtonIcon
-						disabled={disabled}
 						name={stateTwo.iconName}
 						size="small"
 						position="left"
@@ -280,14 +378,18 @@ const ButtonStateful = ({
 			</span>
 			<span className="slds-text-selected-focus">
 				{stateThree.icon ? (
-					React.cloneElement(stateThree.icon as React.ReactElement<Record<string, unknown>>, {
-						...defaultIconPropsWithPosition,
-						...((stateThree.icon as React.ReactElement<Record<string, unknown>>).props || {}),
-						size: 'small',
-					})
+					React.cloneElement(
+						stateThree.icon as React.ReactElement<Record<string, unknown>>,
+						{
+							...defaultIconPropsWithPosition,
+							...((
+								stateThree.icon as React.ReactElement<Record<string, unknown>>
+							).props || {}),
+							size: 'small',
+						}
+					)
 				) : (
 					<ButtonIcon
-						disabled={disabled}
 						name={stateThree.iconName}
 						size="small"
 						position="left"
@@ -303,4 +405,3 @@ const ButtonStateful = ({
 ButtonStateful.displayName = BUTTON_STATEFUL;
 
 export default ButtonStateful;
-

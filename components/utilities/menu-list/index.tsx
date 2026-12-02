@@ -6,7 +6,11 @@
 // ## Dependencies
 
 // ### React
-import React, { type ComponentType, type ReactElement } from 'react';
+import React, {
+	type ComponentType,
+	type ReactElement,
+	type ReactNode,
+} from 'react';
 
 // ### classNames
 import classNames from 'classnames';
@@ -45,13 +49,17 @@ export interface MenuListProps {
 	 */
 	itemRenderer?: ComponentType<ListItemLabelProps>;
 	/**
+	 * If provided, called to render the contents of each menu item. Takes precedence over `itemRenderer`.
+	 */
+	renderItemLabel?: (props: ListItemLabelProps) => ReactNode;
+	/**
 	 * Sets the height of the list based on the numeber of items.
 	 */
 	length?: null | '5' | '7' | '10' | 5 | 7 | 10;
 	/**
 	 * Triggered when a list item is selected (via mouse or keyboard).
 	 */
-	onSelect?: (index: number) => void;
+	onSelect?: (index: number, event?: React.MouseEvent) => void;
 	/**
 	 * An array of items to render in the list.
 	 */
@@ -65,7 +73,7 @@ export interface MenuListProps {
 	 */
 	selectedIndices?: number[];
 	/**
-	 * Accepts a `Tooltip` component to be used as the template for menu item tooltips that appear via the `tooltipContent` options object attribute
+	 * Accepts a `Tooltip` component to be used as the template for menu item tooltips that appear via the `tooltipContent` options object attribute.
 	 */
 	tooltipMenuItem?: ReactElement;
 	/**
@@ -88,13 +96,12 @@ class List extends React.Component<MenuListProps> {
 
 	render() {
 		let lengthClassName;
-		let list;
 
 		if (this.props.length) {
 			lengthClassName = `slds-dropdown_length-${this.props.length}`;
 		}
 
-		list = (
+		return (
 			<ul
 				aria-labelledby={this.props.triggerId}
 				className={classNames(
@@ -126,6 +133,7 @@ class List extends React.Component<MenuListProps> {
 							isSelected={isSingleSelected || isMultipleSelected}
 							key={`${id}-${option.value}`}
 							labelRenderer={this.props.itemRenderer}
+							renderLabel={this.props.renderItemLabel}
 							onSelect={this.props.onSelect ?? (() => {})}
 							nodeRef={(listItem) => this.props.itemRefs?.(listItem, index)}
 							tooltipTemplate={this.props.tooltipMenuItem}
@@ -134,48 +142,6 @@ class List extends React.Component<MenuListProps> {
 				})}
 			</ul>
 		);
-
-		if (this.props.tooltipMenuItem) {
-			/* eslint-disable react/no-danger */
-			list = (
-				<React.Fragment>
-					<style
-						dangerouslySetInnerHTML={{
-							__html: `.slds-dropdown__item > .slds-tooltip-trigger > a {
-	position: relative;
-	display: -ms-flexbox;
-	display: flex;
-	-ms-flex-pack: justify;
-	justify-content: space-between;
-	-ms-flex-align: center;
-	align-items: center;
-	padding: 0.5rem 0.75rem;
-	color: #080707;
-	white-space: nowrap;
-	cursor: pointer;
-}
-
-.slds-dropdown__item > .slds-tooltip-trigger > a:active {
-    text-decoration: none;
-    background-color: #ecebea;
-}
-
-.slds-dropdown__item > .slds-tooltip-trigger > a:hover,
-.slds-dropdown__item > .slds-tooltip-trigger > a:focus {
-    outline: 0;
-    text-decoration: none;
-    background-color: #f3f2f2;
-}
-`,
-						}}
-					/>
-					{list}
-				</React.Fragment>
-			);
-			/* eslint-enable react/no-danger */
-		}
-
-		return list;
 	}
 }
 

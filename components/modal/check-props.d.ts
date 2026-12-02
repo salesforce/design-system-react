@@ -5,16 +5,3 @@ declare const checkProps: (
 ) => void;
 
 export default checkProps;
-
-
-
-
-
-
-
-
-
-
-
-
-

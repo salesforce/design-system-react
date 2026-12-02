@@ -1,10 +1,22 @@
 /* Copyright (c) 2015-present, salesforce.com, inc. All rights reserved */
 /* Licensed under BSD 3-Clause - see LICENSE.txt or git.io/sfdc-license */
 
-import React, { useState, useId, useCallback, type ReactNode, type MouseEvent } from 'react';
+import React, {
+	useId,
+	useCallback,
+	type ReactNode,
+	type MouseEvent,
+} from 'react';
 import classNames from 'classnames';
 import Button from '../button';
 import { EXPANDABLE_SECTION } from '../../utilities/constants';
+import { useControllableState } from '../../utilities/hooks';
+
+/**
+ * Open state of an uncontrolled section when `defaultIsOpen` is not set: sections start open.
+ * This is a documented exception to the "booleans must not default to `true`" rule.
+ */
+const DEFAULT_IS_OPEN = true;
 
 /**
  * Assistive text for ExpandableSection
@@ -15,9 +27,9 @@ export interface ExpandableSectionAssistiveText {
 }
 
 /**
- * Props for the ExpandableSection component
+ * Props shared by every ExpandableSection
  */
-export interface ExpandableSectionProps {
+interface ExpandableSectionBaseProps {
 	/** Assistive text for accessibility */
 	assistiveText?: ExpandableSectionAssistiveText;
 	/** Content of the section */
@@ -26,15 +38,57 @@ export interface ExpandableSectionProps {
 	className?: string | string[] | Record<string, boolean>;
 	/** Unique identifier */
 	id?: string;
-	/** Controlled open state */
-	isOpen?: boolean;
-	/** Whether section cannot be collapsed */
-	nonCollapsible?: boolean;
-	/** Toggle callback */
-	onToggleOpen?: (event: MouseEvent<HTMLButtonElement>, data: { isOpen: boolean }) => void;
+	/**
+	 * Called when the toggle button is clicked, controlled or not. `data.isOpen` is the requested
+	 * (next) open state.
+	 */
+	onToggleOpen?: (
+		event: MouseEvent<HTMLButtonElement>,
+		data: { isOpen: boolean }
+	) => void;
 	/** Section title (required) */
 	title: string;
 }
+
+/** A section the user can collapse. Open or closed, controlled or not. */
+interface ExpandableSectionCollapsibleProps {
+	/**
+	 * Open state when the section is controlled. When set, the section only expands and collapses when
+	 * this prop changes: update it from `onToggleOpen`. Leave it `undefined` for an uncontrolled section
+	 * (see `defaultIsOpen`).
+	 */
+	isOpen?: boolean;
+	/**
+	 * Initial open state of an uncontrolled section (`isOpen` is `undefined`). Defaults to `true`
+	 * (sections start open); an exception to the boolean-default rule.
+	 */
+	defaultIsOpen?: boolean;
+	/** Whether section cannot be collapsed */
+	nonCollapsible?: false;
+}
+
+/**
+ * A section that cannot be collapsed is always open: `isOpen={false}` or
+ * `defaultIsOpen={false}` would hide its content with no way to show it.
+ */
+interface ExpandableSectionNonCollapsibleProps {
+	/**
+	 * Open state when the section is controlled. A non-collapsible section is
+	 * always open, so only `true` is accepted.
+	 */
+	isOpen?: true;
+	/** Initial open state. A non-collapsible section is always open. */
+	defaultIsOpen?: true;
+	/** Whether section cannot be collapsed */
+	nonCollapsible: true;
+}
+
+/**
+ * Props for the ExpandableSection component: a union on `nonCollapsible`, so
+ * a section that can never be shown again does not compile.
+ */
+export type ExpandableSectionProps = ExpandableSectionBaseProps &
+	(ExpandableSectionCollapsibleProps | ExpandableSectionNonCollapsibleProps);
 
 const defaultAssistiveText: ExpandableSectionAssistiveText = {
 	toggleSection: 'Toggle visibility of section',
@@ -49,27 +103,33 @@ const ExpandableSection = ({
 	className,
 	id: propId,
 	isOpen: controlledIsOpen,
+	defaultIsOpen = DEFAULT_IS_OPEN,
 	nonCollapsible = false,
 	onToggleOpen,
 	title,
 }: ExpandableSectionProps): React.ReactElement => {
 	const generatedId = useId();
-	const [internalIsOpen, setInternalIsOpen] = useState(true);
+	const [isOpenState, setIsOpen] = useControllableState(
+		controlledIsOpen,
+		defaultIsOpen
+	);
+	// A section that cannot be collapsed is always open, whatever `isOpen` says
+	// (the types reject `false`; this covers JavaScript callers).
+	const isOpen = nonCollapsible || isOpenState;
 
 	const id = propId || generatedId;
 	const assistiveText = { ...defaultAssistiveText, ...propAssistiveText };
-	
-	// Use controlled or internal state
-	const isOpen = controlledIsOpen !== undefined ? controlledIsOpen : internalIsOpen;
+
 	const contentId = `${id}-expanded-section-content`;
 
-	const handleToggle = useCallback((event: MouseEvent<HTMLButtonElement>) => {
-		if (onToggleOpen) {
-			onToggleOpen(event, { isOpen });
-		} else {
-			setInternalIsOpen((prev) => !prev);
-		}
-	}, [isOpen, onToggleOpen]);
+	const handleToggle = useCallback(
+		(event: MouseEvent<HTMLButtonElement>) => {
+			const nextIsOpen = !isOpen;
+			setIsOpen(nextIsOpen);
+			onToggleOpen?.(event, { isOpen: nextIsOpen });
+		},
+		[isOpen, onToggleOpen, setIsOpen]
+	);
 
 	const buttonAriaProps = {
 		'aria-controls': contentId,
@@ -131,18 +191,3 @@ const ExpandableSection = ({
 ExpandableSection.displayName = EXPANDABLE_SECTION;
 
 export default ExpandableSection;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

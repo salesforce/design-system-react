@@ -10,10 +10,13 @@ import eventUtil from '../../utilities/event';
 import { SPLIT_VIEW_LISTBOX } from '../../utilities/constants';
 
 import Icon from '../icon';
-import SplitViewListItemContent, {
-	type SplitViewListItem,
-} from './private/list-item-content';
+import SplitViewListItemContent from './private/list-item-content';
 import listItemWithContent from './private/list-item-with-content';
+import checkProps, { checkSelectionProps } from './listbox-check-props';
+import componentDoc from './component.json';
+import type { SplitViewListItem } from './types';
+
+export type { SplitViewListItem };
 
 export const SORT_OPTIONS = Object.freeze({
 	UP: 'up',
@@ -32,16 +35,28 @@ export interface SplitViewListboxAssistiveText {
 	unreadItem?: string;
 }
 
-export interface SplitViewListboxSelectData {
-	selectedItems: SplitViewListboxItem[];
-	item: SplitViewListboxItem | null;
+export interface SplitViewListboxSelectData<
+	T extends SplitViewListboxItem = SplitViewListboxItem,
+> {
+	/** The requested selection, as item ids. Pass it back as `selection`. */
+	selection: SplitViewListboxItemId[];
+	/** The items of the requested selection */
+	selectedItems: T[];
+	/** The item that was clicked, or the range anchor for select-all (`null` when deselecting all) */
+	item: T | null;
 }
 
-export interface SplitViewListboxEvents {
+export interface SplitViewListboxEvents<
+	T extends SplitViewListboxItem = SplitViewListboxItem,
+> {
 	/**
-	 * Called when a list item is selected.
+	 * Called when the selection is asked to change (click, meta/shift-click, Ctrl+A).
+	 * `data.selection` is the requested selection; update `selection` to apply it.
 	 */
-	onSelect: (event: SyntheticEvent, data: SplitViewListboxSelectData) => void;
+	onSelect: (
+		event: SyntheticEvent,
+		data: SplitViewListboxSelectData<T>
+	) => void;
 	/**
 	 * Called when the list is sorted.
 	 */
@@ -53,12 +68,37 @@ export interface SplitViewListboxLabels {
 	header?: string;
 }
 
+/** An item's `id`, as used in `selection` and `unread` */
+export type SplitViewListboxItemId = string | number;
+
+/**
+ * Fields read by the default list item. Items with other fields are typed by
+ * the `SplitViewListbox` type parameter, which flows to `renderListItem`, `listItem` and `onSelect`.
+ */
 export type SplitViewListboxItem = SplitViewListItem & {
-	id?: string | number;
-	[key: string]: unknown;
+	/** Unique id of the item, matched against `selection` and `unread` */
+	id: SplitViewListboxItemId;
 };
 
-export interface SplitViewListboxProps {
+/**
+ * Data passed to `renderListItem`
+ */
+export interface SplitViewListboxRenderListItemData<
+	T extends SplitViewListboxItem = SplitViewListboxItem,
+> {
+	/** Whether the item has keyboard focus (is the list's tab stop) */
+	isFocused: boolean;
+	/** Whether the item is in `selection` */
+	isSelected: boolean;
+	/** Whether the item is in `unread` */
+	isUnread: boolean;
+	/** The item from `options` */
+	item: T;
+}
+
+export interface SplitViewListboxProps<
+	T extends SplitViewListboxItem = SplitViewListboxItem,
+> {
 	/**
 	 * **Assistive text for accessibility**
 	 * * `list`: aria label for the list
@@ -74,10 +114,10 @@ export interface SplitViewListboxProps {
 	className?: unknown[] | Record<string, unknown> | string;
 	/**
 	 * Event Callbacks
-	 * * `onSelect`: Called when a list item is selected.
+	 * * `onSelect` (required): Called with `(event, { selection, selectedItems, item })` when the selection is asked to change. `selection` is the requested selection as item ids.
 	 * * `onSort`: Called when the list is sorted.
 	 */
-	events?: SplitViewListboxEvents;
+	events: SplitViewListboxEvents<T>;
 	/**
 	 * HTML id for component.
 	 */
@@ -101,31 +141,43 @@ export interface SplitViewListboxProps {
 	 * The list of items.
 	 * It is recommended that you have a unique `id` for each item.
 	 */
-	options: SplitViewListboxItem[];
+	options: T[];
 	/**
-	 * Accepts an array of item objects. For single selection, pass in an array of one object.
+	 * Ids (`item.id`) of the selected items (`[]` for none). The listbox is controlled: it renders this
+	 * selection and reports changes through `events.onSelect`. For single selection, pass an array of one id.
+	 *
+	 * Passing item objects is deprecated: they are still matched by `id` (or by identity when an item
+	 * has no `id`), and the listbox warns.
 	 */
-	selection?: SplitViewListboxItem[];
+	selection: SplitViewListboxItemId[] | T[];
 	/**
-	 * Accepts an array of item objects. For single unread, pass in an array of one object.
+	 * Ids (`item.id`) of the unread items.
+	 *
+	 * Passing item objects is deprecated: they are still matched by `id` (or by identity when an item
+	 * has no `id`), and the listbox warns.
 	 */
-	unread?: SplitViewListboxItem[];
+	unread?: SplitViewListboxItemId[] | T[];
 	/**
-	 * Custom list item template for the list item content. The select and unread functionality wraps the custom list item.
-	 * This should be a React component that accepts props.
+	 * @deprecated Use `renderListItem` instead, which is called as a function with `{ isFocused, isSelected, isUnread, item }`.
 	 */
-	listItem?: React.ComponentType<{ item?: SplitViewListboxItem }>;
+	listItem?: React.ComponentType<{ item: T }>;
+	/**
+	 * Renders the content of each list item in place of the default label and text. The listbox still renders the option, its selection and the unread indicator around it. Receives `{ isFocused, isSelected, isUnread, item }`.
+	 */
+	renderListItem?: (data: SplitViewListboxRenderListItemData<T>) => ReactNode;
 }
 
-interface SplitViewListboxState {
-	currentSelectedItem: SplitViewListboxItem | null;
+interface SplitViewListboxState<T extends SplitViewListboxItem> {
+	/** Anchor of shift-click range selection: the last clicked item (ephemeral, not the selection) */
+	anchorItem: T | null;
 	currentFocusedListItem: {
 		index: number;
-		item: SplitViewListboxItem | null;
+		item: T | null;
 	};
 }
 
-const defaultProps: Partial<SplitViewListboxProps> = {
+// Typed by its keys (not `Partial<SplitViewListboxProps>`) so JSX still requires the other props
+const defaultProps = {
 	assistiveText: {
 		list: 'Select an item to open it in a new workspace tab.',
 		sort: {
@@ -134,19 +186,26 @@ const defaultProps: Partial<SplitViewListboxProps> = {
 			ascending: 'Ascending',
 		},
 	},
-	events: {} as SplitViewListboxEvents,
 	labels: {},
-	selection: [],
-	unread: [],
-};
+} satisfies Partial<SplitViewListboxProps>;
+
+const EMPTY: never[] = [];
+
+/**
+ * Key an item, or an entry of `selection`/`unread`, is matched by: the id, or for an item object
+ * without an `id` (deprecated object entries only), the object itself.
+ */
+const toKey = (entry: unknown): unknown =>
+	entry !== null && typeof entry === 'object'
+		? ((entry as { id?: unknown }).id ?? entry)
+		: entry;
 
 /**
  * The menu with the ARIA role of a listbox.
  */
-class SplitViewListbox extends React.Component<
-	SplitViewListboxProps,
-	SplitViewListboxState
-> {
+class SplitViewListbox<
+	T extends SplitViewListboxItem = SplitViewListboxItem,
+> extends React.Component<SplitViewListboxProps<T>, SplitViewListboxState<T>> {
 	static displayName = SPLIT_VIEW_LISTBOX;
 
 	static defaultProps = defaultProps;
@@ -155,18 +214,20 @@ class SplitViewListbox extends React.Component<
 
 	ListItemWithContent: ReturnType<typeof listItemWithContent>;
 
-	constructor(props: SplitViewListboxProps) {
+	constructor(props: SplitViewListboxProps<T>) {
 		super(props);
 
 		this.listItemComponents = {};
 
 		this.state = {
-			currentSelectedItem: null,
+			anchorItem: null,
 			currentFocusedListItem: {
 				index: 0,
 				item: null,
 			},
 		};
+
+		checkProps(SPLIT_VIEW_LISTBOX, props, componentDoc);
 
 		// Generates the list item template
 		this.ListItemWithContent = listItemWithContent(
@@ -180,26 +241,62 @@ class SplitViewListbox extends React.Component<
 	}
 
 	componentDidMount() {
+		checkSelectionProps(SPLIT_VIEW_LISTBOX, this.props, componentDoc);
 		this.focusFirstItem();
 	}
 
-	isListItemFocused(item: SplitViewListboxItem) {
-		return this.state.currentFocusedListItem.item === item;
+	componentDidUpdate() {
+		checkSelectionProps(SPLIT_VIEW_LISTBOX, this.props, componentDoc);
 	}
 
-	isSelected(item: SplitViewListboxItem) {
-		return (this.props.selection || []).includes(item);
+	isListItemFocused(item: T) {
+		const focusedItem = this.state.currentFocusedListItem.item;
+		return focusedItem !== null && toKey(focusedItem) === toKey(item);
 	}
 
-	isUnread(item: SplitViewListboxItem) {
-		return (this.props.unread || []).includes(item);
+	isSelected(item: T) {
+		const key = toKey(item);
+		return (this.props.selection || EMPTY).some(
+			(entry: unknown) => toKey(entry) === key
+		);
+	}
+
+	isUnread(item: T) {
+		const key = toKey(item);
+		return (this.props.unread || EMPTY).some(
+			(entry: unknown) => toKey(entry) === key
+		);
+	}
+
+	/** The selected items, in `options` order */
+	selectedItems(): T[] {
+		return this.props.options.filter((item) => this.isSelected(item));
+	}
+
+	indexOfItem(item: T | null): number {
+		const key = item === null ? undefined : toKey(item);
+		return key === undefined
+			? -1
+			: this.props.options.findIndex((option) => toKey(option) === key);
+	}
+
+	reportSelection(event: SyntheticEvent, selectedItems: T[], item: T | null) {
+		this.props.events?.onSelect?.(event, {
+			selection: selectedItems.map((selectedItem) => selectedItem.id),
+			selectedItems,
+			item,
+		});
 	}
 
 	handleKeyDown(event: React.KeyboardEvent) {
 		if (this.props.multiple && event.key === 'a' && event.ctrlKey) {
 			// select / deselect all
 			eventUtil.trap(event);
-			if (this.props.options === this.props.selection) {
+			const { options } = this.props;
+			if (
+				options.length > 0 &&
+				options.every((option) => this.isSelected(option))
+			) {
 				this.deselectAllListItems(event);
 			} else {
 				this.selectAllListItems(event);
@@ -239,16 +336,15 @@ class SplitViewListbox extends React.Component<
 
 	focusFirstItem() {
 		const firstSelectedItem =
-			this.props.options.find((item) =>
-				(this.props.selection || []).includes(item)
-			) || this.props.options[0];
+			this.props.options.find((item) => this.isSelected(item)) ||
+			this.props.options[0];
 
 		if (firstSelectedItem) {
 			this.focusItem(firstSelectedItem, true);
 		}
 	}
 
-	focusItem(item: SplitViewListboxItem, setDataOnly?: boolean) {
+	focusItem(item: T, setDataOnly?: boolean) {
 		const index = this.props.options.indexOf(item);
 
 		if (!setDataOnly) {
@@ -264,53 +360,51 @@ class SplitViewListbox extends React.Component<
 	}
 
 	deselectAllListItems(event: SyntheticEvent) {
-		this.setState({ currentSelectedItem: null });
-		this.props.events?.onSelect(event, {
-			selectedItems: [],
-			item: null,
-		});
+		this.setState({ anchorItem: null });
+		this.reportSelection(event, [], null);
 	}
 
 	selectAllListItems(event: SyntheticEvent) {
-		this.props.events?.onSelect(event, {
-			selectedItems: this.props.options,
-			item: this.state.currentSelectedItem,
-		});
+		this.reportSelection(event, [...this.props.options], this.state.anchorItem);
 	}
 
-	selectListItem(item: SplitViewListboxItem, event: React.MouseEvent) {
+	// Reports the requested selection. The rendered selection only changes when `selection` does.
+	selectListItem(item: T, event: React.MouseEvent) {
 		let selectedItems = [item];
-		const selection = this.props.selection || [];
 
 		if (this.props.multiple) {
+			const currentItems = this.selectedItems();
 			if (event.metaKey) {
-				selectedItems = selection.includes(item)
-					? selection.filter((i) => i !== item)
-					: [item, ...selection];
+				selectedItems = this.isSelected(item)
+					? currentItems.filter((i) => toKey(i) !== toKey(item))
+					: [item, ...currentItems];
 			} else if (event.shiftKey) {
-				const [begin, end] = [
-					this.props.options.indexOf(this.state.currentSelectedItem as SplitViewListboxItem),
-					this.props.options.indexOf(item),
-				].sort();
+				const itemIndex = this.indexOfItem(item);
+				// Without an earlier click, the range starts at the first selected item
+				const anchorIndex = [
+					this.indexOfItem(this.state.anchorItem),
+					this.indexOfItem(currentItems[0] ?? null),
+					itemIndex,
+				].find((index) => index !== -1) as number;
+				const begin = Math.min(anchorIndex, itemIndex);
+				const end = Math.max(anchorIndex, itemIndex);
 
 				const addToSelection = this.props.options.slice(begin, end + 1);
+				const addedKeys = addToSelection.map(toKey);
 
 				selectedItems = [
 					...addToSelection,
-					...selection.filter((i) => !addToSelection.includes(i)),
+					...currentItems.filter((i) => !addedKeys.includes(toKey(i))),
 				];
 			}
 		}
 
-		this.setState({ currentSelectedItem: item });
+		this.setState({ anchorItem: item });
 
-		this.props.events?.onSelect(event, { selectedItems, item });
+		this.reportSelection(event, selectedItems, item);
 	}
 
-	handleOnSelect(
-		event: React.MouseEvent,
-		{ item }: { item: SplitViewListboxItem }
-	) {
+	handleOnSelect(event: React.MouseEvent, { item }: { item: T }) {
 		this.selectListItem(item, event);
 		this.focusItem(item);
 	}
@@ -332,6 +426,7 @@ class SplitViewListbox extends React.Component<
 
 	headerWrapper(children: ReactNode): ReactNode {
 		return this.props.events?.onSort ? (
+			// eslint-disable-next-line jsx-a11y/anchor-is-valid -- SLDS split view header markup uses an anchor for sorting
 			<a
 				aria-live="polite"
 				style={{ borderTop: '0' }}
@@ -378,7 +473,7 @@ class SplitViewListbox extends React.Component<
 								: sort.ascending}
 						</span>
 					</span>
-			  )
+				)
 			: null;
 	}
 
@@ -388,6 +483,7 @@ class SplitViewListbox extends React.Component<
 
 	listItems(): ReactNode {
 		const { ListItemWithContent } = this;
+		const { renderListItem } = this.props;
 
 		return this.props.options.map((item, index) => (
 			<ListItemWithContent
@@ -407,10 +503,15 @@ class SplitViewListbox extends React.Component<
 				events={{
 					onClick: (event, meta) =>
 						this.handleOnSelect(event, {
-							item: meta.item as SplitViewListboxItem,
+							item: meta.item as T,
 						}),
 				}}
 				multiple={this.props.multiple}
+				renderContent={
+					renderListItem
+						? (data) => renderListItem({ ...data, item })
+						: undefined
+				}
 			/>
 		));
 	}

@@ -5,7 +5,6 @@ import React, { type ReactElement } from 'react';
 import classnames from 'classnames';
 
 import Controls from '../controls';
-import Icon from '../../../icon';
 import Info from '../info';
 import Label from '../label';
 import MediaObject from '../../../media-object';
@@ -18,19 +17,7 @@ const displayName = 'PageHeaderObjectHome';
 const ObjectHome = (props: PageHeaderVariantProps) => {
 	let icon;
 
-	// Backwards compatibility
-	if (props.iconName) {
-		// `position`/`variant` are legacy props not on IconProps; preserved via cast.
-		const iconProps = {
-			category: props.iconCategory,
-			className: 'slds-page-header__icon',
-			name: props.iconName,
-			position: props.iconPosition,
-			size: props.iconSize,
-			variant: props.iconVariant,
-		} as Record<string, unknown>;
-		icon = <Icon {...iconProps} />;
-	} else if (props.icon) {
+	if (props.icon) {
 		let iconClasses = 'slds-page-header__icon';
 
 		if (props.icon.props) {
@@ -40,9 +27,12 @@ const ObjectHome = (props: PageHeaderVariantProps) => {
 			);
 		}
 
-		icon = React.cloneElement(props.icon as ReactElement, {
-			className: iconClasses,
-		} as { className: string });
+		icon = React.cloneElement(
+			props.icon as ReactElement,
+			{
+				className: iconClasses,
+			} as { className: string }
+		);
 	}
 
 	return (
@@ -73,11 +63,9 @@ const ObjectHome = (props: PageHeaderVariantProps) => {
 				</div>
 				<Controls
 					className={classnames({
-						'slds-align-middle slds-p-bottom_none':
-							!props.onRenderControls && !props.navRight,
+						'slds-align-middle slds-p-bottom_none': !props.controls,
 					})}
-					contentRight={props.contentRight}
-					onRenderActions={props.onRenderActions}
+					actions={props.actions}
 					type="actions"
 				/>
 			</div>
@@ -89,11 +77,10 @@ const ObjectHome = (props: PageHeaderVariantProps) => {
 					className={classnames({
 						// NOTE: the original JS referenced a misspelled `comntentRight`
 						// which was always undefined, so this condition has only ever
-						// depended on `onRenderActions`. Behavior preserved verbatim.
-						'slds-align-middle': !props.onRenderActions,
+						// depended on `actions`. Behavior preserved verbatim.
+						'slds-align-middle': !props.actions,
 					})}
-					navRight={props.navRight}
-					onRenderControls={props.onRenderControls}
+					controls={props.controls}
 					type="controls"
 				/>
 			</div>

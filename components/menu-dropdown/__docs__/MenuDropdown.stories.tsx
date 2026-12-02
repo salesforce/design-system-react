@@ -4,10 +4,13 @@
 import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
-import MenuDropdown from '../index';
-import ButtonTrigger from '../button-trigger';
+import MenuDropdown, {
+	type MenuDropdownOption,
+	type MenuDropdownValue,
+} from '../index';
 import IconSettings from '../../icon-settings';
 import Button from '../../button';
+import Tooltip from '../../tooltip';
 // eslint-disable-next-line camelcase
 import UNSAFE_DirectionSettings from '../../utilities/UNSAFE_direction';
 
@@ -21,12 +24,12 @@ const DropdownNubbinPositions = [
 	'bottom right',
 ] as const;
 
-const options = [
+const options: MenuDropdownOption[] = [
 	{
 		className: 'custom-li-class',
-		divider: 'bottom' as const,
+		divider: 'bottom',
 		label: 'A Header',
-		type: 'header' as const,
+		type: 'header',
 	},
 	{ disabled: true, label: 'An option that is Super Super Long', value: 'A0' },
 	{ label: 'Custom Class', className: 'custom-item-class', value: 'classssss' },
@@ -42,11 +45,11 @@ const options = [
 			name: 'settings',
 			category: 'utility',
 		},
-		type: 'item' as const,
+		type: 'item',
 		value: 'B0',
 	},
 	{
-		type: 'divider' as const,
+		type: 'divider',
 	},
 	{ label: 'C Option', value: 'C0' },
 	{ label: 'D Option', value: 'D0' },
@@ -82,11 +85,28 @@ const meta: Meta<typeof MenuDropdown> = {
 		align: {
 			control: 'select',
 			options: ['center', 'left', 'right'],
-			description: 'Aligns the menu center, right, or left respective to the trigger',
+			description:
+				'Aligns the menu center, right, or left respective to the trigger',
 		},
 		buttonVariant: {
 			control: 'select',
 			options: ['base', 'neutral', 'brand', 'destructive', 'icon'],
+		},
+		iconSize: {
+			control: 'select',
+			options: ['xx-small', 'x-small', 'small', 'medium', 'large'],
+		},
+		iconVariant: {
+			control: 'select',
+			options: [
+				'bare',
+				'bare-inverse',
+				'container',
+				'border',
+				'border-filled',
+				'border-inverse',
+				'more',
+			],
 		},
 		openOn: {
 			control: 'select',
@@ -153,7 +173,7 @@ export const HoverTrigger: Story = {
 export const WithCheckmark: Story = {
 	render: () => {
 		const CheckmarkDropdown = () => {
-			const [value, setValue] = useState<string | undefined>('C0');
+			const [value, setValue] = useState<MenuDropdownValue | undefined>('C0');
 			return (
 				<MenuDropdown
 					assistiveText={{ icon: 'More Options' }}
@@ -163,8 +183,8 @@ export const WithCheckmark: Story = {
 					iconName="down"
 					iconVariant="border-filled"
 					id="checkmark-dropdown"
-					onSelect={(option) => {
-						setValue(option.value as string);
+					onSelect={(event, data) => {
+						setValue(data.value);
 					}}
 					options={options}
 					value={value}
@@ -179,7 +199,10 @@ export const WithCheckmark: Story = {
 export const MultipleSelection: Story = {
 	render: () => {
 		const MultipleDropdown = () => {
-			const [values, setValues] = useState<string[]>(['C0', 'D0']);
+			const [values, setValues] = useState<MenuDropdownValue | undefined>([
+				'C0',
+				'D0',
+			]);
 			return (
 				<MenuDropdown
 					assistiveText={{ icon: 'More Options' }}
@@ -190,13 +213,8 @@ export const MultipleSelection: Story = {
 					iconVariant="border-filled"
 					id="multiple-dropdown"
 					multiple
-					onSelect={(option) => {
-						const val = option.value as string;
-						setValues((prev) =>
-							prev.includes(val)
-								? prev.filter((v) => v !== val)
-								: [...prev, val]
-						);
+					onSelect={(event, data) => {
+						setValues(data.value);
 					}}
 					options={options}
 					value={values}
@@ -214,15 +232,16 @@ export const CustomTrigger: Story = {
 		options,
 	},
 	render: (args) => (
-		<MenuDropdown {...args}>
-			<ButtonTrigger>
+		<MenuDropdown
+			{...args}
+			trigger={
 				<Button
 					assistiveText={{ icon: 'Custom Dropdown Trigger' }}
 					iconCategory="utility"
 					iconName="settings"
 				/>
-			</ButtonTrigger>
-		</MenuDropdown>
+			}
+		/>
 	),
 };
 
@@ -234,6 +253,28 @@ export const RenderInline: Story = {
 		label: 'Inline Dropdown',
 		menuPosition: 'relative',
 		options,
+	},
+};
+
+// Menu items with tooltips. `tooltipMenuItem` is the Tooltip template; an
+// option's `tooltipContent` opts that item in.
+export const WithTooltips: Story = {
+	args: {
+		align: 'right',
+		id: 'tooltips-dropdown',
+		isOpen: true,
+		label: 'Dropdown with Tooltips',
+		menuPosition: 'relative',
+		options: [
+			{ label: 'Menu Item One', value: 'A0' },
+			{
+				label: 'Menu Item Two',
+				value: 'B0',
+				tooltipContent: 'Just a friendly tooltip',
+			},
+			{ label: 'Menu Item Three', value: 'C0' },
+		],
+		tooltipMenuItem: <Tooltip />,
 	},
 };
 
@@ -252,18 +293,74 @@ export const WithNubbins: Story = {
 						menuPosition="relative"
 						nubbinPosition={position}
 						options={options.slice(0, 5)}
-					>
-						<ButtonTrigger>
+						trigger={
 							<Button
 								iconVariant="container"
 								iconCategory="utility"
 								iconName="settings"
 								label={position}
 							/>
-						</ButtonTrigger>
-					</MenuDropdown>
+						}
+					/>
 				</div>
 			))}
+		</div>
+	),
+};
+
+// Inverse icon variants, for icon buttons on dark backgrounds
+export const InverseIconVariants: Story = {
+	decorators: [
+		(Story) => (
+			<div
+				className="slds-p-around_medium"
+				style={{ backgroundColor: '#16325c' }}
+			>
+				<IconSettings iconPath="/assets/icons">
+					<Story />
+				</IconSettings>
+			</div>
+		),
+	],
+	render: () => (
+		<div className="slds-grid slds-gutters">
+			{(['bare-inverse', 'border-inverse'] as const).map((iconVariant) => (
+				<div className="slds-col slds-grow-none" key={iconVariant}>
+					<MenuDropdown
+						assistiveText={{ icon: `More Options (${iconVariant})` }}
+						buttonVariant="icon"
+						iconCategory="utility"
+						iconName="down"
+						iconVariant={iconVariant}
+						id={`icon-variant-${iconVariant}`}
+						options={options}
+					/>
+				</div>
+			))}
+		</div>
+	),
+};
+
+// Icon sizes. `xx-small` sizes the button container, so it needs an `iconVariant`.
+export const IconSizes: Story = {
+	render: () => (
+		<div className="slds-grid slds-gutters slds-grid_vertical-align-center">
+			{(['xx-small', 'x-small', 'small', 'medium', 'large'] as const).map(
+				(iconSize) => (
+					<div className="slds-col slds-grow-none" key={iconSize}>
+						<MenuDropdown
+							assistiveText={{ icon: `More Options (${iconSize})` }}
+							buttonVariant="icon"
+							iconCategory="utility"
+							iconName="down"
+							iconSize={iconSize}
+							iconVariant="border-filled"
+							id={`icon-size-${iconSize}`}
+							options={options}
+						/>
+					</div>
+				)
+			)}
 		</div>
 	),
 };
@@ -291,7 +388,7 @@ export const RightToLeft: Story = {
 export const Controlled: Story = {
 	render: () => {
 		const ControlledDropdown = () => {
-			const [isOpen, setIsOpen] = useState<boolean | undefined>(undefined);
+			const [isOpen, setIsOpen] = useState(false);
 
 			return (
 				<div className="slds-grid">
@@ -301,6 +398,8 @@ export const Controlled: Story = {
 							id="controlled-dropdown"
 							isOpen={isOpen}
 							label="Controlled Dropdown"
+							onRequestClose={() => setIsOpen(false)}
+							onRequestOpen={() => setIsOpen(true)}
 							options={options}
 						/>
 					</div>
@@ -310,12 +409,7 @@ export const Controlled: Story = {
 							onClick={() => setIsOpen(true)}
 							className="slds-m-right_small"
 						/>
-						<Button
-							label="Force Close"
-							onClick={() => setIsOpen(false)}
-							className="slds-m-right_small"
-						/>
-						<Button label="Reset" onClick={() => setIsOpen(undefined)} />
+						<Button label="Force Close" onClick={() => setIsOpen(false)} />
 					</div>
 				</div>
 			);
@@ -357,7 +451,5 @@ export const Inverse: Story = {
 			</div>
 		),
 	],
-	render: (args) => (
-		<MenuDropdown {...args} buttonInverse />
-	),
+	render: (args) => <MenuDropdown {...args} buttonInverse />,
 };

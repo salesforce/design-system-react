@@ -1,45 +1,63 @@
 /* Copyright (c) 2015-present, salesforce.com, inc. All rights reserved */
 /* Licensed under BSD 3-Clause - see LICENSE.txt or git.io/sfdc-license */
 
-import React, { useId, type ReactNode, type ReactElement, type MouseEvent } from 'react';
+import React, { useId, type ReactNode, type MouseEvent } from 'react';
 import classNames from 'classnames';
-import { SETUP_ASSISTANT, SETUP_ASSISTANT_STEP } from '../../utilities/constants';
+import { SETUP_ASSISTANT } from '../../utilities/constants';
+import isElementOfType from '../../utilities/is-element-of-type';
+import type { ChildrenOf } from '../../types/common';
+import SetupAssistantStep, {
+	type StepProps,
+	type StepInjectedProps,
+} from './step';
 
 /**
  * Event data for step toggle
  */
 export interface StepToggleEventData {
+	/** Index of the toggled step within the Setup Assistant */
 	index: number;
+	/** Requested (next) open state: `true` to expand the step, `false` to collapse it */
 	isOpen: boolean;
-	step: ReactElement;
-}
-
-/**
- * Props for child steps
- */
-export interface SetupAssistantStepChildProps {
-	index?: number;
-	onToggleIsOpen?: (event: MouseEvent, data: StepToggleEventData) => void;
-	stepNumber?: number;
+	/** Props of the step being toggled */
+	step: StepProps;
 }
 
 /**
  * Props for the SetupAssistant component
  */
-export interface SetupAssistantProps {
-	/** SetupAssistantStep components */
-	children?: ReactNode;
+interface SetupAssistantBaseProps {
+	/** `SetupAssistantStep` elements. Other children are ignored. */
+	children?: ChildrenOf<StepProps>;
 	/** CSS classes */
 	className?: string | string[] | Record<string, boolean>;
 	/** HTML id */
 	id?: string;
-	/** Whether the assistant has card styling */
-	isCard?: boolean;
-	/** Step toggle handler */
+	/** Called when a step requests to expand / collapse. `data.isOpen` is the requested (next) state. */
 	onStepToggleIsOpen?: (event: MouseEvent, data: StepToggleEventData) => void;
-	/** Progress bar component */
+}
+
+/** A bare list of steps. There is no header to hold a progress bar. */
+interface SetupAssistantListProps {
+	/** Whether the assistant has card styling */
+	isCard?: false;
+	progressBar?: never;
+}
+
+/** A card with a header, which holds the progress bar. */
+interface SetupAssistantCardProps {
+	/** Whether the assistant has card styling */
+	isCard: true;
+	/** Progress bar component, shown in the card header */
 	progressBar?: ReactNode;
 }
+
+/**
+ * Props for the SetupAssistant component: a union on `isCard`, because only
+ * the card has a header to show `progressBar` in.
+ */
+export type SetupAssistantProps = SetupAssistantBaseProps &
+	(SetupAssistantListProps | SetupAssistantCardProps);
 
 /**
  * Setup Assistant provides Administrators with a centralized list of tasks for
@@ -57,18 +75,21 @@ const SetupAssistant = ({
 	const id = propId || generatedId;
 
 	const steps = (
-		<ol id={id} className={classNames('slds-setup-assistant', className as string)}>
+		<ol
+			id={id}
+			className={classNames('slds-setup-assistant', className as string)}
+		>
 			{React.Children.map(children, (child, i) => {
-				if (!React.isValidElement(child)) return null;
-				if ((child.type as { displayName?: string }).displayName !== SETUP_ASSISTANT_STEP) {
+				if (!isElementOfType<StepProps>(child, SetupAssistantStep)) {
 					return null;
 				}
-				const childProps = child.props as SetupAssistantStepChildProps;
-				return React.cloneElement(child as ReactElement<SetupAssistantStepChildProps>, {
+				// The step's own `onToggleIsOpen` and `stepNumber` win
+				return React.cloneElement<StepProps & StepInjectedProps>(child, {
 					index: i,
-					onToggleIsOpen: onStepToggleIsOpen,
+					// `data.index` is always set for steps inside a SetupAssistant
+					onToggleIsOpen: onStepToggleIsOpen as StepProps['onToggleIsOpen'],
 					stepNumber: i + 1,
-					...childProps,
+					...child.props,
 				});
 			})}
 		</ol>
@@ -91,4 +112,3 @@ const SetupAssistant = ({
 SetupAssistant.displayName = SETUP_ASSISTANT;
 
 export default SetupAssistant;
-

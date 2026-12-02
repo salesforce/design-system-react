@@ -39,7 +39,9 @@ describe('SLDSPill', () => {
 			expect(pill).toHaveClass('slds-pill');
 			expect(pill).toHaveClass('slds-pill_link');
 			expect(pill).toHaveClass('extra-class');
-			expect(container.querySelector('.slds-pill[role="button"]')).toBeInTheDocument();
+			// The `<a>` is the control, so the pill does not also get role="button"
+			expect(pill).not.toHaveAttribute('role');
+			expect(pill.querySelector('a.slds-pill__action')).toBeInTheDocument();
 		});
 
 		it('renders label as a link', () => {
@@ -190,7 +192,7 @@ describe('SLDSPill', () => {
 		});
 	});
 
-	describe('Bare Linked With Role', () => {
+	describe('Bare Linked', () => {
 		it('has correct style and attributes', () => {
 			const { container } = render(
 				<SLDSPill
@@ -204,7 +206,9 @@ describe('SLDSPill', () => {
 			const pill = container.querySelector('.slds-pill');
 			expect(pill).toHaveClass('slds-pill');
 			expect(pill).toHaveClass('slds-pill_bare');
-			expect(container.querySelector('.slds-pill[role="button"]')).toBeInTheDocument();
+			// The `<a>` is the control, so the pill does not also get role="button"
+			expect(pill).not.toHaveAttribute('role');
+			expect(pill.querySelector('a.slds-pill__action')).toBeInTheDocument();
 		});
 	});
 
@@ -292,6 +296,38 @@ describe('SLDSPill', () => {
 			const anchor = container.querySelector('.slds-pill__action');
 			expect(anchor).not.toBeInTheDocument();
 		});
+
+		// Regression: the pill must expose tabIndex and aria-selected on its root
+		// element so selected-listbox pills are focusable and support roving
+		// tabindex / arrow-key navigation (issue #3211).
+		it('applies tabIndex and aria-selected to the root element', () => {
+			const { container } = render(
+				<SLDSPill
+					labels={{ label: LABEL }}
+					variant="option"
+					tabIndex="0"
+					aria-selected="true"
+					onRemove={vi.fn()}
+				/>
+			);
+
+			const pill = container.querySelector('.slds-pill');
+			expect(pill).toHaveAttribute('tabindex', '0');
+			expect(pill).toHaveAttribute('aria-selected', 'true');
+		});
+
+		it('omits tabIndex when not provided', () => {
+			const { container } = render(
+				<SLDSPill
+					labels={{ label: LABEL }}
+					variant="option"
+					onRemove={vi.fn()}
+				/>
+			);
+
+			const pill = container.querySelector('.slds-pill');
+			expect(pill).not.toHaveAttribute('tabindex');
+		});
 	});
 
 	describe('Linked Custom', () => {
@@ -357,6 +393,31 @@ describe('SLDSPill', () => {
 			expect(removeButton).toBeInTheDocument();
 			fireEvent.click(removeButton);
 			expect(onRemove).toHaveBeenCalledTimes(1);
+		});
+	});
+
+	describe('Link variant role', () => {
+		it('gives the pill role="button" when there is no label link', () => {
+			const { container } = render(
+				<SLDSPill onClick={() => {}}>
+					<span className="slds-pill__label">Custom</span>
+				</SLDSPill>
+			);
+			expect(container.querySelector('.slds-pill')).toHaveAttribute(
+				'role',
+				'button'
+			);
+			expect(container.querySelector('a')).not.toBeInTheDocument();
+		});
+
+		it('keeps role="option" for the option variant', () => {
+			const { container } = render(
+				<SLDSPill labels={{ label: LABEL }} variant="option" />
+			);
+			expect(container.querySelector('.slds-pill')).toHaveAttribute(
+				'role',
+				'option'
+			);
 		});
 	});
 });

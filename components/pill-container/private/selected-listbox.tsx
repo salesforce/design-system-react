@@ -22,14 +22,15 @@ import type { IconCategory } from '../../../types/common';
 import isReactComponent from '../../../utilities/is-react-component';
 
 export interface SelectedListBoxOption {
-	id?: string;
+	id: string;
 	label?: ReactNode | string;
 	title?: string;
-	icon?: ReactNode | { category?: string; name?: string };
-	avatar?: ReactNode | { imgSrc?: string; title?: string; variant?: string };
+	icon?: ReactNode | { category?: IconCategory; name?: string; title?: string };
+	avatar?:
+		| ReactNode
+		| { imgSrc?: string; title?: string; variant?: 'user' | 'entity' };
 	bare?: boolean;
 	error?: boolean;
-	[key: string]: unknown;
 }
 
 export interface SelectedListBoxLabels {
@@ -74,7 +75,7 @@ export interface SelectedListBoxProps {
 		) => void;
 		onRequestRemove?: (
 			event: MouseEvent | KeyboardEvent | SyntheticEvent,
-			data: { index?: number; option: SelectedListBoxOption }
+			data: { index: number; option: SelectedListBoxOption }
 		) => void;
 	};
 	id: string;
@@ -83,6 +84,12 @@ export interface SelectedListBoxProps {
 	isPillContainer?: boolean;
 	labels?: SelectedListBoxLabels;
 	listboxHasFocus?: boolean;
+	/**
+	 * When `true`, the owning listbox element is marked `aria-multiselectable`.
+	 * Required so that a listbox containing more than one `aria-selected` pill
+	 * exposes consistent selection semantics to assistive technology.
+	 */
+	multiselectable?: boolean;
 	renderAtSelectionLength?: number;
 	selectedListboxRef?: (ref: HTMLUListElement | null) => void;
 	selection?: SelectedListBoxOption[];
@@ -168,6 +175,7 @@ const SelectedListBox = ({
 	isBare,
 	events,
 	labels,
+	multiselectable,
 }: SelectedListBoxProps) =>
 	selection.length >= renderAtSelectionLength ? (
 		<div // eslint-disable-line jsx-a11y/role-supports-aria-props
@@ -190,6 +198,9 @@ const SelectedListBox = ({
 			style={style}
 			// Remove role and aria-orientation after slds-has-inline-listbox is deprecated in Combobox
 			role={containerRole}
+			aria-multiselectable={
+				multiselectable && containerRole === 'listbox' ? true : undefined
+			}
 			aria-orientation={
 				containerAriaOrientation as React.AriaAttributes['aria-orientation']
 			}
@@ -202,6 +213,9 @@ const SelectedListBox = ({
 				})}
 				aria-label={assistiveText?.selectedListboxLabel}
 				role={listboxRole}
+				aria-multiselectable={
+					multiselectable && listboxRole === 'listbox' ? true : undefined
+				}
 				aria-orientation={
 					listboxAriaOrientation as React.AriaAttributes['aria-orientation']
 				}
@@ -264,7 +278,7 @@ const SelectedListBox = ({
 												...(data as object),
 												index: renderIndex,
 											} as {
-												index?: number;
+												index: number;
 												option: SelectedListBoxOption;
 											}
 										);

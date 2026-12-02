@@ -116,6 +116,45 @@ IconLarge.args = {
 	title: 'Chat',
 };
 
+export const IconXXSmall = Template.bind({});
+IconXXSmall.args = {
+	variant: 'icon',
+	assistiveText: { icon: 'Close' },
+	iconSize: 'xx-small',
+	iconVariant: 'border-filled',
+	iconCategory: 'utility',
+	iconName: 'close',
+	title: 'Close',
+};
+
+export const GlobalHeaderIcon = Template.bind({});
+GlobalHeaderIcon.args = {
+	variant: 'icon',
+	assistiveText: { icon: 'Help and Training' },
+	iconCategory: 'utility',
+	iconName: 'question',
+	iconSize: 'small',
+	iconVariant: 'global-header',
+	title: 'Help and Training',
+};
+// SLDS global header markup; the container is position: fixed, so render it in place.
+GlobalHeaderIcon.decorators = [
+	(Story) => (
+		<div
+			className="slds-global-header_container"
+			style={{ position: 'static' }}
+		>
+			<div className="slds-global-header slds-grid slds-grid_align-end">
+				<ul className="slds-global-actions">
+					<li className="slds-global-actions__item">
+						<Story />
+					</li>
+				</ul>
+			</div>
+		</div>
+	),
+];
+
 // ============================================
 // Inverse Buttons (for dark backgrounds)
 // ============================================
@@ -130,7 +169,8 @@ InverseButton.decorators = [inverseDecorator];
 InverseButton.parameters = {
 	docs: {
 		description: {
-			story: 'Inverse buttons are designed for dark backgrounds. Toggle dark mode or view on the dark background below.',
+			story:
+				'Inverse buttons are designed for dark backgrounds. Toggle dark mode or view on the dark background below.',
 		},
 	},
 };

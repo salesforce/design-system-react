@@ -9,6 +9,8 @@ import classNames from 'classnames';
 import { FILES_FILE } from '../../utilities/constants';
 import generateId from '../../utilities/generate-id';
 
+import type { IconProps } from '../icon';
+import type { MenuDropdownProps } from '../menu-dropdown';
 import FileFigure from './private/file-figure';
 import FileActions from './private/file-actions';
 
@@ -37,25 +39,26 @@ export interface FileProps {
 	 */
 	className?: unknown[] | Record<string, unknown> | string;
 	/**
-	 * Controls different cropping aspect ratios for the component
+	 * Controls different cropping aspect ratios for the component. Inside `Files`, defaults to its `crop`; otherwise `16-by-9`.
 	 */
 	crop?: '16-by-9' | '4-by-3' | '1-by-1';
 	/**
-	 * Icon to be shown in top left corner of File component. Accepts an Icon component
+	 * `Icon` shown in the top left corner of the file. Its `containerClassName` is added to the file's own classes.
 	 */
-	externalIcon?: ReactElement<{ containerClassName?: string }>;
+	externalIcon?: ReactElement<IconProps>;
 	/**
 	 *  Controls whether the file's title should be visible
 	 */
 	hasNoVisibleTitle?: boolean;
 	/**
-	 * Href attribute for image
+	 * Href attribute for image. Defaults to `#`, which does not navigate, so `onClickImage`
+	 * can handle the click without a URL.
 	 */
 	href?: string;
 	/**
-	 * Icon associated with the file. Accepts an Icon component
+	 * `Icon` associated with the file. The file renders it in the preview and the title, and sets its `size` in each.
 	 */
-	icon?: ReactElement<{ size?: string | null }>;
+	icon?: ReactElement<IconProps>;
 	/**
 	 * HTML id for component.
 	 */
@@ -70,15 +73,16 @@ export interface FileProps {
 	isLoading?: boolean;
 	/**
 	 * Labels for the File Component
-	 * * image - title for the file. Required.
+	 * * title - title for the file, shown under the preview and used as its name.
 	 */
-	labels?: {
-		title?: string;
+	labels: {
+		title: string;
 	};
 	/**
-	 * Dropdown for more actions button; doesn't show more actions button if empty
+	 * `MenuDropdown` for the more actions button; doesn't show more actions button if empty.
+	 * The file styles it as an icon button; props you set on it win.
 	 */
-	moreActionsDropdown?: ReactElement<Record<string, unknown>>;
+	moreActionsDropdown?: ReactElement<Partial<MenuDropdownProps>>;
 	/**
 	 * Action to be done on clicking download button; doesn't show download button if empty
 	 */
@@ -89,14 +93,16 @@ export interface FileProps {
 	onClickImage?: (event: React.MouseEvent) => void;
 }
 
-const defaultProps: Partial<FileProps> = {
+const defaultProps: Pick<
+	FileProps,
+	'assistiveText' | 'hasNoVisibleTitle' | 'href' | 'isLoading'
+> = {
 	assistiveText: {
 		download: 'download',
 		link: 'Preview:',
 		loading: 'loading',
 		moreActions: 'more actions',
 	},
-	crop: '16-by-9',
 	href: '#',
 	isLoading: false,
 	hasNoVisibleTitle: false,
@@ -110,17 +116,13 @@ class File extends React.Component<FileProps> {
 
 	static defaultProps = defaultProps;
 
+	/**
+	 * @deprecated The more-actions button now uses SLDS's `slds-button_last`,
+	 * so this returns `null` and `File` no longer calls it. It will be removed
+	 * in a future major.
+	 */
 	static injectMoreActionsStyles(): ReactNode {
-		return (
-			<style>{`
-					.dsr-file__more-actions-dropdown  ul.dropdown__list li.slds-dropdown__item > a:before
-					{ background: none; }
-					.dsr-file__more-actions-dropdown  ul.dropdown__list li.slds-dropdown__item > a:after
-					{ background: none; }
-					.dsr-file__more-actions > button:first-child
-					{ border-radius: 0 0.25rem 0.25rem 0!important;}
-			`}</style>
-		);
+		return null;
 	}
 
 	generatedId: string;
@@ -169,14 +171,14 @@ class File extends React.Component<FileProps> {
 						href={this.props.href}
 						className={classNames(
 							'slds-file__crop',
-							this.props.crop ? `slds-file__crop_${this.props.crop}` : null
+							`slds-file__crop_${this.props.crop ?? '16-by-9'}`
 						)}
 						onClick={this.handleOnClickImage}
 					>
 						<FileFigure
 							assistiveText={assistiveText}
 							labels={{
-								title: this.props.labels?.title,
+								title: this.props.labels.title,
 							}}
 							isLoading={this.props.isLoading}
 							image={this.props.image}
@@ -195,9 +197,9 @@ class File extends React.Component<FileProps> {
 							<div className="slds-media__body">
 								<span
 									className="slds-file__text slds-truncate"
-									title={this.props.labels?.title}
+									title={this.props.labels.title}
 								>
-									{this.props.labels?.title}
+									{this.props.labels.title}
 								</span>
 							</div>
 						</figcaption>
@@ -206,11 +208,13 @@ class File extends React.Component<FileProps> {
 				{this.props.externalIcon ? (
 					<div className="slds-file__external-icon">
 						{React.cloneElement(this.props.externalIcon, {
-							containerClassName: 'slds-file__icon slds-icon_container',
+							containerClassName: classNames(
+								'slds-file__icon slds-icon_container',
+								this.props.externalIcon.props.containerClassName
+							),
 						})}
 					</div>
 				) : null}
-				{this.props.moreActionsDropdown ? File.injectMoreActionsStyles() : null}
 				<FileActions
 					assistiveText={assistiveText}
 					hasNoVisibleTitle={this.props.hasNoVisibleTitle}

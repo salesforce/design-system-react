@@ -1,28 +1,63 @@
 /* Copyright (c) 2015-present, salesforce.com, inc. All rights reserved */
 /* Licensed under BSD 3-Clause - see LICENSE.txt or git.io/sfdc-license */
 
-import React, { useState, useId, useCallback, type ReactElement, type MouseEvent } from 'react';
+import React, {
+	useId,
+	useCallback,
+	useEffect,
+	type ReactNode,
+	type MouseEvent,
+} from 'react';
 import classNames from 'classnames';
 import ToggleButton, { TOGGLE_BUTTON_WIDTH } from './private/toggle-button';
 import { SPLIT_VIEW } from '../../utilities/constants';
+import checkProps from './check-props';
+import { useControllableState } from '../../utilities/hooks';
+import componentDoc from './component.json';
 
 /**
  * Assistive text for SplitView
  */
 export interface SplitViewAssistiveText {
-	/** Text for open state toggle button */
+	/** Text for the toggle button while the split view is open (the button closes it) */
+	closeToggle?: string;
+	/** Text for the toggle button while the split view is closed (the button opens it) */
+	openToggle?: string;
+	/** @deprecated Use `closeToggle` instead. Despite its name, this is the text shown while open. */
 	toggleButtonOpen?: string;
-	/** Text for closed state toggle button */
+	/** @deprecated Use `openToggle` instead. Despite its name, this is the text shown while closed. */
 	toggleButtonClose?: string;
+}
+
+/**
+ * Data passed to `events.onToggle`
+ */
+export interface SplitViewToggleData {
+	/** The requested (next) open state: `true` when the toggle asks to open, `false` when it asks to close */
+	isOpen: boolean;
 }
 
 /**
  * Event handlers for SplitView
  */
 export interface SplitViewEvents {
-	/** Called when the split view closes */
+	/**
+	 * Called when the toggle button is clicked. `data.isOpen` is the requested (next) open state.
+	 * Called whether or not `isOpen` is controlled; when `isOpen` is passed, update it from this callback.
+	 */
+	onToggle?: (
+		event: MouseEvent<HTMLButtonElement>,
+		data: SplitViewToggleData
+	) => void;
+	/**
+	 * Called when the split view closes. Only called when `events.onToggle` is not provided.
+	 * @deprecated use `events.onToggle`
+	 */
 	onClose?: (event: MouseEvent<HTMLButtonElement>) => void;
-	/** Called when the split view opens */
+	/**
+	 * Called when the split view opens. Only called when `events.onToggle` is not provided.
+	 * @deprecated use `events.onToggle`
+	 */
 	onOpen?: (event: MouseEvent<HTMLButtonElement>) => void;
 }
 
@@ -35,22 +70,35 @@ export interface SplitViewProps {
 	/** CSS classes */
 	className?: string | string[] | Record<string, boolean>;
 	/** Detail panel content (required) */
-	detail: ReactElement | ReactElement[];
-	/** Event handlers */
+	detail: ReactNode;
+	/**
+	 * **Event handlers**
+	 * * `onToggle`: Called with `(event, { isOpen })` when the toggle button is clicked; `isOpen` is the requested (next) state.
+	 * * `onOpen` / `onClose`: Deprecated, use `onToggle`.
+	 */
 	events?: SplitViewEvents;
 	/** HTML id */
 	id?: string;
-	/** Whether the split view is open */
+	/**
+	 * Whether the split view is open. Pass it to control the open state and update it from
+	 * `events.onToggle`. Leave it `undefined` to let the split view manage the open state itself,
+	 * starting from `defaultIsOpen`.
+	 */
 	isOpen?: boolean;
+	/**
+	 * Whether the split view starts open when `isOpen` is not passed.
+	 * Defaults to `true` (the split view starts open); an exception to the boolean-default rule.
+	 */
+	defaultIsOpen?: boolean;
 	/** Master panel content (required) */
-	master: ReactElement | ReactElement[];
+	master: ReactNode;
 	/** Width of the master section */
 	masterWidth?: string;
 }
 
-const defaultAssistiveText: SplitViewAssistiveText = {
-	toggleButtonOpen: 'Close split view',
-	toggleButtonClose: 'Open split view',
+const defaultAssistiveText = {
+	closeToggle: 'Close split view',
+	openToggle: 'Open split view',
 };
 
 /**
@@ -62,35 +110,52 @@ const SplitView = ({
 	detail,
 	events = {},
 	id: propId,
-	isOpen: controlledIsOpen,
+	isOpen: isOpenProp,
+	defaultIsOpen = true,
 	master,
 	masterWidth = '20rem',
 }: SplitViewProps): React.ReactElement => {
 	const generatedId = useId();
 	const id = propId || generatedId;
-	const assistiveText = { ...defaultAssistiveText, ...propAssistiveText };
+	const assistiveText = {
+		closeToggle:
+			propAssistiveText?.closeToggle ??
+			propAssistiveText?.toggleButtonOpen ??
+			defaultAssistiveText.closeToggle,
+		openToggle:
+			propAssistiveText?.openToggle ??
+			propAssistiveText?.toggleButtonClose ??
+			defaultAssistiveText.openToggle,
+	};
 
-	// Support both controlled and uncontrolled modes
-	const [internalIsOpen, setInternalIsOpen] = useState(
-		typeof controlledIsOpen === 'boolean' ? controlledIsOpen : true
-	);
+	// Check props in development
+	useEffect(() => {
+		checkProps(
+			SPLIT_VIEW,
+			{ assistiveText: propAssistiveText, events },
+			componentDoc
+		);
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, []); // Only run on mount
 
-	const isOpen = typeof controlledIsOpen === 'boolean' ? controlledIsOpen : internalIsOpen;
+	// Open state is ephemeral UI state: controlled when `isOpen` is passed
+	const [isOpen, setIsOpen] = useControllableState(isOpenProp, defaultIsOpen);
 	const masterViewId = `master_view_${id}`;
 
 	const handleToggle = useCallback(
 		(event: MouseEvent<HTMLButtonElement>) => {
-			if (typeof controlledIsOpen !== 'boolean') {
-				setInternalIsOpen((prev) => !prev);
-			}
+			// No-op when `isOpen` is controlled
+			setIsOpen(!isOpen);
 
-			if (isOpen && events.onClose) {
+			if (events.onToggle) {
+				events.onToggle(event, { isOpen: !isOpen });
+			} else if (isOpen && events.onClose) {
 				events.onClose(event);
 			} else if (!isOpen && events.onOpen) {
 				events.onOpen(event);
 			}
 		},
-		[controlledIsOpen, isOpen, events]
+		[setIsOpen, isOpen, events]
 	);
 
 	return (
@@ -137,17 +202,3 @@ const SplitView = ({
 SplitView.displayName = SPLIT_VIEW;
 
 export default SplitView;
-
-
-
-
-
-
-
-
-
-
-
-
-
-

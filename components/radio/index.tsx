@@ -1,7 +1,17 @@
 /* Copyright (c) 2015-present, salesforce.com, inc. All rights reserved */
 /* Licensed under BSD 3-Clause - see LICENSE.txt or git.io/sfdc-license */
 
-import React, { useRef, useId, useCallback, type ChangeEvent, type FocusEvent, type KeyboardEvent, type CSSProperties } from 'react';
+import React, {
+	useRef,
+	useId,
+	useCallback,
+	useEffect,
+	type ChangeEvent,
+	type FocusEvent,
+	type KeyboardEvent,
+	type MouseEvent,
+	type CSSProperties,
+} from 'react';
 import classNames from 'classnames';
 import KEYS from '../../utilities/key-code';
 import { RADIO } from '../../utilities/constants';
@@ -9,6 +19,8 @@ import getAriaProps from '../../utilities/get-aria-props';
 import getDataProps from '../../utilities/get-data-props';
 import Swatch from '../../components/color-picker/private/swatch';
 import Icon from '../icon';
+import { checkDeprecatedProps } from './check-props';
+import componentDoc from './component.json';
 
 /**
  * Radio variant types
@@ -43,21 +55,53 @@ export interface RadioRefs {
 }
 
 /**
+ * Change event data for Radio
+ */
+export interface RadioChangeData {
+	/**
+	 * The requested checked state: `true` when the user selects the radio,
+	 * `false` when a `deselectable` radio that is checked is clicked again.
+	 */
+	checked: boolean;
+}
+
+/**
+ * Event passed to a Radio's `onChange`: the input's `change` event when a
+ * click selects it, the `click` event when a click deselects a checked
+ * `deselectable` radio (a checked radio fires no `change`), or the `keydown`
+ * event when Enter or Space selects or deselects it.
+ */
+export type RadioChangeEvent =
+	| ChangeEvent<HTMLInputElement>
+	| MouseEvent<HTMLInputElement>
+	| KeyboardEvent<HTMLInputElement>;
+
+/**
+ * Change handler for Radio
+ */
+export type RadioChangeHandler = (
+	event: RadioChangeEvent,
+	data: RadioChangeData
+) => void;
+
+/**
  * Props for the Radio component
  */
-export interface RadioProps {
+interface RadioBaseProps {
 	/** Assistive text for accessibility */
 	assistiveText?: RadioAssistiveText;
 	/** ARIA describedby attribute */
 	'aria-describedby'?: string;
 	/** ARIA labelledby attribute */
 	'aria-labelledby'?: string;
-	/** Whether radio is checked (controlled) */
-	checked?: boolean;
+	/**
+	 * Whether the radio is checked. Radio is controlled: update this prop from
+	 * `onChange`. Inside a `RadioGroup`/`RadioButtonGroup`, pass `value` to the
+	 * group instead and the group derives `checked` for each radio.
+	 */
+	checked: boolean;
 	/** CSS classes */
 	className?: string | string[] | Record<string, boolean>;
-	/** Default checked state (uncontrolled) */
-	defaultChecked?: boolean;
 	/** Whether radio can be deselected */
 	deselectable?: boolean;
 	/** Whether radio is disabled */
@@ -68,42 +112,107 @@ export interface RadioProps {
 	labelId?: string;
 	/** Text labels */
 	labels?: RadioLabels;
-	/** @deprecated Use labels.label instead */
-	label?: string;
 	/** Input name attribute */
 	name?: string;
-	/** Change handler */
-	onChange?: (event: ChangeEvent<HTMLInputElement> | KeyboardEvent<HTMLInputElement>, data: { checked: boolean }) => void;
+	/**
+	 * Called with the requested checked state in `data.checked`. The rendered
+	 * state only changes when `checked` is updated.
+	 */
+	onChange: RadioChangeHandler;
 	/** Focus handler */
 	onFocus?: (event: FocusEvent<HTMLInputElement>) => void;
-	/** Request focus callback */
+	/**
+	 * @deprecated Focus the radio through `refs.input` instead. Called with the `<input>`
+	 * when `requestFocus` is set. Still works, and warns.
+	 */
 	onRequestFocus?: (input: HTMLInputElement) => void;
-	/** Whether to request focus */
+	/** @deprecated Focus the radio through `refs.input` instead. Still works, and warns. */
 	requestFocus?: boolean;
 	/** Tab index */
-	tabIndex?: string;
+	tabIndex?: number;
 	/** Input value */
 	value?: string;
-	/** Radio variant */
-	variant?: RadioVariant;
+	/** Ref callbacks */
+	refs?: RadioRefs;
+}
+
+/** Props only the visual picker takes. */
+interface RadioVisualPickerOnlyProps {
 	/** Visual picker: coverable when selected */
 	coverable?: boolean;
 	/** Visual picker: vertical layout */
 	vertical?: boolean;
-	/** Visual picker: render content */
+	/** Visual picker: figure content, rendered inside `.slds-visual-picker__figure` when not `coverable` */
+	visualPickerFigure?: React.ReactNode;
+	/** Visual picker: coverable figure content shown when selected */
+	visualPickerFigureSelected?: React.ReactNode;
+	/** Visual picker: coverable figure content shown when not selected */
+	visualPickerFigureNotSelected?: React.ReactNode;
+	/** @deprecated Use `visualPickerFigure` instead. */
 	onRenderVisualPicker?: () => React.ReactNode;
-	/** Visual picker: render selected state */
+	/** @deprecated Use `visualPickerFigureSelected` instead. */
 	onRenderVisualPickerSelected?: () => React.ReactNode;
-	/** Visual picker: render not selected state */
+	/** @deprecated Use `visualPickerFigureNotSelected` instead. */
 	onRenderVisualPickerNotSelected?: () => React.ReactNode;
-	/** Visual picker: description text */
-	description?: string;
-	/** Visual picker: size */
+	/** Visual picker: size. Defaults to `medium`. */
 	size?: RadioSize;
-	/** Ref callbacks */
-	refs?: RadioRefs;
-	/** Custom styles (for swatch variant) */
+}
+
+/** Visual-picker-only props, rejected by the other variants. */
+type RadioVisualPickerOnlyNever = {
+	[K in keyof RadioVisualPickerOnlyProps]?: never;
+};
+
+/** A plain radio, or a button inside a `RadioButtonGroup`. */
+interface RadioPlainVariantProps extends RadioVisualPickerOnlyNever {
+	/** Radio variant */
+	variant?: 'base' | 'button-group';
+	style?: never;
+}
+
+/** A color swatch button. `value` is the color. */
+interface RadioSwatchVariantProps extends RadioVisualPickerOnlyNever {
+	/** Radio variant */
+	variant: 'swatch';
+	/** Custom styles for the swatch */
 	style?: CSSProperties;
+}
+
+/** An option inside a `VisualPicker`. */
+interface RadioVisualPickerVariantProps extends RadioVisualPickerOnlyProps {
+	/** Radio variant */
+	variant: 'visual-picker';
+	style?: never;
+}
+
+type RadioVariantProps =
+	| RadioPlainVariantProps
+	| RadioSwatchVariantProps
+	| RadioVisualPickerVariantProps;
+
+/**
+ * Props for the Radio component: a union on `variant`, so a prop that a
+ * variant ignores is a compile error.
+ */
+export type RadioProps = RadioBaseProps & RadioVariantProps;
+
+/**
+ * Props for a `Radio` rendered as a child of `RadioGroup` or
+ * `RadioButtonGroup`. The group injects `checked` (derived from its `value`)
+ * and `onChange`, so neither is required here.
+ */
+export type RadioGroupItemProps = Omit<RadioBaseProps, 'checked' | 'onChange'> &
+	RadioVariantProps &
+	RadioGroupItemOwnProps;
+
+interface RadioGroupItemOwnProps {
+	/**
+	 * @deprecated Pass `value` to the `RadioGroup`/`RadioButtonGroup` instead.
+	 * Only used when the group has no `value`.
+	 */
+	checked?: boolean;
+	/** Ignored inside a group: the group's `onChange` is called instead. */
+	onChange?: RadioChangeHandler;
 }
 
 const defaultAssistiveText: RadioAssistiveText = {};
@@ -113,53 +222,86 @@ const defaultLabels: RadioLabels = {};
  * A radio input that can have a single input checked at any one time.
  * Radios should be wrapped with a RadioGroup or RadioButtonGroup.
  */
-const Radio = ({
-	assistiveText: propAssistiveText,
-	'aria-describedby': ariaDescribedBy,
-	'aria-labelledby': ariaLabelledBy,
-	checked,
-	className,
-	defaultChecked,
-	deselectable,
-	disabled,
-	id: propId,
-	labelId,
-	labels: propLabels,
-	label: deprecatedLabel,
-	name,
-	onChange,
-	onFocus,
-	onRequestFocus,
-	requestFocus,
-	tabIndex,
-	value,
-	variant = 'base',
-	coverable = false,
-	vertical,
-	onRenderVisualPicker,
-	onRenderVisualPickerSelected,
-	onRenderVisualPickerNotSelected,
-	size,
-	refs,
-	style,
-	...rest
-}: RadioProps): React.ReactElement => {
+const Radio = (props: RadioProps): React.ReactElement => {
+	const {
+		assistiveText: propAssistiveText,
+		'aria-describedby': ariaDescribedBy,
+		'aria-labelledby': ariaLabelledBy,
+		checked,
+		className,
+		// Removed in v11. Destructured so they never reach the DOM;
+		// `checkDeprecatedProps` warns about them.
+		defaultChecked,
+		deselectable,
+		disabled,
+		id: propId,
+		labelId,
+		labels: propLabels,
+		label,
+		name,
+		onChange,
+		onFocus,
+		onRequestFocus,
+		requestFocus,
+		tabIndex,
+		value,
+		variant = 'base',
+		coverable = false,
+		vertical,
+		visualPickerFigure,
+		visualPickerFigureSelected,
+		visualPickerFigureNotSelected,
+		onRenderVisualPicker,
+		onRenderVisualPickerSelected,
+		onRenderVisualPickerNotSelected,
+		size = 'medium',
+		refs,
+		style,
+		...rest
+	} = props as RadioBaseProps &
+		Partial<RadioVisualPickerOnlyProps> & {
+			variant?: RadioVariant;
+			style?: CSSProperties;
+		} & {
+			defaultChecked?: boolean;
+			label?: unknown;
+		};
 	const generatedId = useId();
 	const preventDuplicateRef = useRef(false);
 
 	const id = propId || generatedId;
 	const assistiveText = { ...defaultAssistiveText, ...propAssistiveText };
-	const labels = {
-		...defaultLabels,
-		...(deprecatedLabel ? { label: deprecatedLabel } : {}),
-		...propLabels,
-	};
+	const labels = { ...defaultLabels, ...propLabels };
+
+	useEffect(() => {
+		checkDeprecatedProps(
+			RADIO,
+			{
+				defaultChecked,
+				label,
+				onRenderVisualPicker,
+				onRenderVisualPickerSelected,
+				onRenderVisualPickerNotSelected,
+				onRequestFocus,
+				requestFocus,
+			},
+			componentDoc
+		);
+	}, [
+		defaultChecked,
+		label,
+		onRequestFocus,
+		requestFocus,
+		onRenderVisualPicker,
+		onRenderVisualPickerSelected,
+		onRenderVisualPickerNotSelected,
+	]);
 
 	const ariaProps = getAriaProps(rest);
 	const dataProps = getDataProps(rest);
 
 	const handleChange = useCallback(
-		(event: ChangeEvent<HTMLInputElement> | KeyboardEvent<HTMLInputElement>, preventDuplicate?: boolean) => {
+		(event: RadioChangeEvent, preventDuplicate?: boolean) => {
 			if (!preventDuplicateRef.current) {
 				preventDuplicateRef.current = Boolean(preventDuplicate);
 				onChange?.(event, { checked: !checked });
@@ -186,7 +328,7 @@ const Radio = ({
 	if (variant === 'swatch') {
 		radioLabel = (
 			<label
-				style={{ border: '1px' }}
+				style={{ border: 'var(--slds-g-sizing-border-1, 1px)' }}
 				className="slds-radio_button__label"
 				htmlFor={id}
 			>
@@ -207,15 +349,16 @@ const Radio = ({
 				{coverable ? (
 					<div className="slds-visual-picker__figure slds-visual-picker__icon slds-align_absolute-center">
 						<span className="slds-is-selected">
-							{onRenderVisualPickerSelected?.()}
+							{visualPickerFigureSelected ?? onRenderVisualPickerSelected?.()}
 						</span>
 						<span className="slds-is-not-selected">
-							{onRenderVisualPickerNotSelected?.()}
+							{visualPickerFigureNotSelected ??
+								onRenderVisualPickerNotSelected?.()}
 						</span>
 					</div>
 				) : (
 					<span className="slds-visual-picker__figure slds-visual-picker__text slds-align_absolute-center">
-						{onRenderVisualPicker?.()}
+						{visualPickerFigure ?? onRenderVisualPicker?.()}
 					</span>
 				)}
 				{!vertical && (
@@ -260,7 +403,8 @@ const Radio = ({
 					'slds-radio': variant === 'base' || variant === 'swatch',
 					'slds-button slds-radio_button': variant === 'button-group',
 					'slds-visual-picker': variant === 'visual-picker',
-					'slds-visual-picker_vertical': variant === 'visual-picker' && vertical,
+					'slds-visual-picker_vertical':
+						variant === 'visual-picker' && vertical,
 				},
 				className as string
 			)}
@@ -270,27 +414,27 @@ const Radio = ({
 				id={id}
 				name={name}
 				value={value}
-				{...(checked !== undefined ? { checked } : { defaultChecked })}
+				checked={!!checked}
 				onFocus={onFocus}
 				onChange={(event) => handleChange(event)}
 				onClick={(event) => {
 					if (checked && deselectable) {
-						handleChange(event as unknown as ChangeEvent<HTMLInputElement>);
+						handleChange(event);
 					}
 				}}
-				onKeyPress={(event) => {
-					const { charCode } = event;
-					if (charCode === KEYS.SPACE && checked && deselectable) {
+				onKeyDown={(event) => {
+					const { key } = event;
+					if (key === KEYS.SPACE && checked && deselectable) {
 						handleChange(event, true);
 					} else if (
-						(charCode === KEYS.ENTER && checked && deselectable) ||
-						!checked
+						(key === KEYS.ENTER && checked && deselectable) ||
+						(!checked && (key === KEYS.SPACE || key === KEYS.ENTER))
 					) {
 						handleChange(event);
 					}
 				}}
 				disabled={disabled}
-				tabIndex={tabIndex ? parseInt(tabIndex, 10) : undefined}
+				tabIndex={tabIndex}
 				aria-describedby={ariaDescribedBy}
 				aria-labelledby={ariaLabelledBy}
 				{...ariaProps}
@@ -305,18 +449,3 @@ const Radio = ({
 Radio.displayName = RADIO;
 
 export default Radio;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

@@ -29,20 +29,22 @@ export const Default = {
 			<SetupAssistantStep
 				heading="Add Users"
 				description="Add users to your organization"
-				isComplete
+				progress={100}
 			/>
 			<SetupAssistantStep
 				heading="Configure Settings"
 				description="Set up your organization settings"
-				isComplete
+				progress={100}
 			/>
 			<SetupAssistantStep
 				heading="Import Data"
 				description="Import your existing data"
+				progress={0}
 			/>
 			<SetupAssistantStep
 				heading="Setup Integrations"
 				description="Connect with other services"
+				progress={0}
 			/>
 		</SetupAssistant>
 	),
@@ -72,20 +74,22 @@ export const WithCard = {
 				<SetupAssistantStep
 					heading="Add Users"
 					description="Add users to your organization"
-					isComplete
+					progress={100}
 				/>
 				<SetupAssistantStep
 					heading="Configure Settings"
 					description="Set up your organization settings"
-					isComplete
+					progress={100}
 				/>
 				<SetupAssistantStep
 					heading="Import Data"
 					description="Import your existing data"
+					progress={0}
 				/>
 				<SetupAssistantStep
 					heading="Setup Integrations"
 					description="Connect with other services"
+					progress={0}
 				/>
 			</SetupAssistant>
 		);
@@ -99,11 +103,12 @@ export const WithCard = {
 const loremDescription =
 	'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.';
 
-const buildSubSteps = ({ toggleChecked, onToggle }) => [
+const buildSubSteps = ({ toggleChecked, onToggle, status }) => [
 	{
 		id: 'substep-0',
+		status,
 		label: 'Turn on Lightning for all users.',
-		onRenderSetupAssistantAction: (
+		setupAssistantAction: (
 			<Checkbox
 				id="substep-0-action"
 				checked={toggleChecked}
@@ -117,16 +122,18 @@ const buildSubSteps = ({ toggleChecked, onToggle }) => [
 	},
 	{
 		id: 'substep-1',
+		status,
 		label:
 			'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.',
-		onRenderSetupAssistantAction: (
+		setupAssistantAction: (
 			<Button id="substep-1-action" label="View in Trailhead" variant="link" />
 		),
 	},
 	{
 		id: 'substep-2',
+		status,
 		label: 'Lorem ipsum dolor sit amet, lorem ipsum dolor.',
-		onRenderSetupAssistantAction: (
+		setupAssistantAction: (
 			<Button id="substep-2-action" label="Add Users" variant="outline-brand" />
 		),
 	},
@@ -138,7 +145,7 @@ export const ExpandableSteps = {
 		const [toggleChecked, setToggleChecked] = useState(false);
 
 		const handleToggle = (event, { index, isOpen }) => {
-			setOpenStep(isOpen ? null : index);
+			setOpenStep(isOpen ? index : null);
 		};
 
 		const subSteps = buildSubSteps({
@@ -155,15 +162,17 @@ export const ExpandableSteps = {
 					progress={100}
 					isExpandable
 					isOpen={openStep === 0}
-					onRenderContent={() => (
+					content={
 						<ProgressIndicator
 							id="setup-assistant-step-1-progress"
 							variant="setup-assistant"
 							orientation="vertical"
-							steps={buildSubSteps({ toggleChecked: true })}
-							completedSteps={buildSubSteps({ toggleChecked: true })}
+							steps={buildSubSteps({
+								toggleChecked: true,
+								status: 'completed',
+							})}
 						/>
-					)}
+					}
 				/>
 				<SetupAssistantStep
 					heading="Create Profiles for Your Users"
@@ -173,7 +182,7 @@ export const ExpandableSteps = {
 					stepNumber={2}
 					isExpandable
 					isOpen={openStep === 1}
-					onRenderContent={() => (
+					content={
 						<>
 							<ProgressIndicator
 								id="setup-assistant-step-2-progress"
@@ -188,11 +197,11 @@ export const ExpandableSteps = {
 							>
 								<p>
 									It looks as if duplicates exist for this lead.{' '}
-									<a href="#">View Duplicates.</a>
+									<a href="#view-duplicates">View Duplicates.</a>
 								</p>
 							</ScopedNotification>
 						</>
-					)}
+					}
 				/>
 				<SetupAssistantStep
 					heading="Learn How to Control Visibility"
@@ -201,7 +210,7 @@ export const ExpandableSteps = {
 					progress={0}
 					isExpandable
 					isOpen={openStep === 2}
-					onRenderContent={() => (
+					content={
 						<ProgressIndicator
 							id="setup-assistant-step-3-progress"
 							variant="setup-assistant"
@@ -209,7 +218,7 @@ export const ExpandableSteps = {
 							steps={buildSubSteps({ toggleChecked: false })}
 							selectedStep={buildSubSteps({ toggleChecked: false })[0]}
 						/>
-					)}
+					}
 				/>
 			</SetupAssistant>
 		);

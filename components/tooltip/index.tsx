@@ -4,8 +4,10 @@
 // # Tooltip
 
 import React, {
+	useId,
 	useState,
 	useEffect,
+	useLayoutEffect,
 	useRef,
 	useCallback,
 	useContext,
@@ -18,8 +20,10 @@ import React, {
 import classNames from 'classnames';
 
 import EventUtil from '../../utilities/event';
+import { useControllableState } from '../../utilities/hooks';
 import { POPOVER_TOOLTIP } from '../../utilities/constants';
-import generateId from '../../utilities/generate-id';
+import { renderTrigger } from '../../utilities/merge-props';
+import type { TriggerRender } from '../../types/common';
 
 import Dialog from '../utilities/dialog';
 import Icon from '../icon';
@@ -32,6 +36,8 @@ import componentDoc from './component.json';
 import { IconSettingsContext } from '../icon-settings';
 
 // ### Types
+
+export type { TriggerRender };
 
 export type TooltipAlign =
 	| 'top'
@@ -47,9 +53,12 @@ export type TooltipAlign =
 	| 'left top'
 	| 'left bottom';
 
-export type TooltipPosition = 'absolute' | 'overflowBoundaryElement' | 'relative';
+export type TooltipPosition =
+	'absolute' | 'overflowBoundaryElement' | 'relative';
 
 export type TooltipTheme = 'info' | 'error';
+
+export type TooltipIconVariant = 'bare' | 'error' | 'inverse' | 'warning';
 
 export type TooltipVariant = 'base' | 'learnMore' | 'list-item';
 
@@ -67,6 +76,53 @@ export interface TooltipLabels {
 	learnMoreBefore?: string;
 }
 
+/**
+ * What caused `onRequestOpen` to fire:
+ * * `focus`: the trigger received focus
+ * * `mouseEnter`: the mouse entered the trigger
+ */
+export type TooltipRequestOpenTrigger = 'focus' | 'mouseEnter';
+
+/**
+ * Data passed to `onRequestOpen`
+ */
+export interface TooltipRequestOpenData {
+	/** What caused the open request */
+	trigger: TooltipRequestOpenTrigger;
+}
+
+/**
+ * What caused `onRequestClose` to fire:
+ * * `blur`: focus left the trigger (including Tab from the tooltip)
+ * * `cancel`: Escape was pressed on the trigger
+ * * `clickOutside`: a click landed outside the tooltip
+ * * `mouseLeave`: the mouse left the trigger or the tooltip
+ */
+export type TooltipRequestCloseTrigger =
+	'blur' | 'cancel' | 'clickOutside' | 'mouseLeave';
+
+/**
+ * Data passed to `onRequestClose`
+ */
+export interface TooltipRequestCloseData {
+	/** What caused the close request */
+	trigger: TooltipRequestCloseTrigger;
+}
+
+/**
+ * Props Tooltip gives its trigger. A `trigger` element has them merged into its own
+ * props; a `trigger` function receives them to spread onto the element it returns.
+ */
+export interface TooltipTriggerProps {
+	/** The tooltip's id while it's open */
+	'aria-describedby'?: string;
+	onBlur: (event: FocusEvent<HTMLElement>) => void;
+	onFocus: (event: FocusEvent<HTMLElement>) => void;
+	onKeyDown: (event: KeyboardEvent<HTMLElement>) => void;
+	onMouseEnter: (event: MouseEvent<HTMLElement>) => void;
+	onMouseLeave: (event: MouseEvent<HTMLElement>) => void;
+}
+
 export interface TooltipProps {
 	/**
 	 * Alignment of the Tooltip relative to the element that triggers it.
@@ -78,7 +134,7 @@ export interface TooltipProps {
 	 */
 	assistiveText?: TooltipAssistiveText;
 	/**
-	 * Pass the one element that triggers the Tooltip as a child. It must be an element with `tabIndex` or an element that already has a `tabIndex` set such as an anchor or a button.
+	 * @deprecated Use `trigger`. Each child element is used as a trigger.
 	 */
 	children?: ReactNode;
 	/**
@@ -99,6 +155,14 @@ export interface TooltipProps {
 	 */
 	hasStaticAlignment?: boolean;
 	/**
+	 * Styles the default info icon trigger that renders when no children are passed. Matches `icon-variant` on `lightning-helptext`.
+	 * * `bare` - (default) Default icon color.
+	 * * `error` - Red icon, to call out an error.
+	 * * `inverse` - White icon, for dark backgrounds.
+	 * * `warning` - Yellow icon, to advise caution.
+	 */
+	iconVariant?: TooltipIconVariant;
+	/**
 	 * Delay on Tooltip closing in milliseconds. Defaults to 50
 	 */
 	hoverCloseDelay?: number;
@@ -115,9 +179,42 @@ export interface TooltipProps {
 	 */
 	labels?: TooltipLabels;
 	/**
-	 * Forces tooltip to be open. A value of `false` will disable any interaction with the tooltip.
+	 * Open state when the tooltip is controlled. When set, the tooltip only opens and closes when this
+	 * prop changes: `isOpen={false}` keeps it closed and `isOpen={true}` keeps it open, whatever the
+	 * user does. Handle `onRequestOpen`/`onRequestClose` to update it. Leave it `undefined` for an
+	 * uncontrolled tooltip that opens on hover and focus (see `defaultIsOpen`).
 	 */
 	isOpen?: boolean;
+	/**
+	 * Initial open state of an uncontrolled tooltip (`isOpen` is `undefined`). Defaults to `false`.
+	 */
+	defaultIsOpen?: boolean;
+	/**
+	 * Turns the tooltip off: it never opens and renders no dialog, whatever `isOpen` or
+	 * `defaultIsOpen` is. The trigger still renders.
+	 */
+	isDisabled?: boolean;
+	/**
+	 * Called when the tooltip requests to open (hover after `hoverOpenDelay`, or focus), controlled or
+	 * not. `data.trigger` says why. A controlled tooltip opens only if the parent sets `isOpen` to `true`.
+	 */
+	onRequestOpen?: (
+		event: MouseEvent<HTMLElement> | FocusEvent<HTMLElement>,
+		data: TooltipRequestOpenData
+	) => void;
+	/**
+	 * Called when the tooltip requests to close (mouse leave, blur, Escape, click outside), controlled
+	 * or not. `data.trigger` says why. `event` is `undefined` for `clickOutside`. A controlled tooltip
+	 * closes only if the parent sets `isOpen` to `false`.
+	 */
+	onRequestClose?: (
+		event:
+			| MouseEvent<HTMLElement>
+			| FocusEvent<HTMLElement>
+			| KeyboardEvent<HTMLElement>
+			| undefined,
+		data: TooltipRequestCloseData
+	) => void;
 	/**
 	 * Callback that returns an element or React `ref` to align the Tooltip with.
 	 */
@@ -146,13 +243,26 @@ export interface TooltipProps {
 	 */
 	theme?: TooltipTheme;
 	/**
-	 * @deprecated Use onRequestTargetElement instead
+	 * The element that shows the Tooltip on hover and focus. It must be focusable, such as a
+	 * `Button`, an anchor, or an element with `tabIndex`. Pass an element to have Tooltip merge
+	 * its trigger props into the element's: event handlers run the element's first, then
+	 * Tooltip's, `aria-describedby` is joined, and the element's other props win. Or pass a
+	 * function that receives the trigger props (`TooltipTriggerProps`) and returns the trigger.
+	 * Without a trigger, Tooltip renders an info icon button.
 	 */
-	target?: HTMLElement | null;
+	trigger?: TriggerRender<TooltipTriggerProps>;
 	/**
 	 * Determines the type of the tooltip.
 	 */
 	variant?: TooltipVariant;
+}
+
+/**
+ * Props library components set on a Tooltip. Not part of the public API.
+ */
+export interface TooltipInjectedProps {
+	/** Skips the warning for a trigger that isn't tabbable, for triggers focused another way */
+	silenceTriggerTabbableWarning?: boolean;
 }
 
 const defaultAssistiveText: TooltipAssistiveText = {
@@ -164,6 +274,16 @@ const defaultLabels: TooltipLabels = {
 	learnMoreAfter: 'to learn more.',
 	learnMoreBefore: 'Click',
 };
+
+// Renders the trigger slot as a component, so the trigger props' handlers are only
+// handed to the slot rather than called from Tooltip's render
+const TooltipTrigger = ({
+	render,
+	triggerProps,
+}: {
+	render: TriggerRender<TooltipTriggerProps>;
+	triggerProps: TooltipTriggerProps;
+}) => renderTrigger(render, triggerProps);
 
 /**
  * The PopoverTooltip component is variant of the Lightning Design System Popover component.
@@ -180,18 +300,24 @@ const Tooltip = ({
 	hasStaticAlignment = false,
 	hoverCloseDelay = 50,
 	hoverOpenDelay = 0,
+	iconVariant = 'bare',
 	id: idProp,
 	labels: labelsProp,
 	isOpen: isOpenProp,
+	defaultIsOpen = false,
+	isDisabled = false,
+	onRequestOpen,
+	onRequestClose,
 	onRequestTargetElement,
 	onClickTrigger,
 	triggerClassName,
 	position = 'absolute',
 	triggerStyle,
 	theme = 'info',
-	target: deprecatedTarget,
+	trigger,
 	variant = 'base',
-}: TooltipProps): React.ReactElement => {
+	silenceTriggerTabbableWarning,
+}: TooltipProps & TooltipInjectedProps): React.ReactElement => {
 	// Merge assistive text and labels with defaults
 	const assistiveText = { ...defaultAssistiveText, ...assistiveTextProp };
 	const labels = { ...defaultLabels, ...labelsProp };
@@ -200,39 +326,54 @@ const Tooltip = ({
 	const iconSettings = useContext(IconSettingsContext);
 
 	// State
-	const [isOpenState, setIsOpenState] = useState(false);
+	const [isOpen, setIsOpen] = useControllableState(isOpenProp, defaultIsOpen);
 	const [triggerRendered, setTriggerRendered] = useState(false);
+	const generatedId = useId();
+	// Trigger size for the anchored nubbin, measured once the tooltip opens
+	const [triggerSize, setTriggerSize] = useState({ height: 0, width: 0 });
 
 	// Refs
 	const triggerRef = useRef<HTMLDivElement>(null);
 	const tooltipTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-	const generatedIdRef = useRef(generateId());
 	const isUnmountingRef = useRef(false);
+	// Latest open state, read by the hover/blur/Escape timers
+	const isOpenRef = useRef(isOpen);
+	useEffect(() => {
+		isOpenRef.current = isOpen;
+	}, [isOpen]);
 
 	// Check props in development
 	useEffect(() => {
-		checkProps(POPOVER_TOOLTIP, {
-			align,
-			assistiveText,
-			children,
-			content,
-			dialogClassName,
-			hasAnchoredNubbin,
-			hasStaticAlignment,
-			hoverCloseDelay,
-			hoverOpenDelay,
-			id: idProp,
-			labels,
-			isOpen: isOpenProp,
-			onRequestTargetElement,
-			onClickTrigger,
-			triggerClassName,
-			position,
-			triggerStyle,
-			theme,
-			variant,
-		}, componentDoc);
-	}, []);
+		checkProps(
+			POPOVER_TOOLTIP,
+			{
+				align,
+				assistiveText,
+				children,
+				content,
+				dialogClassName,
+				hasAnchoredNubbin,
+				hasStaticAlignment,
+				hoverCloseDelay,
+				hoverOpenDelay,
+				iconVariant,
+				id: idProp,
+				labels,
+				isOpen: isOpenProp,
+				onRequestTargetElement,
+				onClickTrigger,
+				triggerClassName,
+				position,
+				triggerStyle,
+				theme,
+				trigger,
+				variant,
+				silenceTriggerTabbableWarning,
+			},
+			componentDoc
+		);
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, []); // Only run on mount
 
 	// Cleanup on unmount
 	useEffect(() => {
@@ -246,86 +387,184 @@ const Tooltip = ({
 
 	// Get computed values
 	const getId = useCallback(() => {
-		return idProp || generatedIdRef.current;
-	}, [idProp]);
+		return idProp || generatedId;
+	}, [idProp, generatedId]);
 
-	const getIsOpen = useCallback(() => {
-		return isOpenProp === undefined ? isOpenState : isOpenProp;
-	}, [isOpenProp, isOpenState]);
+	const getIsOpen = useCallback(
+		() => !isDisabled && isOpen,
+		[isDisabled, isOpen]
+	);
 
 	const getTooltipTarget = useCallback(() => {
 		if (onRequestTargetElement) {
 			return onRequestTargetElement();
 		}
 
-		// for backwards compatibility
-		if (deprecatedTarget) {
-			return deprecatedTarget;
-		}
-
 		return triggerRef.current;
-	}, [onRequestTargetElement, deprecatedTarget]);
+	}, [onRequestTargetElement]);
 
 	// Event handlers
-	const handleCancel = useCallback(() => {
+	const clearTooltipTimeout = () => {
 		if (tooltipTimeoutRef.current) {
 			clearTimeout(tooltipTimeoutRef.current);
 		}
+	};
 
-		setIsOpenState(false);
-	}, []);
-
-	const handleMouseEnter = useCallback(() => {
-		if (tooltipTimeoutRef.current) {
-			clearTimeout(tooltipTimeoutRef.current);
-		}
-
-		tooltipTimeoutRef.current = setTimeout(() => {
-			if (!isUnmountingRef.current) {
-				setIsOpenState(true);
+	const requestOpen = useCallback(
+		(
+			event: MouseEvent<HTMLElement> | FocusEvent<HTMLElement>,
+			trigger: TooltipRequestOpenTrigger
+		) => {
+			if (isUnmountingRef.current || isDisabled || isOpenRef.current) {
+				return;
 			}
-		}, hoverOpenDelay);
-	}, [hoverOpenDelay]);
+			onRequestOpen?.(event, { trigger });
+			setIsOpen(true);
+		},
+		[isDisabled, onRequestOpen, setIsOpen]
+	);
 
-	const handleMouseLeave = useCallback((e: MouseEvent<HTMLElement> | FocusEvent<HTMLElement>) => {
-		e.stopPropagation();
-		if (tooltipTimeoutRef.current) {
-			clearTimeout(tooltipTimeoutRef.current);
-		}
-
-		tooltipTimeoutRef.current = setTimeout(() => {
-			const relatedTarget = (e as MouseEvent<HTMLElement>).relatedTarget as HTMLElement | null;
-			const isHoveringTooltip =
-				relatedTarget?.classList?.contains('slds-popover_tooltip') ||
-				relatedTarget?.classList?.contains('slds-popover__body');
-
-			if (!isUnmountingRef.current && !isHoveringTooltip) {
-				setIsOpenState(false);
+	const requestClose = useCallback(
+		(
+			event:
+				| MouseEvent<HTMLElement>
+				| FocusEvent<HTMLElement>
+				| KeyboardEvent<HTMLElement>
+				| undefined,
+			trigger: TooltipRequestCloseTrigger
+		) => {
+			if (isUnmountingRef.current || !isOpenRef.current) {
+				return;
 			}
-		}, hoverCloseDelay);
-	}, [hoverCloseDelay]);
+			onRequestClose?.(event, { trigger });
+			setIsOpen(false);
+		},
+		[onRequestClose, setIsOpen]
+	);
 
-	const handleKeyDown = useCallback((e: KeyboardEvent<HTMLElement>) => {
-		e.stopPropagation();
-
-		tooltipTimeoutRef.current = setTimeout(() => {
-			if (!isUnmountingRef.current && e.key === 'Escape') {
-				setIsOpenState(false);
+	// Called by the Dialog on click outside, Tab and unmount
+	const handleDialogClose = useCallback(
+		(
+			event?: KeyboardEvent<HTMLElement>,
+			data?: { componentWillUnmount?: boolean }
+		) => {
+			clearTooltipTimeout();
+			// The dialog unmounts because the tooltip already closed: nothing to request
+			if (data?.componentWillUnmount) {
+				return;
 			}
-		}, hoverCloseDelay);
-	}, [hoverCloseDelay]);
+			requestClose(event, event ? 'blur' : 'clickOutside');
+		},
+		[requestClose]
+	);
+
+	const handleDialogMouseLeave = useCallback(
+		(event: MouseEvent) => {
+			clearTooltipTimeout();
+			requestClose(event as MouseEvent<HTMLElement>, 'mouseLeave');
+		},
+		[requestClose]
+	);
+
+	const scheduleOpen = useCallback(
+		(
+			event: MouseEvent<HTMLElement> | FocusEvent<HTMLElement>,
+			trigger: TooltipRequestOpenTrigger
+		) => {
+			clearTooltipTimeout();
+			tooltipTimeoutRef.current = setTimeout(() => {
+				requestOpen(event, trigger);
+			}, hoverOpenDelay);
+		},
+		[hoverOpenDelay, requestOpen]
+	);
+
+	const handleMouseEnter = useCallback(
+		(event: MouseEvent<HTMLElement>) => scheduleOpen(event, 'mouseEnter'),
+		[scheduleOpen]
+	);
+
+	const handleFocus = useCallback(
+		(event: FocusEvent<HTMLElement>) => scheduleOpen(event, 'focus'),
+		[scheduleOpen]
+	);
+
+	const scheduleClose = useCallback(
+		(
+			e: MouseEvent<HTMLElement> | FocusEvent<HTMLElement>,
+			trigger: TooltipRequestCloseTrigger
+		) => {
+			e.stopPropagation();
+			clearTooltipTimeout();
+
+			tooltipTimeoutRef.current = setTimeout(() => {
+				const relatedTarget = (e as MouseEvent<HTMLElement>)
+					.relatedTarget as HTMLElement | null;
+				const isHoveringTooltip =
+					relatedTarget?.classList?.contains('slds-popover_tooltip') ||
+					relatedTarget?.classList?.contains('slds-popover__body');
+
+				if (!isHoveringTooltip) {
+					requestClose(e, trigger);
+				}
+			}, hoverCloseDelay);
+		},
+		[hoverCloseDelay, requestClose]
+	);
+
+	const handleMouseLeave = useCallback(
+		(e: MouseEvent<HTMLElement>) => scheduleClose(e, 'mouseLeave'),
+		[scheduleClose]
+	);
+
+	const handleBlur = useCallback(
+		(e: FocusEvent<HTMLElement>) => scheduleClose(e, 'blur'),
+		[scheduleClose]
+	);
+
+	const handleKeyDown = useCallback(
+		(e: KeyboardEvent<HTMLElement>) => {
+			e.stopPropagation();
+
+			tooltipTimeoutRef.current = setTimeout(() => {
+				if (e.key === 'Escape') {
+					requestClose(e, 'cancel');
+				}
+			}, hoverCloseDelay);
+		},
+		[hoverCloseDelay, requestClose]
+	);
 
 	// Save trigger ref and trigger re-render once mounted
-	const saveTriggerRef = useCallback((component: HTMLDivElement | null) => {
-		if (component && triggerRef.current !== component) {
-			(triggerRef as React.MutableRefObject<HTMLDivElement | null>).current = component;
-			// Dialog/Popper.js cannot place the popover until
-			// the trigger/target DOM node is mounted.
-			if (!triggerRendered) {
-				setTriggerRendered(true);
+	const saveTriggerRef = useCallback(
+		(component: HTMLDivElement | null) => {
+			if (component && triggerRef.current !== component) {
+				(triggerRef as React.RefObject<HTMLDivElement | null>).current =
+					component;
+				// Dialog/Popper.js cannot place the popover until
+				// the trigger/target DOM node is mounted.
+				if (!triggerRendered) {
+					setTriggerRendered(true);
+				}
 			}
+		},
+		[triggerRendered]
+	);
+
+	// Measure the trigger for the anchored nubbin before paint, so it is placed on open.
+	// Runs after every render, as the old in-render measurement did, so a trigger that
+	// resizes while the tooltip is open is re-measured.
+	const isAnchoredNubbinOpen = hasAnchoredNubbin && getIsOpen();
+	// eslint-disable-next-line react-hooks/exhaustive-deps -- no deps on purpose; the updater returns the same state when the size is unchanged, so it settles
+	useLayoutEffect(() => {
+		if (!isAnchoredNubbinOpen || !triggerRef.current) {
+			return;
 		}
-	}, [triggerRendered]);
+		const { height, width } = triggerRef.current.getBoundingClientRect();
+		setTriggerSize((size) =>
+			size.height === height && size.width === width ? size : { height, width }
+		);
+	});
 
 	// Render helpers
 	const getAnchoredNubbinStyles = () => {
@@ -333,24 +572,24 @@ const Tooltip = ({
 			return null;
 		}
 
-		const alignment = align.split(' ')[0] as 'top' | 'bottom' | 'left' | 'right';
+		const alignment = align.split(' ')[0] as
+			'top' | 'bottom' | 'left' | 'right';
 		const nubbinContainerStyles: CSSProperties = {
 			height: '0',
 			position: 'relative',
 			width: '0',
 		};
 		const nubbinStyles: CSSProperties = {
-			backgroundColor: '#16325c',
+			// Same chain as the SLDS 2 tooltip body, so the nubbin matches it.
+			backgroundColor:
+				'var(--slds-c-tooltip-color-background, var(--slds-g-color-surface-inverse-1, #16325c))',
 			content: '""',
 			height: '1rem',
 			position: 'absolute',
 			transform: 'rotate(45deg)',
 			width: '1rem',
 		};
-		const triggerDimensions = {
-			height: triggerRef.current ? triggerRef.current.getBoundingClientRect().height : 0,
-			width: triggerRef.current ? triggerRef.current.getBoundingClientRect().width : 0,
-		};
+		const triggerDimensions = triggerSize;
 
 		switch (alignment) {
 			case 'bottom': {
@@ -383,88 +622,105 @@ const Tooltip = ({
 			}
 		}
 
-		return (
-			<>
-				<style>{`#${getId()}:after, #${getId()}:before {
-	display: none;
-}`}</style>
-				{getIsOpen() ? (
-					<div style={nubbinContainerStyles}>
-						<div style={nubbinStyles} />
-					</div>
-				) : null}
-			</>
-		);
+		// The dialog doesn't draw its own nubbin (`isNubbinHidden`); this one is
+		// drawn with inline styles, which CSP `style-src` doesn't block.
+		return getIsOpen() ? (
+			<div style={nubbinContainerStyles}>
+				<div style={nubbinStyles} />
+			</div>
+		) : null;
 	};
 
 	const getContent = () => {
-		let childrenToRender: ReactNode;
-		const noChildrenProvided = React.Children.count(children) === 0;
+		const isInverseIcon = iconVariant === 'inverse';
+		const iconColorVariant =
+			iconVariant === 'error' || iconVariant === 'warning'
+				? iconVariant
+				: undefined;
 
-		if (noChildrenProvided && onClickTrigger) {
-			childrenToRender = (
-				<a
-					href="#"
-					onClick={EventUtil.trappedHandler(onClickTrigger) as React.MouseEventHandler<HTMLAnchorElement>}
-				>
-					<Icon
-						category="utility"
-						name="info"
-						assistiveText={{
-							label: assistiveText.triggerLearnMoreIcon,
-						}}
-						size="x-small"
-					/>
-				</a>
-			);
-		} else if (noChildrenProvided) {
-			childrenToRender = (
-				<Button
-					aria-disabled
-					assistiveText={{
-						icon: assistiveText.triggerLearnMoreIcon,
-					}}
-					iconCategory="utility"
-					iconName="info"
-					variant="icon"
-				/>
-			);
-		} else {
-			childrenToRender = children;
+		const triggerProps: TooltipTriggerProps = {
+			'aria-describedby': getIsOpen() ? getId() : undefined,
+			onBlur: handleBlur,
+			onFocus: handleFocus,
+			onKeyDown: handleKeyDown,
+			onMouseEnter: handleMouseEnter,
+			onMouseLeave: handleMouseLeave,
+		};
+
+		if (trigger !== undefined) {
+			return <TooltipTrigger render={trigger} triggerProps={triggerProps} />;
 		}
 
-		return React.Children.map(childrenToRender, (child, i) => {
-			if (!React.isValidElement(child)) {
-				return child;
-			}
+		// Deprecated: each child element is a trigger
+		if (React.Children.count(children) !== 0) {
+			return React.Children.map(children, (child) =>
+				React.isValidElement(child) ? (
+					<TooltipTrigger render={child} triggerProps={triggerProps} />
+				) : (
+					child
+				)
+			);
+		}
 
-			return React.cloneElement(child as React.ReactElement<{
-				key?: React.Key;
-				'aria-describedby'?: string;
-				onBlur?: (e: FocusEvent<HTMLElement>) => void;
-				onFocus?: () => void;
-				onMouseEnter?: () => void;
-				onMouseLeave?: (e: MouseEvent<HTMLElement>) => void;
-				onKeyDown?: (e: KeyboardEvent<HTMLElement>) => void;
-			}>, {
-				key: i,
-				'aria-describedby': getIsOpen() ? getId() : undefined,
-				onBlur: handleMouseLeave,
-				onFocus: handleMouseEnter,
-				onMouseEnter: handleMouseEnter,
-				onMouseLeave: handleMouseLeave,
-				onKeyDown: handleKeyDown,
-			});
-		});
+		if (onClickTrigger) {
+			return (
+				<TooltipTrigger
+					render={
+						// eslint-disable-next-line jsx-a11y/anchor-is-valid -- SLDS tooltip markup uses an anchor for the clickable trigger
+						<a
+							href="#"
+							onClick={
+								EventUtil.trappedHandler(
+									onClickTrigger
+								) as React.MouseEventHandler<HTMLAnchorElement>
+							}
+						>
+							<Icon
+								category="utility"
+								colorVariant={iconColorVariant}
+								inverse={isInverseIcon}
+								name="info"
+								assistiveText={{
+									label: assistiveText.triggerLearnMoreIcon,
+								}}
+								size="x-small"
+							/>
+						</a>
+					}
+					triggerProps={triggerProps}
+				/>
+			);
+		}
+
+		return (
+			<TooltipTrigger
+				render={
+					<Button
+						aria-disabled
+						assistiveText={{
+							icon: assistiveText.triggerLearnMoreIcon,
+						}}
+						iconCategory="utility"
+						iconClassName={
+							iconColorVariant && `slds-icon-text-${iconColorVariant}`
+						}
+						iconName="info"
+						// `bare` keeps `slds-button_icon`, which Button drops for `inverse` alone
+						iconVariant={isInverseIcon ? 'bare' : undefined}
+						inverse={isInverseIcon}
+						variant="icon"
+					/>
+				}
+				triggerProps={triggerProps}
+			/>
+		);
 	};
 
 	const getTooltipContent = () => {
-		// REMOVE AT NEXT BREAKING CHANGE (v1.0 or v0.9)
-		// Support deprecated 'error' variant value (now use theme='error')
-		const isErrorTheme = theme === 'error' || (variant as string) === 'error';
-		
+		const isErrorTheme = theme === 'error';
+
 		return (
-			<div 
+			<div
 				className={classNames('slds-popover__body', {
 					// Ensure text contrast on error theme (red background needs white text)
 					'slds-text-color_inverse': isErrorTheme,
@@ -491,30 +747,25 @@ const Tooltip = ({
 	};
 
 	const getTooltip = () => {
-		const isOpen = getIsOpen();
-
-		// REMOVE AT NEXT BREAKING CHANGE (v1.0 or v0.9)
-		// Support deprecated 'error' variant value (now use theme='error')
-		const deprecatedWay = (variant as string) === 'error';
-
-		return isOpen ? (
+		return getIsOpen() ? (
 			<Dialog
 				closeOnTabKey
 				hasNubbin
+				isNubbinHidden={hasAnchoredNubbin}
 				contentsClassName={classNames(
 					'slds-popover',
 					'slds-popover_tooltip',
 					{
-						'slds-theme_error': theme === 'error' || deprecatedWay,
+						'slds-theme_error': theme === 'error',
 					},
 					dialogClassName
 				)}
 				align={align}
 				context={iconSettings}
 				hasStaticAlignment={hasStaticAlignment}
-				onClose={handleCancel}
+				onClose={handleDialogClose}
 				onRequestTargetElement={getTooltipTarget}
-				onMouseLeave={handleCancel}
+				onMouseLeave={handleDialogMouseLeave}
 				position={position}
 				variant="tooltip"
 				containerProps={{
@@ -530,7 +781,7 @@ const Tooltip = ({
 
 	const containerStyles: CSSProperties = {
 		display: 'inline-block',
-		lineHeight: '1',
+		lineHeight: 'var(--slds-g-font-line-height-1, 1)',
 		...triggerStyle,
 	};
 
@@ -549,5 +800,4 @@ const Tooltip = ({
 
 Tooltip.displayName = POPOVER_TOOLTIP;
 
-export default Tooltip;
-
+export default Tooltip as React.FC<TooltipProps>;

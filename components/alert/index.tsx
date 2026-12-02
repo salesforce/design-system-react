@@ -1,10 +1,18 @@
 /* Copyright (c) 2015-present, salesforce.com, inc. All rights reserved */
 /* Licensed under BSD 3-Clause - see LICENSE.txt or git.io/sfdc-license */
 
-import React, { useState, useRef, useEffect, useCallback, type ReactNode, type CSSProperties } from 'react';
+import React, {
+	useState,
+	useRef,
+	useEffect,
+	useCallback,
+	type ReactElement,
+	type ReactNode,
+	type CSSProperties,
+} from 'react';
 import classNames from '../../utilities/class-names';
 import Button from '../button';
-import Icon from '../icon';
+import Icon, { type IconProps } from '../icon';
 import { ALERT } from '../../utilities/constants';
 import DOMElementFocus from '../../utilities/dom-element-focus';
 import EventUtil from '../../utilities/event';
@@ -42,8 +50,11 @@ export interface AlertProps {
 	className?: string | string[] | Record<string, boolean>;
 	/** Show close button */
 	dismissible?: boolean;
-	/** Custom icon (defaults to variant-specific icon) */
-	icon?: ReactNode;
+	/**
+	 * `Icon` shown before the message (defaults to variant-specific icon). Its `size` and
+	 * `inverse` default to 'x-small' and `true`; its `containerClassName` is added to the spacing classes.
+	 */
+	icon?: ReactElement<IconProps>;
 	/** Text labels */
 	labels?: AlertLabels;
 	/** Callback when heading link is clicked */
@@ -52,8 +63,8 @@ export interface AlertProps {
 	onRequestClose?: (event: React.MouseEvent) => void;
 	/** Custom styles */
 	style?: CSSProperties;
-	/** Alert type/severity */
-	variant: AlertVariant;
+	/** Alert type/severity (default `info`) */
+	variant?: AlertVariant;
 }
 
 const defaultAssistiveText: AlertAssistiveText = {
@@ -93,46 +104,57 @@ const Alert = ({
 }: AlertProps): React.ReactElement => {
 	const [isInitialRender, setIsInitialRender] = useState(true);
 	const closeButtonRef = useRef<HTMLButtonElement | null>(null);
+	const hasStoredFocusRef = useRef(false);
 
 	const assistiveText = { ...defaultAssistiveText, ...propAssistiveText };
 	const labels = { ...defaultLabels, ...propLabels };
 
-	// Store focus on mount, restore on unmount
+	// Restore focus on unmount, but only if this Alert stored it. The stored
+	// element is shared with other components (Popover, Toast), so restoring
+	// unconditionally would take focus they stored.
 	useEffect(() => {
 		return () => {
-			DOMElementFocus.returnFocusToStoredElement();
+			if (hasStoredFocusRef.current) {
+				DOMElementFocus.returnFocusToStoredElement();
+			}
 		};
 	}, []);
 
-	const saveButtonRef = useCallback((component: HTMLButtonElement | null) => {
-		closeButtonRef.current = component;
-		if (isInitialRender && component) {
-			DOMElementFocus.storeActiveElement();
-			component.focus();
-			setIsInitialRender(false);
-		}
-	}, [isInitialRender]);
+	const saveButtonRef = useCallback(
+		(component: HTMLButtonElement | null) => {
+			closeButtonRef.current = component;
+			if (isInitialRender && component) {
+				DOMElementFocus.storeActiveElement();
+				hasStoredFocusRef.current = true;
+				component.focus();
+				setIsInitialRender(false);
+			}
+		},
+		[isInitialRender]
+	);
 
 	// Get the icon to display
 	const icon = propIcon || defaultIcons[variant];
 
-	const clonedIcon = React.isValidElement(icon)
-		? React.cloneElement(icon as React.ReactElement<{ containerClassName?: string; inverse?: boolean; size?: string }>, {
-				containerClassName: 'slds-m-right_x-small',
-				inverse: true,
-				size: 'x-small',
-		  })
+	const clonedIcon = React.isValidElement<IconProps>(icon)
+		? React.cloneElement(icon, {
+				containerClassName: classNames(
+					'slds-m-right_x-small',
+					icon.props.containerClassName
+				),
+				inverse: icon.props.inverse ?? true,
+				size: icon.props.size ?? 'x-small',
+			})
 		: icon;
 
 	return (
 		<div
 			className={classNames(
-				'slds-notify slds-notify_alert slds-theme_alert-texture',
+				'slds-notify slds-notify_alert',
 				{
-					'slds-theme_info': variant === 'info',
-					'slds-theme_warning': variant === 'warning',
-					'slds-theme_error': variant === 'error',
-					'slds-theme_offline': variant === 'offline',
+					'slds-alert_warning': variant === 'warning',
+					'slds-alert_error': variant === 'error',
+					'slds-alert_offline': variant === 'offline',
 				},
 				className as string
 			)}
@@ -146,10 +168,8 @@ const Alert = ({
 			<h2>
 				{labels.heading}{' '}
 				{labels.headingLink && (
-					<a
-						onClick={EventUtil.trappedHandler(onClickHeadingLink)}
-						href="#"
-					>
+					// eslint-disable-next-line jsx-a11y/anchor-is-valid -- SLDS alert markup uses an anchor for the heading link
+					<a onClick={EventUtil.trappedHandler(onClickHeadingLink)} href="#">
 						{labels.headingLink}
 					</a>
 				)}
@@ -175,18 +195,3 @@ const Alert = ({
 Alert.displayName = ALERT;
 
 export default Alert;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

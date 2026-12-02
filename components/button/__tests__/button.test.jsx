@@ -20,12 +20,36 @@ describe('SLDSButton', () => {
 
 	describe('Basic Button Props Render', () => {
 		it('renders correct label', () => {
-			renderButton({ id: 'custom-id', style: { background: 'rgb(18, 49, 35)' } });
+			renderButton({
+				id: 'custom-id',
+				style: { background: 'rgb(18, 49, 35)' },
+			});
 			const btn = screen.getByRole('button', { name: /Neutral/i });
 			expect(btn).toBeInTheDocument();
 			expect(btn).toHaveClass('slds-button_neutral');
 			expect(btn).toHaveAttribute('id', 'custom-id');
 			expect(btn).toHaveStyle({ backgroundColor: 'rgb(18, 49, 35)' });
+		});
+	});
+
+	describe('responsive', () => {
+		it('stretches the button with slds-button_stretch, not a DOM attribute', () => {
+			const consoleError = vi
+				.spyOn(console, 'error')
+				.mockImplementation(() => {});
+			renderButton({ responsive: true });
+
+			const button = screen.getByRole('button');
+			expect(button).toHaveClass('slds-button_stretch');
+			expect(button).not.toHaveAttribute('responsive');
+			expect(consoleError).not.toHaveBeenCalled();
+			consoleError.mockRestore();
+		});
+
+		it('does not stretch by default', () => {
+			renderButton();
+
+			expect(screen.getByRole('button')).not.toHaveClass('slds-button_stretch');
 		});
 	});
 
@@ -35,6 +59,33 @@ describe('SLDSButton', () => {
 			renderButton({ formAction });
 			const btn = screen.getByRole('button');
 			expect(btn).toHaveAttribute('formaction', formAction);
+		});
+
+		it('defaults type to submit when formAction is set, without a warning', () => {
+			const consoleError = vi
+				.spyOn(console, 'error')
+				.mockImplementation(() => {});
+			renderButton({ formAction: 'http://localhost/some/url' });
+
+			expect(screen.getByRole('button')).toHaveAttribute('type', 'submit');
+			expect(consoleError).not.toHaveBeenCalled();
+			consoleError.mockRestore();
+		});
+
+		it('keeps an explicit type when formAction is set', () => {
+			// React warns that formAction is ignored on this type, which is the point
+			const consoleError = vi
+				.spyOn(console, 'error')
+				.mockImplementation(() => {});
+			renderButton({ formAction: 'http://localhost/some/url', type: 'button' });
+
+			expect(screen.getByRole('button')).toHaveAttribute('type', 'button');
+			consoleError.mockRestore();
+		});
+
+		it('defaults type to button without formAction', () => {
+			renderButton();
+			expect(screen.getByRole('button')).toHaveAttribute('type', 'button');
 		});
 	});
 
@@ -55,10 +106,10 @@ describe('SLDSButton', () => {
 				iconPosition: 'right',
 				variant: 'neutral',
 			});
-			
+
 			const btn = screen.getByRole('button', { name: 'Neutral with Icon' });
 			expect(btn).toBeInTheDocument();
-			
+
 			// Check for icon existence and class
 			// Note: Icon implementation might render an <svg> or use <use>
 			const icon = container.querySelector('.slds-button__icon');
@@ -88,6 +139,27 @@ describe('SLDSButton', () => {
 		});
 	});
 
+	describe('xx-small Icon Button', () => {
+		it('sizes the button container, not the svg', () => {
+			const { container } = renderButton({
+				assistiveText: { icon: 'Close' },
+				variant: 'icon',
+				iconCategory: 'utility',
+				iconName: 'close',
+				iconSize: 'xx-small',
+				iconVariant: 'border-filled',
+			});
+
+			const btn = screen.getByRole('button', { name: 'Close' });
+			expect(btn).toHaveClass('slds-button_icon-xx-small');
+			expect(btn).toHaveClass('slds-button_icon-border-filled');
+
+			const svg = container.querySelector('svg');
+			expect(svg).toHaveClass('slds-button__icon');
+			expect(svg).not.toHaveClass('slds-button__icon_xx-small');
+		});
+	});
+
 	describe('(icon path) Icon Button renders assistive text', () => {
 		it('renders label from assistive text', () => {
 			renderButton({
@@ -96,15 +168,16 @@ describe('SLDSButton', () => {
 				iconPath: '/assets/icons/utility-sprite/svg/symbols.svg#announcement',
 				title: 'announcement',
 			});
-            
-            const btn = screen.getByRole('button', { name: 'News' });
+
+			const btn = screen.getByRole('button', { name: 'News' });
 			expect(btn).toBeInTheDocument();
 		});
 	});
 
 	describe('External Path Icon Button renders', () => {
 		it('renders svg with use href', () => {
-			const iconPath = '/assets/icons/utility-sprite/svg/symbols.svg#announcement';
+			const iconPath =
+				'/assets/icons/utility-sprite/svg/symbols.svg#announcement';
 			const { container } = renderButton({
 				assistiveText: { icon: 'announcement' },
 				variant: 'icon',
@@ -123,10 +196,61 @@ describe('SLDSButton', () => {
 			const onClick = vi.fn();
 			renderButton({ onClick });
 			const btn = screen.getByRole('button');
-			
+
 			fireEvent.click(btn);
 			expect(onClick).toHaveBeenCalledTimes(1);
 		});
 	});
+
+	describe('Removed tooltip prop', () => {
+		it('ignores and warns about the removed tooltip prop', () => {
+			const consoleError = vi
+				.spyOn(console, 'error')
+				.mockImplementation(() => {});
+			const { container } = renderButton({ tooltip: 'Help text' });
+
+			expect(container.querySelector('.slds-popover_tooltip')).toBeNull();
+			expect(container.innerHTML).not.toContain('Help text');
+			expect(screen.getByRole('button')).not.toHaveAttribute('tooltip');
+			expect(consoleError).toHaveBeenCalledWith(
+				expect.stringContaining('`tooltip` has reached End-of-Life')
+			);
+			consoleError.mockRestore();
+		});
+	});
+
+	describe('Deprecated requestFocus props', () => {
+		it('still calls onRequestFocus with the button, and warns', () => {
+			const consoleError = vi
+				.spyOn(console, 'error')
+				.mockImplementation(() => {});
+			const onRequestFocus = vi.fn();
+			renderButton({ requestFocus: true, onRequestFocus });
+
+			const btn = screen.getByRole('button');
+			expect(onRequestFocus).toHaveBeenCalledWith(btn);
+			expect(btn).not.toHaveAttribute('requestFocus');
+			expect(btn).not.toHaveAttribute('onRequestFocus');
+			expect(consoleError).toHaveBeenCalledWith(
+				expect.stringContaining(
+					'`requestFocus` will be removed in the next major version'
+				)
+			);
+			expect(consoleError).toHaveBeenCalledWith(
+				expect.stringContaining(
+					'`onRequestFocus` will be removed in the next major version'
+				)
+			);
+			consoleError.mockRestore();
+		});
+	});
 });
 
+describe('native button attributes', () => {
+	it('passes name, value and role through to the button', () => {
+		render(<Button label="Go" name="go" value="1" role="tab" />);
+		const button = screen.getByRole('tab');
+		expect(button).toHaveAttribute('name', 'go');
+		expect(button).toHaveAttribute('value', '1');
+	});
+});

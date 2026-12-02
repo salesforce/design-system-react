@@ -41,7 +41,9 @@ export interface RenderBranchProps {
 	searchTerm?: string;
 	treeIndex: string;
 	flattenedNodes: FlattenedNode[];
-	selectedNodeIndexes: string[];
+	isNodeSelected: (node: TreeNode) => boolean;
+	isNodeExpanded: (node: TreeNode) => boolean;
+	tabStopIndex?: string;
 	focusedNodeIndex?: string;
 	onNodeBlur?: () => void;
 	treeHasFocus?: boolean;
@@ -49,14 +51,17 @@ export interface RenderBranchProps {
 	getNodes?: (node: { nodes?: TreeNode[] }) => TreeNode[] | undefined;
 }
 
-const handleExpand = (event: React.SyntheticEvent, props: RenderBranchProps) => {
+const handleExpand = (
+	event: React.SyntheticEvent,
+	props: RenderBranchProps
+) => {
 	EventUtil.trap(event);
 	if (isFunction(props.onExpand)) {
 		props.onExpand({
 			event,
 			data: {
 				node: props.node,
-				expand: !props.node.expanded,
+				expand: !props.isNodeExpanded(props.node),
 				treeIndex: props.treeIndex,
 			},
 		});
@@ -78,7 +83,7 @@ const handleSelect = ({
 			event,
 			data: {
 				node: props.node,
-				select: !props.node.selected,
+				select: !props.isNodeSelected(props.node),
 				treeIndex: props.treeIndex,
 			},
 			fromFocus,
@@ -101,7 +106,10 @@ const findPreviousNode = (flattenedNodes: FlattenedNode[], node: TreeNode) => {
 	return flattenedNodes[index];
 };
 
-const handleKeyDownDown = (event: React.KeyboardEvent, props: RenderBranchProps) => {
+const handleKeyDownDown = (
+	event: React.KeyboardEvent,
+	props: RenderBranchProps
+) => {
 	if (props.focusedNodeIndex === props.treeIndex) {
 		const flattenedNode = findNextNode(props.flattenedNodes, props.node);
 		props.onSelect?.({
@@ -116,7 +124,10 @@ const handleKeyDownDown = (event: React.KeyboardEvent, props: RenderBranchProps)
 	}
 };
 
-const handleKeyDownUp = (event: React.KeyboardEvent, props: RenderBranchProps) => {
+const handleKeyDownUp = (
+	event: React.KeyboardEvent,
+	props: RenderBranchProps
+) => {
 	if (props.focusedNodeIndex === props.treeIndex) {
 		const flattenedNode = findPreviousNode(props.flattenedNodes, props.node);
 		props.onSelect?.({
@@ -131,8 +142,11 @@ const handleKeyDownUp = (event: React.KeyboardEvent, props: RenderBranchProps) =
 	}
 };
 
-const handleKeyDownRight = (event: React.KeyboardEvent, props: RenderBranchProps) => {
-	if (props.node.expanded) {
+const handleKeyDownRight = (
+	event: React.KeyboardEvent,
+	props: RenderBranchProps
+) => {
+	if (props.isNodeExpanded(props.node)) {
 		const childNodes = props.getNodes?.(props.node);
 		if (childNodes && childNodes.length > 0) {
 			handleKeyDownDown(event, props);
@@ -142,20 +156,27 @@ const handleKeyDownRight = (event: React.KeyboardEvent, props: RenderBranchProps
 	}
 };
 
-const handleKeyDownLeft = (event: React.KeyboardEvent, props: RenderBranchProps) => {
-	if (props.node.expanded) {
+const handleKeyDownLeft = (
+	event: React.KeyboardEvent,
+	props: RenderBranchProps
+) => {
+	if (props.isNodeExpanded(props.node)) {
 		handleExpand(event, props);
 	} else {
-		const nodes = props.flattenedNodes.map((flattenedNode) => flattenedNode.node);
+		const nodes = props.flattenedNodes.map(
+			(flattenedNode) => flattenedNode.node
+		);
 		const parent = props.parent as TreeNode;
 		const index = findIndex(nodes, { id: parent?.id });
 		if (index !== -1) {
+			// `select: true` marks a move to the parent node, not an expand/collapse request.
+			// Tree routes it to `onSelect` (or to the deprecated `onExpandClick`).
 			props.onExpand({
 				event,
 				data: {
 					node: parent,
 					select: true,
-					expand: !parent.expanded,
+					expand: !props.isNodeExpanded(parent),
 					treeIndex: props.flattenedNodes[index].treeIndex,
 				},
 			});
@@ -163,18 +184,34 @@ const handleKeyDownLeft = (event: React.KeyboardEvent, props: RenderBranchProps)
 	}
 };
 
-const handleKeyDownEnter = (event: React.KeyboardEvent, props: RenderBranchProps) => {
+const handleKeyDownEnter = (
+	event: React.KeyboardEvent,
+	props: RenderBranchProps
+) => {
 	handleSelect({ event, props });
 };
 
-const handleKeyDown = (event: React.KeyboardEvent, props: RenderBranchProps) => {
+const handleKeyDown = (
+	event: React.KeyboardEvent,
+	props: RenderBranchProps
+) => {
 	mapKeyEventCallbacks(event, {
 		callbacks: {
-			[KEYS.DOWN]: { callback: (evt: React.KeyboardEvent) => handleKeyDownDown(evt, props) },
-			[KEYS.UP]: { callback: (evt: React.KeyboardEvent) => handleKeyDownUp(evt, props) },
-			[KEYS.RIGHT]: { callback: (evt: React.KeyboardEvent) => handleKeyDownRight(evt, props) },
-			[KEYS.LEFT]: { callback: (evt: React.KeyboardEvent) => handleKeyDownLeft(evt, props) },
-			[KEYS.ENTER]: { callback: (evt: React.KeyboardEvent) => handleKeyDownEnter(evt, props) },
+			[KEYS.DOWN]: {
+				callback: (evt: React.KeyboardEvent) => handleKeyDownDown(evt, props),
+			},
+			[KEYS.UP]: {
+				callback: (evt: React.KeyboardEvent) => handleKeyDownUp(evt, props),
+			},
+			[KEYS.RIGHT]: {
+				callback: (evt: React.KeyboardEvent) => handleKeyDownRight(evt, props),
+			},
+			[KEYS.LEFT]: {
+				callback: (evt: React.KeyboardEvent) => handleKeyDownLeft(evt, props),
+			},
+			[KEYS.ENTER]: {
+				callback: (evt: React.KeyboardEvent) => handleKeyDownEnter(evt, props),
+			},
 		},
 	});
 };
@@ -189,19 +226,29 @@ const handleFocus = (event: React.FocusEvent, props: RenderBranchProps) => {
 	}
 };
 
-const getTabIndex = (props: RenderBranchProps): number => {
-	const initialFocus =
-		props.selectedNodeIndexes.length === 0 &&
-		props.treeIndex === props.flattenedNodes[0]?.treeIndex;
-	return props.treeIndex === props.focusedNodeIndex || initialFocus ? 0 : -1;
+const getTabIndex = (props: RenderBranchProps): number =>
+	props.treeIndex === props.tabStopIndex ? 0 : -1;
+
+// Loading skeleton bar. SLDS 2 ships no skeleton/stencil blueprint, so this
+// uses global styling hooks with the SLDS 1 values as fallbacks.
+const skeletonBarStyle: React.CSSProperties = {
+	borderRadius: 'var(--slds-g-radius-border-pill, 15rem)',
+	display: 'block',
+	marginBottom: 'var(--slds-g-spacing-3, .75rem)',
+	height: 'var(--slds-g-sizing-3, .5rem)',
+	backgroundColor:
+		'var(--slds-g-color-surface-container-3, rgb(224, 229, 238))',
 };
 
 /**
  * Renders a branch node in the tree.
  */
-const RenderBranch = (children: ReactNode, props: RenderBranchProps): React.ReactElement => {
-	const isExpanded = props.node.expanded;
-	const isSelected = props.node.selected;
+const RenderBranch = (
+	children: ReactNode,
+	props: RenderBranchProps
+): React.ReactElement => {
+	const isExpanded = props.isNodeExpanded(props.node);
+	const isSelected = props.isNodeSelected(props.node);
 	const isFocused = props.treeIndex === props.focusedNodeIndex;
 	const isLoading = props.node.loading;
 
@@ -210,36 +257,24 @@ const RenderBranch = (children: ReactNode, props: RenderBranchProps): React.Reac
 			style={{
 				display: 'block',
 				paddingLeft: `${1.5 * props.level + 1.5}rem`,
-				marginTop: '.5rem',
+				marginTop: 'var(--slds-g-spacing-2, .5rem)',
 			}}
 		>
 			<div
 				style={{
-					borderRadius: '15rem',
-					display: 'block',
-					marginBottom: '.75rem',
-					height: '.5rem',
-					backgroundColor: 'rgb(224, 229, 238)',
+					...skeletonBarStyle,
 					width: '40%',
 				}}
 			/>
 			<div
 				style={{
-					borderRadius: '15rem',
-					display: 'block',
-					marginBottom: '.75rem',
-					height: '.5rem',
-					backgroundColor: 'rgb(224, 229, 238)',
+					...skeletonBarStyle,
 					width: '80%',
 				}}
 			/>
 			<div
 				style={{
-					borderRadius: '15rem',
-					display: 'block',
-					marginBottom: '.75rem',
-					height: '.5rem',
-					backgroundColor: 'rgb(224, 229, 238)',
+					...skeletonBarStyle,
 					width: '60%',
 				}}
 			/>
@@ -253,8 +288,9 @@ const RenderBranch = (children: ReactNode, props: RenderBranchProps): React.Reac
 	// aria-level and aria-expanded are valid for elements with role="treeitem"
 	const ariaProps = {
 		'aria-level': props.level,
-		'aria-expanded': isExpanded ? 'true' as const : 'false' as const,
-		'aria-label': props.node.nodes && props.node.nodes.length > 0 ? label : undefined,
+		'aria-expanded': isExpanded ? ('true' as const) : ('false' as const),
+		'aria-label':
+			props.node.nodes && props.node.nodes.length > 0 ? label : undefined,
 	};
 
 	return (
@@ -262,6 +298,7 @@ const RenderBranch = (children: ReactNode, props: RenderBranchProps): React.Reac
 		<li
 			id={String(props.htmlId)}
 			role="treeitem"
+			aria-selected={isSelected ? 'true' : 'false'}
 			{...ariaProps}
 			tabIndex={getTabIndex(props)}
 			onKeyDown={(event) => handleKeyDown(event, props)}
@@ -273,6 +310,7 @@ const RenderBranch = (children: ReactNode, props: RenderBranchProps): React.Reac
 				}
 			}}
 		>
+			{/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- keyboard selection is handled on the treeitem */}
 			<div
 				className={classNames('slds-tree__item', {
 					'slds-is-selected': isSelected,
@@ -280,6 +318,9 @@ const RenderBranch = (children: ReactNode, props: RenderBranchProps): React.Reac
 				onClick={(event) => handleSelect({ event, props })}
 			>
 				<Button
+					// SLDS 1 only rotates the chevron when `aria-controls` is set.
+					aria-controls={String(props.htmlId)}
+					aria-hidden
 					assistiveText={{ icon: 'Expand Tree Branch' }}
 					iconCategory="utility"
 					iconName="chevronright"
@@ -316,4 +357,3 @@ const RenderBranch = (children: ReactNode, props: RenderBranchProps): React.Reac
 RenderBranch.displayName = 'Branch';
 
 export default RenderBranch;
-

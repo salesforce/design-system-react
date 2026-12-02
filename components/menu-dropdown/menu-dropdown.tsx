@@ -28,7 +28,9 @@ import Dialog from '../utilities/dialog';
 // @ts-ignore - Legacy JS module
 import BaseList from '../utilities/menu-list';
 import ListItem from '../utilities/menu-list/item';
-import ListItemLabel from '../utilities/menu-list/item-label';
+import ListItemLabel, {
+	type ListItemLabelProps,
+} from '../utilities/menu-list/item-label';
 
 // The menu-list `List` accepts additional legacy consumer props (`onCancel`) and
 // is passed a callback `ref` typed against the DOM element by historical callers.
@@ -51,9 +53,17 @@ import KEYS from '../../utilities/key-code';
 import {
 	MENU_DROPDOWN,
 	MENU_DROPDOWN_TRIGGER,
-	LIST,
 } from '../../utilities/constants';
+import { useControllableState } from '../../utilities/hooks/use-controllable-state';
+import { useLatestRef } from '../../utilities/hooks/use-latest-ref';
 import { IconSettingsContext } from '../icon-settings';
+import type { IconCategory } from '../../types/common';
+import isElementOfType from '../../utilities/is-element-of-type';
+import type { TriggerRender } from '../../types/common';
+import type { MenuDropdownTriggerProps } from './button-trigger';
+import type { ButtonAssistiveText } from '../button';
+
+export type { MenuDropdownTriggerProps };
 
 const documentDefined = typeof document !== 'undefined';
 
@@ -73,7 +83,8 @@ if (documentDefined) {
 }
 
 // Global state for tracking open dropdown
-let currentOpenDropdown: { handleClose: () => void } | undefined;
+let currentOpenDropdown:
+	{ handleClose: (event?: MenuDropdownCloseEvent) => void } | undefined;
 
 const DropdownNubbinPositionsArray = [
 	'top left',
@@ -84,47 +95,168 @@ const DropdownNubbinPositionsArray = [
 	'bottom right',
 ] as const;
 
-export type DropdownNubbinPosition = (typeof DropdownNubbinPositionsArray)[number];
+export type DropdownNubbinPosition =
+	(typeof DropdownNubbinPositionsArray)[number];
 
-export const DropdownNubbinPositions: readonly DropdownNubbinPosition[] = DropdownNubbinPositionsArray;
+export const DropdownNubbinPositions: readonly DropdownNubbinPosition[] =
+	DropdownNubbinPositionsArray;
 
 const noop = () => {};
 
-export interface MenuDropdownOption {
+export interface MenuDropdownOptionIcon {
+	name: string;
+	category: IconCategory;
+}
+
+/** A selectable menu item. `type` may be omitted. */
+export interface MenuDropdownItemOption {
+	type?: 'item';
 	className?: string;
 	disabled?: boolean;
-	divider?: 'top' | 'bottom';
+	divider?: never;
 	href?: string;
 	id?: string;
 	label?: string;
-	leftIcon?: {
-		name: string;
-		category: string;
-	};
-	rightIcon?: {
-		name: string;
-		category: string;
-	};
+	leftIcon?: MenuDropdownOptionIcon;
+	rightIcon?: MenuDropdownOptionIcon;
 	tooltipContent?: string;
-	type?: 'header' | 'item' | 'divider';
 	value?: string | number;
 }
 
-export interface MenuDropdownProps {
+/** A non-selectable group heading */
+export interface MenuDropdownHeaderOption {
+	type: 'header';
+	className?: string;
+	disabled?: never;
+	/** Adds a divider above or below the heading */
+	divider?: 'top' | 'bottom';
+	href?: never;
+	id?: string;
+	label?: string;
+	leftIcon?: never;
+	rightIcon?: never;
+	tooltipContent?: never;
+	value?: never;
+}
+
+/** A separator line between items */
+export interface MenuDropdownDividerOption {
+	type: 'divider';
+	className?: string;
+	disabled?: never;
+	divider?: never;
+	href?: never;
+	id?: string;
+	label?: never;
+	leftIcon?: never;
+	rightIcon?: never;
+	tooltipContent?: never;
+	value?: never;
+}
+
+export type MenuDropdownOption =
+	MenuDropdownItemOption | MenuDropdownHeaderOption | MenuDropdownDividerOption;
+
+/** The `value` of a MenuDropdown: one option value, or an array when `multiple`. */
+export type MenuDropdownValue = number | string | (number | string)[];
+
+/**
+ * Data passed as the second argument of `onSelect`.
+ */
+export interface MenuDropdownSelectData {
+	/** The selected item object from `options`. */
+	option: MenuDropdownOption;
+	/** Index of the selected item within `options`. */
+	optionIndex: number;
+	/**
+	 * The requested next `value`. Without `multiple` this is the selected
+	 * option's `value`. With `multiple` it is the current `value` array with the
+	 * option's `value` added or removed (unchanged if the option has no `value`).
+	 * Pass it back as `value` to update the selection.
+	 */
+	value: MenuDropdownValue | undefined;
+}
+
+/**
+ * Data passed to `renderMenuItem`.
+ */
+export interface MenuDropdownRenderMenuItemData {
+	/** The item's left icon, or the checkmark when `checkmark` is set. Render it to keep the default layout. */
+	icon: ReactNode;
+	/** Whether the item is selected (`value`). */
+	isSelected: boolean;
+	/** The item object from `options`. */
+	option: MenuDropdownOption;
+	/** Index of the item within `options`. */
+	optionIndex: number;
+}
+
+/**
+ * Data passed as the second argument of `onOpen`. Currently has no fields; it
+ * is an object so fields can be added without changing the callback shape.
+ */
+export type MenuDropdownOpenData = Record<string, never>;
+
+/**
+ * Data passed as the second argument of `onClose`. Currently has no fields; it
+ * is an object so fields can be added without changing the callback shape.
+ */
+export type MenuDropdownCloseData = Record<string, never>;
+
+/**
+ * Data passed as the second argument of `onRequestOpen`. Currently has no
+ * fields; it is an object so fields can be added without changing the
+ * callback shape.
+ */
+export type MenuDropdownRequestOpenData = Record<string, never>;
+
+/**
+ * Data passed as the second argument of `onRequestClose`. Currently has no
+ * fields; it is an object so fields can be added without changing the
+ * callback shape.
+ */
+export type MenuDropdownRequestCloseData = Record<string, never>;
+
+/**
+ * Event passed to `onOpen` and `onRequestOpen`: the trigger click, hover
+ * (`mouseenter`) or keydown that opened (or asked to open) the menu.
+ * `undefined` when there is no event (e.g. `onOpen` after a controlled
+ * `isOpen` change the component did not request).
+ */
+export type MenuDropdownOpenEvent = MouseEvent | KeyboardEvent | undefined;
+
+/**
+ * Event passed to `onClose` and `onRequestClose`: the React event that closed
+ * (or asked to close) the menu, the native DOM `mousedown`/`touchstart` event
+ * for an outside click, or `undefined` when there is no event (hover-close
+ * timeout, unmount, another menu opening, or a controlled `isOpen` change the
+ * component did not request).
+ */
+export type MenuDropdownCloseEvent = React.SyntheticEvent | Event | undefined;
+
+export interface MenuDropdownBaseProps {
 	/** Aligns the menu center, right, or left respective to the trigger */
 	align?: 'center' | 'left' | 'right';
 	/** Text that is visually hidden but read aloud by screenreaders */
-	assistiveText?: Record<string, unknown>;
+	assistiveText?: ButtonAssistiveText;
 	/** CSS classes to be added to triggering button */
 	buttonClassName?: string | string[] | Record<string, boolean>;
 	/** If true, button/icon is white. Meant for buttons on dark backgrounds */
 	buttonInverse?: boolean;
 	/** Determines variant of the Button component that triggers dropdown */
-	buttonVariant?: 'base' | 'neutral' | 'brand' | 'destructive' | 'icon';
 	/** If true, renders checkmark icon on the selected Menu Item */
 	checkmark?: boolean;
-	/** Custom content to render in the dropdown */
+	/**
+	 * Custom content to render in the dropdown. A `List` child is rendered as the menu of `options`
+	 * with its props. A `DropdownTrigger` child (or a custom trigger with its `displayName`) is used
+	 * as the trigger; this is deprecated, use `trigger`.
+	 */
 	children?: ReactNode;
+	/**
+	 * Initial open state when `isOpen` is not set (uncontrolled). Ignored when
+	 * `isOpen` is set.
+	 */
+	defaultIsOpen?: boolean;
 	/** CSS classes to be added to dropdown menu */
 	className?: string | string[] | Record<string, boolean>;
 	/** Class names added to the Dialog component */
@@ -139,36 +271,44 @@ export interface MenuDropdownProps {
 	hoverCloseDelay?: number;
 	/** Name of the icon category */
 	iconCategory?: 'action' | 'custom' | 'doctype' | 'standard' | 'utility';
-	/** Name of the icon */
-	iconName?: string;
 	/** Icon position relative to label */
 	iconPosition?: 'left' | 'right';
-	/** Icon variant */
+	/**
+	 * Icon variant. `bare-inverse` and `border-inverse` match `lightning-button-menu`'s variants and are
+	 * equivalent to `bare` or `border` with `buttonInverse`. Meant for icon buttons on dark backgrounds.
+	 */
 	iconVariant?:
 		| 'bare'
+		| 'bare-inverse'
 		| 'container'
 		| 'border'
 		| 'border-filled'
-		| 'small'
+		| 'border-inverse'
 		| 'more';
-	/** Determines the size of the icon */
-	iconSize?: 'x-small' | 'small' | 'medium' | 'large';
+	/** Determines the size of the icon. `xx-small` requires an `iconVariant`. */
+	iconSize?: 'xx-small' | 'x-small' | 'small' | 'medium' | 'large';
 	/** A unique ID for keyboard navigation and ARIA support */
 	id?: string;
 	/** Whether to inherit target width */
 	inheritTargetWidth?: boolean;
 	/** Adds inverse class to the dropdown */
 	inverse?: boolean;
-	/** @deprecated Use menuPosition="relative" instead */
-	isInline?: boolean;
-	/** Forces the dropdown to be open or closed */
+	/**
+	 * Whether the menu is open. Setting it (`true` or `false`) makes the open
+	 * state controlled: clicks, keys, hover, outside clicks and selection call
+	 * `onRequestOpen`/`onRequestClose` but never open or close the menu
+	 * themselves, so update `isOpen` from those callbacks. Leave it `undefined`
+	 * to let the menu manage its own open state (see `defaultIsOpen`).
+	 */
 	isOpen?: boolean;
 	/** Text within the trigger button */
 	label?: string | ReactNode;
-	/** Custom element that overrides the default Menu Item component */
-	listItemRenderer?: (props: Record<string, unknown>) => ReactElement;
+	/**
+	 * @deprecated Use `renderMenuItem` instead, which is called as a function with `{ icon, isSelected, option, optionIndex }`.
+	 */
+	listItemRenderer?: (props: Record<string, unknown>) => ReactNode;
 	/** Menu list length */
-	length?: null | '5' | '7' | '10' | 5 | 7 | 10;
+	length?: '5' | '7' | '10' | 5 | 7 | 10;
 	/** Position strategy for the menu */
 	menuPosition?: 'absolute' | 'overflowBoundaryElement' | 'relative';
 	/** Style applied to menu element */
@@ -177,14 +317,24 @@ export interface MenuDropdownProps {
 	multiple?: boolean;
 	/** Positions dropdown menu with a nubbin */
 	nubbinPosition?: DropdownNubbinPosition;
-	/** @deprecated */
-	offset?: string;
 	/** Called when the triggering button loses focus */
 	onBlur?: (event: FocusEvent) => void;
-	/** Triggered when the trigger button is clicked */
-	onClick?: (event: MouseEvent) => void;
-	/** Triggered when the dropdown is closed */
-	onClose?: () => void;
+	/**
+	 * Called when the trigger is clicked, or when Enter, Space, Up or Down on the
+	 * trigger opens the menu (with that `keydown` event).
+	 */
+	onClick?: (event: MouseEvent | KeyboardEvent) => void;
+	/**
+	 * Triggered after the menu closes, in both modes. Receives the event that
+	 * closed it (see `MenuDropdownCloseEvent`) and a `MenuDropdownCloseData`
+	 * object. With a controlled `isOpen` it fires when the parent sets
+	 * `isOpen={false}`, with the event of the matching `onRequestClose` if
+	 * there was one. To close a controlled menu, use `onRequestClose`.
+	 */
+	onClose?: (
+		event: MenuDropdownCloseEvent,
+		data: MenuDropdownCloseData
+	) => void;
 	/** Called when the triggering button gains focus */
 	onFocus?: (event: FocusEvent) => void;
 	/** Called when a key is pressed */
@@ -195,12 +345,44 @@ export interface MenuDropdownProps {
 	onMouseEnter?: (event: MouseEvent) => void;
 	/** Called when mouse hover leaves the trigger button */
 	onMouseLeave?: (event: MouseEvent) => void;
-	/** Triggered when the dropdown is opened */
-	onOpen?: () => void;
-	/** Triggered when an item in the menu is clicked */
+	/**
+	 * Triggered after the menu opens, in both modes. Receives the click,
+	 * `mouseenter` or keydown event that opened it and a
+	 * `MenuDropdownOpenData` object. With a controlled `isOpen` it fires when
+	 * the parent sets `isOpen={true}`, with the event of the matching
+	 * `onRequestOpen` if there was one. To open a controlled menu, use
+	 * `onRequestOpen`.
+	 */
+	onOpen?: (event: MenuDropdownOpenEvent, data: MenuDropdownOpenData) => void;
+	/**
+	 * Called when the user asks to close the menu (trigger click, Escape, Tab,
+	 * outside click, hover leave, selecting an item, or another menu opening),
+	 * whether `isOpen` is controlled or not. With a controlled `isOpen`, set it
+	 * to `false` here to close the menu.
+	 */
+	onRequestClose?: (
+		event: MenuDropdownCloseEvent,
+		data: MenuDropdownRequestCloseData
+	) => void;
+	/**
+	 * Called when the user asks to open the menu (trigger click, hover, or
+	 * keyboard), whether `isOpen` is controlled or not. With a controlled
+	 * `isOpen`, set it to `true` here to open the menu.
+	 */
+	onRequestOpen?: (
+		event: MenuDropdownOpenEvent,
+		data: MenuDropdownRequestOpenData
+	) => void;
+	/**
+	 * Triggered when an item in the menu is selected by mouse or keyboard.
+	 * Receives the triggering event and `{ option, optionIndex, value }`, where
+	 * `value` is the requested next `value`. The selection shown in the menu
+	 * comes only from the `value` prop, so update it here. Clicking custom
+	 * (non-`List`) content does not call `onSelect`; use `onClose`.
+	 */
 	onSelect?: (
-		option: MenuDropdownOption,
-		data: { option: MenuDropdownOption; optionIndex: number }
+		event: MouseEvent | KeyboardEvent | undefined,
+		data: MenuDropdownSelectData
 	) => void;
 	/** Determines if mouse hover or click opens the dropdown menu */
 	openOn?: 'hover' | 'click' | 'hybrid';
@@ -208,25 +390,75 @@ export interface MenuDropdownProps {
 	options?: MenuDropdownOption[];
 	/** If true, adds a transparent overlay when menu is open */
 	overlay?: boolean | ((isOpen: boolean, overlayEl: HTMLSpanElement) => void);
+	/**
+	 * Renders the contents of each menu item in place of the default label. Receives `{ icon, isSelected, option, optionIndex }`; render `icon` to keep the left icon or checkmark.
+	 */
+	renderMenuItem?: (data: MenuDropdownRenderMenuItemData) => ReactNode;
 	/** An object of CSS styles for the triggering button */
 	style?: React.CSSProperties;
 	/** Write "-1" if you don't want the user to tab to the button */
-	tabIndex?: string;
-	/** Tooltip for the trigger button */
-	tooltip?: ReactNode;
-	/** Tooltip component template for menu items */
+	tabIndex?: number;
+	/**
+	 * The element that opens the menu, rendered inside the trigger `div` (which handles clicks,
+	 * focus, keys and hover). A `Button` element takes the button props of MenuDropdown (`label`,
+	 * `iconName`, `buttonVariant`, …) as defaults that its own props override. Any other element is
+	 * merged with `MenuDropdownTriggerProps`: its handlers run before MenuDropdown's and its other
+	 * props win. A function receives `MenuDropdownTriggerProps` and returns the trigger, for full
+	 * control. It must render a focusable element and pass it `ref`.
+	 */
+	trigger?: TriggerRender<MenuDropdownTriggerProps>;
+	/**
+	 * Tooltip component template for menu items with `tooltipContent`. The item opens it on hover
+	 * and focus, unless the template sets `isOpen`.
+	 */
 	tooltipMenuItem?: ReactNode;
 	/** CSS classes to be added to wrapping trigger div */
 	triggerClassName?: string | string[] | Record<string, boolean>;
-	/** Current selected menu item */
-	value?: number | string | (number | string)[];
+	/**
+	 * The selected option `value` (an array of values when `multiple`). This
+	 * is the only source of the selection shown with `checkmark` or
+	 * `multiple`: selecting an item does not change it, so update it from
+	 * `onSelect` (`data.value`). Leave it `undefined` for a menu without
+	 * selection state.
+	 */
+	value?: MenuDropdownValue;
 	/** Width of the menu dropdown */
-	width?: 'xx-small' | 'x-small' | 'small' | 'medium' | 'bottom' | 'large';
+	width?: 'xx-small' | 'x-small' | 'small' | 'medium' | 'large';
 	/** Internal: Used for requesting focus */
 	requestFocus?: boolean;
 	/** Internal: Callback for focus request */
 	onRequestFocus?: (trigger: HTMLElement) => void;
 }
+
+/** A text trigger button. `iconName` is optional. */
+interface MenuDropdownTextButtonProps {
+	/** Determines variant of the Button component that triggers dropdown */
+	buttonVariant?: 'base' | 'neutral' | 'brand' | 'destructive';
+	/** Name of the icon */
+	iconName?: string;
+}
+
+/** An icon trigger button needs the icon to show, unless `trigger` renders it. */
+type MenuDropdownIconButtonProps =
+	| {
+			/** Determines variant of the Button component that triggers dropdown */
+			buttonVariant: 'icon';
+			/** Name of the icon */
+			iconName: string;
+			trigger?: TriggerRender<MenuDropdownTriggerProps>;
+	  }
+	| {
+			buttonVariant: 'icon';
+			iconName?: string;
+			trigger: TriggerRender<MenuDropdownTriggerProps>;
+	  };
+
+/**
+ * Props for the MenuDropdown component: `buttonVariant="icon"` needs an
+ * `iconName` (or a `trigger`), so an icon button with no icon does not compile.
+ */
+export type MenuDropdownProps = MenuDropdownBaseProps &
+	(MenuDropdownTextButtonProps | MenuDropdownIconButtonProps);
 
 interface NavigableItem {
 	index: number;
@@ -289,6 +521,7 @@ const MenuDropdown: React.FC<MenuDropdownProps> & {
 		children,
 		className,
 		containerClassName,
+		defaultIsOpen,
 		disabled,
 		hasStaticAlignment,
 		hint,
@@ -301,16 +534,15 @@ const MenuDropdown: React.FC<MenuDropdownProps> & {
 		id,
 		inheritTargetWidth,
 		inverse = false,
-		isInline,
 		isOpen: isOpenProp,
 		label,
 		length = '5',
 		listItemRenderer,
+		renderMenuItem,
 		menuPosition: menuPositionProp = 'absolute',
 		menuStyle,
 		multiple,
 		nubbinPosition,
-		offset,
 		onBlur,
 		onClick,
 		onClose,
@@ -320,6 +552,8 @@ const MenuDropdown: React.FC<MenuDropdownProps> & {
 		onMouseEnter,
 		onMouseLeave,
 		onOpen,
+		onRequestClose,
+		onRequestOpen,
 		onSelect,
 		openOn = 'click',
 		options,
@@ -328,8 +562,8 @@ const MenuDropdown: React.FC<MenuDropdownProps> & {
 		onRequestFocus,
 		style,
 		tabIndex,
-		tooltip,
 		tooltipMenuItem,
+		trigger,
 		triggerClassName,
 		value,
 		width = 'medium',
@@ -341,11 +575,14 @@ const MenuDropdown: React.FC<MenuDropdownProps> & {
 	const generatedId = useMemo(() => generateId(), []);
 	const getId = useCallback(() => id || generatedId, [id, generatedId]);
 
-	// State
-	const [isOpenState, setIsOpenState] = useState(false);
+	// State. The open state is ephemeral: controlled when `isOpen` is set,
+	// otherwise internal (seeded by `defaultIsOpen`). The selection is data and
+	// always comes from `value`.
+	const [isOpenValue, setIsOpenValue, isOpenControlled] = useControllableState(
+		isOpenProp,
+		defaultIsOpen ?? false
+	);
 	const [focusedIndex, setFocusedIndex] = useState(-1);
-	const [selectedIndex, setSelectedIndex] = useState(-1);
-	const [selectedIndices, setSelectedIndices] = useState<number[]>([]);
 	const [triggerRendered, setTriggerRendered] = useState(false);
 
 	// Refs
@@ -359,62 +596,68 @@ const MenuDropdown: React.FC<MenuDropdownProps> & {
 	const overlayRef = useRef<HTMLSpanElement | null>(null);
 
 	// Navigable items
-	const navigableItems = useMemo(
-		() => getNavigableItems(options),
-		[options]
-	);
+	const navigableItems = useMemo(() => getNavigableItems(options), [options]);
 
 	// Check props in development
 	useEffect(() => {
 		checkProps(MENU_DROPDOWN, props, componentDoc);
 	}, [props]);
 
-	// Calculate isOpen
-	const getIsOpen = useCallback((): boolean => {
-		return !!(typeof isOpenProp === 'boolean' ? isOpenProp : isOpenState);
-	}, [isOpenProp, isOpenState]);
+	// Whether the menu is logically open (controlled `isOpen` or internal state)
+	const getIsOpen = useCallback((): boolean => !!isOpenValue, [isOpenValue]);
 
 	const isOpen = !disabled && getIsOpen() && triggerRendered;
 
 	// Helper to get index by value
 	const getIndexByValue = useCallback(
 		(val: string | number | undefined, opts?: MenuDropdownOption[]): number => {
-			let foundIndex = -1;
-			if (opts && opts.length) {
-				opts.some((element, index) => {
-					if (element && element.value === val) {
-						foundIndex = index;
-						return true;
-					}
-					return false;
-				});
+			if (val === undefined || !opts) {
+				return -1;
 			}
-			return foundIndex;
+			return opts.findIndex((element) => element && element.value === val);
 		},
 		[]
 	);
 
-	// Update selected indices when value changes
-	useEffect(() => {
-		if (multiple) {
-			let values: (string | number)[] = [];
-			if (!Array.isArray(value)) {
-				if (value !== undefined) {
-					values = [value];
-				}
-			} else {
-				values = value;
-			}
-			values = values.filter((v) => getIndexByValue(v, options) !== -1);
-			const currentIndices = values.map((v) => getIndexByValue(v, options));
-			setSelectedIndices(currentIndices);
-		} else {
-			setSelectedIndex(getIndexByValue(value as string | number, options));
+	// The selected values, derived from `value` on every render
+	const selectedValues = useMemo((): (string | number)[] => {
+		if (Array.isArray(value)) {
+			return value;
 		}
-	}, [value, options, multiple, getIndexByValue]);
+		return value !== undefined ? [value] : [];
+	}, [value]);
 
-	// Menu position (for backwards compatibility)
-	const menuPosition = isInline ? 'relative' : menuPositionProp;
+	const selectedIndex =
+		!multiple && !Array.isArray(value) ? getIndexByValue(value, options) : -1;
+
+	const selectedIndices = useMemo(
+		() =>
+			multiple
+				? selectedValues
+						.map((v) => getIndexByValue(v, options))
+						.filter((index) => index !== -1)
+				: [],
+		[multiple, selectedValues, getIndexByValue, options]
+	);
+
+	// The `value` that selecting `option` requests, reported by `onSelect`
+	const getNextValue = useCallback(
+		(option: MenuDropdownOption | undefined): MenuDropdownValue | undefined => {
+			const optionValue = option?.value;
+			if (!multiple) {
+				return optionValue;
+			}
+			if (optionValue === undefined) {
+				return [...selectedValues];
+			}
+			return selectedValues.includes(optionValue)
+				? selectedValues.filter((v) => v !== optionValue)
+				: [...selectedValues, optionValue];
+		},
+		[multiple, selectedValues]
+	);
+
+	const menuPosition = menuPositionProp;
 
 	// Get list item ID
 	const getListItemId = useCallback(
@@ -432,6 +675,20 @@ const MenuDropdown: React.FC<MenuDropdownProps> & {
 		return listItemRenderer ? listItemRenderer : ListItemLabel;
 	}, [listItemRenderer]);
 
+	const renderItemLabel = useMemo(
+		() =>
+			renderMenuItem
+				? ({ data, icon, index, isSelected }: ListItemLabelProps) =>
+						renderMenuItem({
+							icon,
+							isSelected: Boolean(isSelected),
+							option: data as MenuDropdownOption,
+							optionIndex: index ?? 0,
+						})
+				: undefined,
+		[renderMenuItem]
+	);
+
 	// Focus trigger
 	const setFocus = useCallback(() => {
 		if (!isHoverRef.current && !isUnmountingRef.current && triggerRef.current) {
@@ -445,44 +702,154 @@ const MenuDropdown: React.FC<MenuDropdownProps> & {
 	}, []);
 
 	// Get menu item element
-	const getMenuItem = useCallback(
-		(index: number): HTMLLIElement | null => {
-			if (index !== undefined && listItemsRef.current) {
-				return listItemsRef.current[index] || null;
+	const getMenuItem = useCallback((index: number): HTMLLIElement | null => {
+		if (index !== undefined && listItemsRef.current) {
+			return listItemsRef.current[index] || null;
+		}
+		return null;
+	}, []);
+
+	// The open state `onOpen`/`onClose` last reported. It starts at the initial
+	// state, so a menu that renders open does not report an open on mount.
+	const notifiedOpenRef = useRef(Boolean(isOpenValue) && !disabled);
+	// With a controlled `isOpen`, the event of the last open/close request, so
+	// `onOpen`/`onClose` can report it once the parent applies the request.
+	const pendingRequestRef = useRef<{
+		isOpen: boolean;
+		event: MenuDropdownCloseEvent;
+	} | null>(null);
+	// The event that last opened the menu, passed on when it closes another menu
+	const openEventRef = useRef<MenuDropdownOpenEvent>(undefined);
+	const onOpenRef = useRef(onOpen);
+	const onCloseRef = useRef(onClose);
+	useEffect(() => {
+		onOpenRef.current = onOpen;
+		onCloseRef.current = onClose;
+	}, [onOpen, onClose]);
+
+	// Calls `onOpen`/`onClose` when the menu has actually opened or closed and
+	// that has not been reported yet. Uses refs only: the Dialog calls it from
+	// its unmount with a stale callback.
+	const notifyOpenChange = useCallback(
+		(nextIsOpen: boolean, event?: MenuDropdownCloseEvent) => {
+			if (notifiedOpenRef.current === nextIsOpen) {
+				return;
 			}
-			return null;
+			const pending = pendingRequestRef.current;
+			const reportedEvent =
+				event ??
+				(pending && pending.isOpen === nextIsOpen ? pending.event : undefined);
+			pendingRequestRef.current = null;
+			notifiedOpenRef.current = nextIsOpen;
+			if (nextIsOpen) {
+				openEventRef.current = reportedEvent as MenuDropdownOpenEvent;
+				onOpenRef.current?.(reportedEvent as MenuDropdownOpenEvent, {});
+			} else {
+				onCloseRef.current?.(reportedEvent, {});
+			}
 		},
 		[]
 	);
 
-	// Handle close
-	const handleCloseRef = useRef<() => void>(() => {});
-
-	const handleClose = useCallback(() => {
-		if (getIsOpen()) {
-			if (currentOpenDropdown?.handleClose === handleCloseRef.current) {
-				currentOpenDropdown = undefined;
+	// Requests a close. With a controlled `isOpen` only `onRequestClose` runs;
+	// the menu closes (and `onClose` fires) when the parent sets `isOpen={false}`.
+	const handleClose = useCallback(
+		(event?: MenuDropdownCloseEvent) => {
+			if (getIsOpen()) {
+				isHoverRef.current = false;
+				if (isOpenControlled) {
+					pendingRequestRef.current = { isOpen: false, event };
+				}
+				onRequestClose?.(event, {});
+				if (!isOpenControlled) {
+					setIsOpenValue(false);
+					notifyOpenChange(false, event);
+				}
 			}
-			setIsOpenState(false);
-			isHoverRef.current = false;
-			onClose?.();
-		}
-	}, [getIsOpen, onClose]);
+		},
+		[
+			getIsOpen,
+			isOpenControlled,
+			onRequestClose,
+			setIsOpenValue,
+			notifyOpenChange,
+		]
+	);
 
-	// Update the ref so we can compare in cleanup
-	handleCloseRef.current = handleClose;
-
-	// Handle open
-	const handleOpen = useCallback(() => {
-		if (!getIsOpen()) {
-			if (currentOpenDropdown && isFunction(currentOpenDropdown.handleClose)) {
-				currentOpenDropdown.handleClose();
+	// Dialog `onClose` fires for the Tab key and on Dialog unmount. Tab is
+	// already handled by `handleKeyDown` (the Dialog forwards the keydown), so
+	// only the unmount call is used: the menu has disappeared (closed, disabled,
+	// or MenuDropdown unmounting while open), so report the close if it has not
+	// been reported yet.
+	const handleDialogClose = useCallback(
+		(
+			event: MenuDropdownCloseEvent,
+			data?: { componentWillUnmount?: boolean }
+		) => {
+			if (data?.componentWillUnmount && notifiedOpenRef.current) {
+				isHoverRef.current = false;
+				setIsOpenValue(false);
+				notifyOpenChange(false, event);
 			}
-			currentOpenDropdown = { handleClose };
-			setIsOpenState(true);
-			onOpen?.();
+		},
+		[setIsOpenValue, notifyOpenChange]
+	);
+
+	// The open-dropdown registration always calls the latest `handleClose`
+	const handleCloseRef = useLatestRef(handleClose);
+
+	// Requests an open. With a controlled `isOpen` only `onRequestOpen` runs; the
+	// menu opens (and `onOpen` fires) when the parent sets `isOpen={true}`.
+	const handleOpen = useCallback(
+		(event?: MenuDropdownOpenEvent) => {
+			if (!getIsOpen()) {
+				if (isOpenControlled) {
+					pendingRequestRef.current = { isOpen: true, event };
+				}
+				onRequestOpen?.(event, {});
+				if (!isOpenControlled) {
+					setIsOpenValue(true);
+					notifyOpenChange(true, event);
+				}
+			}
+		},
+		[
+			getIsOpen,
+			isOpenControlled,
+			onRequestOpen,
+			setIsOpenValue,
+			notifyOpenChange,
+		]
+	);
+
+	// Report an open that did not come from an uncontrolled request: a
+	// controlled `isOpen` change, or the menu showing again after `disabled`
+	// is cleared. Closes are reported by the Dialog unmount.
+	useEffect(() => {
+		if (isOpen) {
+			notifyOpenChange(true);
 		}
-	}, [getIsOpen, handleClose, onOpen]);
+	}, [isOpen, notifyOpenChange]);
+
+	// Only one MenuDropdown is open at a time: when this one shows, ask the
+	// previously open one to close. The registration delegates to the latest
+	// `handleClose` so it never acts on a stale open state.
+	const openDropdownRef = useRef({
+		handleClose: (event?: MenuDropdownCloseEvent) =>
+			handleCloseRef.current(event),
+	});
+
+	useEffect(() => {
+		const self = openDropdownRef.current;
+		if (isOpen) {
+			if (currentOpenDropdown && currentOpenDropdown !== self) {
+				currentOpenDropdown.handleClose(openEventRef.current);
+			}
+			currentOpenDropdown = self;
+		} else if (currentOpenDropdown === self) {
+			currentOpenDropdown = undefined;
+		}
+	}, [isOpen]);
 
 	// Handle click outside - called via document event listener
 	const handleClickOutside = useCallback(
@@ -505,7 +872,7 @@ const MenuDropdown: React.FC<MenuDropdownProps> & {
 						return;
 					}
 				}
-				handleClose();
+				handleClose(event);
 			}
 		},
 		[getId, handleClose]
@@ -524,23 +891,26 @@ const MenuDropdown: React.FC<MenuDropdownProps> & {
 	}, [isOpen, handleClickOutside]);
 
 	// Toggle open
-	const toggleOpen = useCallback(() => {
-		setFocus();
-		if (getIsOpen()) {
-			handleClose();
-		} else {
-			handleOpen();
-		}
-	}, [getIsOpen, handleClose, handleOpen, setFocus]);
+	const toggleOpen = useCallback(
+		(event?: KeyboardEvent) => {
+			setFocus();
+			if (getIsOpen()) {
+				handleClose(event);
+			} else {
+				handleOpen(event);
+			}
+		},
+		[getIsOpen, handleClose, handleOpen, setFocus]
+	);
 
 	// Handle click
 	const handleClick = useCallback(
 		(event: MouseEvent) => {
 			if (!getIsOpen()) {
-				handleOpen();
+				handleOpen(event);
 				setFocus();
 			} else {
-				handleClose();
+				handleClose(event);
 			}
 			onClick?.(event);
 		},
@@ -560,7 +930,7 @@ const MenuDropdown: React.FC<MenuDropdownProps> & {
 		(event: MouseEvent) => {
 			isHoverRef.current = true;
 			if (!getIsOpen() && openOn === 'hover') {
-				handleOpen();
+				handleOpen(event);
 			} else {
 				if (closingTimeoutRef.current) {
 					clearTimeout(closingTimeoutRef.current);
@@ -585,24 +955,27 @@ const MenuDropdown: React.FC<MenuDropdownProps> & {
 	);
 
 	// Handle select
+	// `event` is the keydown from keyboard selection, or the click forwarded by
+	// the menu-list item.
+	// Selection is not stored: `onSelect` reports the requested `value` and the
+	// parent passes it back. Without `multiple`, selecting also requests a close.
 	const handleSelect = useCallback(
-		(index: number) => {
+		(index: number, event?: MouseEvent | KeyboardEvent) => {
 			if (!multiple) {
-				setSelectedIndex(index);
-				handleClose();
+				handleClose(event);
 				setFocus();
-			} else if (selectedIndices.indexOf(index) === -1) {
-				setSelectedIndices((prev) => [...prev, index]);
-			} else {
-				setSelectedIndices((prev) => prev.filter((i) => i !== index));
 			}
 
 			if (onSelect && options) {
 				const option = options[index];
-				onSelect(option, { option, optionIndex: index });
+				onSelect(event, {
+					option,
+					optionIndex: index,
+					value: getNextValue(option),
+				});
 			}
 		},
-		[multiple, selectedIndices, handleClose, setFocus, onSelect, options]
+		[multiple, handleClose, setFocus, onSelect, options, getNextValue]
 	);
 
 	// Focus menu item
@@ -639,10 +1012,7 @@ const MenuDropdown: React.FC<MenuDropdownProps> & {
 	// Handle keyboard focus
 	const handleKeyboardFocus = useCallback(
 		(newFocusedIndex: number | undefined) => {
-			if (
-				focusedIndex !== newFocusedIndex &&
-				newFocusedIndex !== undefined
-			) {
+			if (focusedIndex !== newFocusedIndex && newFocusedIndex !== undefined) {
 				setFocusedIndex(newFocusedIndex);
 			}
 
@@ -657,23 +1027,11 @@ const MenuDropdown: React.FC<MenuDropdownProps> & {
 		[focusedIndex, getMenu, getMenuItem, focusMenuItem, scrollToMenuItem]
 	);
 
-	// Create a context object for keyboard navigation
-	const componentContext = useMemo(
-		() => ({
-			trigger: triggerRef.current,
-			handleClick: (event: Event) => {
-				handleClick(event as unknown as MouseEvent);
-			},
-		}),
-		[handleClick]
-	);
-
 	// Handle keyboard navigate
 	const handleKeyboardNavigate = useCallback(
 		({
 			event,
 			isOpen: menuIsOpen = true,
-			keyCode,
 			onFocus: focusCallback = handleKeyboardFocus,
 			onSelect: selectCallback,
 			target,
@@ -681,19 +1039,22 @@ const MenuDropdown: React.FC<MenuDropdownProps> & {
 		}: {
 			event: KeyboardEvent;
 			isOpen?: boolean;
-			keyCode: number;
 			onFocus?: (index: number | undefined) => void;
 			onSelect: (index: number) => void;
 			target: EventTarget | null;
 			toggleOpen?: () => void;
 		}) => {
 			keyboardNavigate({
-				componentContext,
+				// Opening from the trigger is done by `toggleOpen`, so a key that
+				// opens the menu only reports `onClick`, with this keydown event.
+				componentContext: {
+					getTrigger: () => triggerRef.current,
+					handleClick: () => onClick?.(event),
+				},
 				currentFocusedIndex: focusedIndex,
 				event,
 				isOpen: menuIsOpen,
-				key: (event as unknown as { key?: string }).key,
-				keyCode,
+				key: event.key,
 				navigableItems,
 				onFocus: focusCallback,
 				onSelect: selectCallback,
@@ -701,53 +1062,62 @@ const MenuDropdown: React.FC<MenuDropdownProps> & {
 				toggleOpen: toggleCallback,
 			});
 		},
-		[componentContext, focusedIndex, handleKeyboardFocus, navigableItems]
+		[focusedIndex, handleKeyboardFocus, navigableItems, onClick]
 	);
 
 	// Handle cancel
-	const handleCancel = useCallback(() => {
-		setFocus();
-		handleClose();
-	}, [setFocus, handleClose]);
+	const handleCancel = useCallback(
+		(event?: KeyboardEvent) => {
+			setFocus();
+			handleClose(event);
+		},
+		[setFocus, handleClose]
+	);
 
 	// Handle key down
 	const handleKeyDown = useCallback(
 		(event: KeyboardEvent) => {
-			if (event.keyCode) {
-				if (event.keyCode === KEYS.TAB) {
-					handleCancel();
+			if (event.key) {
+				if (event.key === KEYS.TAB) {
+					handleCancel(event);
 				} else if (
-					event.keyCode === KEYS.ENTER ||
-					event.keyCode === KEYS.SPACE ||
-					event.keyCode === KEYS.DOWN ||
-					event.keyCode === KEYS.UP ||
-					event.keyCode === KEYS.ESCAPE
+					event.key === KEYS.ENTER ||
+					event.key === KEYS.SPACE ||
+					event.key === KEYS.DOWN ||
+					event.key === KEYS.UP ||
+					event.key === KEYS.ESCAPE
 				) {
 					EventUtil.trap(event);
 					handleKeyboardNavigate({
 						event,
 						isOpen: getIsOpen(),
-						keyCode: event.keyCode,
-						onSelect: handleSelect,
+						onSelect: (index: number) => handleSelect(index, event),
 						target: event.target,
-						toggleOpen,
+						toggleOpen: () => toggleOpen(event),
 					});
 				}
 				onKeyDown?.(event);
 			}
 		},
-		[handleCancel, handleKeyboardNavigate, getIsOpen, handleSelect, toggleOpen, onKeyDown]
+		[
+			handleCancel,
+			handleKeyboardNavigate,
+			getIsOpen,
+			handleSelect,
+			toggleOpen,
+			onKeyDown,
+		]
 	);
 
-	// Handle click custom content
-	const handleClickCustomContent = useCallback(() => {
-		setFocus();
-		handleClose();
-		onSelect?.(
-			{} as MenuDropdownOption,
-			{ option: {} as MenuDropdownOption, optionIndex: -1 }
-		);
-	}, [setFocus, handleClose, onSelect]);
+	// Handle click custom content. This closes the menu but is not an option
+	// selection, so `onSelect` is not called (there is no option to report).
+	const handleClickCustomContent = useCallback(
+		(event?: React.SyntheticEvent) => {
+			setFocus();
+			handleClose(event);
+		},
+		[setFocus, handleClose]
+	);
 
 	// Save ref to trigger
 	const saveRefToTrigger = useCallback(
@@ -818,9 +1188,10 @@ const MenuDropdown: React.FC<MenuDropdownProps> & {
 
 	// Cleanup on unmount
 	useEffect(() => {
+		const openDropdown = openDropdownRef.current;
 		return () => {
 			isUnmountingRef.current = true;
-			if (currentOpenDropdown?.handleClose === handleCloseRef.current) {
+			if (currentOpenDropdown === openDropdown) {
 				currentOpenDropdown = undefined;
 			}
 			renderOverlay(false);
@@ -839,6 +1210,7 @@ const MenuDropdown: React.FC<MenuDropdownProps> & {
 				getListItemId={getListItemId}
 				itemRefs={saveRefToListItem}
 				itemRenderer={getListItemRenderer()}
+				renderItemLabel={renderItemLabel}
 				onCancel={handleCancel}
 				onSelect={handleSelect}
 				options={options}
@@ -857,6 +1229,7 @@ const MenuDropdown: React.FC<MenuDropdownProps> & {
 			getListItemId,
 			saveRefToListItem,
 			getListItemRenderer,
+			renderItemLabel,
 			handleCancel,
 			handleSelect,
 			options,
@@ -875,25 +1248,24 @@ const MenuDropdown: React.FC<MenuDropdownProps> & {
 			const customContentWithListPropInjection: ReactNode[] = [];
 
 			if (customContent) {
-				React.Children.forEach(customContent, (child) => {
-					if (
-						child &&
-						typeof child === 'object' &&
-						'type' in child &&
-						(child.type as { displayName?: string })?.displayName === LIST
-					) {
+				React.Children.forEach(customContent, (child, index) => {
+					if (isElementOfType<Record<string, unknown>>(child, BaseList)) {
 						customContentWithListPropInjection.push(
-							renderDefaultMenuContent((child as ReactElement).props as Record<string, unknown>)
+							renderDefaultMenuContent(child.props)
 						);
-					} else if (child) {
+					} else if (React.isValidElement(child)) {
 						const clonedCustomContent = React.cloneElement(
-							child as ReactElement<{ onClick?: () => void; key?: string }>,
+							child as ReactElement<{
+								onClick?: (event?: React.SyntheticEvent) => void;
+							}>,
 							{
 								onClick: handleClickCustomContent,
-								key: generateId(),
+								key: child.key ?? String(index),
 							}
 						);
 						customContentWithListPropInjection.push(clonedCustomContent);
+					} else if (child) {
+						customContentWithListPropInjection.push(child);
 					}
 				});
 			}
@@ -914,7 +1286,6 @@ const MenuDropdown: React.FC<MenuDropdownProps> & {
 		) => {
 			let dialogAlign = 'bottom';
 			let hasNubbin = false;
-			let positionClassName = '';
 
 			if (nubbinPosition) {
 				hasNubbin = true;
@@ -923,8 +1294,9 @@ const MenuDropdown: React.FC<MenuDropdownProps> & {
 				dialogAlign = align === 'center' ? 'bottom' : `bottom ${align}`;
 			}
 
-			const positions = DropdownToDialogNubbinMapping[dialogAlign]?.split(' ') || [];
-			positionClassName = classNames(
+			const positions =
+				DropdownToDialogNubbinMapping[dialogAlign]?.split(' ') || [];
+			const positionClassName = classNames(
 				positions.map((position) => `slds-dropdown_${position}`)
 			);
 
@@ -935,7 +1307,15 @@ const MenuDropdown: React.FC<MenuDropdownProps> & {
 
 			return shouldShow ? (
 				<Dialog
-					align={dialogAlign as 'top' | 'top left' | 'top right' | 'bottom' | 'bottom left' | 'bottom right'}
+					align={
+						dialogAlign as
+							| 'top'
+							| 'top left'
+							| 'top right'
+							| 'bottom'
+							| 'bottom left'
+							| 'bottom right'
+					}
 					className={classNames(containerClassName)}
 					closeOnTabKey
 					contentsClassName={classNames(
@@ -953,8 +1333,7 @@ const MenuDropdown: React.FC<MenuDropdownProps> & {
 					hasNubbin={hasNubbin}
 					hasStaticAlignment={hasStaticAlignment}
 					inheritWidthOf={inheritTargetWidth ? 'target' : 'none'}
-					offset={offset}
-					onClose={handleClose}
+					onClose={handleDialogClose}
 					onKeyDown={handleKeyDown}
 					outsideClickIgnoreClass={outsideClickIgnoreClass}
 					position={menuPosition}
@@ -977,8 +1356,7 @@ const MenuDropdown: React.FC<MenuDropdownProps> & {
 			context,
 			hasStaticAlignment,
 			inheritTargetWidth,
-			offset,
-			handleClose,
+			handleDialogClose,
 			handleKeyDown,
 			menuPosition,
 			menuStyle,
@@ -1000,18 +1378,38 @@ const MenuDropdown: React.FC<MenuDropdownProps> & {
 			(child.type as { displayName?: string })?.displayName ===
 				MENU_DROPDOWN_TRIGGER
 		) {
-			CustomTriggerChildProps = (child as ReactElement).props as Record<string, unknown>;
+			CustomTriggerChildProps = (child as ReactElement).props as Record<
+				string,
+				unknown
+			>;
 			CurrentTrigger = (child as ReactElement).type as React.ElementType;
 		} else if (child) {
 			customContent.push(child);
 		}
 	});
 
+	// `trigger` replaces a trigger passed as a child
+	if (trigger !== undefined) {
+		CurrentTrigger = DefaultTrigger;
+		CustomTriggerChildProps = {};
+	}
+
 	const outsideClickIgnoreClass = `ignore-click-${getId()}`;
+
+	// `bare-inverse` and `border-inverse` are the inverse forms of `bare` and `border`
+	const isInverseIconVariant =
+		iconVariant === 'bare-inverse' || iconVariant === 'border-inverse';
+	const triggerIconVariant =
+		iconVariant === 'bare-inverse'
+			? 'bare'
+			: iconVariant === 'border-inverse'
+				? 'border'
+				: iconVariant;
 
 	return (
 		<CurrentTrigger
 			ref={saveRefToTriggerContainer}
+			{...(trigger === undefined ? {} : { trigger })}
 			aria-haspopup
 			assistiveText={assistiveText}
 			className={classNames(outsideClickIgnoreClass, buttonClassName)}
@@ -1021,9 +1419,9 @@ const MenuDropdown: React.FC<MenuDropdownProps> & {
 			iconName={iconName}
 			iconPosition={iconPosition}
 			iconSize={iconSize}
-			iconVariant={iconVariant}
+			iconVariant={triggerIconVariant}
 			id={getId()}
-			inverse={buttonInverse}
+			inverse={buttonInverse || isInverseIconVariant}
 			isOpen={isOpen}
 			label={label}
 			menu={renderDialog(
@@ -1046,8 +1444,7 @@ const MenuDropdown: React.FC<MenuDropdownProps> & {
 			}
 			openOn={openOn}
 			style={style}
-			tabIndex={tabIndex || (isOpen ? '-1' : '0')}
-			tooltip={tooltip}
+			tabIndex={tabIndex ?? (isOpen ? -1 : 0)}
 			triggerClassName={triggerClassName}
 			triggerRef={saveRefToTrigger}
 			variant={buttonVariant}
@@ -1060,4 +1457,3 @@ MenuDropdown.displayName = MENU_DROPDOWN;
 
 export default MenuDropdown;
 export { ListItem, ListItemLabel };
-

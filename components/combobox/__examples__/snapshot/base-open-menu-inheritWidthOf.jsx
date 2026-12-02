@@ -14,7 +14,7 @@ const accounts = [
 		id: '2',
 		label: 'Salesforce.com, Inc.',
 		subTitle: 'Account • San Francisco',
-		type: 'account',
+		category: 'account',
 	},
 ];
 
@@ -44,7 +44,7 @@ class Example extends React.Component {
 							console.log('onChange', value);
 							this.setState({ inputValue: value });
 						},
-						onRequestRemoveSelectedOption: (event, data) => {
+						onRequestRemoveSelectedOption: () => {
 							this.setState({
 								inputValue: '',
 								selection: [],

@@ -1,9 +1,24 @@
 /* Copyright (c) 2015-present, salesforce.com, inc. All rights reserved */
 /* Licensed under BSD 3-Clause - see LICENSE.txt or git.io/sfdc-license */
 
-import React, { useId, useMemo, type ReactNode, type ReactElement, type CSSProperties, type ChangeEvent } from 'react';
+import React, {
+	useEffect,
+	useId,
+	useMemo,
+	type ReactElement,
+	type CSSProperties,
+} from 'react';
 import classNames from 'classnames';
 import { RADIO_GROUP } from '../../utilities/constants';
+import type {
+	RadioChangeData,
+	RadioChangeEvent,
+	RadioChangeHandler,
+	RadioGroupItemProps,
+} from '../radio/index';
+import checkProps from './check-props';
+import componentDoc from './component.json';
+import type { ChildrenOf } from '../../types/common';
 
 /**
  * Radio group variant types
@@ -31,13 +46,55 @@ export interface RadioGroupLabels {
 }
 
 /**
- * Props for the RadioGroup component
+ * Change event data for RadioGroup
  */
-export interface RadioGroupProps {
+export interface RadioGroupChangeData {
+	/**
+	 * The requested selection: the `value` of the radio the user selected, or
+	 * `null` when a `deselectable` radio is deselected.
+	 */
+	value: string | null;
+	/**
+	 * Requested checked state of the radio that changed.
+	 * @deprecated Read `value` instead.
+	 */
+	checked: boolean;
+}
+
+/**
+ * Called when the user selects a radio, with the requested selection in
+ * `data.value`. The rendered selection only changes when `value` is updated.
+ */
+export type RadioGroupChangeHandler = (
+	event: RadioChangeEvent,
+	data: RadioGroupChangeData
+) => void;
+
+/**
+ * The group is controlled, so `onChange` is required unless the group is
+ * `disabled`: without it, selecting a radio does nothing.
+ */
+export type RadioGroupChangeProps =
+	| {
+			/**
+			 * Called when the user selects a radio, with the requested selection in
+			 * `data.value`. The rendered selection only changes when `value` is
+			 * updated. Required unless `disabled` is set.
+			 */
+			onChange: RadioGroupChangeHandler;
+	  }
+	| { disabled: true; onChange?: RadioGroupChangeHandler };
+
+interface RadioGroupBaseProps {
 	/** Assistive text for accessibility */
 	assistiveText?: RadioGroupAssistiveText;
-	/** Radio components as children */
-	children: ReactNode;
+	/**
+	 * `Radio` elements (from `radio-group/radio`). The group passes each one
+	 * `name`, `onChange`, `aria-describedby`, `disabled` and, when `value` is
+	 * set, `checked`. A `Radio`'s own `name` wins, and its `aria-describedby`
+	 * is joined with the group's error id.
+	 */
+	children: ChildrenOf<RadioGroupItemProps>;
 	/** CSS classes */
 	className?: string | string[] | Record<string, boolean>;
 	/** Disable all radio inputs */
@@ -48,15 +105,39 @@ export interface RadioGroupProps {
 	labels?: RadioGroupLabels;
 	/** Name attribute for all radios */
 	name?: string;
-	/** Change handler */
-	onChange?: (event: ChangeEvent<HTMLInputElement>, data: { checked: boolean }) => void;
 	/** Whether the field is required */
 	required?: boolean;
-	/** Custom styles for button-group variant */
-	style?: CSSProperties;
-	/** Group variant */
-	variant?: RadioGroupVariant;
+	/**
+	 * The `value` of the selected radio, or `null` for no selection. The group
+	 * is controlled: each child radio is checked when its `value` equals this.
+	 * Leaving it `undefined` falls back to each `Radio`'s own `checked`
+	 * (deprecated).
+	 */
+	value: string | null;
 }
+
+/** Radios stacked in a list. Has no wrapper element to style. */
+interface RadioGroupBaseVariantProps {
+	/** Group variant */
+	variant?: 'base';
+	style?: never;
+}
+
+/** Radios rendered as a button group. */
+interface RadioGroupButtonGroupVariantProps {
+	/** Group variant */
+	variant: 'button-group';
+	/** Custom styles for the button group */
+	style?: CSSProperties;
+}
+
+/**
+ * Props for the RadioGroup component: `style` styles the button-group wrapper,
+ * so only `variant="button-group"` accepts it.
+ */
+export type RadioGroupProps = RadioGroupBaseProps &
+	RadioGroupChangeProps &
+	(RadioGroupBaseVariantProps | RadioGroupButtonGroupVariantProps);
 
 const defaultAssistiveText: RadioGroupAssistiveText = {
 	required: 'Required',
@@ -79,6 +160,7 @@ const RadioGroup = ({
 	onChange,
 	required,
 	style,
+	value,
 	variant = 'base',
 }: RadioGroupProps): React.ReactElement => {
 	const generatedName = useId();
@@ -89,27 +171,45 @@ const RadioGroup = ({
 
 	const name = propName || generatedName;
 	const hasError = Boolean(labels.error);
-	const errorId = hasError ? (propErrorId || generatedErrorId) : undefined;
+	const errorId = hasError ? propErrorId || generatedErrorId : undefined;
 
-	// Clone children with group props
+	const isControlled = value !== undefined;
+
+	useEffect(() => {
+		checkProps(RADIO_GROUP, { disabled, onChange, value }, componentDoc);
+	});
+
+	// Clone children with group props. With a group `value`, each radio's
+	// `checked` is derived from it; without one (deprecated), the radio keeps
+	// the `checked` it was given.
 	const enhancedChildren = useMemo(() => {
 		return React.Children.map(children, (child) => {
-			if (React.isValidElement(child)) {
-				return React.cloneElement(child as ReactElement<{
-					name?: string;
-					onChange?: typeof onChange;
-					'aria-describedby'?: string;
-					disabled?: boolean;
-				}>, {
-					name,
-					onChange,
-					'aria-describedby': errorId,
-					disabled: disabled || (child.props as { disabled?: boolean }).disabled,
+			if (React.isValidElement<RadioGroupItemProps>(child)) {
+				const childProps = child.props;
+				const childValue = childProps.value ?? null;
+				const handleChange: RadioChangeHandler = (
+					event,
+					data: RadioChangeData
+				) => {
+					onChange?.(event, {
+						checked: data.checked,
+						value: data.checked ? childValue : null,
+					});
+				};
+				return React.cloneElement(child as ReactElement<RadioGroupItemProps>, {
+					name: childProps.name ?? name,
+					onChange: handleChange,
+					'aria-describedby':
+						classNames(childProps['aria-describedby'], errorId) || undefined,
+					disabled: disabled || childProps.disabled,
+					...(isControlled
+						? { checked: childValue !== null && childValue === value }
+						: {}),
 				});
 			}
 			return child;
 		});
-	}, [children, name, onChange, errorId, disabled]);
+	}, [children, name, onChange, errorId, disabled, isControlled, value]);
 
 	return (
 		<fieldset
@@ -132,7 +232,12 @@ const RadioGroup = ({
 				)}
 				{assistiveText.label || labels.label}
 			</legend>
-			<div className={classNames('slds-form-element__control', className as string)}>
+			<div
+				className={classNames(
+					'slds-form-element__control',
+					className as string
+				)}
+			>
 				{variant === 'button-group' ? (
 					<div style={style} className="slds-radio_button-group">
 						{enhancedChildren}
@@ -154,18 +259,3 @@ const RadioGroup = ({
 RadioGroup.displayName = RADIO_GROUP;
 
 export default RadioGroup;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

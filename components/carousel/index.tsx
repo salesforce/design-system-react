@@ -12,6 +12,7 @@ import {
 	type MouseEvent,
 	type FocusEvent,
 	type ReactElement,
+	type ReactNode,
 } from 'react';
 import classNames from '../../utilities/class-names';
 import { CAROUSEL } from '../../utilities/constants';
@@ -23,10 +24,17 @@ import {
 import CarouselIndicators from './private/carousel-indicators';
 import PreviousNextCarouselNavigator from './private/previous-next-carousel-navigator';
 import CarouselItem from './private/carousel-item';
-import AutoplayButton from './private/auto-play-button';
+import type { CarouselItemProps } from './types';
 
+export type { CarouselItemProps };
+import AutoplayButton from './private/auto-play-button';
+import checkProps from './check-props';
+import componentDoc from './component.json';
+
+import warning from 'warning';
 import KEYS from '../../utilities/key-code';
 import EventUtil from '../../utilities/event';
+import { useControllableState } from '../../utilities/hooks';
 
 /**
  * Carousel item data structure
@@ -74,8 +82,37 @@ export interface CarouselPanelChangeData {
  * Autoplay toggle event data
  */
 export interface CarouselAutoplayData {
-	/** Current autoplay state */
+	/** Requested (next) autoplay state: `true` to start autoplay, `false` to stop it */
 	isAutoplayOn: boolean;
+}
+
+/**
+ * Event passed to `onRequestPanelChange`: the click or key event that caused the request,
+ * or `undefined` when autoplay advanced the panel.
+ */
+export type CarouselPanelChangeEvent = MouseEvent | KeyboardEvent | undefined;
+
+/**
+ * Event passed to `onRequestAutoplayToggle`: the click, key or focus event that caused the
+ * request, or `undefined` when autoplay stopped itself at the last panel.
+ */
+export type CarouselAutoplayToggleEvent =
+	MouseEvent | KeyboardEvent | FocusEvent | undefined;
+
+/**
+ * Item passed to `renderItem`: the item's fields plus the layout values the Carousel computed for it
+ */
+export type CarouselRenderItem = Omit<
+	CarouselItemProps,
+	'onClick' | 'renderItem'
+>;
+
+/**
+ * Argument passed to `renderItem`
+ */
+export interface CarouselRenderItemData {
+	/** The item to render */
+	item: CarouselRenderItem;
 }
 
 /**
@@ -92,40 +129,72 @@ export interface CarouselItemClickData {
 export interface CarouselProps {
 	/** Assistive text for accessibility */
 	assistiveText?: CarouselAssistiveText;
-	/** Autoplay interval in milliseconds */
+	/**
+	 * Time each panel shows during autoplay, in milliseconds. In browsers with the Web Animations API,
+	 * the countdown pauses while the pointer is over the carousel or the browser tab is hidden, and
+	 * resumes with the time it had left.
+	 */
 	autoplayInterval?: number;
 	/** CSS classes */
 	className?: string | string[] | Record<string, boolean>;
-	/** Controlled current panel index */
+	/**
+	 * Current panel index when the panel is controlled. When set, the carousel only changes panel when
+	 * this prop changes: update it from `onRequestPanelChange`. Leave it `undefined` for an uncontrolled
+	 * carousel (see `defaultCurrentPanel`).
+	 */
 	currentPanel?: number;
-	/** Show autoplay button */
+	/** Initial panel index of an uncontrolled carousel (`currentPanel` is `undefined`). Defaults to `0`. */
+	defaultCurrentPanel?: number;
+	/**
+	 * Enables autoplay and shows the autoplay (play / pause) button. Whether autoplay is running comes
+	 * from `isAutoplayOn` / `defaultIsAutoplayOn`; when neither is set, autoplay starts on mount.
+	 * Autoplay pauses while the pointer is over the carousel and stops when the user navigates or
+	 * focuses an item.
+	 */
 	hasAutoplay?: boolean;
 	/** Show previous/next navigation buttons */
 	hasPreviousNextPanelNavigation?: boolean;
 	/** HTML id */
 	id?: string;
-	/** Controlled autoplay state */
+	/**
+	 * Autoplay state when it is controlled (only has an effect with `hasAutoplay`). When set, autoplay
+	 * only starts and stops when this prop changes: update it from `onRequestAutoplayToggle`. Leave it
+	 * `undefined` for uncontrolled autoplay (see `defaultIsAutoplayOn`).
+	 */
 	isAutoplayOn?: boolean;
+	/**
+	 * Initial autoplay state when uncontrolled (`isAutoplayOn` is `undefined`; only has an effect with
+	 * `hasAutoplay`). When not set, it follows `hasAutoplay`, so autoplay starts on mount.
+	 */
+	defaultIsAutoplayOn?: boolean;
 	/** Enable infinite loop navigation */
 	isInfinite?: boolean;
 	/** Array of carousel items */
 	items: CarouselItemData[];
-	/** Number of items per panel */
+	/** Number of items per panel: a positive integer (other values fall back to 1 and warn in development) */
 	itemsPerPanel?: number;
-	/** Custom item renderer */
-	onRenderItem?: (item: CarouselItemData) => ReactElement;
-	/** Called when autoplay toggle is requested */
+	/** @deprecated Use `renderItem` instead. */
+	onRenderItem?: (data: CarouselRenderItemData) => ReactNode;
+	/**
+	 * Called when autoplay toggle is requested, controlled or not. `data.isAutoplayOn` is the requested
+	 * (next) state. `event` is `undefined` when autoplay stops itself at the last panel.
+	 */
 	onRequestAutoplayToggle?: (
-		event: MouseEvent | KeyboardEvent | FocusEvent | Record<string, unknown>,
+		event: CarouselAutoplayToggleEvent,
 		data: CarouselAutoplayData
 	) => void;
-	/** Called when panel change is requested */
+	/**
+	 * Called when panel change is requested, controlled or not. `data.requestedPanel` is the requested
+	 * (next) panel. `event` is `undefined` when autoplay advanced the panel.
+	 */
 	onRequestPanelChange?: (
-		event: MouseEvent | KeyboardEvent | FocusEvent | Record<string, unknown>,
+		event: CarouselPanelChangeEvent,
 		data: CarouselPanelChangeData
 	) => void;
 	/** Called when an item is clicked */
 	onItemClick?: (event: MouseEvent, data: CarouselItemClickData) => void;
+	/** Renders the content of each item in place of the default image, heading and description. Receives `{ item }`. */
+	renderItem?: (data: CarouselRenderItemData) => ReactNode;
 }
 
 const defaultAssistiveText: CarouselAssistiveText = {
@@ -142,20 +211,38 @@ const Carousel = ({
 	autoplayInterval = 4000,
 	className,
 	currentPanel: controlledCurrentPanel,
+	defaultCurrentPanel = 0,
 	hasAutoplay = false,
 	hasPreviousNextPanelNavigation = false,
 	id: propId,
 	isAutoplayOn: controlledIsAutoplayOn,
+	defaultIsAutoplayOn,
 	isInfinite = false,
 	items,
-	itemsPerPanel = 1,
+	itemsPerPanel: itemsPerPanelProp = 1,
 	onRenderItem,
 	onRequestAutoplayToggle,
 	onRequestPanelChange,
 	onItemClick,
+	renderItem: renderItemProp,
 }: CarouselProps): ReactElement => {
 	const generatedId = useId();
 	const id = propId || generatedId;
+	const isValidItemsPerPanel =
+		Number.isInteger(itemsPerPanelProp) && itemsPerPanelProp >= 1;
+	const itemsPerPanel = isValidItemsPerPanel ? itemsPerPanelProp : 1;
+	warning(
+		isValidItemsPerPanel,
+		`[Design System React] \`itemsPerPanel\` of ${CAROUSEL} must be a positive integer; received ${itemsPerPanelProp}, using 1.`
+	);
+	// `onRenderItem` is deprecated
+	const renderItem = renderItemProp ?? onRenderItem;
+
+	// Check props in development
+	useEffect(() => {
+		checkProps(CAROUSEL, { onRenderItem }, componentDoc);
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, []); // Only run on mount
 
 	const assistiveText = { ...defaultAssistiveText, ...propAssistiveText };
 
@@ -165,31 +252,30 @@ const Carousel = ({
 		[items.length, itemsPerPanel]
 	);
 
-	// Internal state (for uncontrolled mode)
-	const [internalCurrentPanel, setInternalCurrentPanel] = useState(
-		controlledCurrentPanel ?? 0
+	// Panel and autoplay state: controlled when the value prop is set, otherwise internal
+	const [currentPanel, setCurrentPanelState] = useControllableState(
+		controlledCurrentPanel,
+		defaultCurrentPanel
 	);
-	const [internalIsAutoplayOn, setInternalIsAutoplayOn] = useState(
-		controlledIsAutoplayOn ?? hasAutoplay
+	// Back-compat: with neither `isAutoplayOn` nor `defaultIsAutoplayOn`, `hasAutoplay` starts autoplay
+	const [isAutoplayOn, setIsAutoplayOn] = useControllableState(
+		controlledIsAutoplayOn,
+		defaultIsAutoplayOn ?? hasAutoplay
 	);
+	// Autoplay only runs when the feature (and its pause button) is enabled
+	const isAutoplayRunning = hasAutoplay && isAutoplayOn;
 	const [indicatorsHaveFocus, setIndicatorsHaveFocus] = useState(false);
 	const [stageWidth, setStageWidth] = useState(0);
-	const [translateX, setTranslateX] = useState(-1000000);
+	// The stage width measured on mount; `null` until then
+	const [initialStageWidth, setInitialStageWidth] = useState<number | null>(
+		null
+	);
 
 	// Refs
 	const stageRef = useRef<HTMLDivElement>(null);
-	const autoplayIdRef = useRef<ReturnType<typeof setInterval> | null>(null);
-	const initialStageWidthRef = useRef<number>(0);
-
-	// Derived state - use controlled values if provided
-	const currentPanel =
-		controlledCurrentPanel !== undefined
-			? controlledCurrentPanel
-			: internalCurrentPanel;
-	const isAutoplayOn =
-		controlledIsAutoplayOn !== undefined
-			? controlledIsAutoplayOn
-			: internalIsAutoplayOn;
+	// The running autoplay dwell, so hovering can pause and resume it
+	const dwellRef = useRef<Animation | null>(null);
+	const isPointerOverRef = useRef(false);
 
 	// Helper functions
 	const canGoToNext = useCallback(
@@ -205,87 +291,51 @@ const Carousel = ({
 		[]
 	);
 
-	// Update translation based on current panel
-	const changeTranslationAutomatically = useCallback(() => {
-		const width = stageWidth || initialStageWidthRef.current;
-		setTranslateX(-(width * currentPanel));
-	}, [stageWidth, currentPanel]);
-
-	// Set current panel (internal or via callback)
+	// Request a panel change: updates internal state when uncontrolled, always reports the request
 	const setCurrentPanel = useCallback(
-		(
-			event: MouseEvent | KeyboardEvent | FocusEvent | Record<string, unknown>,
-			panel: number,
-			callback?: () => void
-		) => {
-			if (onRequestPanelChange) {
-				onRequestPanelChange(event, {
-					currentPanel,
-					requestedPanel: panel,
-				});
-			} else {
-				setInternalCurrentPanel(panel);
-				// Use setTimeout to ensure state is updated before callback
-				if (callback) {
-					setTimeout(callback, 0);
-				}
-			}
+		(event: CarouselPanelChangeEvent, panel: number) => {
+			setCurrentPanelState(panel);
+			onRequestPanelChange?.(event, {
+				currentPanel,
+				requestedPanel: panel,
+			});
 		},
-		[currentPanel, onRequestPanelChange]
+		[currentPanel, onRequestPanelChange, setCurrentPanelState]
 	);
 
-	// Stop autoplay
+	// Request an autoplay change: updates internal state when uncontrolled, always reports the request
+	const requestAutoplay = useCallback(
+		(event: CarouselAutoplayToggleEvent, nextIsAutoplayOn: boolean) => {
+			setIsAutoplayOn(nextIsAutoplayOn);
+			onRequestAutoplayToggle?.(event, { isAutoplayOn: nextIsAutoplayOn });
+		},
+		[onRequestAutoplayToggle, setIsAutoplayOn]
+	);
+
 	const stopAutoplay = useCallback(
-		(
-			event: MouseEvent | KeyboardEvent | FocusEvent | Record<string, unknown>,
-			ignoreCallbacksAndStateUpdates = false
-		) => {
-			if (autoplayIdRef.current) {
-				clearInterval(autoplayIdRef.current);
-				autoplayIdRef.current = null;
-			}
-
-			if (!ignoreCallbacksAndStateUpdates) {
-				if (onRequestAutoplayToggle) {
-					onRequestAutoplayToggle(event, { isAutoplayOn });
-				} else {
-					setInternalIsAutoplayOn(false);
-				}
-			}
+		(event: CarouselAutoplayToggleEvent) => {
+			requestAutoplay(event, false);
 		},
-		[isAutoplayOn, onRequestAutoplayToggle]
+		[requestAutoplay]
 	);
 
-	// Start autoplay
-	const startAutoplay = useCallback(
-		(event: MouseEvent | KeyboardEvent | FocusEvent | Record<string, unknown>) => {
-			autoplayIdRef.current = setInterval(() => {
-				if (currentPanel < nrOfPanels - 1) {
-					// Go to next panel
-					let next = currentPanel + 1;
-					if (next > nrOfPanels - 1) {
-						next = 0;
-					}
-					setCurrentPanel(event, next, changeTranslationAutomatically);
-				} else if (isInfinite) {
-					// Loop back to start
-					setCurrentPanel(event, 0, changeTranslationAutomatically);
-				} else {
-					// Stop at end
-					stopAutoplay(event);
-				}
-			}, autoplayInterval);
-		},
-		[
-			autoplayInterval,
-			currentPanel,
-			nrOfPanels,
-			isInfinite,
-			setCurrentPanel,
-			changeTranslationAutomatically,
-			stopAutoplay,
-		]
-	);
+	// One autoplay step. Panel changes and the final stop come from the timer, so they carry no event.
+	const autoplayStep = () => {
+		if (currentPanel < nrOfPanels - 1) {
+			setCurrentPanel(undefined, currentPanel + 1);
+		} else if (isInfinite) {
+			// Loop back to start
+			setCurrentPanel(undefined, 0);
+		} else {
+			// Stop at end
+			stopAutoplay(undefined);
+		}
+	};
+	// Latest step, so the interval never acts on a stale panel
+	const autoplayStepRef = useRef(autoplayStep);
+	useEffect(() => {
+		autoplayStepRef.current = autoplayStep;
+	});
 
 	// Panel navigation handlers
 	const onNextPanelHandler = useCallback(
@@ -294,9 +344,9 @@ const Carousel = ({
 			if (next > nrOfPanels - 1) {
 				next = 0;
 			}
-			setCurrentPanel(event, next, changeTranslationAutomatically);
+			setCurrentPanel(event, next);
 		},
-		[currentPanel, nrOfPanels, setCurrentPanel, changeTranslationAutomatically]
+		[currentPanel, nrOfPanels, setCurrentPanel]
 	);
 
 	const onPreviousPanelHandler = useCallback(
@@ -305,9 +355,9 @@ const Carousel = ({
 			if (prev < 0) {
 				prev = nrOfPanels - 1;
 			}
-			setCurrentPanel(event, prev, changeTranslationAutomatically);
+			setCurrentPanel(event, prev);
 		},
-		[currentPanel, nrOfPanels, setCurrentPanel, changeTranslationAutomatically]
+		[currentPanel, nrOfPanels, setCurrentPanel]
 	);
 
 	// Indicator handlers
@@ -317,53 +367,42 @@ const Carousel = ({
 
 	const onIndicatorClickHandler = useCallback(
 		(event: MouseEvent, panel: number) => {
-			setCurrentPanel(event, panel, changeTranslationAutomatically);
+			setCurrentPanel(event, panel);
 			setIndicatorsHaveFocus(true);
-			if (isAutoplayOn) {
+			if (isAutoplayRunning) {
 				stopAutoplay(event);
 			}
 		},
-		[
-			setCurrentPanel,
-			changeTranslationAutomatically,
-			isAutoplayOn,
-			stopAutoplay,
-		]
+		[setCurrentPanel, isAutoplayRunning, stopAutoplay]
 	);
 
 	const onIndicatorFocus = useCallback(
 		(event: FocusEvent) => {
 			setIndicatorsHaveFocus(true);
-			if (isAutoplayOn) {
+			if (isAutoplayRunning) {
 				stopAutoplay(event);
 			}
 		},
-		[isAutoplayOn, stopAutoplay]
+		[isAutoplayRunning, stopAutoplay]
 	);
 
 	// Autoplay button handler
 	const onAutoplayBtnClick = useCallback(
 		(event: MouseEvent) => {
-			if (onRequestAutoplayToggle) {
-				onRequestAutoplayToggle(event, { isAutoplayOn });
-			} else {
-				const actionToTake = isAutoplayOn ? stopAutoplay : startAutoplay;
-				setInternalIsAutoplayOn(!isAutoplayOn);
-				actionToTake(event);
-			}
+			requestAutoplay(event, !isAutoplayOn);
 		},
-		[isAutoplayOn, onRequestAutoplayToggle, stopAutoplay, startAutoplay]
+		[isAutoplayOn, requestAutoplay]
 	);
 
 	// Keyboard handler
 	const handleKeyDown = useCallback(
 		(event: KeyboardEvent<HTMLDivElement>) => {
-			const keyDownCallbacks: Record<number, () => void> = {
+			const keyDownCallbacks: Record<string, () => void> = {
 				[KEYS.LEFT]: () => {
 					if (isInfinite || canGoToPrevious()) {
 						onPreviousPanelHandler(event);
 						setIndicatorsHaveFocus(true);
-						if (isAutoplayOn) {
+						if (isAutoplayRunning) {
 							stopAutoplay(event);
 						}
 					}
@@ -372,16 +411,16 @@ const Carousel = ({
 					if (isInfinite || canGoToNext()) {
 						onNextPanelHandler(event);
 						setIndicatorsHaveFocus(true);
-						if (isAutoplayOn) {
+						if (isAutoplayRunning) {
 							stopAutoplay(event);
 						}
 					}
 				},
 			};
 
-			if (keyDownCallbacks[event.keyCode]) {
+			if (keyDownCallbacks[event.key]) {
 				EventUtil.trapImmediate(event);
-				keyDownCallbacks[event.keyCode]();
+				keyDownCallbacks[event.key]();
 			}
 		},
 		[
@@ -390,7 +429,7 @@ const Carousel = ({
 			canGoToNext,
 			onPreviousPanelHandler,
 			onNextPanelHandler,
-			isAutoplayOn,
+			isAutoplayRunning,
 			stopAutoplay,
 		]
 	);
@@ -405,7 +444,7 @@ const Carousel = ({
 	// Effect: Mount - measure stage width and set up resize listener
 	useEffect(() => {
 		if (canUseDOM && stageRef.current?.offsetWidth !== undefined) {
-			initialStageWidthRef.current = stageRef.current.offsetWidth;
+			setInitialStageWidth(stageRef.current.offsetWidth);
 			setStageWidth(stageRef.current.offsetWidth);
 		}
 
@@ -417,51 +456,109 @@ const Carousel = ({
 			if (canUseEventListeners) {
 				window.removeEventListener('resize', setDimensions, false);
 			}
-			// Clean up autoplay on unmount
-			if (autoplayIdRef.current) {
-				clearInterval(autoplayIdRef.current);
-			}
 		};
 	}, [setDimensions]);
 
-	// Effect: Update translation when currentPanel or stageWidth changes
-	useEffect(() => {
-		changeTranslationAutomatically();
-	}, [changeTranslationAutomatically]);
-
-	// Effect: Handle autoplay state changes (controlled mode)
-	useEffect(() => {
-		if (controlledIsAutoplayOn !== undefined) {
-			if (controlledIsAutoplayOn && !autoplayIdRef.current) {
-				startAutoplay({});
-			} else if (!controlledIsAutoplayOn && autoplayIdRef.current) {
-				stopAutoplay({}, true);
-			}
+	// Pause the dwell while the pointer is over the carousel or the tab is hidden, otherwise run it
+	const syncDwell = useCallback(() => {
+		const dwell = dwellRef.current;
+		if (!dwell) {
+			return;
 		}
-	}, [controlledIsAutoplayOn, startAutoplay, stopAutoplay]);
-
-	// Effect: Start autoplay on mount if enabled
-	useEffect(() => {
-		if (isAutoplayOn && !autoplayIdRef.current) {
-			startAutoplay({});
+		if (isPointerOverRef.current || document.hidden) {
+			dwell.pause();
+		} else {
+			dwell.play();
 		}
-		// Only run on mount
-		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, []);
+
+	// Counts finished dwells, so the next one starts even when a controlled panel doesn't change
+	const [dwellCount, setDwellCount] = useState(0);
+
+	// Effect: while autoplay is on (controlled or not), time one dwell per committed panel, then step.
+	// A new dwell starts only after React commits the previous step, so a step never acts on a panel
+	// that hasn't rendered yet. Cleared on stop, panel change and unmount.
+	useEffect(() => {
+		if (!isAutoplayRunning) {
+			return undefined;
+		}
+		const step = () => {
+			setDwellCount((count) => count + 1);
+			autoplayStepRef.current();
+		};
+		const stage = stageRef.current;
+		if (stage && typeof stage.animate === 'function') {
+			// A keyframe-less animation is a timer that can be paused and resumed with the time it has left
+			const dwell = stage.animate([], { duration: autoplayInterval });
+			dwell.onfinish = step;
+			dwellRef.current = dwell;
+			syncDwell();
+			return () => {
+				dwell.onfinish = null;
+				dwell.cancel();
+				dwellRef.current = null;
+			};
+		}
+		// No Web Animations API (jsdom), so no pausing
+		const timeoutId = setTimeout(step, autoplayInterval);
+		return () => clearTimeout(timeoutId);
+	}, [
+		isAutoplayRunning,
+		autoplayInterval,
+		currentPanel,
+		dwellCount,
+		syncDwell,
+	]);
+
+	// Pause the autoplay dwell while the pointer is over the carousel. `pointermove` also catches a
+	// pointer that was already over the carousel when it mounted, which never fires `pointerenter`.
+	const onPointerEnter = useCallback(() => {
+		isPointerOverRef.current = true;
+		syncDwell();
+	}, [syncDwell]);
+
+	const onPointerMove = useCallback(() => {
+		if (!isPointerOverRef.current) {
+			onPointerEnter();
+		}
+	}, [onPointerEnter]);
+
+	const onPointerLeave = useCallback(() => {
+		isPointerOverRef.current = false;
+		syncDwell();
+	}, [syncDwell]);
+
+	// Pause the autoplay dwell while the browser tab is hidden. The document timeline keeps running in
+	// a hidden tab, so without this the dwell would finish as soon as the tab is shown again.
+	useEffect(() => {
+		if (!canUseEventListeners) {
+			return undefined;
+		}
+		document.addEventListener('visibilitychange', syncDwell);
+		return () => document.removeEventListener('visibilitychange', syncDwell);
+	}, [syncDwell]);
 
 	// Computed values
 	const isPreviousBtnDisabled = !(isInfinite || canGoToPrevious());
 	const isNextBtnDisabled = !(isInfinite || canGoToNext());
-	const itemWidth = (stageWidth || initialStageWidthRef.current) / itemsPerPanel;
+	const panelWidth = stageWidth || initialStageWidth || 0;
+	const itemWidth = panelWidth / itemsPerPanel;
+	// Keep the stage off-screen until it has been measured
+	const translateX =
+		initialStageWidth === null ? -1000000 : -(panelWidth * currentPanel);
 	const carouselMargins = hasPreviousNextPanelNavigation
 		? { marginLeft: '44px', marginRight: '44px' }
 		: {};
 
 	return (
+		// eslint-disable-next-line jsx-a11y/no-static-element-interactions -- delegates arrow keys from the focused indicator; not itself interactive
 		<div
 			className={classNames('slds-carousel', className as string)}
 			id={id}
 			onKeyDown={handleKeyDown}
+			onPointerEnter={onPointerEnter}
+			onPointerMove={onPointerMove}
+			onPointerLeave={onPointerLeave}
 		>
 			<div className="slds-grid_vertical slds-col slds-path__scroller">
 				{hasAutoplay && (
@@ -478,7 +575,7 @@ const Carousel = ({
 							iconName="chevronleft"
 							isDisabled={isPreviousBtnDisabled}
 							onClick={(event: MouseEvent) => {
-								if (isAutoplayOn) {
+								if (isAutoplayRunning) {
 									stopAutoplay(event);
 								}
 								onPreviousPanelHandler(event);
@@ -502,11 +599,11 @@ const Carousel = ({
 										onItemClick?.(event, { item });
 									}}
 									onFocus={(event: FocusEvent) => {
-										if (isAutoplayOn) {
+										if (isAutoplayRunning) {
 											stopAutoplay(event);
 										}
 									}}
-									onRenderItem={onRenderItem}
+									renderItem={renderItem}
 									{...item}
 									isInCurrentPanel={
 										index >= currentPanel * itemsPerPanel &&
@@ -524,7 +621,7 @@ const Carousel = ({
 							iconName="chevronright"
 							isDisabled={isNextBtnDisabled}
 							onClick={(event: MouseEvent) => {
-								if (isAutoplayOn) {
+								if (isAutoplayRunning) {
 									stopAutoplay(event);
 								}
 								onNextPanelHandler(event);
@@ -553,17 +650,3 @@ const Carousel = ({
 Carousel.displayName = CAROUSEL;
 
 export default Carousel;
-
-
-
-
-
-
-
-
-
-
-
-
-
-

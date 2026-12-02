@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { action } from 'storybook/actions';
 
 import Tree from '../index';
-import sampleNodesDynamicHashMap from './dynamic-hashmap.tsx';
+import sampleNodesDynamicHashMap from './dynamic-hashmap';
 import DefaultExample from '../__examples__/default';
 
 const meta: Meta<typeof Tree> = {
@@ -19,7 +19,7 @@ const meta: Meta<typeof Tree> = {
 		docs: {
 			description: {
 				component:
-					'A tree is a visualization of a structure hierarchy. A branch can be expanded or collapsed. This is a controlled component.',
+					'A tree is a visualization of a structure hierarchy. A branch can be expanded or collapsed. Selection is controlled through `selectedIds`; expansion is controlled through `expandedIds` or managed by the tree from `defaultExpandedIds`.',
 			},
 		},
 	},
@@ -37,7 +37,13 @@ export const Base: Story = {
 
 export const BaseWithStencil: Story = {
 	name: 'Base with stencil',
-	render: () => <DefaultExample action={action} loadingStencil />,
+	render: () => (
+		<DefaultExample
+			action={action}
+			nodes={sampleNodesDynamicHashMap.loading.nodes}
+			initialExpandedIds={sampleNodesDynamicHashMap.loading.expandedIds}
+		/>
+	),
 };
 
 export const InitialExpandedSelected: Story = {
@@ -45,7 +51,13 @@ export const InitialExpandedSelected: Story = {
 	render: () => (
 		<DefaultExample
 			action={action}
-			nodes={sampleNodesDynamicHashMap.initialExpandedSelected}
+			nodes={sampleNodesDynamicHashMap.base}
+			initialExpandedIds={
+				sampleNodesDynamicHashMap.initialExpandedSelected.expandedIds
+			}
+			initialSelectedIds={
+				sampleNodesDynamicHashMap.initialExpandedSelected.selectedIds
+			}
 		/>
 	),
 };
@@ -63,7 +75,7 @@ export const AssistiveHeading: Story = {
 		<DefaultExample
 			action={action}
 			noHeading
-			assistiveText={{ label: 'Miscellaneous Foods' }}
+			assistiveText={{ heading: 'Miscellaneous Foods' }}
 		/>
 	),
 };
@@ -72,7 +84,7 @@ export const OverflowHidden: Story = {
 	render: () => (
 		<DefaultExample
 			action={action}
-			listStyle={{
+			styleList={{
 				height: '300px',
 				overflowY: 'auto',
 			}}
@@ -91,4 +103,3 @@ export const LargeDataset: Story = {
 export const HighlightedSearch: Story = {
 	render: () => <DefaultExample action={action} searchable />,
 };
-

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 
 import Button from '~/components/button';
 import Checkbox from '~/components/checkbox';
@@ -9,24 +9,33 @@ import SetupAssistantStep from '~/components/setup-assistant/step';
 import ProgressBar from '~/components/progress-bar';
 import ProgressIndicator from '~/components/progress-indicator';
 
+// Checkbox is controlled, so the toggle action keeps its own state.
+const ToggleAction = ({ id, initialChecked = false }) => {
+	const [checked, setChecked] = useState(initialChecked);
+	return (
+		<Checkbox
+			checked={checked}
+			id={id}
+			onChange={(event, data) => setChecked(data.checked)}
+			variant="toggle"
+		/>
+	);
+};
+
 const subSteps = (step) => [
 	{
 		id: `step-${step}-substep0`,
+		status: 'completed',
 		label: 'Turn on Lightning for all users.',
-		onRenderSetupAssistantAction: (
-			<Checkbox
-				id={`step-${step}-substep0-action`}
-				checked
-				oldEventParameterOrder={false}
-				variant="toggle"
-			/>
+		setupAssistantAction: (
+			<ToggleAction id={`step-${step}-substep0-action`} initialChecked />
 		),
 	},
 	{
 		id: `step-${step}-substep1`,
 		label:
 			'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.',
-		onRenderSetupAssistantAction: (
+		setupAssistantAction: (
 			<Button
 				id={`step-${step}-substep1-action`}
 				label="View in Trailhead"
@@ -37,7 +46,7 @@ const subSteps = (step) => [
 	{
 		id: `step-${step}-substep2`,
 		label: 'Lorem ipsum dolor sit amet, lorem ipsum dolor.',
-		onRenderSetupAssistantAction: (
+		setupAssistantAction: (
 			<Button
 				id={`step-${step}-substep2-action`}
 				label="Add Users"
@@ -50,21 +59,18 @@ const subSteps = (step) => [
 const subStepsComplete = (step) => [
 	{
 		id: `step-${step}-substep0`,
+		status: 'completed',
 		label: 'Turn on Lightning for all users.',
-		onRenderSetupAssistantAction: (
-			<Checkbox
-				id={`step-${step}-substep0-action`}
-				checked
-				oldEventParameterOrder={false}
-				variant="toggle"
-			/>
+		setupAssistantAction: (
+			<ToggleAction id={`step-${step}-substep0-action`} initialChecked />
 		),
 	},
 	{
 		id: `step-${step}-substep1`,
+		status: 'completed',
 		label:
 			'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.',
-		onRenderSetupAssistantAction: (
+		setupAssistantAction: (
 			<Button
 				id={`step-${step}-substep1-action`}
 				label="View in Trailhead"
@@ -78,19 +84,13 @@ const subStepsIncomplete = (step) => [
 	{
 		id: `step-${step}-substep0`,
 		label: 'Turn on Lightning for all users.',
-		onRenderSetupAssistantAction: (
-			<Checkbox
-				id={`step-${step}-substep0-action`}
-				oldEventParameterOrder={false}
-				variant="toggle"
-			/>
-		),
+		setupAssistantAction: <ToggleAction id={`step-${step}-substep0-action`} />,
 	},
 	{
 		id: `step-${step}-substep1`,
 		label:
 			'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.',
-		onRenderSetupAssistantAction: (
+		setupAssistantAction: (
 			<Button
 				id={`step-${step}-substep1-action`}
 				label="View in Trailhead"
@@ -129,15 +129,14 @@ class Example extends React.Component {
 						heading="Add Users to Your Org"
 						id="card-step-1"
 						isExpandable
-						onRenderContent={() => (
+						content={
 							<ProgressIndicator
-								completedSteps={subStepsComplete('complete')}
 								id="card-step-1-progress-indicator"
 								orientation="vertical"
 								steps={subStepsComplete('complete')}
 								variant="setup-assistant"
 							/>
-						)}
+						}
 						progress={100}
 					/>
 					<SetupAssistantStep
@@ -146,10 +145,9 @@ class Example extends React.Component {
 						heading="Create Profiles for Your Users"
 						id="card-step-2"
 						isExpandable
-						onRenderContent={() => (
+						content={
 							<React.Fragment>
 								<ProgressIndicator
-									completedSteps={[subSteps('2')[0]]}
 									id="card-step-2-progress-indicator"
 									orientation="vertical"
 									steps={subSteps('2')}
@@ -162,11 +160,11 @@ class Example extends React.Component {
 								>
 									<p>
 										It looks as if duplicates exist for this lead.{' '}
-										<a href="#">View Duplicates.</a>
+										<a href="#view-duplicates">View Duplicates.</a>
 									</p>
 								</ScopedNotification>
 							</React.Fragment>
-						)}
+						}
 						progress={33}
 					/>
 					<SetupAssistantStep
@@ -175,15 +173,14 @@ class Example extends React.Component {
 						heading="Learn How to Use Profiles to control Visibility"
 						id="card-step-3"
 						isExpandable
-						onRenderContent={() => (
+						content={
 							<ProgressIndicator
-								completedSteps={subStepsComplete('complete2')}
 								id="card-step-3-progress-indicator"
 								orientation="vertical"
 								steps={subStepsComplete('complete2')}
 								variant="setup-assistant"
 							/>
-						)}
+						}
 						progress={100}
 					/>
 					<SetupAssistantStep
@@ -192,7 +189,7 @@ class Example extends React.Component {
 						heading="Turn on tracking for profiles"
 						id="card-step-4"
 						isExpandable
-						onRenderContent={() => (
+						content={
 							<ProgressIndicator
 								id="card-step-4-progress-indicator"
 								orientation="vertical"
@@ -200,7 +197,7 @@ class Example extends React.Component {
 								selectedStep={subStepsIncomplete('incomplete1')[0]}
 								variant="setup-assistant"
 							/>
-						)}
+						}
 						progress={0}
 					/>
 					<SetupAssistantStep
@@ -209,7 +206,7 @@ class Example extends React.Component {
 						heading="Setup Einstein Visibility for Admins"
 						id="card-step-5"
 						isExpandable
-						onRenderContent={() => (
+						content={
 							<ProgressIndicator
 								id="card-step-5-progress-indicator"
 								orientation="vertical"
@@ -217,7 +214,7 @@ class Example extends React.Component {
 								selectedStep={subStepsIncomplete('incomplete2')[0]}
 								variant="setup-assistant"
 							/>
-						)}
+						}
 						progress={0}
 					/>
 				</SetupAssistant>

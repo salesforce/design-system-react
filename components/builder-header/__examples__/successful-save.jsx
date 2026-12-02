@@ -8,7 +8,7 @@ import BuilderHeaderNavLink from '../nav-link';
 import BuilderHeaderNavDropdown from '../nav-dropdown';
 import BuilderHeaderToolbar from '../toolbar';
 
-const Example = (props) => (
+const Example = () => (
 	<IconSettings iconPath="/assets/icons">
 		<BuilderHeader
 			assistiveText={{
@@ -47,7 +47,7 @@ const Example = (props) => (
 				assistiveText={{
 					actions: 'Document Actions',
 				}}
-				onRenderActions={() => (
+				actions={
 					<div>
 						<Icon
 							category="utility"
@@ -68,7 +68,7 @@ const Example = (props) => (
 						<Button label="Save As" />
 						<Button label="Save" variant="brand" />
 					</div>
-				)}
+				}
 			>
 				<ButtonGroup label="Canvas Actions" id="button-group-canvas-actions">
 					<Button
