@@ -226,13 +226,13 @@ interface DatePickerBaseProps {
 	 * Update it from `onChange`. (`undefined` is treated as `null` and warns in development.)
 	 */
 	value: Date | null;
-	/** Whether field is required */
+	/** @deprecated Set `required` on your own `Input` in the `input` prop. Passed to the input. */
 	required?: boolean;
-	/** Blur handler */
+	/** @deprecated Set `onBlur` on your own `Input` in the `input` prop. Passed to the input. */
 	onBlur?: (event: React.FocusEvent) => void;
-	/** Focus handler */
+	/** @deprecated Set `onFocus` on your own `Input` in the `input` prop. Passed to the input. */
 	onFocus?: (event: React.FocusEvent) => void;
-	/** Keydown handler */
+	/** @deprecated Set `onKeyDown` on your own `Input` in the `input` prop. Called with `(event, {})` after the date picker's own key handling. */
 	onKeyDown?: (event: KeyboardEvent, data: Record<string, unknown>) => void;
 }
 
