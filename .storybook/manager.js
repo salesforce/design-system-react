@@ -34,9 +34,12 @@ if (urlScheme) scheme = urlScheme;
 
 addons.setConfig({
 	layoutCustomisations: {
-		// Hide the addon panel on the Get started landing page only; every
-		// component story keeps the panel as the user last left it.
+		// Hide the addon panel and the toolbar on the Get started landing page
+		// only; every component story keeps them as the user last left them.
+		// The page has its own Color Scheme menu in place of the toolbar's.
 		showPanel: (state, defaultValue) =>
+			state.storyId?.startsWith('introduction--') ? false : defaultValue,
+		showToolbar: (state, defaultValue) =>
 			state.storyId?.startsWith('introduction--') ? false : defaultValue,
 	},
 });
