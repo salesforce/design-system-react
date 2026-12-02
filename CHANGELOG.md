@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- JSDoc on every public prop in the published `.d.ts`, including `labels` and `assistiveText` members (with their English defaults) and the `(event, data)` shape of callbacks. Types and behavior are unchanged. `npm run check:prop-docs`, part of `test:ci`, keeps it complete
 - [Versioning & Support Policy](docs/codebase-overview.md#versioning--support-policy): what a major, minor and patch can change, how long a deprecation lasts, and fix-forward support for 11.x (no long-lived maintenance branches; use `~11.y.0` and the `rc` dist-tag to control upgrades)
 - `npm run release-pr -- next --rc` (maintainers): moves `11.0.0-alpha.N` or `-beta.N` to `11.0.0-rc.0`, and `rc.N` to `rc.N+1`
 - Docs: [Catch deprecated props with ESLint](docs/lint-deprecated-props.md), with the `@typescript-eslint/no-deprecated` config for consumer repos (also in the README). Deprecated props still compile; the rule turns a use into a lint error that names the replacement
@@ -23,6 +24,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Deprecated
 
+- `@deprecated` tags in the types for props that already warned at runtime: `DatePicker` `required`, `onBlur`, `onFocus` and `onKeyDown` (set them on your own `Input` in `input`), `PanelFilterGroup` `assistiveTextCloseFilterPanel` (use `assistiveText.closeButton`) and `ScopedNotification` `iconName` (pass an `Icon` to `icon`). Editors and `@typescript-eslint/no-deprecated` now flag them; behavior is unchanged
 - `File.injectMoreActionsStyles()`. It returns `null`, and `File` no longer calls it
 - `Icon` `productTheme`, the `ProductTheme` type and `utilities/product-tokens/icon-backgrounds`. Removal: before 11.0.0. The eight product brand colors aren't SLDS 2 theme values, and several fail WCAG AA contrast. `productTheme` still sets the background color and logs a one-time development warning. Set the color yourself: `<Icon productTheme="sales-cloud" />` becomes `<Icon style={{ backgroundColor: '#00857d' }} />`, or a class you own
 
