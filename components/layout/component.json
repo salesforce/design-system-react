@@ -4,5 +4,5 @@
 	"display-name": "Layout",
 	"classKey": "Layout",
 	"url-slug": "layout",
-	"SLDS-component-path": "/components/layout"
+	"SLDS-component-path": "/utilities/grid"
 }

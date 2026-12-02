@@ -177,8 +177,10 @@ padding, then flexibility, then size, then bump.
 5. **Dev-time guardrail: device size requires `size`.** If any of `smallDeviceSize` /
    `mediumDeviceSize` / `largeDeviceSize` is set without `size`, emit a `warning()` (LBC throws
    `SIZE_REQUIRED`; we warn, per repo convention). Sizes are constrained to 1–12 by the type.
-6. **`Layout.Item` alias.** Canonical usage is the two named exports; `Layout.Item = LayoutItem`
-   is attached as a free convenience alias.
+6. **No `Layout.Item` alias.** Use the two named exports. An earlier draft attached
+   `Layout.Item = LayoutItem`; it was removed because the codebase prefers named exports
+   (Grid's `Column` became a named export for the same reason), and the alias mutated the
+   forwardRef object so `components/layout` and `components/layout/layout` exported different shapes.
 
 ### 4.3 Usage example
 
@@ -279,10 +281,12 @@ effectively dead code.
 
 ```
 components/layout/
-├── index.tsx              # re-export Layout, LayoutItem; attach Layout.Item = LayoutItem
+├── index.tsx              # re-export Layout, LayoutItem and the prop types
 ├── layout.tsx             # Layout: forwardRef<HTMLDivElement>, displayName = 'Layout'
 ├── layout-item.tsx        # LayoutItem: forwardRef<HTMLDivElement>, displayName = 'LayoutItem'
 ├── types.ts               # LayoutProps, LayoutItemProps (extend HTMLAttributes<HTMLDivElement>)
+├── check-props.js         # dev-only, warn-once constraint warnings
+├── private/normalize-flexibility.ts  # internal: token | array | comma string → tokens
 ├── component.json         # metadata
 ├── __docs__/Layout.stories.tsx
 └── __tests__/layout.test.jsx
@@ -292,7 +296,7 @@ components/layout/
 - **Exports** (`components/index.js`): add both plain and `SLDS`-prefixed, matching repo convention:
   `Layout` / `SLDSLayout`, `LayoutItem` / `SLDSLayoutItem`.
 - **`component.json`**: `{ "component": "layout", "status": "prod", "display-name": "Layout",
-"classKey": "Layout", "url-slug": "layout", "SLDS-component-path": "/components/layout" }`.
+"classKey": "Layout", "url-slug": "layout", "SLDS-component-path": "/utilities/grid" }`.
 
 ## 8. Testing Plan
 
