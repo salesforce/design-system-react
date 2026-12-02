@@ -145,6 +145,26 @@ describe('LayoutItem dev warnings', () => {
 		expect(spy.mock.calls[0][0]).toMatch(/auto.*no-flex|contradictory/);
 		spy.mockRestore();
 	});
+
+	it('warns on an unknown flexibility token and renders no class for it', () => {
+		const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
+		const { container } = render(<LayoutItem flexibility="autoo, grow" />);
+		expect(spy).toHaveBeenCalled();
+		expect(spy.mock.calls[0][0]).toMatch(/unknown.*"autoo"/);
+		expect(container.firstChild.className).toBe('slds-grow');
+		spy.mockRestore();
+	});
+
+	it('ignores Object.prototype keys used as flexibility tokens', () => {
+		const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
+		['constructor', 'toString', '__proto__', 'hasOwnProperty'].forEach(
+			(token) => {
+				const { container } = render(<LayoutItem flexibility={token} />);
+				expect(container.firstChild).not.toHaveAttribute('class');
+			}
+		);
+		spy.mockRestore();
+	});
 });
 
 describe('Layout', () => {

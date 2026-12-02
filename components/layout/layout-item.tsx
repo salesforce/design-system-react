@@ -8,7 +8,7 @@ import checkProps from './check-props';
 import normalizeFlexibility from './normalize-flexibility';
 import type { Flexibility, LayoutItemPadding, LayoutItemProps } from './types';
 
-const FLEX_CLASS: Record<Flexibility, string> = {
+export const FLEX_CLASS: Record<Flexibility, string> = {
 	auto: 'slds-col',
 	grow: 'slds-grow',
 	shrink: 'slds-shrink',
@@ -50,8 +50,12 @@ const LayoutItem = forwardRef<HTMLDivElement, LayoutItemProps>((props, ref) => {
 	const computed = classNames(
 		// order matches LBC: padding, flexibility, size, bump
 		padding ? PADDING_CLASS[padding] : undefined,
-		normalizeFlexibility(flexibility).map(
-			(token) => FLEX_CLASS[token as Flexibility]
+		// Own-key check: an arbitrary string such as "constructor" must not
+		// resolve to an Object.prototype member.
+		normalizeFlexibility(flexibility).map((token) =>
+			Object.hasOwn(FLEX_CLASS, token)
+				? FLEX_CLASS[token as Flexibility]
+				: undefined
 		),
 		size ? `slds-size_${size}-of-12` : undefined,
 		smallDeviceSize ? `slds-small-size_${smallDeviceSize}-of-12` : undefined,

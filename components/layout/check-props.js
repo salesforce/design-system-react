@@ -3,7 +3,9 @@
 /* eslint-disable import/no-mutable-exports */
 
 import warning from 'warning';
-import normalizeFlexibility from './normalize-flexibility';
+import normalizeFlexibility, {
+	FLEXIBILITY_TOKENS,
+} from './normalize-flexibility';
 
 let checkProps = function checkPropsFunction(_COMPONENT, _props) {};
 
@@ -14,6 +16,18 @@ if (process.env.NODE_ENV !== 'production') {
 		warning(
 			!(flexibility.includes('auto') && flexibility.includes('no-flex')),
 			`[Design System React] ${COMPONENT}: \`flexibility\` cannot combine "auto" and "no-flex" — they are contradictory.`
+		);
+
+		const unknown = flexibility.filter(
+			(token) => !FLEXIBILITY_TOKENS.includes(token)
+		);
+		warning(
+			unknown.length === 0,
+			`[Design System React] ${COMPONENT}: unknown \`flexibility\` token(s) ${unknown
+				.map((token) => `"${token}"`)
+				.join(
+					', '
+				)} are ignored. Valid tokens: ${FLEXIBILITY_TOKENS.join(', ')}.`
 		);
 
 		const hasDeviceSize =
