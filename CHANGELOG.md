@@ -23,6 +23,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Deprecated
 
+- `@deprecated` tags in the types for props that already warned at runtime: `DatePicker` `required`, `onBlur`, `onFocus` and `onKeyDown` (set them on your own `Input` in `input`), `PanelFilterGroup` `assistiveTextCloseFilterPanel` (use `assistiveText.closeButton`) and `ScopedNotification` `iconName` (pass an `Icon` to `icon`). Editors and `@typescript-eslint/no-deprecated` now flag them; behavior is unchanged
 - `File.injectMoreActionsStyles()`. It returns `null`, and `File` no longer calls it
 - `Icon` `productTheme`, the `ProductTheme` type and `utilities/product-tokens/icon-backgrounds`. Removal: before 11.0.0. The eight product brand colors aren't SLDS 2 theme values, and several fail WCAG AA contrast. `productTheme` still sets the background color and logs a one-time development warning. Set the color yourself: `<Icon productTheme="sales-cloud" />` becomes `<Icon style={{ backgroundColor: '#00857d' }} />`, or a class you own
 
