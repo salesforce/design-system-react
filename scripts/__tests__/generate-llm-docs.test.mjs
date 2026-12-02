@@ -134,17 +134,30 @@ describe('generate-llm-docs', () => {
 		expect(row('button', 'variant')).toContain("'icon'");
 	});
 
-	it('copies examples verbatim from component.json site-stories', () => {
+	it('includes every Storybook story, with the __examples__ files it renders', () => {
 		const md = read('components/button.md');
-		const { 'site-stories': stories } = JSON.parse(
-			readFileSync(join(root, 'components/button/component.json'), 'utf8')
+		const stories = readFileSync(
+			join(root, 'components/button/__docs__/Button.stories.jsx'),
+			'utf8'
 		);
-		for (const story of stories.slice(0, 3)) {
-			const code = readFileSync(
-				join(root, 'components/button', story.path),
-				'utf8'
-			);
-			expect(md).toContain(`### ${story.heading}\n\n\`\`\`jsx\n${code}`);
-		}
+		const exported = [...stories.matchAll(/^export const (\w+)/gm)];
+		expect(md.match(/^\[Open in Storybook\]/gm)).toHaveLength(exported.length);
+		// An args story keeps its own statements; the shared Template is in Setup.
+		expect(md).toContain(
+			'[Open in Storybook](https://opensource.salesforce.com/design-system-react/?path=/story/components-button--disabled)'
+		);
+		expect(md).toContain(
+			'export const Disabled = Template.bind({});\nDisabled.args = {'
+		);
+		expect(md).toContain(
+			"import Button from '@salesforce/design-system-react/components/button';"
+		);
+		const example = readFileSync(
+			join(root, 'components/button/__examples__/base-neutral.jsx'),
+			'utf8'
+		);
+		expect(md).toContain(
+			`\`components/button/__examples__/base-neutral.jsx\`:\n\n\`\`\`jsx\n${example}`
+		);
 	});
 });

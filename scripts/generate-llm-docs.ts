@@ -6,10 +6,11 @@
  *   dist/llms/components/<name>.md  one per public component directory
  *
  * Each component file has the description, import lines, a props table and
- * 1-3 examples. The props come from the emitted `.d.ts` (JSDoc included), read
+ * examples. The props come from the emitted `.d.ts` (JSDoc included), read
  * with the TypeScript compiler API, so they are exactly what consumers type
- * against. The examples are the first `site-stories` of `component.json`,
- * copied verbatim.
+ * against. The examples are every story Storybook shows for the component
+ * (`*.stories.{jsx,tsx}` under `components/<name>/__docs__`, parsed with
+ * Storybook's own CSF parser), with each `__examples__` file a story renders.
  *
  * Public components are the default exports re-exported from the package root
  * (`components/index`), grouped by their top-level directory under
@@ -22,9 +23,17 @@
  *   --types  Emitted declarations (default: dist/types)
  *   --out    Output directory (default: dist/llms)
  */
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'fs';
-import { dirname, join, resolve } from 'path';
+import {
+	existsSync,
+	mkdirSync,
+	readdirSync,
+	readFileSync,
+	rmSync,
+	writeFileSync,
+} from 'fs';
+import { dirname, extname, join, relative, resolve } from 'path';
 import { fileURLToPath } from 'url';
+import { loadCsf } from 'storybook/internal/csf-tools';
 import ts from 'typescript';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
@@ -49,7 +58,6 @@ const componentUrl = (dir: string) => `${site}components/${dir}.md`;
 /** Hand-written guides to ship alongside the component files. */
 const GUIDES: { path: string; title: string; description: string }[] = [];
 
-const MAX_EXAMPLES = 3;
 /** How many references deep the Types block follows from a prop or props type */
 const MAX_TYPE_DEPTH = 4;
 
@@ -63,7 +71,6 @@ interface ComponentJson {
 	classKey?: string;
 	'display-name'?: string;
 	'url-slug'?: string;
-	'site-stories'?: { heading: string; path: string }[];
 }
 
 interface Entry {
@@ -602,6 +609,159 @@ const sourceDescription = (modulePath: string, name: string): string => {
 	return '';
 };
 
+// --- Examples: the component's Storybook stories ----------------------------
+
+const STORIES_RE = /\.stories\.(jsx|tsx)$/;
+
+/** A relative import in a stories file, as the package path a consumer uses */
+const packageImport = (fromFile: string, specifier: string) => {
+	if (!specifier.startsWith('.') || specifier.includes('__examples__'))
+		return specifier;
+	const target = relative(
+		join(root, 'components'),
+		resolve(dirname(fromFile), specifier)
+	).replace(/\/index$|^index$/, '');
+	return target.startsWith('..')
+		? specifier
+		: `${pkg.name}/components${target ? `/${target}` : ''}`;
+};
+
+/** The `__examples__` file an import resolves to, if any */
+const exampleFile = (fromFile: string, specifier: string) => {
+	if (!specifier.includes('__examples__')) return undefined;
+	const base = resolve(dirname(fromFile), specifier);
+	return [base, ...['.jsx', '.tsx', '.js'].map((ext) => base + ext)].find(
+		(path) => existsSync(path) && extname(path)
+	);
+};
+
+/**
+ * Every story in the component's stories files, in Storybook's sidebar order.
+ * Each file gives a setup block (imports, helpers, the `meta`) and one section
+ * per story with its own statements (`export const X`, `X.args = ...`). An
+ * `__examples__` file follows the first section that renders it.
+ */
+const storyExamples = (dir: string): string[] => {
+	const docs = join(root, 'components', dir, '__docs__');
+	if (!existsSync(docs)) return [];
+	const files = readdirSync(docs, { recursive: true, encoding: 'utf8' })
+		.filter((name) => STORIES_RE.test(name))
+		.map((name) => join(docs, name));
+	const parsed = files
+		.map((path) => {
+			const code = readFileSync(path, 'utf8');
+			const csf = loadCsf(code, {
+				fileName: path,
+				makeTitle: (title) => title ?? '',
+			}).parse();
+			return { path, code, title: csf.meta.title ?? '', csf };
+		})
+		.sort((a, b) => a.title.localeCompare(b.title));
+
+	const shown = new Set<string>();
+	const sections: string[] = [];
+	for (const { path, code, title, csf } of parsed) {
+		const lang = path.endsWith('.tsx') ? 'tsx' : 'jsx';
+		const source = ts.createSourceFile(
+			path,
+			code,
+			ts.ScriptTarget.Latest,
+			true,
+			lang === 'tsx' ? ts.ScriptKind.TSX : ts.ScriptKind.JSX
+		);
+		const stories = csf.indexInputs;
+		const exportNames = new Set(stories.map((story) => story.exportName));
+		const examples = new Map<string, string>();
+		const owner = (statement: ts.Statement): string | undefined => {
+			if (ts.isVariableStatement(statement)) {
+				const [declaration] = statement.declarationList.declarations;
+				return ts.isIdentifier(declaration.name) &&
+					exportNames.has(declaration.name.text)
+					? declaration.name.text
+					: undefined;
+			}
+			if (ts.isFunctionDeclaration(statement))
+				return statement.name && exportNames.has(statement.name.text)
+					? statement.name.text
+					: undefined;
+			// `Base.args = {...}`, `Base.parameters = {...}`
+			if (
+				ts.isExpressionStatement(statement) &&
+				ts.isBinaryExpression(statement.expression) &&
+				ts.isPropertyAccessExpression(statement.expression.left) &&
+				ts.isIdentifier(statement.expression.left.expression)
+			) {
+				const name = statement.expression.left.expression.text;
+				return exportNames.has(name) ? name : undefined;
+			}
+			return undefined;
+		};
+
+		const setup: string[] = [];
+		const setupUses: string[] = [];
+		const byStory = new Map<string, string[]>();
+		for (const statement of source.statements) {
+			let text = statement.getFullText(source);
+			if (
+				ts.isImportDeclaration(statement) &&
+				ts.isStringLiteral(statement.moduleSpecifier)
+			) {
+				const specifier = statement.moduleSpecifier.text;
+				const file = exampleFile(path, specifier);
+				const local = statement.importClause?.name?.text;
+				if (file && local) examples.set(local, file);
+				text = text.replace(
+					`'${specifier}'`,
+					`'${packageImport(path, specifier)}'`
+				);
+			}
+			const name = owner(statement);
+			if (name) byStory.set(name, [...(byStory.get(name) ?? []), text]);
+			else {
+				setup.push(text);
+				if (!ts.isImportDeclaration(statement)) setupUses.push(text);
+			}
+		}
+
+		/** `code` fenced, then each new `__examples__` file that `uses` renders */
+		const withExamples = (code: string, uses = code) => {
+			const out = [fence(code, lang)];
+			for (const [local, file] of examples) {
+				if (shown.has(file) || !new RegExp(`\\b${local}\\b`).test(uses))
+					continue;
+				shown.add(file);
+				out.push(
+					'',
+					`\`${relative(root, file)}\`:`,
+					'',
+					fence(readFileSync(file, 'utf8'), 'jsx')
+				);
+			}
+			return out.join('\n');
+		};
+
+		const setupCode = setup.join('').trim();
+		sections.push(
+			`### Setup: \`${relative(root, path)}\` (${title})`,
+			'',
+			withExamples(setupCode, setupUses.join(''))
+		);
+		for (const story of stories) {
+			const storyCode = (byStory.get(story.exportName) ?? []).join('').trim();
+			sections.push(
+				'',
+				`### ${story.name ?? story.exportName}`,
+				'',
+				`[Open in Storybook](${site}?path=/story/${story.__id})`,
+				'',
+				withExamples(storyCode)
+			);
+		}
+		sections.push('');
+	}
+	return sections.length ? [sections.join('\n').trimEnd()] : [];
+};
+
 interface Rendered {
 	dir: string;
 	title: string;
@@ -712,29 +872,15 @@ const renderComponent = (component: Component): Rendered => {
 			''
 		);
 
-	const stories = json['site-stories'] ?? [];
-	const examples = stories
-		.filter((story) => {
-			const exists = existsSync(join(root, 'components', dir, story.path));
-			if (!exists)
-				warn(`${dir}: site-stories path ${story.path} does not exist`);
-			return exists;
-		})
-		.slice(0, MAX_EXAMPLES);
+	const examples = storyExamples(dir);
 	if (examples.length) {
 		lines.push(
 			'## Examples',
 			'',
-			`Copied verbatim from \`components/${dir}/__examples__\`. In these files, \`~/components/<name>\` stands for \`${pkg.name}/components/<name>\`, and icons are served from \`/assets/icons\` (see \`IconSettings\`).`,
+			`Every story in Storybook for this component, in sidebar order, from \`components/${dir}/__docs__\`. The setup code (imports, sample data, helpers and the Storybook \`meta\`) comes first; each story's code uses it. Imports from the package are rewritten to \`${pkg.name}/components/<name>\`. A story that renders an \`__examples__\` file is followed by that file the first time it is used. In those files, \`~/components/<name>\` stands for \`${pkg.name}/components/<name>\`, and icons are served from \`/assets/icons\` (see \`IconSettings\`).`,
 			''
 		);
-		for (const story of examples) {
-			const code = readFileSync(
-				join(root, 'components', dir, story.path),
-				'utf8'
-			);
-			lines.push(`### ${story.heading}`, '', fence(code, 'jsx'), '');
-		}
+		for (const example of examples) lines.push(example, '');
 	}
 
 	return {
