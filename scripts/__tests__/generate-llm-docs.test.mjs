@@ -70,7 +70,7 @@ describe('generate-llm-docs', () => {
 		expect(written).not.toContain('settings.md');
 	});
 
-	it('writes llms.txt with install and import lines, and llms-full.txt with every file', () => {
+	it('writes llms.txt with install and import lines, and llms-full.txt with every component', () => {
 		const index = read('llms.txt');
 		expect(index).toMatch(/^# @salesforce\/design-system-react /);
 		expect(index).toContain(
@@ -82,7 +82,12 @@ describe('generate-llm-docs', () => {
 
 		const full = read('llms-full.txt');
 		for (const file of readdirSync(join(out, 'components'))) {
-			expect(full).toContain(read(`components/${file}`));
+			// Everything before the Types and Examples sections: description,
+			// import lines and the props tables.
+			const [api] = read(`components/${file}`).split(
+				/\n## (?:Types|Examples)\n/
+			);
+			expect(full).toContain(api.trimEnd());
 		}
 	});
 
@@ -159,5 +164,20 @@ describe('generate-llm-docs', () => {
 		expect(md).toContain(
 			`\`components/button/__examples__/base-neutral.jsx\`:\n\n\`\`\`jsx\n${example}`
 		);
+	});
+
+	it('keeps llms-full.txt to the props and one example per component', () => {
+		const full = read('llms-full.txt');
+		// About 120k tokens: small enough to load into one context window.
+		expect(full.length).toBeLessThan(480_000);
+		expect(full).not.toContain('\n## Types\n');
+		expect(full).not.toContain('[Open in Storybook]');
+		for (const file of readdirSync(join(out, 'components'))) {
+			expect(full).toContain(
+				`(https://opensource.salesforce.com/design-system-react/components/${file})`
+			);
+		}
+		// The component file keeps every story.
+		expect(read('components/combobox.md')).toContain('\n## Types\n');
 	});
 });

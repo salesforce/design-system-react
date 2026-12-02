@@ -2,7 +2,7 @@
  * Generate machine-readable docs for the public components, for LLM agents:
  *
  *   dist/llms/llms.txt              index in the llmstxt.org shape
- *   dist/llms/llms-full.txt         every component file, concatenated
+ *   dist/llms/llms-full.txt         every component's props and one example
  *   dist/llms/components/<name>.md  one per public component directory
  *
  * Each component file has the description, import lines, a props table and
@@ -640,10 +640,13 @@ const exampleFile = (fromFile: string, specifier: string) => {
  * Each file gives a setup block (imports, helpers, the `meta`) and one section
  * per story with its own statements (`export const X`, `X.args = ...`). An
  * `__examples__` file follows the first section that renders it.
+ *
+ * `first` is the one example `llms-full.txt` keeps: the first `__examples__`
+ * file (a standalone app), or else the first story with its setup block.
  */
-const storyExamples = (dir: string): string[] => {
+const storyExamples = (dir: string): { all: string; first: string } => {
 	const docs = join(root, 'components', dir, '__docs__');
-	if (!existsSync(docs)) return [];
+	if (!existsSync(docs)) return { all: '', first: '' };
 	const files = readdirSync(docs, { recursive: true, encoding: 'utf8' })
 		.filter((name) => STORIES_RE.test(name))
 		.map((name) => join(docs, name));
@@ -660,6 +663,8 @@ const storyExamples = (dir: string): string[] => {
 
 	const shown = new Set<string>();
 	const sections: string[] = [];
+	let firstFile = '';
+	let firstStory = '';
 	for (const { path, code, title, csf } of parsed) {
 		const lang = path.endsWith('.tsx') ? 'tsx' : 'jsx';
 		const source = ts.createSourceFile(
@@ -730,12 +735,13 @@ const storyExamples = (dir: string): string[] => {
 				if (shown.has(file) || !new RegExp(`\\b${local}\\b`).test(uses))
 					continue;
 				shown.add(file);
-				out.push(
-					'',
+				const block = [
 					`\`${relative(root, file)}\`:`,
 					'',
-					fence(readFileSync(file, 'utf8'), 'jsx')
-				);
+					fence(readFileSync(file, 'utf8'), 'jsx'),
+				].join('\n');
+				firstFile ||= block;
+				out.push('', block);
 			}
 			return out.join('\n');
 		};
@@ -748,6 +754,11 @@ const storyExamples = (dir: string): string[] => {
 		);
 		for (const story of stories) {
 			const storyCode = (byStory.get(story.exportName) ?? []).join('').trim();
+			firstStory ||= [
+				`From \`${relative(root, path)}\`, story ${story.name ?? story.exportName}:`,
+				'',
+				fence(`${setupCode}\n\n${storyCode}`, lang),
+			].join('\n');
 			sections.push(
 				'',
 				`### ${story.name ?? story.exportName}`,
@@ -759,7 +770,7 @@ const storyExamples = (dir: string): string[] => {
 		}
 		sections.push('');
 	}
-	return sections.length ? [sections.join('\n').trimEnd()] : [];
+	return { all: sections.join('\n').trimEnd(), first: firstFile || firstStory };
 };
 
 interface Rendered {
@@ -768,7 +779,10 @@ interface Rendered {
 	/** Primary names of the other modules in the directory */
 	related: string[];
 	summary: string;
+	/** The full component file: API and every story */
 	markdown: string;
+	/** The `llms-full.txt` section: API, one example, a link to the full file */
+	summaryMarkdown: string;
 }
 
 const renderComponent = (component: Component): Rendered => {
@@ -861,6 +875,9 @@ const renderComponent = (component: Component): Rendered => {
 			);
 	});
 
+	// `llms-full.txt` leaves out the Types block (and all but one example) to
+	// fit in one context window; the component file has both.
+	const summaryLines = [...lines];
 	const types = typesBlock(infos, dir);
 	if (types)
 		lines.push(
@@ -873,14 +890,28 @@ const renderComponent = (component: Component): Rendered => {
 		);
 
 	const examples = storyExamples(dir);
-	if (examples.length) {
+	if (examples.first)
+		summaryLines.push(
+			'## Example',
+			'',
+			`One example; [${dir}.md](${componentUrl(dir)}) has every Storybook story for this component${types ? ' and the declarations of the types the props use' : ''}. In \`__examples__\` files, \`~/components/<name>\` stands for \`${pkg.name}/components/<name>\`.`,
+			'',
+			examples.first,
+			''
+		);
+	else
+		summaryLines.push(
+			`Full file, with ${types ? 'the type declarations' : 'more detail'}: [${dir}.md](${componentUrl(dir)}).`,
+			''
+		);
+	if (examples.all) {
 		lines.push(
 			'## Examples',
 			'',
 			`Every story in Storybook for this component, in sidebar order, from \`components/${dir}/__docs__\`. The setup code (imports, sample data, helpers and the Storybook \`meta\`) comes first; each story's code uses it. Imports from the package are rewritten to \`${pkg.name}/components/<name>\`. A story that renders an \`__examples__\` file is followed by that file the first time it is used. In those files, \`~/components/<name>\` stands for \`${pkg.name}/components/<name>\`, and icons are served from \`/assets/icons\` (see \`IconSettings\`).`,
 			''
 		);
-		for (const example of examples) lines.push(example, '');
+		lines.push(examples.all, '');
 	}
 
 	return {
@@ -889,6 +920,7 @@ const renderComponent = (component: Component): Rendered => {
 		related: component.entries.slice(1).map((entry) => entry.names[0]),
 		summary: firstSentence(description),
 		markdown: `${lines.join('\n').trimEnd()}\n`,
+		summaryMarkdown: `${summaryLines.join('\n').trimEnd()}\n`,
 	};
 };
 
@@ -965,7 +997,7 @@ const llmsTxt = [
 		: []),
 	'## Optional',
 	'',
-	`- [llms-full.txt](${site}llms-full.txt): every component file in this index, in one file`,
+	`- [llms-full.txt](${site}llms-full.txt): the description, imports and props of every component in this index, with one example each, in one file. The component files above add the type declarations and every Storybook story.`,
 	'',
 ].join('\n');
 
@@ -974,7 +1006,7 @@ const llmsFull = [
 	...guides.map(
 		(guide) => readFileSync(join(root, guide.path), 'utf8').trimEnd() + '\n'
 	),
-	...rendered.map((component) => component.markdown),
+	...rendered.map((component) => component.summaryMarkdown),
 ].join('\n');
 
 writeFileSync(join(outDir, 'llms.txt'), llmsTxt);
