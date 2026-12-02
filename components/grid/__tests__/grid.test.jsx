@@ -2,20 +2,28 @@
 /* Licensed under BSD 3-Clause - see LICENSE.txt or git.io/sfdc-license */
 
 import { render } from '@testing-library/react';
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import Grid from '../index';
 
 describe('Grid (deprecated)', () => {
-	// The deprecation warning is guarded to fire once per module lifetime, so
-	// this assertion must run before any other Grid render consumes the guard.
+	// Every Grid render logs the one-time deprecation warning, and the warn-once
+	// registry resets between tests, so each test absorbs it here.
+	let warnSpy;
+	beforeEach(() => {
+		warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+	});
+	afterEach(() => {
+		warnSpy.mockRestore();
+	});
+
 	it('emits the deprecation warning only once across multiple renders', () => {
-		const spy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+		const spy = warnSpy;
 		const { rerender } = render(<Grid>x</Grid>);
 		rerender(<Grid>y</Grid>);
 		render(<Grid>z</Grid>);
 		expect(spy).toHaveBeenCalledTimes(1);
-		expect(spy.mock.calls[0][0]).toMatch(/deprecated/i);
-		spy.mockRestore();
+		expect(spy.mock.calls[0][0]).toMatch(/SLDSGrid is a deprecated component/);
+		expect(spy.mock.calls[0][0]).toMatch(/Layout.*LayoutItem/);
 	});
 
 	it('still renders slds-grid with a column', () => {
