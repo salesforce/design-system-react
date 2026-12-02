@@ -9,6 +9,13 @@
  */
 import React from 'react';
 import { linkTo } from '@storybook/addon-links';
+import {
+	ChevronSmallDownIcon,
+	ContrastIcon,
+	MoonIcon,
+	SunIcon,
+} from '@storybook/icons';
+import { useGlobals } from 'storybook/preview-api';
 import pkg from '../../package.json';
 import slds2Pkg from '@salesforce-ux/design-system-2/package.json';
 import heroImage from './hero.jpg';
@@ -165,6 +172,10 @@ const styles = {
 		// No top padding: the hero's bottom fade already gives the space.
 		padding: `0 ${GUTTER} ${clamp(40, 80)}`,
 	},
+	// On wide screens the Color Scheme menu sits in the right margin, level
+	// with the body's first heading. `main` is centered, so this full-width
+	// wrapper is the positioning box for the page's right edge.
+	body: { position: 'relative' },
 	h2: {
 		margin: `${clamp(36, 56)} 0 16px`,
 		// 20px on phones so section headings stay smaller than the hero title.
@@ -344,6 +355,166 @@ const Card = ({ title, children, action }) => (
 		{action}
 	</section>
 );
+
+// The Color Scheme toolbar items (see preview.js globalTypes.theme), with the
+// same icons, so the page's own switch matches the toolbar's.
+const SCHEMES = [
+	{ value: 'light', title: 'Light', Icon: SunIcon },
+	{ value: 'dark', title: 'Dark', Icon: MoonIcon },
+	{ value: 'system', title: 'System', Icon: ContrastIcon },
+];
+
+const schemeStyles = {
+	button: {
+		display: 'inline-flex',
+		alignItems: 'center',
+		gap: 6,
+		height: 32,
+		padding: '0 8px 0 10px',
+		border: `1px solid ${color.border}`,
+		borderRadius: 4,
+		background: color.surface,
+		color: color.text,
+		font: 'inherit',
+		fontSize: '0.8125rem',
+		fontWeight: 700,
+		cursor: 'pointer',
+	},
+	menu: {
+		position: 'absolute',
+		top: 'calc(100% + 6px)',
+		right: 0,
+		zIndex: 1,
+		minWidth: 140,
+		margin: 0,
+		padding: 4,
+		listStyle: 'none',
+		background: color.surface,
+		border: `1px solid ${color.border}`,
+		borderRadius: 6,
+		boxShadow: '0 4px 14px rgba(0, 0, 0, 0.16)',
+	},
+	item: {
+		display: 'flex',
+		alignItems: 'center',
+		gap: 8,
+		width: '100%',
+		padding: '7px 10px',
+		border: 0,
+		borderRadius: 4,
+		background: 'transparent',
+		color: color.text,
+		font: 'inherit',
+		fontSize: '0.8125rem',
+		textAlign: 'left',
+		cursor: 'pointer',
+	},
+};
+
+// A copy of the toolbar's Color Scheme dropdown for this page. It sets the
+// same `theme` global, so the canvas, sidebar and docs all follow it.
+const ColorSchemeMenu = ({ scheme, onChange }) => {
+	const [open, setOpen] = React.useState(false);
+	const rootRef = React.useRef(null);
+	const buttonRef = React.useRef(null);
+	const itemRefs = React.useRef([]);
+	const current = SCHEMES.find((item) => item.value === scheme) || SCHEMES[0];
+	const CurrentIcon = current.Icon;
+
+	React.useEffect(() => {
+		if (!open) return undefined;
+		itemRefs.current[SCHEMES.indexOf(current)]?.focus();
+		const onPointerDown = (event) => {
+			if (!rootRef.current?.contains(event.target)) setOpen(false);
+		};
+		document.addEventListener('pointerdown', onPointerDown);
+		return () => document.removeEventListener('pointerdown', onPointerDown);
+	}, [open, current]);
+
+	const close = () => {
+		setOpen(false);
+		buttonRef.current?.focus();
+	};
+	const onMenuKeyDown = (event) => {
+		const index = itemRefs.current.indexOf(document.activeElement);
+		const move = { ArrowDown: 1, ArrowUp: -1 }[event.key];
+		if (move) {
+			event.preventDefault();
+			const next = (index + move + SCHEMES.length) % SCHEMES.length;
+			itemRefs.current[next]?.focus();
+		} else if (event.key === 'Home' || event.key === 'End') {
+			event.preventDefault();
+			itemRefs.current[event.key === 'Home' ? 0 : SCHEMES.length - 1]?.focus();
+		} else if (event.key === 'Escape' || event.key === 'Tab') {
+			if (event.key === 'Escape') event.preventDefault();
+			close();
+		}
+	};
+
+	return (
+		<div ref={rootRef} style={{ position: 'relative' }}>
+			<button
+				ref={buttonRef}
+				type="button"
+				aria-haspopup="menu"
+				aria-expanded={open}
+				aria-label={`Color scheme: ${current.title}`}
+				onClick={() => setOpen((value) => !value)}
+				onKeyDown={(event) => {
+					if (event.key === 'ArrowDown') {
+						event.preventDefault();
+						setOpen(true);
+					}
+				}}
+				style={schemeStyles.button}
+			>
+				<CurrentIcon aria-hidden="true" />
+				{current.title}
+				<ChevronSmallDownIcon aria-hidden="true" />
+			</button>
+			{open && (
+				<ul
+					role="menu"
+					aria-label="Color scheme"
+					onKeyDown={onMenuKeyDown}
+					style={schemeStyles.menu}
+				>
+					{SCHEMES.map(({ value, title, Icon }, index) => {
+						const selected = value === current.value;
+						return (
+							<li key={value} role="none">
+								<button
+									ref={(el) => {
+										itemRefs.current[index] = el;
+									}}
+									type="button"
+									role="menuitemradio"
+									aria-checked={selected}
+									tabIndex={-1}
+									onClick={() => {
+										onChange(value);
+										close();
+									}}
+									style={{
+										...schemeStyles.item,
+										...(selected && {
+											background: color.codeBg,
+											color: color.link,
+											fontWeight: 700,
+										}),
+									}}
+								>
+									<Icon aria-hidden="true" />
+									{title}
+								</button>
+							</li>
+						);
+					})}
+				</ul>
+			)}
+		</div>
+	);
+};
 
 // Tracks a media query, e.g. the OS dark-mode or reduced-motion setting.
 const useMediaQuery = (query) => {
@@ -557,8 +728,12 @@ const useLineShimmer = (decoRef, lines, reduceMotion) => {
 
 // `scheme` is the Color Scheme toolbar global (light, dark or system), the
 // same value preview-decorator.js turns into slds-color-scheme--* on <body>.
-const IntroductionPage = ({ scheme = 'light' }) => {
+// `onSchemeChange` sets that global; the page's own Color Scheme menu uses it.
+const IntroductionPage = ({ scheme = 'light', onSchemeChange }) => {
 	const osDark = useMediaQuery('(prefers-color-scheme: dark)');
+	// From this width the right margin beside the 800px body column fits the
+	// menu, so it sits there; below it, the menu sits inline above the heading.
+	const schemeInMargin = useMediaQuery('(min-width: 1140px)');
 	const reduceMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
 	const isDark = scheme === 'dark' || (scheme === 'system' && osDark);
 	const imageRef = React.useRef(null);
@@ -627,99 +802,117 @@ const IntroductionPage = ({ scheme = 'light' }) => {
 				</div>
 			</header>
 
-			<main style={styles.main}>
-				<h2 style={{ ...styles.h2, marginTop: 0 }}>
-					Create the world’s best enterprise app experiences.
-				</h2>
-				<p style={{ ...styles.p, fontSize: '1.125rem' }}>
-					Design System React is the React implementation of the{' '}
-					<ExternalLink href="https://www.lightningdesignsystem.com/">
-						Salesforce Lightning Design System
-					</ExternalLink>
-					. These components render SLDS 2 markup with keyboard and screen
-					reader support built in, for React 19 with TypeScript types included.
-				</p>
+			<div style={styles.body}>
+				{onSchemeChange && schemeInMargin && (
+					<div style={{ position: 'absolute', top: 0, right: GUTTER }}>
+						<ColorSchemeMenu scheme={scheme} onChange={onSchemeChange} />
+					</div>
+				)}
+				<main style={styles.main}>
+					{onSchemeChange && !schemeInMargin && (
+						<div
+							style={{
+								display: 'flex',
+								justifyContent: 'flex-end',
+								marginBottom: 12,
+							}}
+						>
+							<ColorSchemeMenu scheme={scheme} onChange={onSchemeChange} />
+						</div>
+					)}
+					<h2 style={{ ...styles.h2, marginTop: 0 }}>
+						Create the world’s best enterprise app experiences.
+					</h2>
+					<p style={{ ...styles.p, fontSize: '1.125rem' }}>
+						Design System React is the React implementation of the{' '}
+						<ExternalLink href="https://www.lightningdesignsystem.com/">
+							Salesforce Lightning Design System
+						</ExternalLink>
+						. These components render SLDS 2 markup with keyboard and screen
+						reader support built in, for React 19 with TypeScript types
+						included.
+					</p>
 
-				<h3 style={styles.h3}>1. Install</h3>
-				<Snippet label="Install command">
-					npm install @salesforce/design-system-react@rc
-				</Snippet>
-				<p style={styles.p}>
-					v11 is in prerelease and needs the <Code>@rc</Code> tag. Without it,
-					npm installs the stable 0.10.x line (React 16.8+, SLDS 1). v11
-					requires React 19.2 and isn't a drop-in upgrade from 0.10.x. Pin the
-					exact version you tested against. For <Code>ERESOLVE</Code> errors,
-					see the{' '}
-					<ExternalLink href={`${REPO}#troubleshooting-eresolve-errors`}>
-						README
-					</ExternalLink>
-					.
-				</p>
+					<h3 style={styles.h3}>1. Install</h3>
+					<Snippet label="Install command">
+						npm install @salesforce/design-system-react@rc
+					</Snippet>
+					<p style={styles.p}>
+						v11 is in prerelease and needs the <Code>@rc</Code> tag. Without it,
+						npm installs the stable 0.10.x line (React 16.8+, SLDS 1). v11
+						requires React 19.2 and isn't a drop-in upgrade from 0.10.x. Pin the
+						exact version you tested against. For <Code>ERESOLVE</Code> errors,
+						see the{' '}
+						<ExternalLink href={`${REPO}#troubleshooting-eresolve-errors`}>
+							README
+						</ExternalLink>
+						.
+					</p>
 
-				<h3 style={styles.h3}>2. Add the SLDS 2 stylesheet</h3>
-				<p style={styles.p}>
-					The components render SLDS markup but don't ship CSS. The stylesheet
-					comes from <Code>@salesforce-ux/design-system-2</Code>, which installs
-					with the library. Import it once at your app's entry point:
-				</p>
-				<Snippet label="Stylesheet import">
-					{`import '@salesforce-ux/design-system-2/dist/css/bundled/slds2.cosmos.css';`}
-				</Snippet>
-				<p style={styles.p}>
-					Without a bundler, serve the package's <Code>dist/css</Code> folder
-					and link <Code>bundled/slds2.cosmos.css</Code>. The bundled folder
-					also has <Code>slds2.lightning-blue.css</Code> and scoped versions of
-					both themes.
-				</p>
+					<h3 style={styles.h3}>2. Add the SLDS 2 stylesheet</h3>
+					<p style={styles.p}>
+						The components render SLDS markup but don't ship CSS. The stylesheet
+						comes from <Code>@salesforce-ux/design-system-2</Code>, which
+						installs with the library. Import it once at your app's entry point:
+					</p>
+					<Snippet label="Stylesheet import">
+						{`import '@salesforce-ux/design-system-2/dist/css/bundled/slds2.cosmos.css';`}
+					</Snippet>
+					<p style={styles.p}>
+						Without a bundler, serve the package's <Code>dist/css</Code> folder
+						and link <Code>bundled/slds2.cosmos.css</Code>. The bundled folder
+						also has <Code>slds2.lightning-blue.css</Code> and scoped versions
+						of both themes.
+					</p>
 
-				<h3 style={styles.h3}>3. Choose a color scheme</h3>
-				<p style={styles.p}>
-					Put an <Code>slds-color-scheme--*</Code> class on{' '}
-					<Code>&lt;body&gt;</Code>. The stylesheet switches its color tokens to
-					match, so the components follow without any extra props.
-				</p>
-				<table style={styles.table}>
-					<thead>
-						<tr>
-							<th style={styles.cell}>Class</th>
-							<th style={styles.cell}>Color scheme</th>
-						</tr>
-					</thead>
-					<tbody>
-						<tr>
-							<td style={styles.cell}>
-								<Code>slds-color-scheme--system</Code>
-							</td>
-							<td style={styles.cell}>Follows the operating system</td>
-						</tr>
-						<tr>
-							<td style={styles.cell}>
-								<Code>slds-color-scheme--light</Code>
-							</td>
-							<td style={styles.cell}>Always light</td>
-						</tr>
-						<tr>
-							<td style={styles.cell}>
-								<Code>slds-color-scheme--dark</Code>
-							</td>
-							<td style={styles.cell}>Always dark</td>
-						</tr>
-					</tbody>
-				</table>
-				<p style={styles.p}>
-					The Theme and Color Scheme menus in this Storybook's toolbar work the
-					same way.
-				</p>
+					<h3 style={styles.h3}>3. Choose a color scheme</h3>
+					<p style={styles.p}>
+						Put an <Code>slds-color-scheme--*</Code> class on{' '}
+						<Code>&lt;body&gt;</Code>. The stylesheet switches its color tokens
+						to match, so the components follow without any extra props.
+					</p>
+					<table style={styles.table}>
+						<thead>
+							<tr>
+								<th style={styles.cell}>Class</th>
+								<th style={styles.cell}>Color scheme</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr>
+								<td style={styles.cell}>
+									<Code>slds-color-scheme--system</Code>
+								</td>
+								<td style={styles.cell}>Follows the operating system</td>
+							</tr>
+							<tr>
+								<td style={styles.cell}>
+									<Code>slds-color-scheme--light</Code>
+								</td>
+								<td style={styles.cell}>Always light</td>
+							</tr>
+							<tr>
+								<td style={styles.cell}>
+									<Code>slds-color-scheme--dark</Code>
+								</td>
+								<td style={styles.cell}>Always dark</td>
+							</tr>
+						</tbody>
+					</table>
+					<p style={styles.p}>
+						The Theme and Color Scheme menus in this Storybook's toolbar work
+						the same way.
+					</p>
 
-				<h3 style={styles.h3}>4. Render a component</h3>
-				<p style={styles.p}>
-					Icons load from SVG sprites in{' '}
-					<Code>@salesforce-ux/design-system</Code>. Serve its{' '}
-					<Code>assets/icons</Code> folder and point <Code>IconSettings</Code>{' '}
-					at it:
-				</p>
-				<Snippet label="Entry point example">
-					{`// src/main.tsx
+					<h3 style={styles.h3}>4. Render a component</h3>
+					<p style={styles.p}>
+						Icons load from SVG sprites in{' '}
+						<Code>@salesforce-ux/design-system</Code>. Serve its{' '}
+						<Code>assets/icons</Code> folder and point <Code>IconSettings</Code>{' '}
+						at it:
+					</p>
+					<Snippet label="Entry point example">
+						{`// src/main.tsx
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { IconSettings } from '@salesforce/design-system-react';
@@ -735,9 +928,9 @@ createRoot(document.getElementById('root')!).render(
 		</IconSettings>
 	</StrictMode>
 );`}
-				</Snippet>
-				<Snippet label="Component example">
-					{`// src/App.tsx
+					</Snippet>
+					<Snippet label="Component example">
+						{`// src/App.tsx
 import { Button } from '@salesforce/design-system-react';
 
 export default function App() {
@@ -747,130 +940,132 @@ export default function App() {
 		</main>
 	);
 }`}
-				</Snippet>
-				<p style={styles.p}>
-					Most components also have their own entry point, such as{' '}
-					<Code>@salesforce/design-system-react/components/button</Code>.
-				</p>
+					</Snippet>
+					<p style={styles.p}>
+						Most components also have their own entry point, such as{' '}
+						<Code>@salesforce/design-system-react/components/button</Code>.
+					</p>
 
-				<h3 style={styles.h3}>5. Customize the supported way</h3>
-				<p style={styles.p}>
-					Use the component APIs for structure and behavior, and SLDS 2 styling
-					hooks for color, spacing and typography. Don't override component
-					internals or copy blueprint markup when a component already exists.
-					That breaks on updates and can break accessibility. See the{' '}
-					<ExternalLink href={STYLING_GUIDE}>
-						multiframework styling guide
-					</ExternalLink>
-					.
-				</p>
-				<p style={styles.p}>
-					Deprecated props still compile in v11. Turn on{' '}
-					<Code>@typescript-eslint/no-deprecated</Code> so lint names the
-					replacement.
-				</p>
+					<h3 style={styles.h3}>5. Customize the supported way</h3>
+					<p style={styles.p}>
+						Use the component APIs for structure and behavior, and SLDS 2
+						styling hooks for color, spacing and typography. Don't override
+						component internals or copy blueprint markup when a component
+						already exists. That breaks on updates and can break accessibility.
+						See the{' '}
+						<ExternalLink href={STYLING_GUIDE}>
+							multiframework styling guide
+						</ExternalLink>
+						.
+					</p>
+					<p style={styles.p}>
+						Deprecated props still compile in v11. Turn on{' '}
+						<Code>@typescript-eslint/no-deprecated</Code> so lint names the
+						replacement.
+					</p>
 
-				<h2 style={styles.h2}>Explore</h2>
-				<div style={styles.grid}>
-					<Card
-						title="Components"
-						action={
-							<button
-								type="button"
-								style={styles.cardLink}
-								onClick={linkTo('Components/Button')}
-							>
-								Browse components ➞
-							</button>
-						}
-					>
-						Every component, with live examples, props and an accessibility
-						check, is in the sidebar.
-					</Card>
-					<Card
-						title="Docs for coding agents"
-						action={
-							<a
-								href={LLMS}
-								target="_blank"
-								rel="noreferrer"
-								style={styles.cardLink}
-							>
-								Open llms.txt ➞
-							</a>
-						}
-					>
-						One markdown file per component, generated from the type
-						definitions. The package ships the same files in{' '}
-						<Code>dist/llms</Code>, matched to your installed version.
-					</Card>
-					<Card
-						title="Accessibility"
-						action={
-							<a
-								href={`${REPO}#accessibility`}
-								target="_blank"
-								rel="noreferrer"
-								style={styles.cardLink}
-							>
-								Learn more ➞
-							</a>
-						}
-					>
-						Built to WCAG 2.1 AA, tested with axe-core, with keyboard navigation
-						and screen reader support.
-					</Card>
-					<Card
-						title="Contribute"
-						action={
-							<a
-								href={`${REPO}/blob/master/CONTRIBUTING.md`}
-								target="_blank"
-								rel="noreferrer"
-								style={styles.cardLink}
-							>
-								Read the guide ➞
-							</a>
-						}
-					>
-						A community-supported project. Bug reports and pull requests are
-						welcome.
-					</Card>
-				</div>
+					<h2 style={styles.h2}>Explore</h2>
+					<div style={styles.grid}>
+						<Card
+							title="Components"
+							action={
+								<button
+									type="button"
+									style={styles.cardLink}
+									onClick={linkTo('Components/Button')}
+								>
+									Browse components ➞
+								</button>
+							}
+						>
+							Every component, with live examples, props and an accessibility
+							check, is in the sidebar.
+						</Card>
+						<Card
+							title="Docs for coding agents"
+							action={
+								<a
+									href={LLMS}
+									target="_blank"
+									rel="noreferrer"
+									style={styles.cardLink}
+								>
+									Open llms.txt ➞
+								</a>
+							}
+						>
+							One markdown file per component, generated from the type
+							definitions. The package ships the same files in{' '}
+							<Code>dist/llms</Code>, matched to your installed version.
+						</Card>
+						<Card
+							title="Accessibility"
+							action={
+								<a
+									href={`${REPO}#accessibility`}
+									target="_blank"
+									rel="noreferrer"
+									style={styles.cardLink}
+								>
+									Learn more ➞
+								</a>
+							}
+						>
+							Built to WCAG 2.1 AA, tested with axe-core, with keyboard
+							navigation and screen reader support.
+						</Card>
+						<Card
+							title="Contribute"
+							action={
+								<a
+									href={`${REPO}/blob/master/CONTRIBUTING.md`}
+									target="_blank"
+									rel="noreferrer"
+									style={styles.cardLink}
+								>
+									Read the guide ➞
+								</a>
+							}
+						>
+							A community-supported project. Bug reports and pull requests are
+							welcome.
+						</Card>
+					</div>
 
-				<h2 style={styles.h2}>Resources</h2>
-				<ul style={styles.resources}>
-					<li>
-						<ExternalLink href={REPO}>GitHub</ExternalLink>
-					</li>
-					<li>
-						<ExternalLink href={`${REPO}/releases`}>Releases</ExternalLink>
-					</li>
-					<li>
-						<ExternalLink href={`${REPO}/blob/master/CHANGELOG.md`}>
-							Changelog
-						</ExternalLink>
-					</li>
-					<li>
-						<ExternalLink href="https://www.lightningdesignsystem.com/">
-							Lightning Design System 2
-						</ExternalLink>
-					</li>
-					<li>
-						<ExternalLink href={STYLING_GUIDE}>Styling guide</ExternalLink>
-					</li>
-					<li>
-						<ExternalLink href="https://www.npmjs.com/package/@salesforce/design-system-react">
-							npm
-						</ExternalLink>
-					</li>
-					<li>
-						<ExternalLink href="https://stackoverflow.com/questions/tagged/design-system-react">
-							Stack Overflow
-						</ExternalLink>
-					</li>
-				</ul>
-			</main>
+					<h2 style={styles.h2}>Resources</h2>
+					<ul style={styles.resources}>
+						<li>
+							<ExternalLink href={REPO}>GitHub</ExternalLink>
+						</li>
+						<li>
+							<ExternalLink href={`${REPO}/releases`}>Releases</ExternalLink>
+						</li>
+						<li>
+							<ExternalLink href={`${REPO}/blob/master/CHANGELOG.md`}>
+								Changelog
+							</ExternalLink>
+						</li>
+						<li>
+							<ExternalLink href="https://www.lightningdesignsystem.com/">
+								Lightning Design System 2
+							</ExternalLink>
+						</li>
+						<li>
+							<ExternalLink href={STYLING_GUIDE}>Styling guide</ExternalLink>
+						</li>
+						<li>
+							<ExternalLink href="https://www.npmjs.com/package/@salesforce/design-system-react">
+								npm
+							</ExternalLink>
+						</li>
+						<li>
+							<ExternalLink href="https://stackoverflow.com/questions/tagged/design-system-react">
+								Stack Overflow
+							</ExternalLink>
+						</li>
+					</ul>
+				</main>
+			</div>
 
 			<LegalFooter />
 		</div>
@@ -895,5 +1090,13 @@ export default {
 
 export const Introduction = {
 	name: 'Get started',
-	render: (_args, { globals }) => <IntroductionPage scheme={globals.theme} />,
+	render: function Render() {
+		const [globals, updateGlobals] = useGlobals();
+		return (
+			<IntroductionPage
+				scheme={globals.theme}
+				onSchemeChange={(theme) => updateGlobals({ theme })}
+			/>
+		);
+	},
 };
