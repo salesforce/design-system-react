@@ -369,8 +369,11 @@ const visitSymbol = (symbol, via) => {
 	for (const decl of target.declarations ?? []) {
 		const file = decl.getSourceFile().fileName;
 		if (!file.startsWith(typesRoot)) continue;
+		// An anonymous type literal (`{ … }` inline in a signature) has no name
+		// to import, so only its members are checked, through `visitNode`.
 		const isTypeDecl =
-			target.flags & (ts.SymbolFlags.Type | ts.SymbolFlags.Class);
+			target.flags & (ts.SymbolFlags.Type | ts.SymbolFlags.Class) &&
+			!(target.flags & ts.SymbolFlags.TypeLiteral);
 		if (isTypeDecl && isInternalDecl(file)) {
 			const key = typeName(target, file);
 			if (!misplaced.has(key)) misplaced.set(key, via);
