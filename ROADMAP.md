@@ -12,7 +12,7 @@
 | Component sources | **TypeScript**                            | `components/utilities/dialog/index.jsx` is the last `.jsx` source; the rest of the `.jsx` files are sample data                           |
 | Positioning       | **`@floating-ui/dom`**                    | `popper.js` is gone; `computeFloatingData` in `utilities/dialog` still reshapes Floating UI output into the old popper shape              |
 | TypeScript        | **`tsc --noEmit` clean**, `strict: true`  | `.d.ts` files are generated into `dist/types`                                                                                             |
-| Storybook         | **10**, CSF stories                       | 2 component folders have no story: `grid`, `menu-list`                                                                                    |
+| Storybook         | **10**, CSF stories                       | 1 component folder has no story: `menu-list` (`grid` is deprecated in favor of `Layout`/`LayoutItem`)                                     |
 | Tests             | **48 Vitest files**                       | jsdom `unit` project plus a Playwright `browser` project; story HTML snapshots cover non-portal stories in a top-level `__docs__/` folder |
 | Lint              | **0 errors / 0 warnings**                 | `npm run lint` fails on any error or warning (`--max-warnings=0`)                                                                         |
 | Toolchain         | Vite 8, Vitest 4, ESLint 10, Storybook 10 | Node.js 24 (`.nvmrc`)                                                                                                                     |
@@ -1300,7 +1300,7 @@ ascending, descending, selectAllRows, selectRow)` but the call passes `selectAll
 
 **Component folders with no Storybook story:**
 
-- [ ] `grid`
+- `grid` — **deprecated**, superseded by `Layout` / `LayoutItem` (see `components/layout`). No new story needed.
 - [ ] `menu-list`
 
 **Component folders with no Vitest test** (template: `components/button/__tests__`):
@@ -1421,7 +1421,7 @@ is the path — evaluated and deferred, not precluded.
 **Good first issues (P2 template-driven work):**
 
 - Add a Vitest + RTL test for a component that lacks one (template: `components/button/__tests__`)
-- Add a CSF story for `grid` or `menu-list`
+- Add a CSF story for `menu-list` (`grid` is deprecated — use `Layout`/`LayoutItem`)
 
 ## Timeline
 

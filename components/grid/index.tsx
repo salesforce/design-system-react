@@ -3,6 +3,8 @@
 
 import { Component, type ReactNode } from 'react';
 import classNames from 'classnames';
+import componentIsDeprecated from '../../utilities/warning/component-is-deprecated';
+import { GRID } from '../../utilities/constants';
 
 /** SLDS grid modifiers, applied as `slds-grid_{flavor}`. */
 export type GridFlavor =
@@ -27,6 +29,7 @@ export type GridFlavor =
 	| 'vertical-reverse'
 	| 'vertical-stretch';
 
+/** @deprecated Use `LayoutItem` instead. */
 export interface GridColumnProps {
 	/** Additional class names applied to the column. */
 	className?: string;
@@ -44,6 +47,7 @@ export class Column extends Component<GridColumnProps> {
 	}
 }
 
+/** @deprecated Use `LayoutProps` (`Layout`) instead. */
 export interface GridProps {
 	/** Additional class names applied to the grid. */
 	className?: string;
@@ -53,6 +57,10 @@ export interface GridProps {
 	children?: ReactNode;
 }
 
+/**
+ * @deprecated Use `Layout` and `LayoutItem` instead. `Grid` predates the
+ * modern layout primitive and is retained only for backward compatibility.
+ */
 class Grid extends Component<GridProps> {
 	static Column = Column;
 
@@ -64,6 +72,11 @@ class Grid extends Component<GridProps> {
 	}
 
 	render() {
+		componentIsDeprecated(
+			GRID,
+			this.props,
+			'Use `Layout` and `LayoutItem` instead.'
+		);
 		return <div className={this.getClassName()}>{this.props.children}</div>;
 	}
 }
