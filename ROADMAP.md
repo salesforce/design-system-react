@@ -39,6 +39,12 @@
     11.0.0-alpha.11; remove the prop, the `ProductTheme` type,
     `utilities/product-tokens/` and the `ProductThemes1` story in a later 11.0
     prerelease, before the first rc, as `feat(icon)!:`.
+  - Include the `UtilityIcon` root export removal: use `Icon`. Deprecated with a
+    one-time warning in the 11.0 prereleases; remove `UtilityIcon` and
+    `SLDSUtilityIcon` from `components/index.ts` and delete
+    `components/utilities/utility-icon/deprecated.tsx` in 11.0.0, as `feat!:`.
+    Also list the blocked `components/utilities/utility-icon` and
+    `components/utilities/dialog` deep paths.
 - [x] Document every public prop. Each prop of the exported `*Props` types (unions,
       intersections and `labels`/`assistiveText` members included) has JSDoc, and every
       `deprecatedProperty()` prop is tagged `@deprecated`. `scripts/check-prop-docs.ts`
