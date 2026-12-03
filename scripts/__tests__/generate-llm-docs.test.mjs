@@ -98,13 +98,17 @@ describe('generate-llm-docs', () => {
 		);
 	});
 
-	it('links to the hosted site, including the 0.10.x docs links in JSDoc', () => {
+	it('links to the hosted site, and never to the 0.10.x docs site', () => {
 		const site = 'https://opensource.salesforce.com/design-system-react/';
 		expect(read('llms.txt')).toContain(`[llms-full.txt](${site}llms-full.txt)`);
-		// SplitViewHeader's JSDoc links the 0.10.x page-headers page.
-		expect(read('components/split-view.md')).toContain(
-			`[PageHeader](${site}components/page-header.md)`
+		expect(read('llms-full.txt')).not.toContain(
+			'react.lightningdesignsystem.com'
 		);
+		for (const file of readdirSync(join(out, 'components'))) {
+			expect(read(`components/${file}`)).not.toContain(
+				'react.lightningdesignsystem.com'
+			);
+		}
 		const relative = /\]\((?!https?:|#)[^)]*\)/;
 		for (const file of ['llms.txt', 'llms-full.txt']) {
 			const prose = read(file).replace(/```[\s\S]*?```/g, '');

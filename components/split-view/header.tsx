@@ -11,7 +11,7 @@ import { SPLIT_VIEW_HEADER } from '../../utilities/constants';
 export type SplitViewHeaderProps = PageHeaderProps;
 
 /**
- * The Split View Header takes the same properties as the [PageHeader](https://react.lightningdesignsystem.com/components/page-headers/) component.
+ * The Split View Header takes the same properties as the `PageHeader` component.
  */
 const SplitViewHeader = ({
 	className,
