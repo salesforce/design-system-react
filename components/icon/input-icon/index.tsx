@@ -2,7 +2,12 @@
 /* Licensed under BSD 3-Clause - see LICENSE.txt or git.io/sfdc-license */
 
 // ### React
-import React, { type ButtonHTMLAttributes, type MouseEvent } from 'react';
+import React, {
+	type ButtonHTMLAttributes,
+	type CSSProperties,
+	type MouseEvent,
+	type SVGProps,
+} from 'react';
 
 // ### classNames
 // [github.com/JedWatson/classnames](https://github.com/JedWatson/classnames)
@@ -14,9 +19,9 @@ import isFunction from 'lodash.isfunction';
 
 // ## Children
 import UtilityIcon from '../../utilities/utility-icon';
-import type { UtilityIconProps } from '../../utilities/utility-icon';
 import Button from '../../button';
 import type { IconCategory } from '../../../types/common';
+import type { InlineIconData } from '../index';
 
 // ## Constants
 import { ICON_INPUT } from '../../../utilities/constants';
@@ -69,7 +74,17 @@ export interface InputIconClickableProps
 export interface InputIconDecorativeProps
 	extends
 		InputIconBaseProps,
-		Omit<UtilityIconProps, 'category' | 'name' | 'path' | 'onClick'> {
+		Omit<SVGProps<SVGSVGElement>, 'name' | 'path' | 'onClick'> {
+	/** Passed through to the icon; not rendered. */
+	assistiveText?: Record<string, string>;
+	/** Inline SVG data to render in place of the sprite icon `name`. */
+	icon?: InlineIconData;
+	/** Text direction. `UNSAFE_DirectionSettings` sets it. */
+	direction?: string;
+	/** CSS class names added to the `svg`. */
+	className?: string;
+	/** Inline styles added to the `svg`. */
+	style?: CSSProperties;
 	/** Unset for a decorative icon; pass `onClick` for a button. */
 	onClick?: undefined;
 	/** Tooltip text */
@@ -82,9 +97,8 @@ export type InputIconProps = InputIconClickableProps | InputIconDecorativeProps;
 /**
  * A wrapper for icons that will be rendered inside of an Input
  *
- * If the `onClick` function prop is provided, the `design-system-react/components/button` component is used.
- * If not, the icon will be an instance of `design-system-react/components/utilities/utility-icon`.
- * Checkout out the appropriate component to see what props can be passed along via the `{...props}` rest operator
+ * If `onClick` is provided, the icon renders as an icon `Button`, and the other props pass to the `button`.
+ * If not, the icon is decorative: it renders as an `svg`, and the other props pass to the `svg`.
  */
 const InputIcon = ({
 	category = 'utility',
