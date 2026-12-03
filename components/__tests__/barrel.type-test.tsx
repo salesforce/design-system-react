@@ -13,6 +13,8 @@ import {
 	cssClasses,
 	type ButtonProps,
 	type ComboboxProps,
+	type GlobalSettings,
+	type SettingsAppElement,
 	type TooltipPosition,
 	type TreeProps,
 } from '../index';
@@ -31,6 +33,14 @@ export const tooltipPosition: TooltipPosition = 'overflowBoundaryElement';
 // `Settings` sets the element that `Modal` hides from assistive technology.
 // It is a default export, so the barrel exports it by name.
 export const setModalAppElement = () => Settings.setAppElement('#mount');
+export const setModalAppNode = (node: HTMLElement) =>
+	Settings.setAppElement(node);
+export const appElement: SettingsAppElement | undefined =
+	Settings.getAppElement();
+export const globalSettings: GlobalSettings = Settings;
+
+// @ts-expect-error the app element is an element or a selector string
+export const numberAppElement = () => Settings.setAppElement(1);
 
 // @ts-expect-error `export type *` must not add runtime values to the barrel
 export const mediaObjectClasses = cssClasses;

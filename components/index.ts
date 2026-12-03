@@ -282,6 +282,7 @@ export type * from './radio';
 export type * from './radio-button-group';
 export type * from './radio-group';
 export type * from './scoped-notification';
+export type * from './settings';
 export type * from './setup-assistant';
 export type * from './setup-assistant/step';
 export type * from './simple-data-table';
