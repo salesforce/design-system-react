@@ -66,16 +66,24 @@ Welcome to this community-supported project! This library is the [React](https:/
 ### Package imports
 
 ```tsx
-import { Button, IconSettings } from '@salesforce/design-system-react';
+import {
+	Button,
+	IconSettings,
+	type ButtonProps,
+} from '@salesforce/design-system-react';
+
+const saveButton: ButtonProps = { label: 'Hello Button', variant: 'brand' };
 
 function App() {
 	return (
 		<IconSettings iconPath="/assets/icons">
-			<Button label="Hello Button" />
+			<Button {...saveButton} />
 		</IconSettings>
 	);
 }
 ```
+
+The package root exports every component's prop types and related types (for example `ButtonProps`, `ComboboxProps`, `TreeNode`) as type-only exports.
 
 ### Individual component imports
 
@@ -85,9 +93,6 @@ Most components also have their own entry point:
 import Button from '@salesforce/design-system-react/components/button';
 import IconSettings from '@salesforce/design-system-react/components/icon-settings';
 ```
-
-> **Known issue:** In 11.0.0-alpha.4, `ColorPicker`, `Filter`, and `Tree` have no
-> `components/<name>` entry point. Import them from `@salesforce/design-system-react`.
 
 ### Catch deprecated props
 
