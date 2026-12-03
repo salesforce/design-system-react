@@ -15,7 +15,7 @@ import checkProps from './check-props';
 
 // ### Children
 import SLDSUtilityIcon from '../../utilities/utility-icon';
-import type { InlineIconData } from '../../utilities/utility-icon';
+import type { InlineIconData } from '../index';
 
 import { BUTTON_ICON } from '../../../utilities/constants';
 

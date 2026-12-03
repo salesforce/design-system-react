@@ -134,6 +134,10 @@
     "./components/tooltip/private/*": null,
     "./components/tree/private/*": null,
     "./components/utilities/UNSAFE_direction/private/*": null,
+    "./components/utilities/dialog": null,
+    "./components/utilities/dialog/*": null,
+    "./components/utilities/utility-icon": null,
+    "./components/utilities/utility-icon/*": null,
     "./components/vertical-navigation/private/*": null,
     "./package.json": "./package.json"
   },
