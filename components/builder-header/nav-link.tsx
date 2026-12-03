@@ -16,7 +16,6 @@ export interface BuilderHeaderNavLinkProps {
 	 * **Assistive text for accessibility**
 	 * This object is merged with the default props object on every render.
 	 * * `icon`: Used for the icon next to the link text.
-	 * * _Tested with snapshot testing._
 	 */
 	assistiveText?: BuilderHeaderNavLinkAssistiveText;
 	/**
