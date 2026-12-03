@@ -3,20 +3,25 @@
 # `/llms-full.txt` and `/components/<name>.md` sit next to Storybook's
 # index.html.
 #
-# Runs when a GitHub Release is published (prereleases included), so the site
-# documents a released version. The run checks out the release tag, so the
-# `github-pages` environment allows deployments from `v*` tags. A manual run
-# (workflow_dispatch) rebuilds the site from the chosen branch or tag; the
-# environment allows `master` and `v*` tags.
-# A release on a maintenance branch (0.10.x) does not run it, since that branch
-# has no copy of this workflow. Pages must be enabled for the repository with
-# "GitHub Actions" as the source. The site is served at
+# Publishes the `docs-latest` branch, so the site documents the latest
+# release. After `gh release create`, a maintainer runs
+# `npm run docs-latest -- v<version>`, which force-pushes the tag's commit to
+# `docs-latest` (scripts/docs-latest.ts). The push runs this workflow.
+#
+# For a docs-only fix between releases, cherry-pick the fix (already on master)
+# onto `docs-latest` and push. The next release replaces those commits.
+# A manual run (workflow_dispatch) on `docs-latest` rebuilds the site; a run
+# from any other ref skips the build.
+#
+# The `github-pages` environment allows deployments from `docs-latest` only.
+# Pages must be enabled for the repository with "GitHub Actions" as the
+# source. The site is served at
 # https://opensource.salesforce.com/design-system-react/.
 name: Docs site
 
 on:
-  release:
-    types: [published]
+  push:
+    branches: [docs-latest]
   workflow_dispatch:
 
 permissions:
@@ -31,6 +36,7 @@ concurrency:
 
 jobs:
   build:
+    if: github.ref == 'refs/heads/docs-latest'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
