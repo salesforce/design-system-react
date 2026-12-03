@@ -16,6 +16,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Docs: [Catch deprecated props with ESLint](docs/lint-deprecated-props.md), with the `@typescript-eslint/no-deprecated` config for consumer repos (also in the README). Deprecated props still compile; the rule turns a use into a lint error that names the replacement
 - Types used in public prop signatures are exported by name, so they can be named without a deep import: `TriggerRender`, `ChildrenOf` and `IconCategory` from the root; `TriggerRender` from `components/tooltip` and `components/menu-dropdown`; `IconCategory` from `components/icon`; `ComboboxOptionIcon`, `ComboboxOptionLabelRenderer`, `ComboboxActionOptionFields` and `ComboboxMenuRenderMenuItemData` from `components/combobox`; `CarouselItemProps` from `components/carousel`; `SplitViewListItem` from `components/split-view/listbox`; and `PageHeaderInfoProps`, `PageHeaderTitleProps`, `PageHeaderDetailRowProps` and `PageHeaderDetailBlockProps` from `components/page-header`
 
+- The package root exports every component's prop types and related types as type-only exports (`import { type ButtonProps, type ComboboxProps } from '@salesforce/design-system-react'`). No runtime values are added. `TooltipPosition` comes from `components/tooltip`
+- Types for `Settings` (`GlobalSettings`, `SettingsAppElement`), so `Settings.setAppElement()` type-checks with an element or a selector string. `settings` is now TypeScript
+
 ### Changed
 
 - Deprecation warnings and `@deprecated` JSDoc name 11.0.0 as the release that removes the prop, not "the next major version". Props deprecated during the 11.0.0 release candidates work only in those releases. The [Versioning & Support Policy](docs/codebase-overview.md#versioning--support-policy) says so, and its minor-release deprecation window starts at 11.0.0
@@ -29,6 +32,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **BREAKING**: `MenuDropdown` requires `options` or `children` (or both) in its types. A menu with neither already logged a development warning
 - **BREAKING**: `Toast` `assistiveText.closeButton` is a `string`. It is the close button's `title` and assistive text, so a node rendered as `[object Object]`
 - **BREAKING**: `SplitViewListbox` `className` takes `string | string[] | Record<string, boolean>`, like `SplitView`. It took `unknown[] | Record<string, unknown> | string`
+- **BREAKING**: `Settings.setAppElement` takes `string | HTMLElement` (`null` and `undefined` are still ignored), and `Settings.getAppElement` returns `string | HTMLElement | undefined`. Both were typed `any`, so any argument type-checked and the return value needed no narrowing. Runtime is unchanged
 - **BREAKING**: `Input` accepts `inlineEditTrigger` only with `isStatic`, the only pattern that renders it. `Search` and `CardFilter` no longer accept `isStatic` or `inlineEditTrigger`: a static field has no input to search or filter
 
 ### Deprecated
@@ -36,6 +40,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `@deprecated` tags in the types for props that already warned at runtime: `DatePicker` `required`, `onBlur`, `onFocus` and `onKeyDown` (set them on your own `Input` in `input`), `PanelFilterGroup` `assistiveTextCloseFilterPanel` (use `assistiveText.closeButton`) and `ScopedNotification` `iconName` (pass an `Icon` to `icon`). Editors and `@typescript-eslint/no-deprecated` now flag them; behavior is unchanged
 - `File.injectMoreActionsStyles()`. It returns `null`, and `File` no longer calls it
 - `Icon` `productTheme`, the `ProductTheme` type and `utilities/product-tokens/icon-backgrounds`. Removal: before 11.0.0. The eight product brand colors aren't SLDS 2 theme values, and several fail WCAG AA contrast. `productTheme` still sets the background color and logs a one-time development warning. Set the color yourself: `<Icon productTheme="sales-cloud" />` becomes `<Icon style={{ backgroundColor: '#00857d' }} />`, or a class you own
+- The root `UtilityIcon` and `SLDSUtilityIcon` exports. Removal: 11.0.0. `UtilityIcon` is the internal `svg` that `Icon`, `InputIcon` and `ButtonIcon` render, not an SLDS component. It still renders and logs a one-time development warning. Use `Icon`: `<UtilityIcon category="utility" name="close" />` becomes `<Icon category="utility" name="close" />`. `UtilityIconProps` and `InlineIconData` now come from `components/icon`
 
 ### Fixed
 
@@ -53,6 +58,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `Icon`: the stale bundled inline SLDS icon data (`icons/`), which was never active at runtime. Icons render from `IconSettings` sprites, or from inline data passed to `icon`
 - **BREAKING**: `utilities/*` and `components/*/private/*` are no longer importable; they were never public API. Imports outside `exports` fail with `ERR_PACKAGE_PATH_NOT_EXPORTED`, and TypeScript no longer resolves their types. The `check-props` modules are blocked too. The 0.10.x deep imports most likely in use are `utilities/key-code` (`KEYS`), `utilities/date`, `utilities/event` and `utilities/index`. To migrate, copy the helper into your app, or use the platform equivalent (`event.key` instead of `KEYS` key codes). This also covers the `useClickOutside`, `useControllableState` and `useLatestRef` hooks in `utilities/hooks`, which are internal. Public entry points are the root (`.` and `./components`) and `./components/<name>`, including documented subcomponent files such as `components/accordion/panel`
 - **BREAKING**: `ProgressRing`: the `THEME_OPTIONS` constant, which nothing used. Pass the `theme` strings (`'active'`, `'warning'`, `'expired'`, `'complete'`), typed as `ProgressRingTheme`
+- **BREAKING**: `components/utilities/utility-icon` and `components/utilities/dialog` are no longer importable. They are shared child components, not SLDS components. Imports fail with `ERR_PACKAGE_PATH_NOT_EXPORTED`. Use `Icon` instead of `UtilityIcon`, and `Popover` or `Tooltip` instead of `Dialog`
 
 ## [11.0.0-alpha.11] - 2026-11-13
 
