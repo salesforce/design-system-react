@@ -1380,6 +1380,11 @@ enhancement issues, not story fill-ins:
       **Done in #3311** (11.0.0-rc.1).
 - [ ] 11.0 GA: remove every deprecated prop and its warning, along with the `onKeyPress`
       inline disables.
+  - Remove the root `UtilityIcon` and `SLDSUtilityIcon` exports and delete
+    `components/utilities/utility-icon/deprecated.tsx` and
+    `utilities/warning/export-is-deprecated.ts` (if nothing else uses it). Keep
+    `components/utilities/utility-icon/index.tsx`: `Icon`, `InputIcon` and
+    `ButtonIcon` render it.
 - [ ] `combobox` — remove `variant="inline-listbox"` with `multiple` in the next major
       (deprecated in v11, warns once; use `variant="base"` with `multiple`). SLDS deprecated the
       inline listbox, it puts the selected pills before the input for screen readers, and its

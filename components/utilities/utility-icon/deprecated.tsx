@@ -9,8 +9,10 @@ import type { UtilityIconProps } from '../../icon';
 /**
  * The root `UtilityIcon` export: the internal `UtilityIcon`, with a one-time
  * development warning. Components import `./index`, which does not warn.
+ * In 11.0.0, delete this file and its two re-exports in `components/index.ts`.
+ * Keep `./index`.
  *
- * @deprecated `UtilityIcon` is internal. Use `Icon`. Removed in 11.0.0.
+ * @deprecated The root `UtilityIcon` export is deprecated. Use `Icon`. 11.0.0 removes the export, not the internal component.
  */
 const DeprecatedUtilityIcon = ({
 	ref: _ref, // eslint-disable-line @typescript-eslint/no-unused-vars
