@@ -194,6 +194,12 @@ export { default as SLDSTrialBarButton } from './trial-bar/button';
 export { default as TrialBarDropdown } from './trial-bar/dropdown';
 export { default as SLDSTrialBarDropdown } from './trial-bar/dropdown';
 export { default as UNSAFE_DirectionSettings } from './utilities/UNSAFE_direction';
+/** @deprecated `UtilityIcon` is internal. Use `Icon`. Removed in 11.0.0. */
+// eslint-disable-next-line local/no-deprecated -- re-exports the deprecated `UtilityIcon` until 11.0
+export { default as UtilityIcon } from './utilities/utility-icon/deprecated';
+/** @deprecated `UtilityIcon` is internal. Use `Icon`. Removed in 11.0.0. */
+// eslint-disable-next-line local/no-deprecated -- re-exports the deprecated `UtilityIcon` until 11.0
+export { default as SLDSUtilityIcon } from './utilities/utility-icon/deprecated';
 export { default as VerticalNavigation } from './vertical-navigation';
 export { default as SLDSVerticalNavigation } from './vertical-navigation';
 export { default as VisualPicker } from './visual-picker';

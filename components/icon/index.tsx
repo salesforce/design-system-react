@@ -1,7 +1,7 @@
 /* Copyright (c) 2015-present, salesforce.com, inc. All rights reserved */
 /* Licensed under BSD 3-Clause - see LICENSE.txt or git.io/sfdc-license */
 
-import React, { useEffect, type CSSProperties } from 'react';
+import React, { useEffect, type CSSProperties, type SVGProps } from 'react';
 import classNames from '../../utilities/class-names';
 import UtilityIcon from '../utilities/utility-icon/index';
 import IconBackgrounds from '../../utilities/product-tokens/icon-backgrounds';
@@ -25,6 +25,31 @@ export interface InlineIconData {
 	circle?: Record<string, string> | Array<Record<string, string>>;
 	ellipse?: Record<string, string> | Array<Record<string, string>>;
 	[key: string]: unknown;
+}
+
+/**
+ * Props of the `svg` that `Icon`, `InputIcon` and `ButtonIcon` render.
+ */
+export interface UtilityIconProps extends Omit<
+	SVGProps<SVGSVGElement>,
+	'name'
+> {
+	/** Assistive text for accessibility (not used directly, passed through) */
+	assistiveText?: Record<string, string>;
+	/** Icon category */
+	category?: IconCategory;
+	/** Custom SVG icon data */
+	icon?: InlineIconData;
+	/** Name of the icon */
+	name?: string;
+	/** Direct path to the icon sprite */
+	path?: string;
+	/** Text direction for RTL support */
+	direction?: string;
+	/** CSS class name */
+	className?: string;
+	/** Inline styles */
+	style?: CSSProperties;
 }
 
 export type IconColorVariant =
