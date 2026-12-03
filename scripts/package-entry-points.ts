@@ -110,17 +110,99 @@ export const entryPointSpecifiers = (
 };
 
 /**
- * The value (non-type-only) export names a module's types declare. A re-export
- * whose target doesn't resolve aliases TypeScript's declaration-less `unknown`
- * symbol, which carries a value flag, so it is not counted.
+ * Names a module exports as runtime values: the names that some export path
+ * without `type` reaches. A name that arrives only through `export type *` or
+ * `export type { … }` is type-only for consumers, even when it names a value.
+ * The checker's symbols do not record this for `export *` (a star export
+ * yields the target symbol, not an alias), so walk the declarations.
+ */
+const runtimeExportNames = (
+	sourceFile: ts.SourceFile,
+	options: ts.CompilerOptions,
+	getSourceFile: (fileName: string) => ts.SourceFile | undefined,
+	cache = new Map<string, Set<string>>()
+): Set<string> => {
+	const file = sourceFile.fileName;
+	const cached = cache.get(file);
+	if (cached) return cached;
+	const names = new Set<string>();
+	cache.set(file, names);
+	const resolveFrom = (specifier: string) =>
+		ts.resolveModuleName(specifier, file, options, ts.sys).resolvedModule
+			?.resolvedFileName;
+	for (const statement of sourceFile.statements) {
+		if (ts.isExportDeclaration(statement)) {
+			if (statement.isTypeOnly) continue;
+			const clause = statement.exportClause;
+			if (!clause) {
+				const specifier = statement.moduleSpecifier;
+				if (!specifier || !ts.isStringLiteral(specifier)) continue;
+				const targetFile = resolveFrom(specifier.text);
+				const target = targetFile && getSourceFile(targetFile);
+				if (!target) continue;
+				for (const name of runtimeExportNames(
+					target,
+					options,
+					getSourceFile,
+					cache
+				)) {
+					if (name !== 'default') names.add(name);
+				}
+			} else if (ts.isNamedExports(clause)) {
+				for (const element of clause.elements) {
+					if (!element.isTypeOnly) names.add(element.name.text);
+				}
+			} else {
+				names.add(clause.name.text);
+			}
+		} else if (ts.isExportAssignment(statement)) {
+			names.add('default');
+		} else if (ts.canHaveModifiers(statement)) {
+			const modifiers = ts.getModifiers(statement);
+			if (!modifiers?.some((m) => m.kind === ts.SyntaxKind.ExportKeyword)) {
+				continue;
+			}
+			if (ts.isVariableStatement(statement)) {
+				for (const decl of statement.declarationList.declarations) {
+					if (ts.isIdentifier(decl.name)) names.add(decl.name.text);
+				}
+			} else if (
+				modifiers.some((m) => m.kind === ts.SyntaxKind.DefaultKeyword)
+			) {
+				names.add('default');
+			} else if (
+				'name' in statement &&
+				statement.name &&
+				ts.isIdentifier(statement.name as ts.Node)
+			) {
+				names.add((statement.name as ts.Identifier).text);
+			}
+		}
+	}
+	return names;
+};
+
+/**
+ * The value (non-type-only) export names a module's types declare. A name that
+ * reaches the module only through `export type` is not counted, and neither is
+ * a re-export whose target doesn't resolve: it aliases TypeScript's
+ * declaration-less `unknown` symbol, which carries a value flag.
  */
 export const valueExportNames = (
-	checker: ts.TypeChecker,
+	program: ts.Program,
 	sourceFile: ts.SourceFile | undefined
 ): string[] => {
-	const moduleSymbol = sourceFile && checker.getSymbolAtLocation(sourceFile);
+	if (!sourceFile) return [];
+	const checker = program.getTypeChecker();
+	const moduleSymbol = checker.getSymbolAtLocation(sourceFile);
+	const runtimeNames = runtimeExportNames(
+		sourceFile,
+		program.getCompilerOptions(),
+		(fileName) => program.getSourceFile(fileName)
+	);
 	return (moduleSymbol ? checker.getExportsOfModule(moduleSymbol) : [])
 		.filter((symbol) => {
+			if (!runtimeNames.has(symbol.getName())) return false;
 			const target =
 				symbol.flags & ts.SymbolFlags.Alias
 					? checker.getAliasedSymbol(symbol)
