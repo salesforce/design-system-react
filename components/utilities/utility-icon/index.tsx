@@ -1,7 +1,7 @@
 /* Copyright (c) 2015-present, salesforce.com, inc. All rights reserved */
 /* Licensed under BSD 3-Clause - see LICENSE.txt or git.io/sfdc-license */
 
-import React, { useContext, type CSSProperties, type SVGProps } from 'react';
+import React, { useContext } from 'react';
 import Svg from './svg';
 import { DIRECTIONS } from '../UNSAFE_direction';
 import LanguageDirection from '../UNSAFE_direction/private/language-direction';
@@ -9,35 +9,9 @@ import {
 	IconSettingsContext,
 	type IconSettingsContextValue,
 } from '../../icon-settings/index';
-import type { IconCategory } from '../../../types/common';
-import type { InlineIconData } from '../../icon';
+import type { InlineIconData, UtilityIconProps } from '../../icon';
 
-export type { InlineIconData };
-
-/**
- * Props for UtilityIcon component
- */
-export interface UtilityIconProps extends Omit<
-	SVGProps<SVGSVGElement>,
-	'name'
-> {
-	/** Assistive text for accessibility (not used directly, passed through) */
-	assistiveText?: Record<string, string>;
-	/** Icon category */
-	category?: IconCategory;
-	/** Custom SVG icon data */
-	icon?: InlineIconData;
-	/** Name of the icon */
-	name?: string;
-	/** Direct path to the icon sprite */
-	path?: string;
-	/** Text direction for RTL support */
-	direction?: string;
-	/** CSS class name */
-	className?: string;
-	/** Inline styles */
-	style?: CSSProperties;
-}
+export type { InlineIconData, UtilityIconProps };
 
 /**
  * Internal component that renders the `icon` prop's inline SVG data if given,
