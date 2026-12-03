@@ -2,7 +2,13 @@
  * Type definitions for SimpleDataTable component and subcomponents
  */
 
-import { ReactElement, ReactNode, CSSProperties, SyntheticEvent } from 'react';
+import {
+	ReactElement,
+	ReactNode,
+	CSSProperties,
+	SyntheticEvent,
+	AnchorHTMLAttributes,
+} from 'react';
 import type { MenuDropdownOption, MenuDropdownProps } from '../menu-dropdown';
 import type { ChildrenOf } from '../../types/common';
 
@@ -453,6 +459,17 @@ export interface SimpleDataTableInteractiveElementProps {
 	onRequestFocus?: () => void;
 	/** Ignored: the wrapper sets `tabIndex` to `0` in actionable mode and `-1` in navigation mode. */
 	tabIndex?: number;
+}
+
+/**
+ * Props of `SimpleDataTableInteractiveLink`: the attributes of an `a` element.
+ * The table sets `tabIndex` and focuses the link during keyboard navigation.
+ */
+export interface SimpleDataTableInteractiveLinkProps extends AnchorHTMLAttributes<HTMLAnchorElement> {
+	/** The link text or content. */
+	children?: ReactNode;
+	/** Called when the link is clicked, or when Enter is pressed on it. */
+	onClick?: AnchorHTMLAttributes<HTMLAnchorElement>['onClick'];
 }
 
 /** Second argument of `SimpleDataTableInteractiveElement(Component, options)` */
