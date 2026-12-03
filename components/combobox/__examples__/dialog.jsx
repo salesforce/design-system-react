@@ -115,7 +115,10 @@ class Example extends React.Component {
 								</div>
 							}
 							onClose={this.handleClose}
-						/>
+						>
+							{/* The combobox replaces the children with its input. */}
+							{null}
+						</Popover>
 					}
 					selection={this.state.selection}
 					value={this.state.inputValue}

@@ -31,12 +31,16 @@ import {
 	rmSync,
 	writeFileSync,
 } from 'fs';
-import { dirname, extname, join, relative, resolve } from 'path';
+import { basename, dirname, extname, join, relative, resolve } from 'path';
 import { fileURLToPath } from 'url';
+import prettier from 'prettier';
+import { sanitize } from 'storybook/internal/csf';
 import { loadCsf } from 'storybook/internal/csf-tools';
 import ts from 'typescript';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
+const prettierOptions =
+	(await prettier.resolveConfig(join(root, 'package.json'))) ?? {};
 
 const argValue = (flag: string): string | undefined => {
 	const index = process.argv.indexOf(flag);
@@ -603,45 +607,218 @@ const sourceDescription = (modulePath: string, name: string): string => {
 // --- Examples: the component's Storybook stories ----------------------------
 
 const STORIES_RE = /\.stories\.(jsx|tsx)$/;
+/** Above this size a component file moves its later examples to `<name>.examples.md`. */
+const FILE_BUDGET = 32_000;
 
-/** A relative import in a stories file, as the package path a consumer uses */
+/** A relative import, as the package path a consumer uses (or as is) */
 const packageImport = (fromFile: string, specifier: string) => {
-	if (!specifier.startsWith('.') || specifier.includes('__examples__'))
-		return specifier;
+	const tilde = specifier.match(/^~\/components\/(.*?)(?:\/index)?\/?$/);
+	if (tilde) return `${pkg.name}/components/${tilde[1]}`;
+	if (!specifier.startsWith('.')) return specifier;
 	const target = relative(
 		join(root, 'components'),
 		resolve(dirname(fromFile), specifier)
 	).replace(/\/index$|^index$/, '');
+	if (/__(examples|docs)__/.test(target)) return `./${target.split('/').pop()}`;
 	return target.startsWith('..')
 		? specifier
 		: `${pkg.name}/components${target ? `/${target}` : ''}`;
 };
 
-/** The `__examples__` file an import resolves to, if any */
+/**
+ * The local file (an `__examples__` file, or sample data in `__docs__`) an
+ * import resolves to, if any. The docs show it as a file of its own.
+ */
 const exampleFile = (fromFile: string, specifier: string) => {
-	if (!specifier.includes('__examples__')) return undefined;
+	if (!specifier.startsWith('.')) return undefined;
 	const base = resolve(dirname(fromFile), specifier);
-	return [base, ...['.jsx', '.tsx', '.js'].map((ext) => base + ext)].find(
-		(path) => existsSync(path) && extname(path)
+	if (!/\/__(examples|docs)__\//.test(base)) return undefined;
+	return [
+		base,
+		...['.jsx', '.tsx', '.js', '.ts'].map((ext) => base + ext),
+	].find((path) => existsSync(path) && extname(path));
+};
+
+/** `action('x')` from Storybook, as plain logging a consumer can keep */
+const withoutActions = (code: string) =>
+	code
+		.replace(/\baction\(('[^']*')\)\(\)/g, 'console.log($1)')
+		.replace(/\baction\(('[^']*')\)\(/g, 'console.log($1, ')
+		.replace(/\baction\(('[^']*')\)/g, '(...args) => console.log($1, ...args)')
+		// `action={action}` passes Storybook's logger to an example, which logs
+		// to the console without it.
+		.replace(/\s+(?:action|log)=\{action\}/g, '');
+
+/**
+ * An `__examples__` file as a consumer writes it: package imports, and no
+ * comments about how the old docs site rewrote it.
+ */
+const exampleSource = (file: string) =>
+	readFileSync(file, 'utf8')
+		.replace(
+			/import (\w+) from '~\/utilities\/log';/,
+			'const $1 = ({ eventName, event, data }) => console.log(eventName, event, data);'
+		)
+		.replace(
+			/(from |import )'([^']+)'/g,
+			(match, keyword: string, specifier: string) =>
+				`${keyword}'${packageImport(file, specifier)}'`
+		)
+		.replace(/ *\/\/ `~` is replaced with design-system-react at runtime/g, '')
+		.replace(
+			/ *\/\/ export is replaced with `ReactDOM\.render\([^`]*` at runtime/g,
+			''
+		);
+
+const unwrap = (node: ts.Expression): ts.Expression =>
+	ts.isParenthesizedExpression(node) ||
+	ts.isSatisfiesExpression(node) ||
+	ts.isAsExpression(node)
+		? unwrap(node.expression)
+		: node;
+
+type Arg = { name?: string; text: string };
+
+const objectArgs = (
+	node: ts.Expression | undefined,
+	source: ts.SourceFile
+): Arg[] => {
+	const object = node && unwrap(node);
+	if (!object || !ts.isObjectLiteralExpression(object)) return [];
+	return object.properties.map((property) =>
+		ts.isPropertyAssignment(property) &&
+		(ts.isIdentifier(property.name) || ts.isStringLiteral(property.name))
+			? { name: property.name.text, text: property.initializer.getText(source) }
+			: ts.isShorthandPropertyAssignment(property)
+				? { name: property.name.text, text: property.name.text }
+				: { text: property.getText(source) }
 	);
 };
 
+/** Later args win, as Storybook merges meta args with story args */
+const mergeArgs = (...lists: Arg[][]) => {
+	const merged = new Map<string, Arg>();
+	lists
+		.flat()
+		.forEach((arg, index) => merged.set(arg.name ?? `#${index}`, arg));
+	return [...merged.values()];
+};
+
+const jsxAttributes = (args: Arg[]) =>
+	args
+		.map(({ name, text }) =>
+			text === 'true'
+				? name
+				: /^'[^'"\\]*'$/.test(text)
+					? `${name}="${text.slice(1, -1)}"`
+					: `${name}={${text}}`
+		)
+		.join(' ');
+
+type RenderFn = ts.ArrowFunction | ts.FunctionExpression;
+
 /**
- * Every story in the component's stories files, in Storybook's sidebar order.
- * Each file gives a setup block (imports, helpers, the `meta`) and one section
- * per story with its own statements (`export const X`, `X.args = ...`). An
- * `__examples__` file follows the first section that renders it.
- *
- * `first` is the one example `llms-full.txt` keeps: the first `__examples__`
- * file (a standalone app), or else the first story with its setup block.
+ * A story's render function with its args written in: `{...args}` becomes
+ * JSX attributes and `args.x` the value. Returns the code of a component
+ * named `name`.
  */
-const storyExamples = (dir: string): { all: string; first: string } => {
+const renderWithArgs = (
+	fn: RenderFn,
+	args: Arg[],
+	name: string,
+	source: ts.SourceFile
+): string => {
+	const [param] = fn.parameters;
+	const body = fn.body;
+	const bodyStart = body.getStart(source);
+	let text = body.getText(source);
+	if (param && ts.isIdentifier(param.name)) {
+		const id = param.name.text;
+		const edits: { start: number; end: number; text: string }[] = [];
+		let inlinable = args.every((arg) => arg.name);
+		const visit = (node: ts.Node) => {
+			if (ts.isIdentifier(node) && node.text === id) {
+				const parent = node.parent;
+				if (ts.isJsxSpreadAttribute(parent))
+					edits.push({
+						start: parent.getStart(source),
+						end: parent.getEnd(),
+						text: jsxAttributes(args),
+					});
+				else if (
+					ts.isPropertyAccessExpression(parent) &&
+					parent.expression === node
+				) {
+					const arg = args.find((a) => a.name === parent.name.text);
+					edits.push({
+						start: parent.getStart(source),
+						end: parent.getEnd(),
+						text: arg ? `(${arg.text})` : 'undefined',
+					});
+				} else inlinable = false;
+			}
+			ts.forEachChild(node, visit);
+		};
+		visit(body);
+		if (inlinable) {
+			for (const edit of edits.sort((a, b) => b.start - a.start))
+				text =
+					text.slice(0, edit.start - bodyStart) +
+					edit.text +
+					text.slice(edit.end - bodyStart);
+		} else {
+			const declaration = `const ${id} = { ${args.map((arg) => (arg.name ? `${arg.name}: ${arg.text}` : arg.text)).join(', ')} };`;
+			text = ts.isBlock(body)
+				? `{\n${declaration}\n${text.slice(1)}`
+				: `{\n${declaration}\nreturn ${text};\n}`;
+		}
+	}
+	return `const ${name} = () => ${text};`;
+};
+
+const format = async (code: string, lang: string) => {
+	try {
+		return (
+			await prettier.format(code, {
+				...prettierOptions,
+				parser: lang === 'tsx' ? 'babel-ts' : 'babel',
+			})
+		).trimEnd();
+	} catch {
+		return code.trim();
+	}
+};
+
+interface StoryGroup {
+	/** Heading and shared code of one stories file; empty when it has none */
+	setup: string;
+	stories: string[];
+}
+
+interface Examples {
+	groups: StoryGroup[];
+	/** The one example `llms-full.txt` keeps */
+	first: string;
+	/** The Storybook docs pages, one per stories file */
+	links: string[];
+}
+
+/**
+ * Every story in the component's stories files, in Storybook's sidebar order,
+ * as code a consumer can use. A story that only renders an `__examples__`
+ * file is that file; another story is a component with its args written in.
+ * Storybook's own code (imports, `meta`, decorators, `parameters`) is left
+ * out, and imports use the package paths.
+ *
+ * `first` is the first `__examples__` file (a standalone app), or else the
+ * first story with its shared code.
+ */
+const storyExamples = async (dir: string): Promise<Examples> => {
 	const docs = join(root, 'components', dir, '__docs__');
-	if (!existsSync(docs)) return { all: '', first: '' };
-	const files = readdirSync(docs, { recursive: true, encoding: 'utf8' })
+	if (!existsSync(docs)) return { groups: [], first: '', links: [] };
+	const parsed = readdirSync(docs, { recursive: true, encoding: 'utf8' })
 		.filter((name) => STORIES_RE.test(name))
-		.map((name) => join(docs, name));
-	const parsed = files
+		.map((name) => join(docs, name))
 		.map((path) => {
 			const code = readFileSync(path, 'utf8');
 			const csf = loadCsf(code, {
@@ -653,10 +830,12 @@ const storyExamples = (dir: string): { all: string; first: string } => {
 		.sort((a, b) => a.title.localeCompare(b.title));
 
 	const shown = new Set<string>();
-	const sections: string[] = [];
+	const groups: StoryGroup[] = [];
+	const links: string[] = [];
 	let firstFile = '';
 	let firstStory = '';
 	for (const { path, code, title, csf } of parsed) {
+		links.push(`${site}?path=/docs/${sanitize(title)}--docs`);
 		const lang = path.endsWith('.tsx') ? 'tsx' : 'jsx';
 		const source = ts.createSourceFile(
 			path,
@@ -668,100 +847,377 @@ const storyExamples = (dir: string): { all: string; first: string } => {
 		const stories = csf.indexInputs;
 		const exportNames = new Set(stories.map((story) => story.exportName));
 		const examples = new Map<string, string>();
-		const owner = (statement: ts.Statement): string | undefined => {
-			if (ts.isVariableStatement(statement)) {
-				const [declaration] = statement.declarationList.declarations;
-				return ts.isIdentifier(declaration.name) &&
-					exportNames.has(declaration.name.text)
-					? declaration.name.text
-					: undefined;
+
+		// The meta: `export default {...}`, or `export default meta`.
+		let metaNode: ts.Expression | undefined;
+		let metaName: string | undefined;
+		for (const statement of source.statements)
+			if (ts.isExportAssignment(statement)) {
+				const expression = unwrap(statement.expression);
+				if (ts.isIdentifier(expression)) metaName = expression.text;
+				else metaNode = expression;
 			}
-			if (ts.isFunctionDeclaration(statement))
-				return statement.name && exportNames.has(statement.name.text)
-					? statement.name.text
-					: undefined;
-			// `Base.args = {...}`, `Base.parameters = {...}`
+		const declared = (statement: ts.Statement): string[] =>
+			ts.isVariableStatement(statement)
+				? statement.declarationList.declarations.flatMap((d) =>
+						ts.isIdentifier(d.name) ? [d.name.text] : []
+					)
+				: (ts.isFunctionDeclaration(statement) ||
+							ts.isClassDeclaration(statement) ||
+							ts.isTypeAliasDeclaration(statement) ||
+							ts.isInterfaceDeclaration(statement)) &&
+					  statement.name
+					? [statement.name.text]
+					: [];
+		const initializer = (statement: ts.Statement) =>
+			ts.isVariableStatement(statement)
+				? statement.declarationList.declarations[0].initializer
+				: undefined;
+		if (metaName)
+			for (const statement of source.statements)
+				if (declared(statement).includes(metaName))
+					metaNode = initializer(statement) && unwrap(initializer(statement)!);
+		const property = (
+			object: ts.Expression | undefined,
+			key: string
+		): ts.Expression | ts.MethodDeclaration | undefined => {
+			if (!object || !ts.isObjectLiteralExpression(object)) return undefined;
+			for (const p of object.properties) {
+				if (
+					ts.isPropertyAssignment(p) &&
+					ts.isIdentifier(p.name) &&
+					p.name.text === key
+				)
+					return p.initializer;
+				if (
+					ts.isMethodDeclaration(p) &&
+					ts.isIdentifier(p.name) &&
+					p.name.text === key
+				)
+					return p;
+			}
+			return undefined;
+		};
+		const expression = (node: ts.Node | undefined) =>
+			node && !ts.isMethodDeclaration(node)
+				? (node as ts.Expression)
+				: undefined;
+		const metaArgs = objectArgs(expression(property(metaNode, 'args')), source);
+		const metaRender = property(metaNode, 'render');
+		const metaComponent = property(metaNode, 'component')?.getText(source);
+
+		// Statements: imports and shared code, and each story's own.
+		const setup: { text: string; names: string[]; isImport: boolean }[] = [];
+		const helpers = new Map<string, ts.Expression>();
+		const own = new Map<string, ts.Statement[]>();
+		const owner = (statement: ts.Statement): string | undefined => {
+			const [name] = declared(statement);
+			if (name && exportNames.has(name)) return name;
 			if (
 				ts.isExpressionStatement(statement) &&
 				ts.isBinaryExpression(statement.expression) &&
 				ts.isPropertyAccessExpression(statement.expression.left) &&
-				ts.isIdentifier(statement.expression.left.expression)
-			) {
-				const name = statement.expression.left.expression.text;
-				return exportNames.has(name) ? name : undefined;
-			}
+				ts.isIdentifier(statement.expression.left.expression) &&
+				exportNames.has(statement.expression.left.expression.text)
+			)
+				return statement.expression.left.expression.text;
 			return undefined;
 		};
-
-		const setup: string[] = [];
-		const setupUses: string[] = [];
-		const byStory = new Map<string, string[]>();
 		for (const statement of source.statements) {
-			let text = statement.getFullText(source);
+			if (ts.isExportAssignment(statement)) continue;
+			const names = declared(statement);
+			if (metaName && names.includes(metaName)) continue;
 			if (
 				ts.isImportDeclaration(statement) &&
 				ts.isStringLiteral(statement.moduleSpecifier)
 			) {
 				const specifier = statement.moduleSpecifier.text;
+				if (/^(@storybook\/|storybook\/)/.test(specifier)) continue;
 				const file = exampleFile(path, specifier);
-				const local = statement.importClause?.name?.text;
-				if (file && local) examples.set(local, file);
-				text = text.replace(
-					`'${specifier}'`,
-					`'${packageImport(path, specifier)}'`
-				);
+				const clause = statement.importClause;
+				if (file) {
+					const locals = [
+						clause?.name?.text,
+						...(clause?.namedBindings && ts.isNamedImports(clause.namedBindings)
+							? clause.namedBindings.elements.map((e) => e.name.text)
+							: []),
+					].filter((n): n is string => Boolean(n));
+					for (const local of locals) examples.set(local, file);
+					setup.push({
+						text: statement
+							.getText(source)
+							.replace(
+								`'${specifier}'`,
+								`'./${basename(file, extname(file))}'`
+							),
+						names: locals,
+						isImport: true,
+					});
+					continue;
+				}
+				const bindings = [
+					clause?.name?.text,
+					...(clause?.namedBindings && ts.isNamedImports(clause.namedBindings)
+						? clause.namedBindings.elements.map((e) => e.name.text)
+						: clause?.namedBindings &&
+							  ts.isNamespaceImport(clause.namedBindings)
+							? [clause.namedBindings.name.text]
+							: []),
+				].filter((n): n is string => Boolean(n));
+				setup.push({
+					text: statement
+						.getText(source)
+						.replace(`'${specifier}'`, `'${packageImport(path, specifier)}'`),
+					names: bindings,
+					isImport: true,
+				});
+				continue;
 			}
+			if (
+				ts.isTypeAliasDeclaration(statement) &&
+				/\b(StoryObj|Meta|StoryFn)\b/.test(statement.getText(source))
+			)
+				continue;
 			const name = owner(statement);
-			if (name) byStory.set(name, [...(byStory.get(name) ?? []), text]);
-			else {
-				setup.push(text);
-				if (!ts.isImportDeclaration(statement)) setupUses.push(text);
+			if (name) {
+				own.set(name, [...(own.get(name) ?? []), statement]);
+				continue;
 			}
+			const init = initializer(statement);
+			if (names[0] && init) helpers.set(names[0], unwrap(init));
+			setup.push({
+				text: withoutActions(statement.getFullText(source).trim()),
+				names,
+				isImport: false,
+			});
 		}
 
-		/** `code` fenced, then each new `__examples__` file that `uses` renders */
-		const withExamples = (code: string, uses = code) => {
-			const out = [fence(code, lang)];
-			for (const [local, file] of examples) {
-				if (shown.has(file) || !new RegExp(`\\b${local}\\b`).test(uses))
-					continue;
-				shown.add(file);
-				const block = [
-					`\`${relative(root, file)}\`:`,
-					'',
-					fence(readFileSync(file, 'utf8'), 'jsx'),
-				].join('\n');
-				firstFile ||= block;
-				out.push('', block);
-			}
-			return out.join('\n');
+		const asComponent = (name: string) =>
+			examples.has(name) || setup.some((s) => s.names.includes(name))
+				? `${name}Story`
+				: name;
+		/** The example a render body renders by itself, if it is just `<Example />` */
+		const onlyExample = (body: ts.Node | undefined) => {
+			const node =
+				body && ts.isExpression(body as ts.Expression)
+					? unwrap(body as ts.Expression)
+					: body;
+			if (
+				node &&
+				ts.isJsxSelfClosingElement(node) &&
+				ts.isIdentifier(node.tagName)
+			)
+				return node.attributes.properties.length === 0
+					? examples.get(node.tagName.text)
+					: undefined;
+			return undefined;
 		};
 
-		const setupCode = setup.join('').trim();
-		sections.push(
-			`### Setup: \`${relative(root, path)}\` (${title})`,
-			'',
-			withExamples(setupCode, setupUses.join(''))
-		);
+		const storyCode: {
+			heading: string;
+			description?: string;
+			code: string;
+			file?: string;
+		}[] = [];
 		for (const story of stories) {
-			const storyCode = (byStory.get(story.exportName) ?? []).join('').trim();
-			firstStory ||= [
-				`From \`${relative(root, path)}\`, story ${story.name ?? story.exportName}:`,
-				'',
-				fence(`${setupCode}\n\n${storyCode}`, lang),
-			].join('\n');
-			sections.push(
-				'',
-				`### ${story.name ?? story.exportName}`,
-				'',
-				`[Open in Storybook](${site}?path=/story/${story.__id})`,
-				'',
-				withExamples(storyCode)
-			);
+			const statements = own.get(story.exportName) ?? [];
+			const heading = story.name ?? story.exportName;
+			let render: ts.Node | undefined;
+			let storyArgs: Arg[] = [];
+			let description: string | undefined;
+			let bindOf: string | undefined;
+			for (const statement of statements) {
+				const init = initializer(statement);
+				if (init) {
+					const value = unwrap(init);
+					if (ts.isObjectLiteralExpression(value)) {
+						render = property(value, 'render');
+						storyArgs = objectArgs(expression(property(value, 'args')), source);
+						const story = property(value, 'parameters');
+						const text = story?.getText(source).match(/story:\s*'([^']*)'/);
+						if (text) description = text[1];
+					} else if (
+						ts.isCallExpression(value) &&
+						ts.isPropertyAccessExpression(value.expression) &&
+						value.expression.name.text === 'bind' &&
+						ts.isIdentifier(value.expression.expression)
+					) {
+						bindOf = value.expression.expression.text;
+						render = helpers.get(bindOf);
+					} else render = value;
+				} else if (ts.isFunctionDeclaration(statement)) render = statement;
+				else if (
+					ts.isExpressionStatement(statement) &&
+					ts.isBinaryExpression(statement.expression)
+				) {
+					const left = statement.expression.left as ts.PropertyAccessExpression;
+					if (left.name.text === 'args')
+						storyArgs = objectArgs(statement.expression.right, source);
+					if (left.name.text === 'parameters') {
+						const text = statement.expression.right
+							.getText(source)
+							.match(/story:\s*'([^']*)'/);
+						if (text) description = text[1];
+					}
+				}
+			}
+			render ??= metaRender;
+			const args = mergeArgs(metaArgs, storyArgs);
+			const name = asComponent(story.exportName);
+			let code = '';
+			let file: string | undefined;
+			if (
+				render &&
+				(ts.isArrowFunction(render) ||
+					ts.isFunctionExpression(render) ||
+					ts.isMethodDeclaration(render) ||
+					ts.isFunctionDeclaration(render))
+			) {
+				const fn = render as ts.FunctionLikeDeclaration;
+				file =
+					!fn.parameters.length || !args.length
+						? onlyExample(fn.body)
+						: undefined;
+				if (!file) {
+					if (ts.isArrowFunction(fn) || ts.isFunctionExpression(fn))
+						code =
+							fn.parameters.length && args.length
+								? renderWithArgs(fn, args, name, source)
+								: ts.isFunctionExpression(fn) && fn.name
+									? fn.getText(source)
+									: `const ${name} = () => ${fn.body!.getText(source)};`;
+					else code = `const ${name} = () => ${fn.body!.getText(source)};`;
+				}
+			} else if (!render && metaComponent)
+				code = `const ${name} = () => <${metaComponent} ${jsxAttributes(args.filter((arg) => arg.name))} />;`;
+			else if (render) code = `const ${name} = ${render.getText(source)};`;
+			code = withoutActions(code);
+			storyCode.push({ heading, description, code, file });
 		}
-		sections.push('');
+
+		// Shared code that no story uses (the Storybook `Template`, decorators) goes.
+		const used = new Set<number>();
+		let pending = storyCode.map((s) => s.code).join('\n');
+		for (let changed = true; changed;) {
+			changed = false;
+			setup.forEach((statement, index) => {
+				if (used.has(index)) return;
+				if (
+					statement.names.some((n) => new RegExp(`\\b${n}\\b`).test(pending)) ||
+					(!statement.names.length && !statement.isImport)
+				) {
+					used.add(index);
+					if (!statement.isImport) pending += `\n${statement.text}`;
+					changed = true;
+				}
+			});
+		}
+		const setupCode = setup
+			.filter((_, index) => used.has(index))
+			.map((statement, index, all) =>
+				index && !(statement.isImport && all[index - 1].isImport)
+					? `\n${statement.text}`
+					: statement.text
+			)
+			.join('\n');
+
+		const exampleBlock = (file: string) => {
+			shown.add(file);
+			const ext = extname(file);
+			const block = [
+				`\`${basename(file)}\` (from \`${relative(root, file)}\`):`,
+				'',
+				fence(
+					exampleSource(file),
+					ext === '.tsx' || ext === '.ts' ? 'tsx' : 'jsx'
+				),
+			].join('\n');
+			firstFile ||= block;
+			return block;
+		};
+		const group: StoryGroup = {
+			setup: setupCode
+				? [
+						`### Shared code: \`${relative(root, path)}\``,
+						'',
+						`The stories from ${title} below use these imports and helpers.`,
+						'',
+						fence(await format(setupCode, lang), lang),
+						// Examples the shared code renders
+						...[...examples]
+							.filter(
+								([local, example]) =>
+									!shown.has(example) &&
+									new RegExp(`\\b${local}\\b`).test(
+										setup
+											.filter((st, index) => used.has(index) && !st.isImport)
+											.map((st) => st.text)
+											.join('\n')
+									)
+							)
+							.map(([, example]) => `\n${exampleBlock(example)}`),
+					].join('\n')
+				: '',
+			stories: [],
+		};
+		for (const { heading, description, code, file } of storyCode) {
+			if (file && shown.has(file) && /^docs? ?site/i.test(heading)) continue;
+			const out = [`### ${heading}`, ''];
+			if (description) out.push(description, '');
+			if (file)
+				out.push(
+					shown.has(file)
+						? `Renders \`${relative(root, file)}\`, shown above.`
+						: exampleBlock(file)
+				);
+			else {
+				const formatted = await format(code, lang);
+				firstStory ||= [
+					`From \`${relative(root, path)}\`, story ${heading}:`,
+					'',
+					fence(
+						setupCode
+							? `${await format(setupCode, lang)}\n\n${formatted}`
+							: formatted,
+						lang
+					),
+				].join('\n');
+				out.push(fence(formatted, lang));
+				for (const [local, example] of examples)
+					if (!shown.has(example) && new RegExp(`\\b${local}\\b`).test(code))
+						out.push('', exampleBlock(example));
+			}
+			group.stories.push(out.join('\n'));
+		}
+		groups.push(group);
 	}
-	return { all: sections.join('\n').trimEnd(), first: firstFile || firstStory };
+	return { groups, first: firstFile || firstStory, links };
+};
+
+/**
+ * The stories as markdown. Stories stay in `main` while it is under `budget`;
+ * the rest go to `overflow`, each with its stories file's shared code.
+ */
+const examplesMarkdown = (groups: StoryGroup[], budget: number) => {
+	const main: string[] = [];
+	const overflow: string[] = [];
+	let size = 0;
+	for (const group of groups) {
+		const kept: string[] = [];
+		const moved: string[] = [];
+		for (const story of group.stories) {
+			const cost = story.length + (kept.length ? 0 : group.setup.length);
+			if (size + cost <= budget || (!main.length && !kept.length)) {
+				kept.push(story);
+				size += cost;
+			} else moved.push(story);
+		}
+		const join = (stories: string[]) =>
+			[group.setup, ...stories].filter(Boolean).join('\n\n');
+		if (kept.length) main.push(join(kept));
+		if (moved.length) overflow.push(join(moved));
+	}
+	return { main: main.join('\n\n'), overflow: overflow.join('\n\n') };
 };
 
 interface Rendered {
@@ -774,9 +1230,11 @@ interface Rendered {
 	markdown: string;
 	/** The `llms-full.txt` section: API, one example, a link to the full file */
 	summaryMarkdown: string;
+	/** Stories past the file budget, for `<dir>.examples.md` */
+	overflowMarkdown?: string;
 }
 
-const renderComponent = (component: Component): Rendered => {
+const renderComponent = async (component: Component): Promise<Rendered> => {
 	const { dir, json } = component;
 	const infos = component.entries.map((entry) => {
 		const file = declarationFile(entry.modulePath);
@@ -880,12 +1338,15 @@ const renderComponent = (component: Component): Rendered => {
 			''
 		);
 
-	const examples = storyExamples(dir);
+	const examples = await storyExamples(dir);
+	const storybook = examples.links.length
+		? `Storybook: ${examples.links.map((link) => `<${link}>`).join(', ')}.`
+		: '';
 	if (examples.first)
 		summaryLines.push(
 			'## Example',
 			'',
-			`One example; [${dir}.md](${componentUrl(dir)}) has every Storybook story for this component${types ? ' and the declarations of the types the props use' : ''}. In \`__examples__\` files, \`~/components/<name>\` stands for \`${pkg.name}/components/<name>\`.`,
+			`One example; [${dir}.md](${componentUrl(dir)}) has every Storybook story for this component${types ? ' and the declarations of the types the props use' : ''}.`,
 			'',
 			examples.first,
 			''
@@ -895,14 +1356,28 @@ const renderComponent = (component: Component): Rendered => {
 			`Full file, with ${types ? 'the type declarations' : 'more detail'}: [${dir}.md](${componentUrl(dir)}).`,
 			''
 		);
-	if (examples.all) {
-		lines.push(
-			'## Examples',
-			'',
-			`Every story in Storybook for this component, in sidebar order, from \`components/${dir}/__docs__\`. The setup code (imports, sample data, helpers and the Storybook \`meta\`) comes first; each story's code uses it. Imports from the package are rewritten to \`${pkg.name}/components/<name>\`. A story that renders an \`__examples__\` file is followed by that file the first time it is used. In those files, \`~/components/<name>\` stands for \`${pkg.name}/components/<name>\`, and icons are served from \`/assets/icons\` (see \`IconSettings\`).`,
-			''
+	let overflowMarkdown: string | undefined;
+	if (examples.groups.length) {
+		const intro = `Every story in Storybook for this component, in sidebar order, as code for an app: imports use the package paths, and Storybook's own code (\`meta\`, decorators, \`parameters\`) is left out. A story that renders an \`__examples__\` file shows that file the first time. Icons are served from \`/assets/icons\` (see \`IconSettings\`). ${storybook}`;
+		const { main, overflow } = examplesMarkdown(
+			examples.groups,
+			FILE_BUDGET - lines.join('\n').length
 		);
-		lines.push(examples.all, '');
+		lines.push('## Examples', '', intro, '', main, '');
+		if (overflow) {
+			lines.push(
+				`More stories: [${dir}.examples.md](${site}components/${dir}.examples.md).`,
+				''
+			);
+			overflowMarkdown = [
+				`# ${title} examples`,
+				'',
+				`The stories from [${dir}.md](${componentUrl(dir)}) that do not fit in that file. ${storybook}`,
+				'',
+				overflow,
+				'',
+			].join('\n');
+		}
 	}
 
 	return {
@@ -912,14 +1387,17 @@ const renderComponent = (component: Component): Rendered => {
 		summary: firstSentence(description),
 		markdown: `${lines.join('\n').trimEnd()}\n`,
 		summaryMarkdown: `${summaryLines.join('\n').trimEnd()}\n`,
+		overflowMarkdown,
 	};
 };
 
 // --- Output --------------------------------------------------------------------
 
-const rendered = [...components.values()]
-	.sort((a, b) => a.dir.localeCompare(b.dir))
-	.map(renderComponent);
+const rendered: Rendered[] = [];
+for (const component of [...components.values()].sort((a, b) =>
+	a.dir.localeCompare(b.dir)
+))
+	rendered.push(await renderComponent(component));
 
 const guides = GUIDES.filter((guide) => existsSync(join(root, guide.path)));
 
@@ -930,6 +1408,11 @@ for (const component of rendered) {
 		join(outDir, 'components', `${component.dir}.md`),
 		component.markdown
 	);
+	if (component.overflowMarkdown)
+		writeFileSync(
+			join(outDir, 'components', `${component.dir}.examples.md`),
+			component.overflowMarkdown
+		);
 }
 for (const guide of guides) {
 	const target = join(outDir, guide.path);

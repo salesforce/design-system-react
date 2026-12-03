@@ -12,7 +12,10 @@ export interface IconSettingsContextValue {
 	/** Path to the root icon folder */
 	iconPath?: string;
 	/** Function to generate custom icon paths */
-	onRequestIconPath?: (data: { category: IconCategory; name: string }) => string;
+	onRequestIconPath?: (data: {
+		category: IconCategory;
+		name: string;
+	}) => string;
 	/** Path to the action sprite */
 	actionSprite?: string;
 	/** Path to the custom sprite */
@@ -43,14 +46,15 @@ export const IconSettingsContext = createContext<IconSettingsContextValue>({});
  * components and is recommended to be used at the root of the application.
  *
  * **Individual sprites**
- * If you are using webpack it is advised to use the sprite properties
- * {actionSprite, standardSprite...} to specify the individual sprite paths so that webpack can
- * easily re-write the paths.
+ * If your bundler rewrites asset paths, import each sprite and pass it in a
+ * sprite prop (`actionSprite`, `customSprite`, `doctypeSprite`, `standardSprite`,
+ * `utilitySprite`). With Vite:
  *
  * ```tsx
- * import actionSprite from '......';
+ * import actionSprite from '@salesforce-ux/design-system/assets/icons/action-sprite/svg/symbols.svg?url';
+ * import utilitySprite from '@salesforce-ux/design-system/assets/icons/utility-sprite/svg/symbols.svg?url';
  *
- * <IconSettings actionSprite={actionSprite} ......>
+ * <IconSettings actionSprite={actionSprite} utilitySprite={utilitySprite}>
  *   <App />
  * </IconSettings>
  * ```
@@ -89,4 +93,3 @@ const IconSettings = ({
 IconSettings.displayName = ICON_SETTINGS;
 
 export default IconSettings;
-

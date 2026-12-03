@@ -16,6 +16,11 @@ const bin = (name) => join(root, 'node_modules/.bin', name);
 
 let tmp;
 let out;
+/** The component files, without the `<name>.examples.md` overflow files */
+const componentFiles = () =>
+	readdirSync(join(out, 'components')).filter(
+		(file) => !file.endsWith('.examples.md')
+	);
 const read = (path) => readFileSync(join(out, path), 'utf8');
 /** The props-table row for `prop` in a component file */
 const row = (file, prop) =>
@@ -57,7 +62,7 @@ describe('generate-llm-docs', () => {
 		);
 		expect(publicDirs.length).toBeGreaterThan(40);
 
-		const written = readdirSync(join(out, 'components'));
+		const written = componentFiles();
 		expect(written.sort()).toEqual(publicDirs.map((dir) => `${dir}.md`).sort());
 
 		const index = read('llms.txt');
@@ -86,7 +91,7 @@ describe('generate-llm-docs', () => {
 		);
 
 		const full = read('llms-full.txt');
-		for (const file of readdirSync(join(out, 'components'))) {
+		for (const file of componentFiles()) {
 			// Everything before the Types and Examples sections: description,
 			// import lines and the props tables.
 			const [api] = read(`components/${file}`).split(
@@ -155,24 +160,64 @@ describe('generate-llm-docs', () => {
 			'utf8'
 		);
 		const exported = [...stories.matchAll(/^export const (\w+)/gm)];
-		expect(md.match(/^\[Open in Storybook\]/gm)).toHaveLength(exported.length);
-		// An args story keeps its own statements; the shared Template is in Setup.
+		const examples = md.slice(md.indexOf('\n## Examples\n'));
+		// One heading per story, plus the shared-code heading.
+		expect(examples.match(/^### /gm)).toHaveLength(exported.length + 1);
+		// One Storybook link per component, not one per story.
+		expect(md.match(/\?path=\/docs\/components-button--docs/g)).toHaveLength(1);
+		// An args story is written out as a component with the args in place.
 		expect(md).toContain(
-			'[Open in Storybook](https://opensource.salesforce.com/design-system-react/?path=/story/components-button--disabled)'
-		);
-		expect(md).toContain(
-			'export const Disabled = Template.bind({});\nDisabled.args = {'
+			'const Disabled = () => (\n\t<Button\n\t\tlabel="Disabled"\n\t\tdisabled'
 		);
 		expect(md).toContain(
 			"import Button from '@salesforce/design-system-react/components/button';"
 		);
+		// The __examples__ file is shown with package imports.
 		const example = readFileSync(
 			join(root, 'components/button/__examples__/base-neutral.jsx'),
 			'utf8'
 		);
-		expect(md).toContain(
-			`\`components/button/__examples__/base-neutral.jsx\`:\n\n\`\`\`jsx\n${example}`
+		expect(example).toContain("from '~/components/button'");
+		const block = md.slice(
+			md.indexOf(
+				'`base-neutral.jsx` (from `components/button/__examples__/base-neutral.jsx`):'
+			)
 		);
+		expect(block).toMatch(/^[^\n]+\n\n```jsx\n/);
+		expect(block.split('```')[1]).toContain(
+			"import Button from '@salesforce/design-system-react/components/button';"
+		);
+	});
+
+	it('writes examples an app can use: no Storybook code or repo-relative imports', () => {
+		const files = readdirSync(join(out, 'components'));
+		for (const file of files) {
+			const md = read(`components/${file}`);
+			const code = (md.match(/```[\s\S]*?```/g) ?? []).join('\n');
+			expect(code, file).not.toMatch(/from '@?storybook/);
+			expect(code, file).not.toContain('~/components');
+			expect(code, file).not.toMatch(/from '\.\.\//);
+			expect(code, file).not.toMatch(/^export default \{/m);
+			expect(md, file).not.toContain('Open in Storybook');
+		}
+	});
+
+	it('moves the stories over the size budget to a <name>.examples.md file', () => {
+		const files = readdirSync(join(out, 'components'));
+		for (const file of files.filter((f) => !f.endsWith('.examples.md'))) {
+			const name = file.replace(/\.md$/, '');
+			const overflow = `${name}.examples.md`;
+			if (files.includes(overflow)) {
+				expect(read(`components/${file}`)).toContain(
+					`More stories: [${overflow}](https://opensource.salesforce.com/design-system-react/components/${overflow})`
+				);
+			} else {
+				// The Types block is not counted in the budget.
+				const [md] = read(`components/${file}`).split('\n## Types\n');
+				expect(md.length, file).toBeLessThan(48_000);
+			}
+		}
+		expect(files).toContain('simple-data-table.examples.md');
 	});
 
 	it('keeps llms-full.txt to the props and one example per component', () => {
@@ -180,8 +225,8 @@ describe('generate-llm-docs', () => {
 		// About 120k tokens: small enough to load into one context window.
 		expect(full.length).toBeLessThan(480_000);
 		expect(full).not.toContain('\n## Types\n');
-		expect(full).not.toContain('[Open in Storybook]');
-		for (const file of readdirSync(join(out, 'components'))) {
+		expect(full).not.toContain('Open in Storybook');
+		for (const file of componentFiles()) {
 			expect(full).toContain(
 				`(https://opensource.salesforce.com/design-system-react/components/${file})`
 			);

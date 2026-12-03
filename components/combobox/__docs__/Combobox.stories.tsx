@@ -918,7 +918,10 @@ export const PopoverVariant: Story = {
 								setSelection(checked);
 							}
 						}}
-					/>
+					>
+						{/* The combobox replaces the children with its input. */}
+						{null}
+					</Popover>
 				}
 				selection={selection}
 				value={getInputString(selection)}
