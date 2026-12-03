@@ -997,10 +997,25 @@ export default function App() {
 						.
 					</p>
 					<p style={styles.p}>
-						Deprecated props still compile in v11. Turn on{' '}
-						<Code>@typescript-eslint/no-deprecated</Code> so lint names the
-						replacement.
+						Deprecated props still compile in v11 rc releases. Enable{' '}
+						<ExternalLink href="https://typescript-eslint.io/rules/no-deprecated/">
+							<Code>@typescript-eslint/no-deprecated</Code>
+						</ExternalLink>{' '}
+						so that using one is a lint error that names the replacement. This
+						matters most if coding agents work in your repo, because they read
+						lint output, not editor strikethroughs:
 					</p>
+					<Snippet label="ESLint config example">
+						{`// eslint.config.mjs
+import { defineConfig } from 'eslint/config';
+import tseslint from 'typescript-eslint';
+
+export default defineConfig(tseslint.configs.base, {
+	files: ['**/*.{ts,tsx}'],
+	languageOptions: { parserOptions: { projectService: true } },
+	rules: { '@typescript-eslint/no-deprecated': 'error' },
+});`}
+					</Snippet>
 
 					<h2 style={styles.h2}>Explore</h2>
 					<div style={styles.grid}>
