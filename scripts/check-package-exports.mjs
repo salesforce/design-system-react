@@ -12,8 +12,9 @@
  *   - CJS:   `require()` succeeds and provides every value export the types declare.
  *
  * Negative: internals are not entry points. Every module under `utilities/`,
- * every module and folder under a `private/` folder in `components/`, and every
- * `check-props` module must fail to resolve for types (`bundler` and `node16`,
+ * every module and folder under a `private/` folder in `components/`, every
+ * `check-props` module, and `components/utilities/dialog` and `utility-icon`
+ * (shared child components, not SLDS components) must fail to resolve for types (`bundler` and `node16`,
  * `import` and `require`), and `import()`/`require()` must throw
  * `ERR_PACKAGE_PATH_NOT_EXPORTED`.
  *
@@ -62,10 +63,17 @@ for (const entry of readdirSync(join(root, 'components'), {
 
 // Internal subpaths that must NOT resolve: every source module under
 // `utilities/` (and its folders), every module and folder under a `private/`
-// folder in `components/`, and every `check-props` module.
+// folder in `components/`, every `check-props` module, and the internal
+// `components/utilities` folders below.
 const SOURCE_RE = /\.(js|jsx|ts|tsx)$/;
 const IGNORED = ['**/__tests__/**', '**/__docs__/**', '**/__examples__/**'];
 const toSubpath = (file) => file.replace(SOURCE_RE, '').replace(/\.d$/, '');
+// Shared child components that other components render. They are not SLDS
+// components in their own right, so the `exports` map blocks them.
+const INTERNAL_UTILITY_DIRS = [
+	'components/utilities/dialog',
+	'components/utilities/utility-icon',
+];
 const blocked = new Set();
 for (const file of globSync('utilities/**/*.{js,jsx,ts,tsx}', {
 	cwd: root,
@@ -80,6 +88,7 @@ for (const file of globSync(
 	[
 		'components/**/private/**/*.{js,jsx,ts,tsx}',
 		'components/**/*check-props.{js,ts}',
+		...INTERNAL_UTILITY_DIRS.map((dir) => `${dir}/**/*.{js,jsx,ts,tsx}`),
 	],
 	{ cwd: root, exclude: IGNORED }
 )) {
@@ -87,7 +96,10 @@ for (const file of globSync(
 	blocked.add(sub);
 	if (sub.endsWith('/index')) blocked.add(sub.slice(0, -'/index'.length));
 }
-for (const dir of globSync('components/**/private', { cwd: root })) {
+for (const dir of [
+	...globSync('components/**/private', { cwd: root }),
+	...INTERNAL_UTILITY_DIRS,
+]) {
 	blocked.add(dir);
 }
 const blockedSpecs = [...blocked].sort().map((sub) => `${pkg}/${sub}`);
@@ -298,8 +310,15 @@ for (const [spec, file] of publicTypeFiles) {
 
 const typesRoot = join(root, 'dist/types/');
 // Public types must be declared in a public file: a component's own files or
-// `types/`. `utilities/` and `private/` hold implementation only.
-const INTERNAL_DECL_RE = /^utilities\/|\/private\//;
+// `types/`. `utilities/`, `private/` and the internal `components/utilities`
+// folders hold implementation only.
+const INTERNAL_DECL_RE = new RegExp(
+	[
+		'^utilities/',
+		'/private/',
+		...INTERNAL_UTILITY_DIRS.map((dir) => `^${dir}/`),
+	].join('|')
+);
 const isInternalDecl = (file) =>
 	INTERNAL_DECL_RE.test(file.slice(typesRoot.length));
 const isSharedDecl = (file) =>

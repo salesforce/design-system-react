@@ -10,18 +10,9 @@ import {
 	type IconSettingsContextValue,
 } from '../../icon-settings/index';
 import type { IconCategory } from '../../../types/common';
+import type { InlineIconData } from '../../icon';
 
-/**
- * Shape of inline SVG icon data passed to the `icon` prop
- */
-export interface InlineIconData {
-	viewBox?: string;
-	path?: Record<string, string> | Array<Record<string, string>>;
-	g?: Record<string, unknown> | Array<Record<string, unknown>>;
-	circle?: Record<string, string> | Array<Record<string, string>>;
-	ellipse?: Record<string, string> | Array<Record<string, string>>;
-	[key: string]: unknown;
-}
+export type { InlineIconData };
 
 /**
  * Props for UtilityIcon component
