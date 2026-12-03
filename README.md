@@ -94,6 +94,18 @@ import Button from '@salesforce/design-system-react/components/button';
 import IconSettings from '@salesforce/design-system-react/components/icon-settings';
 ```
 
+### Modal app element
+
+When a `Modal` opens, it sets `aria-hidden="true"` on your app element to hide the rest of the page from assistive technology. If you do not set an app element, `Modal` hides `body`, and this can break some screen readers. Set the app element once, before a modal opens:
+
+```tsx
+import { Settings } from '@salesforce/design-system-react';
+
+Settings.setAppElement('#mount');
+```
+
+`#mount` is the root node of your application. `Settings` is also available from `@salesforce/design-system-react/components/settings` as the default export.
+
 ### Catch deprecated props
 
 Deprecated props still compile in v11. Enable [`@typescript-eslint/no-deprecated`](https://typescript-eslint.io/rules/no-deprecated/) so that using one is a lint error that names the replacement. This matters most if coding agents work in your repo, because they read lint output, not editor strikethroughs:
