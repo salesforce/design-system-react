@@ -12,8 +12,11 @@ import generateId from '../../utilities/generate-id';
 const displayName = FILES_MORE;
 
 export interface MoreFilesAssistiveText {
+	/** Text after the number of more files. Defaults to `'more files'`. */
 	count?: string;
+	/** Alt text of the thumbnail `image`. Defaults to `'Show more files'`. */
 	image?: string;
+	/** Visually hidden text before the preview link. Defaults to `'Preview:'`. */
 	link?: string;
 }
 
