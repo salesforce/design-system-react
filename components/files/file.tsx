@@ -17,10 +17,15 @@ import FileActions from './private/file-actions';
 const displayName = FILES_FILE;
 
 export interface FileAssistiveText {
+	/** Label of the download button. Defaults to `'download'`. */
 	download?: string;
+	/** Alt text of the thumbnail `image`. Defaults to `labels.title`. */
 	image?: string;
+	/** Visually hidden text before the preview link. Defaults to `'Preview:'`. */
 	link?: string;
+	/** Label of the loading spinner. Defaults to `'loading'`. */
 	loading?: string;
+	/** Label of the more actions button. Defaults to `'more actions'`. */
 	moreActions?: string;
 }
 
@@ -76,6 +81,7 @@ export interface FileProps {
 	 * * title - title for the file, shown under the preview and used as its name.
 	 */
 	labels: {
+		/** Title for the file, shown under the preview and used as its name. */
 		title: string;
 	};
 	/**
