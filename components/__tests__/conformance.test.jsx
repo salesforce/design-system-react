@@ -19,7 +19,16 @@
  */
 import { createRef } from 'react';
 import { render, fireEvent, screen } from '@testing-library/react';
-import { describe, it, expect, vi, beforeAll, afterAll } from 'vitest';
+import {
+	describe,
+	it,
+	expect,
+	vi,
+	beforeAll,
+	afterAll,
+	beforeEach,
+	afterEach,
+} from 'vitest';
 
 import * as library from '../index';
 import IconSettings from '../icon-settings';
@@ -646,6 +655,8 @@ const fixtures = {
 		render: (props) => (
 			<library.UtilityIcon category="utility" name="close" {...props} />
 		),
+		// The root export is deprecated, so each render logs a warning
+		warns: 'The `UtilityIcon` export is deprecated',
 	},
 	VerticalNavigation: {
 		render: (props) => (
@@ -1082,6 +1093,19 @@ describe('Component conformance', () => {
 			const getScope = getScopeFor(fixture);
 
 			describe(name, () => {
+				if (fixture.warns) {
+					let warn;
+					beforeEach(() => {
+						warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+					});
+					afterEach(() => {
+						expect(warn).toHaveBeenCalledWith(
+							expect.stringContaining(fixture.warns)
+						);
+						warn.mockRestore();
+					});
+				}
+
 				it('forwards data-* and aria-* props', () => {
 					const { container } = renderWithSettings(
 						fixture.render({
