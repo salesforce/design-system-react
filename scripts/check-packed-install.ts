@@ -182,10 +182,9 @@ try {
 			failures.push(`${spec}: types do not resolve from the installed package`);
 	}
 	const program = ts.createProgram([...typeFiles.values()], compilerOptions);
-	const checker = program.getTypeChecker();
 	const expected: Record<string, string[]> = {};
 	for (const [spec, file] of typeFiles) {
-		const names = valueExportNames(checker, program.getSourceFile(file));
+		const names = valueExportNames(program, program.getSourceFile(file));
 		// A type-only module (`components/carousel/types`) has no runtime part.
 		if (names.length) expected[spec] = names;
 	}

@@ -161,12 +161,11 @@ for (const spec of subpaths) {
 }
 
 const program = ts.createProgram([...typeFiles.values()], compilerOptions);
-const checker = program.getTypeChecker();
 
 /** @type {Map<string, string[]>} subpath -> value (non-type-only) export names */
 const declaredValues = new Map();
 for (const [spec, file] of typeFiles) {
-	const names = valueExportNames(checker, program.getSourceFile(file));
+	const names = valueExportNames(program, program.getSourceFile(file));
 	if (names.length === 0) {
 		fail(spec, `types (${file.slice(root.length)}) declare no value exports`);
 	}
