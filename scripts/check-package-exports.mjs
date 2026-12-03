@@ -167,12 +167,76 @@ for (const spec of subpaths) {
 const program = ts.createProgram([...typeFiles.values()], compilerOptions);
 const checker = program.getTypeChecker();
 
+/**
+ * Names a module exports as runtime values: the names that some export path
+ * without `type` reaches. A name that arrives only through `export type *` or
+ * `export type { … }` is type-only for consumers, even when it names a value.
+ * The checker's symbols do not record this for `export *` (a star export
+ * yields the target symbol, not an alias), so walk the declarations.
+ *
+ * @param {ts.Program} prog
+ * @param {string} file resolved `.d.ts`
+ * @returns {Set<string>}
+ */
+const valueExportNames = (prog, file, cache = new Map()) => {
+	if (cache.has(file)) return cache.get(file);
+	const names = new Set();
+	cache.set(file, names);
+	const sourceFile = prog.getSourceFile(file);
+	if (!sourceFile) return names;
+	const resolveFrom = (specifier) =>
+		ts.resolveModuleName(specifier, file, compilerOptions, ts.sys)
+			.resolvedModule?.resolvedFileName;
+	for (const statement of sourceFile.statements) {
+		if (ts.isExportDeclaration(statement)) {
+			if (statement.isTypeOnly) continue;
+			const clause = statement.exportClause;
+			if (!clause) {
+				const target = resolveFrom(statement.moduleSpecifier.text);
+				if (!target) continue;
+				for (const name of valueExportNames(prog, target, cache)) {
+					if (name !== 'default') names.add(name);
+				}
+			} else if (ts.isNamedExports(clause)) {
+				for (const element of clause.elements) {
+					if (!element.isTypeOnly) names.add(element.name.text);
+				}
+			} else {
+				names.add(clause.name.text);
+			}
+		} else if (ts.isExportAssignment(statement)) {
+			names.add('default');
+		} else if (
+			ts.canHaveModifiers(statement) &&
+			ts
+				.getModifiers(statement)
+				?.some((m) => m.kind === ts.SyntaxKind.ExportKeyword)
+		) {
+			const isDefault = ts
+				.getModifiers(statement)
+				.some((m) => m.kind === ts.SyntaxKind.DefaultKeyword);
+			if (ts.isVariableStatement(statement)) {
+				for (const decl of statement.declarationList.declarations) {
+					if (ts.isIdentifier(decl.name)) names.add(decl.name.text);
+				}
+			} else if (isDefault) {
+				names.add('default');
+			} else if (statement.name && ts.isIdentifier(statement.name)) {
+				names.add(statement.name.text);
+			}
+		}
+	}
+	return names;
+};
+
 /** @type {Map<string, string[]>} subpath -> value (non-type-only) export names */
 const declaredValues = new Map();
 for (const [spec, file] of typeFiles) {
 	const moduleSymbol = checker.getSymbolAtLocation(program.getSourceFile(file));
+	const runtimeNames = valueExportNames(program, file);
 	const names = (moduleSymbol ? checker.getExportsOfModule(moduleSymbol) : [])
 		.filter((symbol) => {
+			if (!runtimeNames.has(symbol.getName())) return false;
 			const target =
 				symbol.flags & ts.SymbolFlags.Alias
 					? checker.getAliasedSymbol(symbol)
