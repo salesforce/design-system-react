@@ -73,9 +73,14 @@ describe('generate-llm-docs', () => {
 	it('writes llms.txt with install and import lines, and llms-full.txt with every component', () => {
 		const index = read('llms.txt');
 		expect(index).toMatch(/^# @salesforce\/design-system-react /);
-		expect(index).toContain(
-			'npm install @salesforce/design-system-react@alpha'
+		// The install tag follows publishConfig.tag (`rc` for 11.0.0-rc.N).
+		const { publishConfig } = JSON.parse(
+			readFileSync(new URL('../../package.json', import.meta.url), 'utf8')
 		);
+		expect(index).toContain(
+			`npm install @salesforce/design-system-react${publishConfig?.tag ? `@${publishConfig.tag}` : ''}\n`
+		);
+		expect(index).not.toContain('@alpha');
 		expect(index).toContain(
 			"import Button from '@salesforce/design-system-react/components/button';"
 		);

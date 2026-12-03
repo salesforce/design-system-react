@@ -50,9 +50,12 @@ const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')) as {
 	version: string;
 	description: string;
 	homepage: string;
+	publishConfig?: { tag?: string };
 };
 /** The hosted docs site; links in the output are absolute URLs on it. */
 const site = pkg.homepage.replace(/\/?$/, '/');
+/** The npm dist-tag a prerelease publishes under (`rc`, `alpha`); none for a stable release. */
+const distTag = pkg.publishConfig?.tag;
 const componentUrl = (dir: string) => `${site}components/${dir}.md`;
 
 /** Hand-written guides to ship alongside the component files. */
@@ -939,9 +942,13 @@ const header = [
 	'',
 	`> React 19 components for the Salesforce Lightning Design System (SLDS 2), written in TypeScript. These docs are generated from the package's \`.d.ts\` files and examples for version ${pkg.version}. The 0.10.x API differs: when this file and your memory of the library disagree, this file is right.`,
 	'',
-	'Install (v11 is published under the `alpha` tag; a plain install gives 0.10.x):',
-	'',
-	fence(`npm install ${pkg.name}@alpha`, 'bash'),
+	...(distTag
+		? [
+				`Install (this version is published under the \`${distTag}\` dist-tag; a plain install gives 0.10.x):`,
+				'',
+				fence(`npm install ${pkg.name}@${distTag}`, 'bash'),
+			]
+		: ['Install:', '', fence(`npm install ${pkg.name}`, 'bash')]),
 	'',
 	'Import from the package root, or from one component entry point:',
 	'',
