@@ -190,6 +190,12 @@ const styles = {
 		fontWeight: 700,
 		color: color.heading,
 	},
+	h4: {
+		margin: '24px 0 8px',
+		fontSize: '1rem',
+		fontWeight: 700,
+		color: color.heading,
+	},
 	p: { margin: '0 0 12px', fontSize: '1rem', lineHeight: 1.6 },
 	pre: {
 		margin: '0 0 16px',
@@ -912,7 +918,7 @@ const IntroductionPage = ({ scheme = 'light', onSchemeChange }) => {
 						at it:
 					</p>
 					<Snippet label="Entry point example">
-						{`// src/main.tsx
+						{`// src/main.jsx
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { IconSettings } from '@salesforce/design-system-react';
@@ -921,7 +927,7 @@ import App from './App';
 
 document.body.classList.add('slds-color-scheme--system');
 
-createRoot(document.getElementById('root')!).render(
+createRoot(document.getElementById('root')).render(
 	<StrictMode>
 		<IconSettings iconPath="/assets/icons">
 			<App />
@@ -930,7 +936,7 @@ createRoot(document.getElementById('root')!).render(
 );`}
 					</Snippet>
 					<Snippet label="Component example">
-						{`// src/App.tsx
+						{`// src/App.jsx
 import { Button } from '@salesforce/design-system-react';
 
 export default function App() {
@@ -945,6 +951,38 @@ export default function App() {
 						Most components also have their own entry point, such as{' '}
 						<Code>@salesforce/design-system-react/components/button</Code>.
 					</p>
+
+					<h4 style={styles.h4}>With TypeScript</h4>
+					<p style={styles.p}>
+						The package includes TypeScript declarations, so TypeScript checks
+						the props, their allowed values and the callback arguments. Each
+						component's entry point exports the component as its default export
+						and its types, such as <Code>ButtonProps</Code> and{' '}
+						<Code>ButtonVariant</Code>, as named exports. Name the files{' '}
+						<Code>.tsx</Code>, and in <Code>main.tsx</Code> write{' '}
+						<Code>document.getElementById('root')!</Code>, because the element
+						can be <Code>null</Code>.
+					</p>
+					<Snippet label="TypeScript component example">
+						{`// src/App.tsx
+import { useState } from 'react';
+import { Button } from '@salesforce/design-system-react';
+import type { ButtonProps } from '@salesforce/design-system-react/components/button';
+
+// TypeScript checks these props: a misspelled variant is a compile error.
+const saveButton: ButtonProps = { label: 'Save', variant: 'brand' };
+
+export default function App() {
+	const [isSaved, setIsSaved] = useState(false);
+	const handleClick: ButtonProps['onClick'] = () => setIsSaved(true);
+
+	return (
+		<main className="slds-p-around_medium">
+			<Button {...saveButton} disabled={isSaved} onClick={handleClick} />
+		</main>
+	);
+}`}
+					</Snippet>
 
 					<h3 style={styles.h3}>5. Customize the supported way</h3>
 					<p style={styles.p}>
