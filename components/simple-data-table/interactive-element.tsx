@@ -5,7 +5,10 @@ import { Component, ComponentType } from 'react';
 import Mode from './private/mode';
 import CellContext from './private/cell-context';
 import TableContext, { TableContextValue } from './private/table-context';
-import type { SimpleDataTableInteractiveElementOptions } from './types';
+import type {
+	SimpleDataTableInteractiveElementOptions,
+	SimpleDataTableInteractiveElementProps,
+} from './types';
 
 import generateId from '../../utilities/generate-id';
 import { MENU_DROPDOWN } from '../../utilities/constants';
@@ -40,14 +43,20 @@ const forwardsRef = (component: unknown): boolean =>
  * `{ tracksOpen: true }` and call `onOpen`/`onClose` when it opens and closes. Other elements
  * never receive them, so they don't reach the DOM.
  */
-export default function createInteractiveElement(
-	// eslint-disable-next-line @typescript-eslint/no-explicit-any
-	WrappedElement: ComponentType<any>,
+export default function createInteractiveElement<P extends object>(
+	WrappedElement: ComponentType<P>,
 	{
 		tracksOpen = WrappedElement.displayName === MENU_DROPDOWN,
 	}: SimpleDataTableInteractiveElementOptions = {}
+): ComponentType<
+	Omit<P, keyof SimpleDataTableInteractiveElementProps | 'ref'> &
+		SimpleDataTableInteractiveElementProps
+> {
+	// The wrapper adds focus props that `P` does not declare, so render through
+	// `any`. An annotation widens the type without a type assertion.
 	// eslint-disable-next-line @typescript-eslint/no-explicit-any
-): any {
+	const Wrapped: ComponentType<any> = WrappedElement;
+
 	// eslint-disable-next-line @typescript-eslint/no-explicit-any
 	class InteractiveElement extends Component<any> {
 		elementId: string;
@@ -140,7 +149,7 @@ export default function createInteractiveElement(
 										}
 									: {};
 								return (
-									<WrappedElement
+									<Wrapped
 										{...{
 											...this.props,
 											...(tracksOpen

@@ -9,6 +9,8 @@ import {
 	Button,
 	Combobox,
 	Settings,
+	SimpleDataTableInteractiveElement,
+	SimpleDataTableInteractiveLink,
 	Tree,
 	cssClasses,
 	type ButtonProps,
@@ -44,3 +46,20 @@ export const numberAppElement = () => Settings.setAppElement(1);
 
 // @ts-expect-error `export type *` must not add runtime values to the barrel
 export const mediaObjectClasses = cssClasses;
+
+// `SimpleDataTableInteractiveLink` takes the props of an `a` element, and
+// `SimpleDataTableInteractiveElement` keeps the wrapped component's props.
+export const interactiveLink = (
+	<SimpleDataTableInteractiveLink href="#record" onClick={() => {}}>
+		Record
+	</SimpleDataTableInteractiveLink>
+);
+// @ts-expect-error `href` is a string
+export const numberHref = <SimpleDataTableInteractiveLink href={1} />;
+
+const InteractiveButton = SimpleDataTableInteractiveElement(Button);
+export const interactiveButton = (
+	<InteractiveButton label="Edit" variant="brand" />
+);
+// @ts-expect-error `variant` is one of the Button variants
+export const badVariant = <InteractiveButton label="Edit" variant="nope" />;
