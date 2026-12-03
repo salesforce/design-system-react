@@ -58,6 +58,7 @@ npm 7 and later also installs the peer dependencies: `react`, `react-dom`, and `
 - **Storybook**: [opensource.salesforce.com/design-system-react](https://opensource.salesforce.com/design-system-react/), built from `master` on every push and release.
 - **For LLM agents**: [`llms.txt`](https://opensource.salesforce.com/design-system-react/llms.txt) indexes one markdown file per component (import lines, props table, examples), generated from the package's `.d.ts` files. [`llms-full.txt`](https://opensource.salesforce.com/design-system-react/llms-full.txt) has them all in one file.
 - **Offline, in your project**: the same files ship in the package. Point your coding agent at `node_modules/@salesforce/design-system-react/dist/llms/llms.txt`; it matches the version you installed, which the hosted copy (built from `master`) may not.
+- **Rules for coding agents**: [`rules.md`](https://opensource.salesforce.com/design-system-react/rules.md) (also in `dist/llms/`) has a quick start and the library's rules: `(event, data)` callbacks, controlled props, labels, SLDS layout classes. Copy it into your `AGENTS.md`, `CLAUDE.md` or editor rules file.
 - **Types**: the `.d.ts` files are the API contract, with JSDoc on the props. Props marked `@deprecated` name their replacement.
 
 ## Getting Started

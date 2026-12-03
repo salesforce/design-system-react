@@ -65,6 +65,73 @@ const componentUrl = (dir: string) => `${site}components/${dir}.md`;
 /** Hand-written guides to ship alongside the component files. */
 const GUIDES: { path: string; title: string; description: string }[] = [];
 
+/** Hand-written quick start and rules, inlined into llms.txt and shipped as rules.md */
+const RULES = 'docs/llms-rules.md';
+
+/** The llms.txt index sections. A test fails when a component is in none. */
+const GROUPS: Record<string, string[]> = {
+	'App setup': ['icon-settings', 'portal-settings'],
+	Forms: [
+		'button',
+		'button-group',
+		'button-stateful',
+		'checkbox',
+		'color-picker',
+		'combobox',
+		'date-picker',
+		'input',
+		'radio',
+		'radio-button-group',
+		'radio-group',
+		'slider',
+		'textarea',
+		'visual-picker',
+	],
+	'Data display': [
+		'avatar',
+		'badge',
+		'card',
+		'carousel',
+		'dynamic-icon',
+		'files',
+		'icon',
+		'media-object',
+		'pill',
+		'pill-container',
+		'progress-bar',
+		'progress-indicator',
+		'progress-ring',
+		'simple-data-table',
+		'tree',
+	],
+	'Overlays and feedback': [
+		'alert',
+		'docked-composer',
+		'modal',
+		'popover',
+		'scoped-notification',
+		'spinner',
+		'toast',
+		'tooltip',
+		'welcome-mat',
+	],
+	'Navigation and layout': [
+		'accordion',
+		'breadcrumb',
+		'builder-header',
+		'expandable-section',
+		'filter',
+		'menu-dropdown',
+		'page-header',
+		'panel',
+		'setup-assistant',
+		'split-view',
+		'tabs',
+		'trial-bar',
+		'vertical-navigation',
+	],
+};
+
 /** How many references deep the Types block follows from a prop or props type */
 const MAX_TYPE_DEPTH = 4;
 
@@ -1362,20 +1429,7 @@ const renderComponent = async (component: Component): Promise<Rendered> => {
 		),
 		''
 	);
-	const aliases = component.entries.filter((entry) => entry.names.length > 1);
-	if (aliases.length) {
-		lines.push(
-			...aliases.map(
-				(entry) =>
-					`\`${entry.names[0]}\` is also exported as ${entry.names
-						.slice(1)
-						.map((name) => `\`${name}\``)
-						.join(', ')}.`
-			),
-			''
-		);
-	}
-
+	// The `SLDS<Name>` aliases are covered once, in the rules (docs/llms-rules.md).
 	component.entries.forEach((entry, index) => {
 		const info = infos[index];
 		const name = entry.names[0];
@@ -1508,11 +1562,14 @@ for (const component of rendered) {
 			component.overflowMarkdown
 		);
 }
+writeFileSync(join(outDir, 'rules.md'), readFileSync(join(root, RULES)));
 for (const guide of guides) {
 	const target = join(outDir, guide.path);
 	mkdirSync(dirname(target), { recursive: true });
 	writeFileSync(target, readFileSync(join(root, guide.path)));
 }
+
+const rules = readFileSync(join(root, RULES), 'utf8').trimEnd();
 
 const header = [
 	`# ${pkg.name} ${pkg.version}`,
@@ -1537,25 +1594,28 @@ const header = [
 		'tsx'
 	),
 	'',
-	"Wrap the app in `IconSettings` with the path to the SLDS icon sprites (`@salesforce-ux/design-system/assets/icons`), and load an SLDS 2 stylesheet from `@salesforce-ux/design-system-2` (for example `dist/css/bundled/slds2.cosmos.css`). The components don't ship CSS. Types are the contract: props marked deprecated still work but have a replacement.",
+	`Inside a project that installs the package, these files are also at \`node_modules/${pkg.name}/dist/llms/\`. The quick start and rules below are also in [rules.md](${site}rules.md), to copy into \`AGENTS.md\` or an editor's rules file.`,
 	'',
-	`Inside a project that installs the package, these files are also at \`node_modules/${pkg.name}/dist/llms/\`.`,
+	rules,
 	'',
 ];
 
+const byDir = new Map(rendered.map((component) => [component.dir, component]));
+const ungrouped = rendered.filter(
+	(component) =>
+		!Object.values(GROUPS).some((dirs) => dirs.includes(component.dir))
+);
+if (ungrouped.length)
+	warn(
+		`not in a GROUPS section of llms.txt: ${ungrouped.map((c) => c.dir).join(', ')}`
+	);
+const indexLine = (component: Rendered) =>
+	`- [${component.title}](${componentUrl(component.dir)}): ${component.summary}${
+		component.related.length ? ` Also: ${component.related.join(', ')}.` : ''
+	}`;
+
 const llmsTxt = [
 	...header,
-	'## Components',
-	'',
-	...rendered.map(
-		(component) =>
-			`- [${component.title}](${componentUrl(component.dir)}): ${component.summary}${
-				component.related.length
-					? ` Also: ${component.related.join(', ')}.`
-					: ''
-			}`
-	),
-	'',
 	...(guides.length
 		? [
 				'## Guides',
@@ -1566,6 +1626,20 @@ const llmsTxt = [
 				),
 				'',
 			]
+		: []),
+	'## Components',
+	'',
+	...Object.entries(GROUPS).flatMap(([group, dirs]) => [
+		`### ${group}`,
+		'',
+		...dirs.flatMap((dir) => {
+			const component = byDir.get(dir);
+			return component ? [indexLine(component)] : [];
+		}),
+		'',
+	]),
+	...(ungrouped.length
+		? ['### Other', '', ...ungrouped.map(indexLine), '']
 		: []),
 	'## Optional',
 	'',

@@ -101,6 +101,35 @@ describe('generate-llm-docs', () => {
 		}
 	});
 
+	it('puts the quick start, the rules and component groups in llms.txt', () => {
+		const index = read('llms.txt');
+		const rules = readFileSync(join(root, 'docs/llms-rules.md'), 'utf8');
+		expect(read('rules.md')).toBe(rules);
+		expect(index).toContain(rules.trimEnd());
+		expect(read('llms-full.txt')).toContain(rules.trimEnd());
+		expect(index).toContain("Settings.setAppElement('#root');");
+		expect(index).toContain('**Callbacks are `(event, data)`.**');
+		// Rules come before the components, and every component is in one group.
+		expect(index.indexOf('## Rules')).toBeLessThan(
+			index.indexOf('## Components')
+		);
+		for (const group of [
+			'App setup',
+			'Forms',
+			'Data display',
+			'Overlays and feedback',
+			'Navigation and layout',
+		])
+			expect(index).toContain(`\n### ${group}\n`);
+		expect(index).not.toContain('### Other');
+		for (const file of componentFiles()) {
+			const link = `(https://opensource.salesforce.com/design-system-react/components/${file})`;
+			expect(index.split(link).length - 1, file).toBe(1);
+			// The SLDS<Name> aliases are in the rules, not in each file.
+			expect(read(`components/${file}`)).not.toContain('also exported as');
+		}
+	});
+
 	it('takes a description the .d.ts drops from the component source JSDoc', () => {
 		// Breadcrumb assigns `displayName`, so tsc emits it without its JSDoc.
 		expect(read('components/breadcrumb.md').split('\n')[2]).toBe(
