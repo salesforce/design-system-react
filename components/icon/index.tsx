@@ -3,9 +3,7 @@
 
 import React, { useEffect, type CSSProperties } from 'react';
 import classNames from '../../utilities/class-names';
-import UtilityIcon, {
-	type InlineIconData,
-} from '../utilities/utility-icon/index';
+import UtilityIcon from '../utilities/utility-icon/index';
 import IconBackgrounds from '../../utilities/product-tokens/icon-backgrounds';
 import { ICON } from '../../utilities/constants';
 import checkProps from './check-props';
@@ -16,6 +14,18 @@ import type { IconCategory } from '../../types/common';
  * Icon color variant types
  */
 export type { IconCategory };
+
+/**
+ * Shape of inline SVG icon data passed to the `icon` prop
+ */
+export interface InlineIconData {
+	viewBox?: string;
+	path?: Record<string, string> | Array<Record<string, string>>;
+	g?: Record<string, unknown> | Array<Record<string, unknown>>;
+	circle?: Record<string, string> | Array<Record<string, string>>;
+	ellipse?: Record<string, string> | Array<Record<string, string>>;
+	[key: string]: unknown;
+}
 
 export type IconColorVariant =
 	'base' | 'default' | 'error' | 'light' | 'warning' | 'success';
