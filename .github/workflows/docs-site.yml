@@ -3,14 +3,18 @@
 # `/llms-full.txt` and `/components/<name>.md` sit next to Storybook's
 # index.html.
 #
-# Runs on push to master and when a GitHub Release is published. Pages must be
-# enabled for the repository with "GitHub Actions" as the source. The site is
-# served at https://opensource.salesforce.com/design-system-react/.
+# Runs when a GitHub Release is published (prereleases included), so the site
+# documents a released version. The run checks out the release tag, so the
+# `github-pages` environment allows deployments from `v*` tags. A manual run
+# (workflow_dispatch) rebuilds the site from the chosen branch or tag; the
+# environment allows `master` and `v*` tags.
+# A release on a maintenance branch (0.10.x) does not run it, since that branch
+# has no copy of this workflow. Pages must be enabled for the repository with
+# "GitHub Actions" as the source. The site is served at
+# https://opensource.salesforce.com/design-system-react/.
 name: Docs site
 
 on:
-  push:
-    branches: [master]
   release:
     types: [published]
   workflow_dispatch:
