@@ -8,6 +8,7 @@
 import {
 	Button,
 	Combobox,
+	Settings,
 	Tree,
 	cssClasses,
 	type ButtonProps,
@@ -26,6 +27,10 @@ export { Combobox, Tree };
 // `./tooltip` and `./progress-indicator` both export `TooltipPosition`; the
 // barrel resolves the collision explicitly so the name is not dropped.
 export const tooltipPosition: TooltipPosition = 'overflowBoundaryElement';
+
+// `Settings` sets the element that `Modal` hides from assistive technology.
+// It is a default export, so the barrel exports it by name.
+export const setModalAppElement = () => Settings.setAppElement('#mount');
 
 // @ts-expect-error `export type *` must not add runtime values to the barrel
 export const mediaObjectClasses = cssClasses;
