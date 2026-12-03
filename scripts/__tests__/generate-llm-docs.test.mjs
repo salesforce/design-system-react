@@ -141,6 +141,18 @@ describe('generate-llm-docs', () => {
 		);
 	});
 
+	it('lists the callbacks of an events prop with their signatures', () => {
+		expect(row('combobox', 'events.onSelect')).toContain(
+			'data: { selection: ComboboxOption[] }) => void'
+		);
+		expect(row('color-picker', 'events.onChange')).toMatch(
+			/data: \{ color: string; isValid\?: boolean \}\) => void` \| Yes \|/
+		);
+		// Not for an object prop that is not a set of callbacks.
+		expect(row('date-picker', 'value.getTime')).toBeUndefined();
+		expect(read('llms-full.txt')).toContain('| `events.onSelect` |');
+	});
+
 	it('lists the values of a literal-union prop', () => {
 		expect(row('tooltip', 'variant')).toContain(
 			"`TooltipVariant` (`'base' \\| 'learnMore' \\| 'list-item'`)"

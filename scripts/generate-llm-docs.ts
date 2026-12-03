@@ -534,6 +534,97 @@ const typesBlock = (entries: EntryInfo[], dir: string): string => {
 	);
 };
 
+/** A function type as an arrow signature, with object parameters written out. */
+const signatureText = (type: ts.Type): string | undefined => {
+	const signatures = type.getCallSignatures();
+	if (!signatures.length) return undefined;
+	const flags =
+		ts.TypeFormatFlags.NoTruncation |
+		ts.TypeFormatFlags.UseAliasDefinedOutsideCurrentScope;
+	return signatures
+		.map((signature) => {
+			const params = signature.parameters.map((param) => {
+				const declaration = param.valueDeclaration;
+				const paramType = checker.getTypeOfSymbol(param);
+				const optional =
+					declaration &&
+					ts.isParameter(declaration) &&
+					(declaration.questionToken || declaration.initializer)
+						? '?'
+						: '';
+				// Write the members of a data object, so the row shows the fields
+				// without the Types block (llms-full.txt has none).
+				const members = withoutUndefined(paramType);
+				const isData =
+					members.length === 1 &&
+					members[0].flags & ts.TypeFlags.Object &&
+					!members[0].getCallSignatures().length &&
+					!isExternal(members[0].symbol?.declarations?.[0] ?? declaration!);
+				const text = isData
+					? `{ ${checker
+							.getPropertiesOfType(members[0])
+							.map(
+								(member) =>
+									`${member.getName()}${member.flags & ts.SymbolFlags.Optional ? '?' : ''}: ${checker.typeToString(checker.getNonNullableType(checker.getTypeOfSymbol(member)), undefined, flags)}`
+							)
+							.join('; ')} }`
+					: checker.typeToString(paramType, undefined, flags);
+				return `${param.getName()}${optional}: ${text}`;
+			});
+			return `(${params.join(', ')}) => ${checker.typeToString(signature.getReturnType(), undefined, flags)}`;
+		})
+		.join(' | ');
+};
+
+/**
+ * Rows for the callbacks of an object prop whose members are all `on*` functions
+ * (`events`), so the table shows what each callback receives.
+ */
+const callbackRows = (prop: Prop): string[] => {
+	const objects = prop.types
+		.flatMap(withoutUndefined)
+		.filter(
+			(type) => type.flags & ts.TypeFlags.Object || type.isIntersection()
+		);
+	const members = new Map<string, ts.Symbol>();
+	for (const type of objects) {
+		for (const member of checker.getPropertiesOfType(type)) {
+			if (!members.has(member.getName())) members.set(member.getName(), member);
+		}
+	}
+	// Only callback objects: every member is an `on*` handler (not a `Date`, not `refs`).
+	if (
+		!members.size ||
+		![...members.keys()].every((name) => /^on[A-Z]/.test(name))
+	)
+		return [];
+	const rows: string[] = [];
+	for (const [name, member] of members) {
+		const memberType = withoutUndefined(checker.getTypeOfSymbol(member));
+		const signature =
+			memberType.length === 1 ? signatureText(memberType[0]) : undefined;
+		if (!signature) return [];
+		const notes: string[] = [];
+		const deprecated = member
+			.getJsDocTags(checker)
+			.find((tag) => tag.name === 'deprecated');
+		if (deprecated) {
+			const replacement = (tagText(deprecated) || '').replace(
+				/^Deprecated\.?\s*/,
+				''
+			);
+			notes.push(`**Deprecated.** ${replacement}`.trim());
+		}
+		const description = rewriteLinks(docText(member));
+		if (description) notes.push(description);
+		const required = !(member.flags & ts.SymbolFlags.Optional);
+		rows.push(
+			`| \`${prop.name}.${name}\` | \`${cell(signature)}\` | ${required ? 'Yes' : ''} | ${cell(notes.join('\n\n'))} |`
+		);
+	}
+	return rows;
+};
+
 const propsTable = (info: PropsInfo): string => {
 	if (!info.props.length) return 'This component takes no props of its own.';
 	const rows = info.props.map((prop) => {
@@ -549,7 +640,10 @@ const propsTable = (info: PropsInfo): string => {
 			prop.values && prop.values.join(' | ') !== type
 				? ` (\`${cell(prop.values.join(' | '))}\`)`
 				: '';
-		return `| \`${prop.name}\` | \`${cell(type)}\`${values} | ${prop.required ? 'Yes' : ''} | ${cell(notes.join('\n\n'))} |`;
+		return [
+			`| \`${prop.name}\` | \`${cell(type)}\`${values} | ${prop.required ? 'Yes' : ''} | ${cell(notes.join('\n\n'))} |`,
+			...callbackRows(prop),
+		].join('\n');
 	});
 	return [
 		'| Prop | Type | Required | Description |',
