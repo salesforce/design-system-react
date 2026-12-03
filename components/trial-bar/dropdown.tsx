@@ -17,7 +17,7 @@ export interface TrialBarDropdownProps extends Omit<
 }
 
 /**
- *  A [Dropdown](/components/menu-dropdowns/) within the Trial Bar.
+ *  A `MenuDropdown` within the Trial Bar.
  */
 const TrialBarDropdown = (props: TrialBarDropdownProps) => {
 	const { label, triggerClassName, ...rest } = props;

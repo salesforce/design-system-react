@@ -82,6 +82,8 @@ Wire any deprecated prop, unrepresentable-by-types constraint, or `"prototype"`-
 
 `__docs__/[Component].stories.tsx` doubles as the documentation source. Prop descriptions belong as JSDoc comments in `types.ts` — [Write clear prop descriptions](#props-interface) — don't hand-duplicate them in the story.
 
+Set the story `title` to `Components/<classKey>`, using the `classKey` from the component's `component.json` (for example `Components/ButtonGroup`). Prop warnings link to the component's Storybook docs page by that name (see [Deprecation Warnings](#deprecation-warnings)), and `scripts/__tests__/storybook-doc-links.test.mjs` fails if a title does not match.
+
 ### 7. Export and verify
 
 - Add the export to `index.tsx`.
@@ -438,6 +440,8 @@ Complex interactive logic — focus management, roving `tabindex`, keyboard navi
 ### Deprecation Warnings
 
 When sunsetting or renaming a prop, keep the old prop working and emit a development-only console warning rather than removing it outright. This codebase's `utilities/warning/*` helpers (`deprecated-property`, `sunset-property`, `only-one-of-properties`, `if-one-then-both-required-property`, `has-children-without-display-name-of`) exist for exactly this — wire new deprecations through them (guarded by `process.env.NODE_ENV !== 'production'`) instead of inventing ad hoc warnings per component.
+
+End the warning text with the component's docs link: in `check-props.js`, `getComponentDocFn(componentDoc)` from `utilities/get-component-doc` returns a function whose result is `See the documentation: <url>`. The URL is the component's Storybook docs page on https://opensource.salesforce.com/design-system-react/ (`?path=/docs/components-<classkey>--docs`), made from `component.json` `classKey`. Storybook has no anchor for each prop, so the prop name you pass does not change the link.
 
 Breaking changes to props, or a new SLDS version that changes markup in a breaking way, require a major version release — this library treats backward compatibility seriously and denies breaking changes except in rare, well-considered cases. Note that SLDS markup/class updates within the current design system release cycle are _not_ considered breaking, even though they may break consumers' markup-based test queries.
 

@@ -144,7 +144,6 @@ interface ComponentJson {
 	component: string;
 	classKey?: string;
 	'display-name'?: string;
-	'url-slug'?: string;
 }
 
 interface Entry {
@@ -211,15 +210,6 @@ for (const component of components.values()) {
 	);
 }
 
-/** 0.10.x docs-site slug (`buttons`) to component directory (`button`) */
-const dirBySlug = new Map(
-	[...components.values()].flatMap((component) =>
-		component.json['url-slug']
-			? [[component.json['url-slug'], component.dir]]
-			: []
-	)
-);
-
 const declarationFile = (modulePath: string): string | undefined =>
 	[
 		join(typesDir, 'components', `${modulePath}.d.ts`),
@@ -265,21 +255,19 @@ const cell = (text: string) =>
 		.replace(/\|/g, '\\|');
 
 /**
- * Links in the JSDoc that point at the 0.10.x docs site (`/components/buttons/`,
- * `https://react.lightningdesignsystem.com/components/buttons/`) go to that
- * component's file on the hosted site. Other relative links (source files) have
- * no target there, so they keep the text only.
+ * Relative links in the JSDoc (source files such as `./index.jsx`) have no
+ * target on the hosted site, and links to the 0.10.x docs site describe a
+ * different API, so both keep the text only.
  */
 const rewriteLinks = (text: string) =>
 	text.replace(
 		/\[([^\]]+)\]\(([^)\s]+)\)/g,
 		(link, label: string, url: string) => {
-			const slug = url.match(
-				/^(?:https?:\/\/react\.lightningdesignsystem\.com)?\/components\/([\w-]+)\/?$/
-			)?.[1];
-			const dir = slug && dirBySlug.get(slug);
-			if (dir) return `[${label}](${componentUrl(dir)})`;
-			return /^[a-z]+:/i.test(url) || url.startsWith('#') ? link : label;
+			const keep =
+				url.startsWith('#') ||
+				(/^[a-z]+:/i.test(url) &&
+					!url.includes('react.lightningdesignsystem.com'));
+			return keep ? link : label;
 		}
 	);
 
