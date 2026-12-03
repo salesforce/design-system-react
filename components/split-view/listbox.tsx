@@ -30,8 +30,11 @@ export interface SplitViewListboxSortAssistiveText {
 }
 
 export interface SplitViewListboxAssistiveText {
+	/** `aria-label` of the listbox. Defaults to `'Select an item to open it in a new workspace tab.'`. */
 	list?: string;
+	/** Text for the sorted header: `sortedBy`, `ascending` and `descending`. Defaults to `'Sorted by'`, `'Ascending'` and `'Descending'`. */
 	sort?: SplitViewListboxSortAssistiveText;
+	/** Text of the unread indicator on each unread item. Defaults to `'Unread Item'`. */
 	unreadItem?: string;
 }
 

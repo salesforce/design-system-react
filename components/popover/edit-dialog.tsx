@@ -68,6 +68,7 @@ interface EditDialogOwnProps {
  */
 export type EditDialogProps = EditDialogOwnProps &
 	Omit<PopoverBaseProps, 'children' | 'disabled' | 'id' | 'body'> & {
+		/** Content of the dialog, usually the form field to edit. Required. */
 		body: PopoverBaseProps['body'];
 	} & PopoverLabelProps;
 

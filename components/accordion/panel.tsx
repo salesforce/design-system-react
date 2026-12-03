@@ -49,9 +49,13 @@ export interface AccordionPanelProps {
 
 /** Props the parent `Accordion` injects for keyboard navigation. They aren't part of the public props. */
 export interface AccordionPanelInjectedProps {
+	/** Called when the summary button is clicked, before `onTogglePanel`. */
 	onClickSummary?: () => void;
+	/** Handles arrow-key navigation between the panels' summary buttons. */
 	onKeyDownSummary?: (event: KeyboardEvent<HTMLButtonElement>) => void;
+	/** Refs to the panel's elements. `summaryButton` receives the summary button. */
 	refs?: {
+		/** Receives the summary button element, or `null` on unmount. */
 		summaryButton?: (button: HTMLButtonElement | null) => void;
 	};
 }
