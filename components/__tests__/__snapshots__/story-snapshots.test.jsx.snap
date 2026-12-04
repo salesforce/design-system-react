@@ -14348,6 +14348,40 @@ exports[`Story HTML snapshots > Tabs > Default 1`] = `
 </div>"
 `;
 
+exports[`Story HTML snapshots > Tabs > DocSiteDefault 1`] = `
+"<div class="slds-p-around_medium" style="max-width:800px">
+  <div id="tabs-example-default" class="slds-tabs_default" data-tabs="true">
+    <ul id="tabs-example-default-slds-tabs__nav" class="slds-tabs_default__nav" role="tablist">
+      <li class="slds-is-active slds-tabs_default__item" role="presentation" id="tabs-example-default-slds-tabs_tab-0" title="Item One"><a class="slds-is-active slds-tabs_default__link" href="#" role="tab" tabindex="0" aria-controls="tabs-example-default-slds-tabs_panel-0" aria-selected="true">Item One</a></li>
+      <li class="slds-tabs_default__item" role="presentation" id="tabs-example-default-slds-tabs_tab-1" title="Item Two"><a class="slds-tabs_default__link" href="#" role="tab" tabindex="-1" aria-controls="tabs-example-default-slds-tabs_panel-1" aria-selected="false">Item Two</a></li>
+      <li class="slds-tabs_default__item" role="presentation" id="tabs-example-default-slds-tabs_tab-2" title="Item Three"><a class="slds-tabs_default__link" href="#" role="tab" tabindex="-1" aria-controls="tabs-example-default-slds-tabs_panel-2" aria-selected="false">Item Three</a></li>
+      <li class="slds-disabled slds-tabs_default__item" role="presentation" id="tabs-example-default-slds-tabs_tab-3" title="Disabled"><a class="slds-disabled slds-tabs_default__link" href="#" role="tab" tabindex="-1" aria-controls="tabs-example-default-slds-tabs_panel-3" aria-disabled="true" aria-selected="false">Disabled</a></li>
+    </ul>
+    <div aria-labelledby="tabs-example-default-slds-tabs_tab-0" class="slds-show slds-tabs_default__content" id="tabs-example-default-slds-tabs_panel-0" role="tabpanel">Item One Content</div>
+    <div aria-labelledby="tabs-example-default-slds-tabs_tab-1" class="slds-hide slds-tabs_default__content" id="tabs-example-default-slds-tabs_panel-1" role="tabpanel">Item Two Content</div>
+    <div aria-labelledby="tabs-example-default-slds-tabs_tab-2" class="slds-hide slds-tabs_default__content" id="tabs-example-default-slds-tabs_panel-2" role="tabpanel">Item Three Content</div>
+    <div aria-labelledby="tabs-example-default-slds-tabs_tab-3" class="slds-hide slds-tabs_default__content" id="tabs-example-default-slds-tabs_panel-3" role="tabpanel">Disabled Content</div>
+  </div>
+</div>"
+`;
+
+exports[`Story HTML snapshots > Tabs > DocSiteScoped 1`] = `
+"<div class="slds-p-around_medium" style="max-width:800px">
+  <div id="tabs-example-scoped" class="slds-tabs_scoped" data-tabs="true">
+    <ul id="tabs-example-scoped-slds-tabs__nav" class="slds-tabs_scoped__nav" role="tablist">
+      <li class="slds-is-active slds-tabs_scoped__item" role="presentation" id="tabs-example-scoped-slds-tabs_tab-0" title="Item One"><a class="slds-is-active slds-tabs_scoped__link" href="#" role="tab" tabindex="0" aria-controls="tabs-example-scoped-slds-tabs_panel-0" aria-selected="true">Item One</a></li>
+      <li class="slds-tabs_scoped__item" role="presentation" id="tabs-example-scoped-slds-tabs_tab-1" title="Item Two"><a class="slds-tabs_scoped__link" href="#" role="tab" tabindex="-1" aria-controls="tabs-example-scoped-slds-tabs_panel-1" aria-selected="false">Item Two</a></li>
+      <li class="slds-tabs_scoped__item" role="presentation" id="tabs-example-scoped-slds-tabs_tab-2" title="Item Three"><a class="slds-tabs_scoped__link" href="#" role="tab" tabindex="-1" aria-controls="tabs-example-scoped-slds-tabs_panel-2" aria-selected="false">Item Three</a></li>
+      <li class="slds-disabled slds-tabs_scoped__item" role="presentation" id="tabs-example-scoped-slds-tabs_tab-3" title="Disabled"><a class="slds-disabled slds-tabs_scoped__link" href="#" role="tab" tabindex="-1" aria-controls="tabs-example-scoped-slds-tabs_panel-3" aria-disabled="true" aria-selected="false">Disabled</a></li>
+    </ul>
+    <div aria-labelledby="tabs-example-scoped-slds-tabs_tab-0" class="slds-show slds-tabs_scoped__content" id="tabs-example-scoped-slds-tabs_panel-0" role="tabpanel">Item One Content</div>
+    <div aria-labelledby="tabs-example-scoped-slds-tabs_tab-1" class="slds-hide slds-tabs_scoped__content" id="tabs-example-scoped-slds-tabs_panel-1" role="tabpanel">Item Two Content</div>
+    <div aria-labelledby="tabs-example-scoped-slds-tabs_tab-2" class="slds-hide slds-tabs_scoped__content" id="tabs-example-scoped-slds-tabs_panel-2" role="tabpanel">Item Three Content</div>
+    <div aria-labelledby="tabs-example-scoped-slds-tabs_tab-3" class="slds-hide slds-tabs_scoped__content" id="tabs-example-scoped-slds-tabs_panel-3" role="tabpanel">Disabled Content</div>
+  </div>
+</div>"
+`;
+
 exports[`Story HTML snapshots > Tabs > InitialValue 1`] = `
 "<div class="slds-p-around_medium" style="max-width:800px">
   <div id="_R_0_" class="slds-tabs_default" data-tabs="true">
