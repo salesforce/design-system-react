@@ -6329,6 +6329,56 @@ exports[`Story HTML snapshots > ScopedNotification > Default 1`] = `
 </div>"
 `;
 
+exports[`Story HTML snapshots > ScopedNotification > DocSiteBase 1`] = `
+"<div class="slds-p-around_medium" style="max-width:600px">
+  <div class="slds-scoped-notification slds-media slds-media_center" role="status">
+    <div class="slds-media__figure"><span><svg class="slds-icon slds-icon_small slds-icon-text-default" aria-hidden="true">
+          <use href="/assets/icons/utility-sprite/svg/symbols.svg#info"></use>
+        </svg><span class="slds-assistive-text">Info</span></span></div>
+    <div class="slds-media__body">
+      <p>It looks as if duplicates exist for this lead. <a href="#view-duplicates">View Duplicates.</a></p>
+    </div>
+  </div>
+</div>"
+`;
+
+exports[`Story HTML snapshots > ScopedNotification > DocSiteDark 1`] = `
+"<div class="slds-p-around_medium" style="max-width:600px">
+  <div class="slds-scoped-notification slds-media slds-media_center slds-scoped-notification_dark" role="status">
+    <div class="slds-media__figure"><span><svg class="slds-icon slds-icon_small" aria-hidden="true">
+          <use href="/assets/icons/utility-sprite/svg/symbols.svg#info"></use>
+        </svg><span class="slds-assistive-text">Info</span></span></div>
+    <div class="slds-media__body">
+      <p>It looks as if duplicates exist for this lead. <a href="#view-duplicates">View Duplicates.</a></p>
+    </div>
+  </div>
+</div>"
+`;
+
+exports[`Story HTML snapshots > ScopedNotification > DocSiteLight 1`] = `
+"<div class="slds-p-around_medium" style="max-width:600px">
+  <div class="slds-scoped-notification slds-media slds-media_center slds-scoped-notification_light" role="status">
+    <div class="slds-media__figure"><span><svg class="slds-icon slds-icon_small slds-icon-text-default" aria-hidden="true">
+          <use href="/assets/icons/utility-sprite/svg/symbols.svg#info"></use>
+        </svg><span class="slds-assistive-text">Info</span></span></div>
+    <div class="slds-media__body">
+      <p>It looks as if duplicates exist for this lead. <a href="#view-duplicates">View Duplicates.</a></p>
+    </div>
+  </div>
+</div>"
+`;
+
+exports[`Story HTML snapshots > ScopedNotification > DocSiteWithCustomIcon 1`] = `
+"<div class="slds-p-around_medium" style="max-width:600px">
+  <div class="slds-scoped-notification slds-media slds-media_center slds-scoped-notification_light" role="status">
+    <div class="slds-media__figure"><span><svg class="slds-icon slds-icon_small slds-icon-text-warning" aria-hidden="true">
+          <use href="/assets/icons/utility-sprite/svg/symbols.svg#warning"></use>
+        </svg><span class="slds-assistive-text">Warning</span></span></div>
+    <div class="slds-media__body">Einstein needs more data to prepare your results. Check back later.</div>
+  </div>
+</div>"
+`;
+
 exports[`Story HTML snapshots > ScopedNotification > Light 1`] = `
 "<div class="slds-p-around_medium" style="max-width:600px">
   <div class="slds-scoped-notification slds-media slds-media_center slds-scoped-notification_light" role="status">
