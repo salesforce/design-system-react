@@ -3844,6 +3844,20 @@ exports[`Story HTML snapshots > DatePicker > DisabledDates 1`] = `
 </div>"
 `;
 
+exports[`Story HTML snapshots > DatePicker > DocSiteDefault 1`] = `
+"<div class="slds-p-around_medium">
+  <div>
+    <div class="slds-dropdown-trigger slds-dropdown-trigger_click ignore-react-onclickoutside">
+      <div class="slds-form-element"><label class="slds-form-element__label" for="_R_0_">Date</label>
+        <div class="slds-form-element__control slds-input-has-icon slds-input-has-icon_right"><input class="slds-input" id="_R_0_" placeholder="Pick a Date" type="text" value="" /><button class="slds-button slds-button_icon slds-input__icon slds-input__icon_right" type="button" aria-haspopup="true" aria-expanded="false"><svg class="slds-button__icon" aria-hidden="true">
+              <use href="/assets/icons/utility-sprite/svg/symbols.svg#event"></use>
+            </svg><span class="slds-assistive-text">Open Calendar</span></button></div>
+      </div>
+    </div>
+  </div>
+</div>"
+`;
+
 exports[`Story HTML snapshots > DatePicker > Error 1`] = `
 "<div class="slds-p-around_medium">
   <div>
