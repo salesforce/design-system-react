@@ -81,6 +81,9 @@ const preview = {
 		},
 		// Documentation configuration
 		docs: {
+			// A "Code" tab in the addon panel of every story (not the docs
+			// pages): the story's source, or a recipe's whole file.
+			codePanel: true,
 			toc: true,
 			// Light or dark docs blocks to match the Color Scheme toolbar.
 			container: ThemedDocsContainer,
