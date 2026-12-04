@@ -554,11 +554,11 @@ const documentationSiteLiveExamples = {
 	pill: [
 		{
 			heading: 'Base',
-			path: require('raw-loader!@salesforce/design-system-react/components/pill/__examples__/base.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/pill/__examples__/base.tsx'),
 		},
 		{
 			heading: 'With Icons',
-			path: require('raw-loader!@salesforce/design-system-react/components/pill/__examples__/icon.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/pill/__examples__/icon.tsx'),
 		},
 	],
 	popover: [
