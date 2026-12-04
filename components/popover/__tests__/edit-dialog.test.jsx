@@ -1,12 +1,12 @@
 import { createRef } from 'react';
-import { render, fireEvent } from '@testing-library/react';
+import { render, fireEvent, waitFor } from '@testing-library/react';
 import { describe, it, expect, vi } from 'vitest';
 
 import EditDialog from '../edit-dialog';
 import IconSettings from '../../icon-settings';
 
 describe('EditDialog', () => {
-	it("calls a consumer's onOpen, onRequestClose and onClose alongside its own", () => {
+	it("calls a consumer's onOpen, onRequestClose and onClose alongside its own", async () => {
 		const onOpen = vi.fn();
 		const onRequestClose = vi.fn();
 		const onClose = vi.fn();
@@ -27,7 +27,8 @@ describe('EditDialog', () => {
 
 		fireEvent.click(trigger);
 		expect(document.querySelector('#edit-dialog-popover')).toBeInTheDocument();
-		expect(onOpen).toHaveBeenCalledTimes(1);
+		// Let the open settle, as it does between two user clicks
+		await waitFor(() => expect(onOpen).toHaveBeenCalledTimes(1));
 		// EditDialog's own handler still ran
 		expect(ref.current.state.isOpen).toBe(true);
 
