@@ -255,8 +255,12 @@ class SimpleDataTable extends React.Component<
 
 	resizeObserver?: ResizeObserver;
 
-	// Map of cells to interactive elements within that cell
+	// Map of cells to interactive elements within that cell. Read it with
+	// `getInteractiveElements`, which starts a new map when `items` changes.
 	interactiveElements: Record<number, Record<number, string[]>>;
+
+	// The `items` the `interactiveElements` map was built for
+	interactiveElementsItems?: SimpleDataTableProps['items'];
 
 	tableRef?: HTMLTableElement | null;
 
@@ -345,12 +349,13 @@ class SimpleDataTable extends React.Component<
 		rowIndex: number,
 		columnIndex: number
 	): string | null {
+		const interactiveElements = this.getInteractiveElements();
 		if (
 			this.state.mode === Mode.ACTIONABLE &&
-			this.interactiveElements[rowIndex] &&
-			this.interactiveElements[rowIndex][columnIndex]
+			interactiveElements[rowIndex] &&
+			interactiveElements[rowIndex][columnIndex]
 		) {
-			return this.interactiveElements[rowIndex][columnIndex][0];
+			return interactiveElements[rowIndex][columnIndex][0];
 		}
 		return null;
 	}
@@ -546,11 +551,16 @@ class SimpleDataTable extends React.Component<
 		}
 	};
 
-	// eslint-disable-next-line camelcase
-	UNSAFE_componentWillUpdate(nextProps: SimpleDataTableProps) {
-		if (this.props.items !== nextProps.items) {
+	// Interactive elements register while they render, so the map is keyed on
+	// `items` instead of being cleared in a lifecycle: the first read or
+	// registration after `items` changes starts a new map. This is safe when
+	// StrictMode renders twice, and needs no `UNSAFE_componentWillUpdate`.
+	getInteractiveElements() {
+		if (this.interactiveElementsItems !== this.props.items) {
+			this.interactiveElementsItems = this.props.items;
 			this.interactiveElements = {};
 		}
+		return this.interactiveElements;
 	}
 
 	changeActiveCell(rowIndex: number, columnIndex: number) {
@@ -675,12 +685,13 @@ class SimpleDataTable extends React.Component<
 	handleKeyDownEnter() {
 		if (this.state.mode === Mode.NAVIGATION) {
 			const { rowIndex, columnIndex } = this.state.activeCell;
+			const interactiveElements = this.getInteractiveElements();
 			let activeElement: string | null = null;
 			if (
-				this.interactiveElements[rowIndex] &&
-				this.interactiveElements[rowIndex][columnIndex]
+				interactiveElements[rowIndex] &&
+				interactiveElements[rowIndex][columnIndex]
 			) {
-				[activeElement] = this.interactiveElements[rowIndex][columnIndex];
+				[activeElement] = interactiveElements[rowIndex][columnIndex];
 			}
 			this.setState({
 				mode: Mode.ACTIONABLE,
@@ -733,10 +744,11 @@ class SimpleDataTable extends React.Component<
 	handleNextActionable(event: React.KeyboardEvent): string | null {
 		const { rowIndex, columnIndex } = this.state.activeCell;
 		const currentActiveElement = this.state.activeElement;
+		const interactiveElements = this.getInteractiveElements();
 		const rowActiveElements =
-			this.interactiveElements[rowIndex] &&
-			this.interactiveElements[rowIndex][columnIndex]
-				? this.interactiveElements[rowIndex][columnIndex]
+			interactiveElements[rowIndex] &&
+			interactiveElements[rowIndex][columnIndex]
+				? interactiveElements[rowIndex][columnIndex]
 				: null;
 
 		if (rowActiveElements) {
@@ -808,14 +820,14 @@ class SimpleDataTable extends React.Component<
 		columnIndex: number,
 		elementId: string
 	) {
-		if (!this.interactiveElements[rowIndex]) {
-			this.interactiveElements[rowIndex] = {};
+		const interactiveElements = this.getInteractiveElements();
+		if (!interactiveElements[rowIndex]) {
+			interactiveElements[rowIndex] = {};
 		}
-		const existingElements =
-			this.interactiveElements[rowIndex][columnIndex] || [];
+		const existingElements = interactiveElements[rowIndex][columnIndex] || [];
 
 		if (!existingElements.includes(elementId)) {
-			this.interactiveElements[rowIndex][columnIndex] = [
+			interactiveElements[rowIndex][columnIndex] = [
 				...existingElements,
 				elementId,
 			];
