@@ -308,11 +308,11 @@ const documentationSiteLiveExamples = {
 	'docked-composer': [
 		{
 			heading: 'Default',
-			path: require('raw-loader!@salesforce/design-system-react/components/docked-composer/__examples__/base.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/docked-composer/__examples__/base.tsx'),
 		},
 		{
 			heading: 'Minimized',
-			path: require('raw-loader!@salesforce/design-system-react/components/docked-composer/__examples__/minimized.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/docked-composer/__examples__/minimized.tsx'),
 		},
 	],
 	'dynamic-icon': [
