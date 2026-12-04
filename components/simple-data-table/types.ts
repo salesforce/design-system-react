@@ -2,7 +2,13 @@
  * Type definitions for SimpleDataTable component and subcomponents
  */
 
-import { ReactElement, ReactNode, CSSProperties, SyntheticEvent } from 'react';
+import {
+	ReactElement,
+	ReactNode,
+	CSSProperties,
+	SyntheticEvent,
+	AnchorHTMLAttributes,
+} from 'react';
 import type { MenuDropdownOption, MenuDropdownProps } from '../menu-dropdown';
 import type { ChildrenOf } from '../../types/common';
 
@@ -32,13 +38,21 @@ export interface SimpleDataTableColumnConfig {
 // ============================================================================
 
 export interface SimpleDataTableAssistiveText {
+	/** Header of the row actions column. Defaults to `'Actions'`. */
 	actionsHeader?: string;
+	/** Text before the column label on a sortable column header. Defaults to `'Sort by: '`. */
 	columnSort?: string;
+	/** Text for a column sorted in ascending order. Defaults to `'Sorted Ascending'`. */
 	columnSortedAscending?: string;
+	/** Text for a column sorted in descending order. Defaults to `'Sorted Descending'`. */
 	columnSortedDescending?: string;
+	/** Label of the checkbox that selects all rows. Defaults to `'Select all rows'`. */
 	selectAllRows?: string;
+	/** Label of the checkbox or radio that selects a row. Defaults to `'Select row'`. */
 	selectRow?: string;
+	/** Label of the radio group header when `selectRows` is `'radio'`. Defaults to `'Choose a row to select'`. */
 	selectRowGroup?: string;
+	/** Label of the spinner while more rows load. Defaults to `'Loading more'`. */
 	loadingMore?: string;
 }
 
@@ -439,10 +453,23 @@ export interface SimpleDataTableHighlightCellProps extends SimpleDataTableCellPr
 // ============================================================================
 
 export interface SimpleDataTableInteractiveElementProps {
+	/** Called when the element gets focus, after the wrapper makes its cell active. */
 	onFocus?: (event: React.FocusEvent) => void;
 	/** Called after the wrapper focuses the element */
 	onRequestFocus?: () => void;
+	/** Ignored: the wrapper sets `tabIndex` to `0` in actionable mode and `-1` in navigation mode. */
 	tabIndex?: number;
+}
+
+/**
+ * Props of `SimpleDataTableInteractiveLink`: the attributes of an `a` element.
+ * The table sets `tabIndex` and focuses the link during keyboard navigation.
+ */
+export interface SimpleDataTableInteractiveLinkProps extends AnchorHTMLAttributes<HTMLAnchorElement> {
+	/** The link text or content. */
+	children?: ReactNode;
+	/** Called when the link is clicked, or when Enter is pressed on it. */
+	onClick?: AnchorHTMLAttributes<HTMLAnchorElement>['onClick'];
 }
 
 /** Second argument of `SimpleDataTableInteractiveElement(Component, options)` */

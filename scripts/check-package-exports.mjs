@@ -12,8 +12,9 @@
  *   - CJS:   `require()` succeeds and provides every value export the types declare.
  *
  * Negative: internals are not entry points. Every module under `utilities/`,
- * every module and folder under a `private/` folder in `components/`, and every
- * `check-props` module must fail to resolve for types (`bundler` and `node16`,
+ * every module and folder under a `private/` folder in `components/`, every
+ * `check-props` module, and `components/utilities/dialog` and `utility-icon`
+ * (shared child components, not SLDS components) must fail to resolve for types (`bundler` and `node16`,
  * `import` and `require`), and `import()`/`require()` must throw
  * `ERR_PACKAGE_PATH_NOT_EXPORTED`.
  *
@@ -35,11 +36,18 @@
  *
  * Run after a full build: `npm run build` (which runs this as its last step).
  */
-import { readdirSync, readFileSync, existsSync, globSync } from 'fs';
+import { readFileSync, globSync } from 'fs';
 import { createRequire } from 'module';
 import { join } from 'path';
 import { fileURLToPath } from 'url';
 import ts from 'typescript';
+
+import {
+	IGNORED,
+	componentDirSubpaths,
+	toSubpath,
+	valueExportNames,
+} from './package-entry-points.ts';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const { name: pkg } = JSON.parse(
@@ -47,25 +55,21 @@ const { name: pkg } = JSON.parse(
 );
 const require = createRequire(import.meta.url);
 
-const INDEX_RE = /^index\.(js|jsx|ts|tsx)$/;
-const hasIndex = (dir) =>
-	existsSync(dir) && readdirSync(dir).some((file) => INDEX_RE.test(file));
-
-const subpaths = [pkg];
-for (const entry of readdirSync(join(root, 'components'), {
-	withFileTypes: true,
-})) {
-	if (entry.isDirectory() && hasIndex(join(root, 'components', entry.name))) {
-		subpaths.push(`${pkg}/components/${entry.name}`);
-	}
-}
+const subpaths = [
+	pkg,
+	...componentDirSubpaths(root).map((subpath) => `${pkg}/${subpath}`),
+];
 
 // Internal subpaths that must NOT resolve: every source module under
 // `utilities/` (and its folders), every module and folder under a `private/`
-// folder in `components/`, and every `check-props` module.
-const SOURCE_RE = /\.(js|jsx|ts|tsx)$/;
-const IGNORED = ['**/__tests__/**', '**/__docs__/**', '**/__examples__/**'];
-const toSubpath = (file) => file.replace(SOURCE_RE, '').replace(/\.d$/, '');
+// folder in `components/`, every `check-props` module, and the internal
+// `components/utilities` folders below.
+// Shared child components that other components render. They are not SLDS
+// components in their own right, so the `exports` map blocks them.
+const INTERNAL_UTILITY_DIRS = [
+	'components/utilities/dialog',
+	'components/utilities/utility-icon',
+];
 const blocked = new Set();
 for (const file of globSync('utilities/**/*.{js,jsx,ts,tsx}', {
 	cwd: root,
@@ -80,6 +84,7 @@ for (const file of globSync(
 	[
 		'components/**/private/**/*.{js,jsx,ts,tsx}',
 		'components/**/*check-props.{js,ts}',
+		...INTERNAL_UTILITY_DIRS.map((dir) => `${dir}/**/*.{js,jsx,ts,tsx}`),
 	],
 	{ cwd: root, exclude: IGNORED }
 )) {
@@ -87,7 +92,10 @@ for (const file of globSync(
 	blocked.add(sub);
 	if (sub.endsWith('/index')) blocked.add(sub.slice(0, -'/index'.length));
 }
-for (const dir of globSync('components/**/private', { cwd: root })) {
+for (const dir of [
+	...globSync('components/**/private', { cwd: root }),
+	...INTERNAL_UTILITY_DIRS,
+]) {
 	blocked.add(dir);
 }
 const blockedSpecs = [...blocked].sort().map((sub) => `${pkg}/${sub}`);
@@ -165,23 +173,11 @@ for (const spec of subpaths) {
 }
 
 const program = ts.createProgram([...typeFiles.values()], compilerOptions);
-const checker = program.getTypeChecker();
 
 /** @type {Map<string, string[]>} subpath -> value (non-type-only) export names */
 const declaredValues = new Map();
 for (const [spec, file] of typeFiles) {
-	const moduleSymbol = checker.getSymbolAtLocation(program.getSourceFile(file));
-	const names = (moduleSymbol ? checker.getExportsOfModule(moduleSymbol) : [])
-		.filter((symbol) => {
-			const target =
-				symbol.flags & ts.SymbolFlags.Alias
-					? checker.getAliasedSymbol(symbol)
-					: symbol;
-			// A re-export whose target doesn't resolve aliases TypeScript's
-			// declaration-less `unknown` symbol, which carries a value flag.
-			return target.declarations?.length && target.flags & ts.SymbolFlags.Value;
-		})
-		.map((symbol) => symbol.getName());
+	const names = valueExportNames(program, program.getSourceFile(file));
 	if (names.length === 0) {
 		fail(spec, `types (${file.slice(root.length)}) declare no value exports`);
 	}
@@ -234,8 +230,15 @@ for (const [spec, file] of publicTypeFiles) {
 
 const typesRoot = join(root, 'dist/types/');
 // Public types must be declared in a public file: a component's own files or
-// `types/`. `utilities/` and `private/` hold implementation only.
-const INTERNAL_DECL_RE = /^utilities\/|\/private\//;
+// `types/`. `utilities/`, `private/` and the internal `components/utilities`
+// folders hold implementation only.
+const INTERNAL_DECL_RE = new RegExp(
+	[
+		'^utilities/',
+		'/private/',
+		...INTERNAL_UTILITY_DIRS.map((dir) => `^${dir}/`),
+	].join('|')
+);
 const isInternalDecl = (file) =>
 	INTERNAL_DECL_RE.test(file.slice(typesRoot.length));
 const isSharedDecl = (file) =>
@@ -286,8 +289,11 @@ const visitSymbol = (symbol, via) => {
 	for (const decl of target.declarations ?? []) {
 		const file = decl.getSourceFile().fileName;
 		if (!file.startsWith(typesRoot)) continue;
+		// An anonymous type (an inline `{ … }` parameter type) has no name to
+		// import, so only the types it references are surface.
 		const isTypeDecl =
-			target.flags & (ts.SymbolFlags.Type | ts.SymbolFlags.Class);
+			target.flags & (ts.SymbolFlags.Type | ts.SymbolFlags.Class) &&
+			target.getName() !== ts.InternalSymbolName.Type;
 		if (isTypeDecl && isInternalDecl(file)) {
 			const key = typeName(target, file);
 			if (!misplaced.has(key)) misplaced.set(key, via);

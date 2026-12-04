@@ -150,8 +150,8 @@ const defaultAssistiveText: ModalAssistiveText = {
  * By default, `Modal` adds `aria-hidden=true` to the `body` tag, which disables some assistive technologies.
  * To prevent this, set the root node of your application (here `#root`) as the app element once, before a Modal opens:
  * ```tsx
- * import settings from '@salesforce/design-system-react/components/settings';
- * settings.setAppElement('#root');
+ * import { Settings } from '@salesforce/design-system-react';
+ * Settings.setAppElement('#root');
  * ```
  */
 const Modal = forwardRef<HTMLElement, ModalProps>(
