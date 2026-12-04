@@ -1,10 +1,11 @@
 import { useState } from 'react';
-
 // `~` is replaced with design-system-react at runtime
-import Checkbox from '~/components/checkbox';
+import Checkbox, {
+	type CheckboxChangeHandler,
+} from '@salesforce/design-system-react/components/checkbox';
 
-const Example = () => {
-	const [checked, setChecked] = useState({
+export default function CheckboxToggle() {
+	const [checked, setChecked] = useState<Record<string, boolean>>({
 		'checkbox-toggle-example': false,
 		'checkbox-toggle-example--error': false,
 		'checkbox-toggle-example--disabled': false,
@@ -14,9 +15,11 @@ const Example = () => {
 		'checkbox-toggle-example--checked-disabled': true,
 	});
 
-	const handleChange = (id) => (event, data) => {
-		setChecked((previous) => ({ ...previous, [id]: data.checked }));
-	};
+	const handleChange =
+		(id: string): CheckboxChangeHandler =>
+		(event, data) => {
+			setChecked((previous) => ({ ...previous, [id]: data.checked }));
+		};
 
 	return (
 		<div>
@@ -107,8 +110,4 @@ const Example = () => {
 			</div>
 		</div>
 	);
-};
-
-Example.displayName = 'CheckboxExample';
-
-export default Example; // export is replaced with `ReactDOM.render(<Example />, mountNode);` at runtime
+}
