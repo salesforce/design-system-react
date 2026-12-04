@@ -19,15 +19,31 @@ export interface SearchAssistiveText extends InputAssistiveText {
 	label?: string;
 }
 
+/** A visible `label`, or `assistiveText.label` for a visually hidden one, not both. */
+type SearchLabelProps =
+	| {
+			/** Visible label above the input */
+			label?: string;
+			/** Assistive text for accessibility */
+			assistiveText?: SearchAssistiveText & { label?: never };
+	  }
+	| {
+			/** Unset when the label is visually hidden in `assistiveText.label`. */
+			label?: undefined;
+			/** Assistive text for accessibility */
+			assistiveText?: SearchAssistiveText;
+	  };
+
 /**
  * Props for the Search component
  */
-export interface SearchProps extends Omit<
+export type SearchProps = SearchBaseProps & SearchLabelProps;
+
+/** The Search props other than the label */
+export interface SearchBaseProps extends Omit<
 	InputBaseProps,
 	'assistiveText' | 'iconLeft' | 'iconRight'
 > {
-	/** Assistive text for accessibility */
-	assistiveText?: SearchAssistiveText;
 	/** Adds a clear button to the right of the input */
 	clearable?: boolean;
 	/** Handler for clear button click */
@@ -57,6 +73,7 @@ const handleKeyDown = (
  */
 const Search = ({
 	assistiveText,
+	label,
 	clearable = false,
 	onClear,
 	onSearch,
@@ -65,7 +82,15 @@ const Search = ({
 }: SearchProps) => {
 	checkProps(
 		SEARCH,
-		{ assistiveText, clearable, onClear, onSearch, placeholder, ...props },
+		{
+			assistiveText,
+			label,
+			clearable,
+			onClear,
+			onSearch,
+			placeholder,
+			...props,
+		},
 		componentDoc
 	);
 
@@ -75,7 +100,9 @@ const Search = ({
 
 	return (
 		<Input
-			assistiveText={mergedAssistiveText}
+			{...(label === undefined
+				? { assistiveText: mergedAssistiveText }
+				: { label })}
 			iconLeft={
 				<InputIcon
 					assistiveText={{ icon: 'Search' }}
