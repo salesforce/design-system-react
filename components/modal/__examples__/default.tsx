@@ -6,13 +6,18 @@ import Modal from '@salesforce/design-system-react/components/modal';
 // `onRequestClose` (the close button and Escape call it).
 const Default = () => {
 	const [isOpen, setIsOpen] = useState(false);
+	const close = () => setIsOpen(false);
 	return (
 		<>
 			<Button label="Open Modal" onClick={() => setIsOpen(true)} />
 			<Modal
+				footer={[
+					<Button key="cancel" label="Cancel" onClick={close} />,
+					<Button key="save" label="Save" variant="brand" onClick={close} />,
+				]}
 				heading="New Opportunity"
 				isOpen={isOpen}
-				onRequestClose={() => setIsOpen(false)}
+				onRequestClose={close}
 				tagline="Enter in details below"
 			>
 				<section className="slds-p-around_large">

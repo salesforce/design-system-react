@@ -10,10 +10,6 @@
 			"path": "/__examples__/default.tsx"
 		},
 		{
-			"heading": "With footer",
-			"path": "/__examples__/with-footer.tsx"
-		},
-		{
 			"heading": "With Tagline",
 			"path": "/__examples__/taglines.tsx"
 		},

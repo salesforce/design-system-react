@@ -5,13 +5,18 @@ import Modal from '@salesforce/design-system-react/components/modal';
 // A `tagline` can be text or markup, and can contain links.
 const Taglines = () => {
 	const [isOpen, setIsOpen] = useState(false);
+	const close = () => setIsOpen(false);
 	return (
 		<>
 			<Button label="Open Modal with tagline" onClick={() => setIsOpen(true)} />
 			<Modal
+				footer={[
+					<Button key="cancel" label="Cancel" onClick={close} />,
+					<Button key="save" label="Save" variant="brand" onClick={close} />,
+				]}
 				heading="Modal header"
 				isOpen={isOpen}
-				onRequestClose={() => setIsOpen(false)}
+				onRequestClose={close}
 				tagline={
 					<span>
 						Here’s a tagline if you need it. It can extend across multiple

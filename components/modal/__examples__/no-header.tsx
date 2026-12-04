@@ -6,13 +6,18 @@ import Modal from '@salesforce/design-system-react/components/modal';
 // screen readers.
 const NoHeader = () => {
 	const [isOpen, setIsOpen] = useState(false);
+	const close = () => setIsOpen(false);
 	return (
 		<>
 			<Button label="Open No Header Modal" onClick={() => setIsOpen(true)} />
 			<Modal
+				footer={[
+					<Button key="cancel" label="Cancel" onClick={close} />,
+					<Button key="save" label="Save" variant="brand" onClick={close} />,
+				]}
 				assistiveText={{ dialogLabel: 'Modal without header' }}
 				isOpen={isOpen}
-				onRequestClose={() => setIsOpen(false)}
+				onRequestClose={close}
 			>
 				<section className="slds-p-around_large">
 					<p>
