@@ -202,3 +202,5 @@ const SplitView = ({
 SplitView.displayName = SPLIT_VIEW;
 
 export default SplitView;
+
+export type { SplitViewListItem } from './types';

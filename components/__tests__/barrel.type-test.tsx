@@ -63,3 +63,37 @@ export const interactiveButton = (
 );
 // @ts-expect-error `variant` is one of the Button variants
 export const badVariant = <InteractiveButton label="Edit" variant="nope" />;
+
+// Each component entry point exports the types its props use, and the root
+// barrel reaches them through `export type * from './<dir>'`.
+import type {
+	ComboboxOption as EntryComboboxOption,
+	ComboboxProps as EntryComboboxProps,
+} from '../combobox';
+import type {
+	SimpleDataTableItem as EntrySimpleDataTableItem,
+	SimpleDataTableProps as EntrySimpleDataTableProps,
+} from '../simple-data-table';
+import type { SplitViewListItem as EntrySplitViewListItem } from '../split-view';
+import type { TreeNodeId as EntryTreeNodeId } from '../tree';
+import type {
+	ComboboxOption,
+	SimpleDataTableItem,
+	SimpleDataTableProps,
+	SplitViewListItem,
+	TreeNodeId,
+} from '../index';
+
+export const comboboxOption: ComboboxOption = { id: '1', label: 'Acme' };
+export const entryComboboxOption: EntryComboboxOption = comboboxOption;
+export const entryComboboxSelection: EntryComboboxProps['selection'] = [
+	comboboxOption,
+];
+export const tableItem: SimpleDataTableItem = { id: '1', name: 'Acme' };
+export const entryTableItem: EntrySimpleDataTableItem = tableItem;
+export const tableItems: SimpleDataTableProps['items'] = [tableItem];
+export const entryTableItems: EntrySimpleDataTableProps['items'] = tableItems;
+export const splitViewItem: SplitViewListItem = { label: 'Acme' };
+export const entrySplitViewItem: EntrySplitViewListItem = splitViewItem;
+export const treeNodeId: TreeNodeId = 1;
+export const entryTreeNodeId: EntryTreeNodeId = treeNodeId;

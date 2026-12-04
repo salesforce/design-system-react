@@ -1078,3 +1078,28 @@ class SimpleDataTable extends React.Component<
 }
 
 export default SimpleDataTable;
+
+// The public types. `./cell` and `./highlight-cell` export the cell props, and
+// the head, row and context types are private.
+export type {
+	SimpleDataTableItem,
+	SimpleDataTableSelection,
+	SimpleDataTableColumnConfig,
+	SimpleDataTableAssistiveText,
+	SimpleDataTableSortData,
+	SimpleDataTableLoadMoreData,
+	SimpleDataTableRowActionData,
+	SimpleDataTableRowChangeData,
+	SimpleDataTableToggleAllData,
+	SimpleDataTableRenderSubHeadingRowData,
+	SimpleDataTableRowChangeHandler,
+	SimpleDataTableSelectableProps,
+	SimpleDataTableNonSelectableProps,
+	SimpleDataTableBaseProps,
+	SimpleDataTableProps,
+	SimpleDataTableColumnProps,
+	SimpleDataTableRowActionsProps,
+	SimpleDataTableInteractiveElementProps,
+	SimpleDataTableInteractiveLinkProps,
+	SimpleDataTableInteractiveElementOptions,
+} from './types';
