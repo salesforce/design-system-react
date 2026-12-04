@@ -4080,6 +4080,280 @@ exports[`Story HTML snapshots > DockedComposer > Open 1`] = `
 </div>"
 `;
 
+exports[`Story HTML snapshots > DynamicIcon > DocSiteEllie 1`] = `
+"<div class="slds-p-around_medium">
+  <div class="slds-grid slds-grid_pull-padded slds-grid_vertical-align-center">
+    <div class="slds-col_padded"><span title="Ellie icon title" class="slds-icon-ellie slds-is-animated"><svg viewBox="0 0 280 14" aria-hidden="true">
+          <circle cx="7" cy="7" r="4"></circle>
+          <circle cx="7" cy="7" r="3"></circle>
+          <circle cx="21" cy="7" r="4"></circle>
+          <circle cx="21" cy="7" r="3"></circle>
+          <circle cx="35" cy="7" r="4"></circle>
+          <circle cx="35" cy="7" r="3"></circle>
+          <circle cx="49" cy="7" r="4"></circle>
+          <circle cx="49" cy="7" r="3"></circle>
+          <circle cx="63" cy="7" r="4"></circle>
+          <circle cx="63" cy="7" r="3"></circle>
+          <circle cx="77" cy="7" r="4"></circle>
+          <circle cx="77" cy="7" r="3"></circle>
+          <circle cx="91" cy="7" r="4"></circle>
+          <circle cx="91" cy="7" r="3"></circle>
+          <circle cx="105" cy="7" r="4"></circle>
+          <circle cx="105" cy="7" r="3"></circle>
+          <circle cx="119" cy="7" r="4"></circle>
+          <circle cx="119" cy="7" r="3"></circle>
+          <circle cx="133" cy="7" r="4"></circle>
+          <circle cx="133" cy="7" r="3"></circle>
+          <circle cx="147" cy="7" r="4"></circle>
+          <circle cx="147" cy="7" r="3"></circle>
+          <circle cx="161" cy="7" r="4"></circle>
+          <circle cx="161" cy="7" r="3"></circle>
+          <circle cx="175" cy="7" r="4"></circle>
+          <circle cx="175" cy="7" r="3"></circle>
+          <circle cx="189" cy="7" r="4"></circle>
+          <circle cx="189" cy="7" r="3"></circle>
+          <circle cx="203" cy="7" r="4"></circle>
+          <circle cx="203" cy="7" r="3"></circle>
+          <circle cx="217" cy="7" r="4"></circle>
+          <circle cx="217" cy="7" r="3"></circle>
+          <circle cx="231" cy="7" r="4"></circle>
+          <circle cx="231" cy="7" r="3"></circle>
+          <circle cx="245" cy="7" r="4"></circle>
+          <circle cx="245" cy="7" r="3"></circle>
+          <circle cx="259" cy="7" r="4"></circle>
+          <circle cx="259" cy="7" r="3"></circle>
+          <circle cx="273" cy="7" r="4"></circle>
+          <circle cx="273" cy="7" r="3"></circle>
+        </svg><span class="slds-assistive-text">Ellie icon title</span></span></div>
+    <div class="slds-col_padded"><span title="Ellie icon title" class="slds-icon-ellie slds-is-animated slds-is-paused"><svg viewBox="0 0 280 14" aria-hidden="true">
+          <circle cx="7" cy="7" r="4"></circle>
+          <circle cx="7" cy="7" r="3"></circle>
+          <circle cx="21" cy="7" r="4"></circle>
+          <circle cx="21" cy="7" r="3"></circle>
+          <circle cx="35" cy="7" r="4"></circle>
+          <circle cx="35" cy="7" r="3"></circle>
+          <circle cx="49" cy="7" r="4"></circle>
+          <circle cx="49" cy="7" r="3"></circle>
+          <circle cx="63" cy="7" r="4"></circle>
+          <circle cx="63" cy="7" r="3"></circle>
+          <circle cx="77" cy="7" r="4"></circle>
+          <circle cx="77" cy="7" r="3"></circle>
+          <circle cx="91" cy="7" r="4"></circle>
+          <circle cx="91" cy="7" r="3"></circle>
+          <circle cx="105" cy="7" r="4"></circle>
+          <circle cx="105" cy="7" r="3"></circle>
+          <circle cx="119" cy="7" r="4"></circle>
+          <circle cx="119" cy="7" r="3"></circle>
+          <circle cx="133" cy="7" r="4"></circle>
+          <circle cx="133" cy="7" r="3"></circle>
+          <circle cx="147" cy="7" r="4"></circle>
+          <circle cx="147" cy="7" r="3"></circle>
+          <circle cx="161" cy="7" r="4"></circle>
+          <circle cx="161" cy="7" r="3"></circle>
+          <circle cx="175" cy="7" r="4"></circle>
+          <circle cx="175" cy="7" r="3"></circle>
+          <circle cx="189" cy="7" r="4"></circle>
+          <circle cx="189" cy="7" r="3"></circle>
+          <circle cx="203" cy="7" r="4"></circle>
+          <circle cx="203" cy="7" r="3"></circle>
+          <circle cx="217" cy="7" r="4"></circle>
+          <circle cx="217" cy="7" r="3"></circle>
+          <circle cx="231" cy="7" r="4"></circle>
+          <circle cx="231" cy="7" r="3"></circle>
+          <circle cx="245" cy="7" r="4"></circle>
+          <circle cx="245" cy="7" r="3"></circle>
+          <circle cx="259" cy="7" r="4"></circle>
+          <circle cx="259" cy="7" r="3"></circle>
+          <circle cx="273" cy="7" r="4"></circle>
+          <circle cx="273" cy="7" r="3"></circle>
+        </svg><span class="slds-assistive-text">Ellie icon title</span></span></div>
+    <div class="slds-col_padded"><span title="Ellie icon title" class="slds-icon-ellie ellie-icon-example-custom-class"><svg viewBox="0 0 280 14" aria-hidden="true">
+          <circle cx="7" cy="7" r="4"></circle>
+          <circle cx="7" cy="7" r="3"></circle>
+          <circle cx="21" cy="7" r="4"></circle>
+          <circle cx="21" cy="7" r="3"></circle>
+          <circle cx="35" cy="7" r="4"></circle>
+          <circle cx="35" cy="7" r="3"></circle>
+          <circle cx="49" cy="7" r="4"></circle>
+          <circle cx="49" cy="7" r="3"></circle>
+          <circle cx="63" cy="7" r="4"></circle>
+          <circle cx="63" cy="7" r="3"></circle>
+          <circle cx="77" cy="7" r="4"></circle>
+          <circle cx="77" cy="7" r="3"></circle>
+          <circle cx="91" cy="7" r="4"></circle>
+          <circle cx="91" cy="7" r="3"></circle>
+          <circle cx="105" cy="7" r="4"></circle>
+          <circle cx="105" cy="7" r="3"></circle>
+          <circle cx="119" cy="7" r="4"></circle>
+          <circle cx="119" cy="7" r="3"></circle>
+          <circle cx="133" cy="7" r="4"></circle>
+          <circle cx="133" cy="7" r="3"></circle>
+          <circle cx="147" cy="7" r="4"></circle>
+          <circle cx="147" cy="7" r="3"></circle>
+          <circle cx="161" cy="7" r="4"></circle>
+          <circle cx="161" cy="7" r="3"></circle>
+          <circle cx="175" cy="7" r="4"></circle>
+          <circle cx="175" cy="7" r="3"></circle>
+          <circle cx="189" cy="7" r="4"></circle>
+          <circle cx="189" cy="7" r="3"></circle>
+          <circle cx="203" cy="7" r="4"></circle>
+          <circle cx="203" cy="7" r="3"></circle>
+          <circle cx="217" cy="7" r="4"></circle>
+          <circle cx="217" cy="7" r="3"></circle>
+          <circle cx="231" cy="7" r="4"></circle>
+          <circle cx="231" cy="7" r="3"></circle>
+          <circle cx="245" cy="7" r="4"></circle>
+          <circle cx="245" cy="7" r="3"></circle>
+          <circle cx="259" cy="7" r="4"></circle>
+          <circle cx="259" cy="7" r="3"></circle>
+          <circle cx="273" cy="7" r="4"></circle>
+          <circle cx="273" cy="7" r="3"></circle>
+        </svg><span class="slds-assistive-text">Ellie icon title</span></span></div>
+  </div>
+</div>"
+`;
+
+exports[`Story HTML snapshots > DynamicIcon > DocSiteEq 1`] = `
+"<div class="slds-p-around_medium">
+  <div class="slds-grid slds-grid_pull-padded slds-grid_vertical-align-center">
+    <div class="slds-col_padded">
+      <div title="Eq icon title" class="slds-icon-eq slds-is-animated">
+        <div class="slds-icon-eq__bar"></div>
+        <div class="slds-icon-eq__bar"></div>
+        <div class="slds-icon-eq__bar"></div><span class="slds-assistive-text">Eq icon title</span>
+      </div>
+    </div>
+    <div class="slds-col_padded">
+      <div title="Eq icon title" class="slds-icon-eq">
+        <div class="slds-icon-eq__bar"></div>
+        <div class="slds-icon-eq__bar"></div>
+        <div class="slds-icon-eq__bar"></div><span class="slds-assistive-text">Eq icon title</span>
+      </div>
+    </div>
+  </div>
+</div>"
+`;
+
+exports[`Story HTML snapshots > DynamicIcon > DocSiteScore 1`] = `
+"<div class="slds-p-around_medium">
+  <div class="slds-grid slds-grid_pull-padded slds-grid_vertical-align-center">
+    <div class="slds-col_padded"><span title="Score icon title" data-slds-state="positive" class="slds-icon-score slds-is-animated"><svg viewBox="0 0 5 5" class="slds-icon-score__positive" aria-hidden="true">
+          <circle cx="50%" cy="50%" r="1.875"></circle>
+        </svg><svg viewBox="0 0 5 5" class="slds-icon-score__negative" aria-hidden="true">
+          <circle cx="50%" cy="50%" r="1.875"></circle>
+        </svg><span class="slds-assistive-text">Score icon title</span></span></div>
+    <div class="slds-col_padded"><span title="Score icon title" data-slds-state="negative" class="slds-icon-score slds-is-animated"><svg viewBox="0 0 5 5" class="slds-icon-score__positive" aria-hidden="true">
+          <circle cx="50%" cy="50%" r="1.875"></circle>
+        </svg><svg viewBox="0 0 5 5" class="slds-icon-score__negative" aria-hidden="true">
+          <circle cx="50%" cy="50%" r="1.875"></circle>
+        </svg><span class="slds-assistive-text">Score icon title</span></span></div>
+  </div>
+</div>"
+`;
+
+exports[`Story HTML snapshots > DynamicIcon > DocSiteStrength 1`] = `
+"<div class="slds-p-around_medium">
+  <div class="slds-grid slds-grid_pull-padded slds-grid_vertical-align-center">
+    <div class="slds-col_padded"><span title="Strength icon title" data-slds-strength="0" class="slds-icon-strength slds-is-animated"><svg viewBox="0 0 27 7" aria-hidden="true">
+          <circle r="3.025" cx="3.5" cy="3.5"></circle>
+          <circle r="3.025" cx="13.5" cy="3.5"></circle>
+          <circle r="3.025" cx="23.5" cy="3.5"></circle>
+        </svg><span class="slds-assistive-text">Strength icon title</span></span></div>
+    <div class="slds-col_padded"><span title="Strength icon title" data-slds-strength="1" class="slds-icon-strength"><svg viewBox="0 0 27 7" aria-hidden="true">
+          <circle r="3.025" cx="3.5" cy="3.5"></circle>
+          <circle r="3.025" cx="13.5" cy="3.5"></circle>
+          <circle r="3.025" cx="23.5" cy="3.5"></circle>
+        </svg><span class="slds-assistive-text">Strength icon title</span></span></div>
+    <div class="slds-col_padded"><span title="Strength icon title" data-slds-strength="2" class="slds-icon-strength"><svg viewBox="0 0 27 7" aria-hidden="true">
+          <circle r="3.025" cx="3.5" cy="3.5"></circle>
+          <circle r="3.025" cx="13.5" cy="3.5"></circle>
+          <circle r="3.025" cx="23.5" cy="3.5"></circle>
+        </svg><span class="slds-assistive-text">Strength icon title</span></span></div>
+    <div class="slds-col_padded"><span title="Strength icon title" data-slds-strength="3" class="slds-icon-strength"><svg viewBox="0 0 27 7" aria-hidden="true">
+          <circle r="3.025" cx="3.5" cy="3.5"></circle>
+          <circle r="3.025" cx="13.5" cy="3.5"></circle>
+          <circle r="3.025" cx="23.5" cy="3.5"></circle>
+        </svg><span class="slds-assistive-text">Strength icon title</span></span></div>
+    <div class="slds-col_padded"><span title="Strength icon title" data-slds-strength="-1" class="slds-icon-strength"><svg viewBox="0 0 27 7" aria-hidden="true">
+          <circle r="3.025" cx="3.5" cy="3.5"></circle>
+          <circle r="3.025" cx="13.5" cy="3.5"></circle>
+          <circle r="3.025" cx="23.5" cy="3.5"></circle>
+        </svg><span class="slds-assistive-text">Strength icon title</span></span></div>
+    <div class="slds-col_padded"><span title="Strength icon title" data-slds-strength="-2" class="slds-icon-strength"><svg viewBox="0 0 27 7" aria-hidden="true">
+          <circle r="3.025" cx="3.5" cy="3.5"></circle>
+          <circle r="3.025" cx="13.5" cy="3.5"></circle>
+          <circle r="3.025" cx="23.5" cy="3.5"></circle>
+        </svg><span class="slds-assistive-text">Strength icon title</span></span></div>
+    <div class="slds-col_padded"><span title="Strength icon title" data-slds-strength="-3" class="slds-icon-strength"><svg viewBox="0 0 27 7" aria-hidden="true">
+          <circle r="3.025" cx="3.5" cy="3.5"></circle>
+          <circle r="3.025" cx="13.5" cy="3.5"></circle>
+          <circle r="3.025" cx="23.5" cy="3.5"></circle>
+        </svg><span class="slds-assistive-text">Strength icon title</span></span></div>
+    <div class="slds-col_padded"><span title="Strength icon title" data-slds-strength="3" class="slds-icon-strength slds-is-animated"><svg viewBox="0 0 27 7" aria-hidden="true">
+          <circle r="3.025" cx="3.5" cy="3.5"></circle>
+          <circle r="3.025" cx="13.5" cy="3.5"></circle>
+          <circle r="3.025" cx="23.5" cy="3.5"></circle>
+        </svg><span class="slds-assistive-text">Strength icon title</span></span></div>
+    <div class="slds-col_padded"><span title="Strength icon title" data-slds-strength="-3" class="slds-icon-strength slds-is-animated"><svg viewBox="0 0 27 7" aria-hidden="true">
+          <circle r="3.025" cx="3.5" cy="3.5"></circle>
+          <circle r="3.025" cx="13.5" cy="3.5"></circle>
+          <circle r="3.025" cx="23.5" cy="3.5"></circle>
+        </svg><span class="slds-assistive-text">Strength icon title</span></span></div>
+    <div class="slds-col_padded"><span title="Strength icon title" data-slds-strength="0" class="slds-icon-strength slds-is-animated slds-is-paused"><svg viewBox="0 0 27 7" aria-hidden="true">
+          <circle r="3.025" cx="3.5" cy="3.5"></circle>
+          <circle r="3.025" cx="13.5" cy="3.5"></circle>
+          <circle r="3.025" cx="23.5" cy="3.5"></circle>
+        </svg><span class="slds-assistive-text">Strength icon title</span></span></div>
+  </div>
+</div>"
+`;
+
+exports[`Story HTML snapshots > DynamicIcon > DocSiteTrend 1`] = `
+"<div class="slds-p-around_medium">
+  <div class="slds-grid slds-grid_pull-padded slds-grid_vertical-align-center">
+    <div class="slds-col_padded"><span title="Trend icon title" data-slds-trend="neutral" class="slds-icon-trend slds-is-animated"><svg viewBox="0 0 16 16" aria-hidden="true">
+          <path class="slds-icon-trend__arrow" d="M.75 8H11M8 4.5L11.5 8 8 11.5"></path>
+          <circle class="slds-icon-trend__circle" cy="8" cx="8" r="7.375" transform="rotate(-28 8 8) scale(-1 1) translate(-16 0)"></circle>
+        </svg><span class="slds-assistive-text">Trend icon title</span></span></div>
+    <div class="slds-col_padded"><span title="Trend icon title" data-slds-trend="down" class="slds-icon-trend slds-is-animated"><svg viewBox="0 0 16 16" aria-hidden="true">
+          <path class="slds-icon-trend__arrow" d="M.75 8H11M8 4.5L11.5 8 8 11.5"></path>
+          <circle class="slds-icon-trend__circle" cy="8" cx="8" r="7.375" transform="rotate(-28 8 8) scale(-1 1) translate(-16 0)"></circle>
+        </svg><span class="slds-assistive-text">Trend icon title</span></span></div>
+    <div class="slds-col_padded"><span title="Trend icon title" data-slds-trend="up" class="slds-icon-trend slds-is-animated"><svg viewBox="0 0 16 16" aria-hidden="true">
+          <path class="slds-icon-trend__arrow" d="M.75 8H11M8 4.5L11.5 8 8 11.5"></path>
+          <circle class="slds-icon-trend__circle" cy="8" cx="8" r="7.375" transform="rotate(-28 8 8) scale(-1 1) translate(-16 0)"></circle>
+        </svg><span class="slds-assistive-text">Trend icon title</span></span></div>
+    <div class="slds-col_padded"><span title="Trend icon title" data-slds-trend="up" class="slds-icon-trend"><svg viewBox="0 0 16 16" aria-hidden="true">
+          <path class="slds-icon-trend__arrow" d="M.75 8H11M8 4.5L11.5 8 8 11.5"></path>
+          <circle class="slds-icon-trend__circle" cy="8" cx="8" r="7.375" transform="rotate(-28 8 8) scale(-1 1) translate(-16 0)"></circle>
+        </svg><span class="slds-assistive-text">Trend icon title</span></span></div>
+    <div class="slds-col_padded"><span title="Trend icon title" data-slds-trend="up" class="slds-icon-trend slds-is-animated slds-is-paused"><svg viewBox="0 0 16 16" aria-hidden="true">
+          <path class="slds-icon-trend__arrow" d="M.75 8H11M8 4.5L11.5 8 8 11.5"></path>
+          <circle class="slds-icon-trend__circle" cy="8" cx="8" r="7.375" transform="rotate(-28 8 8) scale(-1 1) translate(-16 0)"></circle>
+        </svg><span class="slds-assistive-text">Trend icon title</span></span></div>
+  </div>
+</div>"
+`;
+
+exports[`Story HTML snapshots > DynamicIcon > DocSiteTyping 1`] = `
+"<div class="slds-p-around_medium">
+  <div class="slds-grid slds-grid_pull-padded slds-grid_vertical-align-center">
+    <div class="slds-col_padded"><span title="User is typing" class="slds-icon-typing slds-is-animated"><span class="slds-icon-typing__dot"></span><span class="slds-icon-typing__dot"></span><span class="slds-icon-typing__dot"></span><span class="slds-assistive-text">User is typing</span></span></div>
+    <div class="slds-col_padded"><span title="User is typing" class="slds-icon-typing slds-is-animated slds-is-paused"><span class="slds-icon-typing__dot"></span><span class="slds-icon-typing__dot"></span><span class="slds-icon-typing__dot"></span><span class="slds-assistive-text">User is typing</span></span></div>
+    <div class="slds-col_padded"><span title="User is typing" class="slds-icon-typing"><span class="slds-icon-typing__dot"></span><span class="slds-icon-typing__dot"></span><span class="slds-icon-typing__dot"></span><span class="slds-assistive-text">User is typing</span></span></div>
+  </div>
+</div>"
+`;
+
+exports[`Story HTML snapshots > DynamicIcon > DocSiteWaffle 1`] = `
+"<div class="slds-p-around_medium">
+  <div class="slds-grid slds-grid_pull-padded slds-grid_vertical-align-center">
+    <div class="slds-col_padded"><button title="Open App Launcher" type="button" class="slds-button slds-icon-waffle_container slds-is-animated"><span class="slds-icon-waffle"><span class="slds-r1"></span><span class="slds-r2"></span><span class="slds-r3"></span><span class="slds-r4"></span><span class="slds-r5"></span><span class="slds-r6"></span><span class="slds-r7"></span><span class="slds-r8"></span><span class="slds-r9"></span></span><span class="slds-assistive-text">Open App Launcher</span></button></div>
+    <div class="slds-col_padded"><button title="Open App Launcher" type="button" class="slds-button slds-icon-waffle_container slds-is-animated slds-is-paused"><span class="slds-icon-waffle"><span class="slds-r1"></span><span class="slds-r2"></span><span class="slds-r3"></span><span class="slds-r4"></span><span class="slds-r5"></span><span class="slds-r6"></span><span class="slds-r7"></span><span class="slds-r8"></span><span class="slds-r9"></span></span><span class="slds-assistive-text">Open App Launcher</span></button></div>
+  </div>
+</div>"
+`;
+
 exports[`Story HTML snapshots > DynamicIcon > Ellie 1`] = `
 "<div class="slds-p-around_medium"><span title="Ellie Animation" class="slds-icon-ellie slds-is-animated"><svg viewBox="0 0 280 14" aria-hidden="true">
       <circle cx="7" cy="7" r="4"></circle>

@@ -318,31 +318,31 @@ const documentationSiteLiveExamples = {
 	'dynamic-icon': [
 		{
 			heading: 'Ellie',
-			path: require('raw-loader!@salesforce/design-system-react/components/dynamic-icon/__examples__/ellie.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/dynamic-icon/__examples__/ellie.tsx'),
 		},
 		{
 			heading: 'Eq',
-			path: require('raw-loader!@salesforce/design-system-react/components/dynamic-icon/__examples__/eq.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/dynamic-icon/__examples__/eq.tsx'),
 		},
 		{
 			heading: 'Score',
-			path: require('raw-loader!@salesforce/design-system-react/components/dynamic-icon/__examples__/score.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/dynamic-icon/__examples__/score.tsx'),
 		},
 		{
 			heading: 'Strength',
-			path: require('raw-loader!@salesforce/design-system-react/components/dynamic-icon/__examples__/strength.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/dynamic-icon/__examples__/strength.tsx'),
 		},
 		{
 			heading: 'Trend',
-			path: require('raw-loader!@salesforce/design-system-react/components/dynamic-icon/__examples__/trend.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/dynamic-icon/__examples__/trend.tsx'),
 		},
 		{
 			heading: 'Typing',
-			path: require('raw-loader!@salesforce/design-system-react/components/dynamic-icon/__examples__/typing.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/dynamic-icon/__examples__/typing.tsx'),
 		},
 		{
 			heading: 'Waffle',
-			path: require('raw-loader!@salesforce/design-system-react/components/dynamic-icon/__examples__/waffle.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/dynamic-icon/__examples__/waffle.tsx'),
 		},
 	],
 	'expandable-section': [
