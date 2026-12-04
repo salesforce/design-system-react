@@ -852,15 +852,15 @@ const documentationSiteLiveExamples = {
 	'vertical-navigation': [
 		{
 			heading: 'Default',
-			path: require('raw-loader!@salesforce/design-system-react/components/vertical-navigation/__examples__/default.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/vertical-navigation/__examples__/default.tsx'),
 		},
 		{
 			heading: 'Items with Icons',
-			path: require('raw-loader!@salesforce/design-system-react/components/vertical-navigation/__examples__/icons.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/vertical-navigation/__examples__/icons.tsx'),
 		},
 		{
 			heading: 'Items with Notifications',
-			path: require('raw-loader!@salesforce/design-system-react/components/vertical-navigation/__examples__/notifications.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/vertical-navigation/__examples__/notifications.tsx'),
 		},
 	],
 	'visual-picker': [
