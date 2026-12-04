@@ -52,6 +52,8 @@ const globalHeaderDecorator: Decorator = (Story) => (
 
 const meta = {
 	title: 'Components/Button',
+	// The sidebar shows a Controls icon; recipe stories swap it for a code icon.
+	tags: ['controls'],
 	component: Button,
 	args: { onClick: fn() },
 	argTypes: { onClick: { control: false } },
@@ -249,15 +251,18 @@ export const WithCustomId: Story = {
 
 export const DocSiteBaseNeutral: Story = {
 	render: () => <BaseNeutral />,
+	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(baseNeutralSource),
 };
 
 export const DocSiteBrandDisabled: Story = {
 	render: () => <BrandDisabled />,
+	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(brandDisabledSource),
 };
 
 export const DocSiteButtonIcons: Story = {
 	render: () => <ButtonIcons />,
+	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(buttonIconsSource),
 };

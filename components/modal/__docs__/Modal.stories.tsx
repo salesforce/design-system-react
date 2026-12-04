@@ -43,6 +43,8 @@ const iconSettingsDecorator: Decorator = (Story) => (
 // startup.
 const meta = {
 	title: 'Components/Modal',
+	// The sidebar shows a Controls icon; recipe stories swap it for a code icon.
+	tags: ['controls'],
 	component: Modal,
 	args: {
 		isOpen: false,
@@ -106,56 +108,67 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
 	render: () => <DefaultExample />,
+	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(defaultSource),
 };
 
 export const WithFooter: Story = {
 	render: () => <WithFooterExample />,
+	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(withFooterSource),
 };
 
 export const DirectionalFooter: Story = {
 	render: () => <DirectionalFooterExample />,
+	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(directionalFooterSource),
 };
 
 export const Sizes: Story = {
 	render: () => <SizesExample />,
+	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(sizesSource),
 };
 
 export const NoHeader: Story = {
 	render: () => <NoHeaderExample />,
+	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(noHeaderSource),
 };
 
 export const Prompts: Story = {
 	render: () => <PromptsExample />,
+	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(promptsSource),
 };
 
 export const NotDismissible: Story = {
 	render: () => <NotDismissibleExample />,
+	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(notDismissibleSource),
 };
 
 export const TopAligned: Story = {
 	render: () => <TopAlignedExample />,
+	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(topAlignedSource),
 };
 
 export const CustomHeader: Story = {
 	render: () => <CustomHeaderExample />,
+	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(customHeaderSource),
 };
 
 export const Taglines: Story = {
 	render: () => <TaglinesExample />,
+	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(taglinesSource),
 };
 
 export const CustomParent: Story = {
 	render: () => <CustomParentExample />,
+	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(customParentSource),
 };
 

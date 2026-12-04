@@ -1,4 +1,6 @@
+import React from 'react';
 import { addons } from 'storybook/manager-api';
+import { ControlsIcon, MarkupIcon } from '@storybook/icons';
 import { GLOBALS_UPDATED, SET_GLOBALS } from 'storybook/internal/core-events';
 import { darkTheme, isDarkScheme, lightTheme } from './storybook-themes';
 
@@ -32,7 +34,43 @@ const urlScheme = new URLSearchParams(window.location.search)
 	?.match(/(?:^|;)theme:(light|dark|system)(?:;|$)/)?.[1];
 if (urlScheme) scheme = urlScheme;
 
+// A story tagged `controls` (it only sets args) or `recipe` (it renders a
+// typed __examples__ file) gets an icon before its name in the sidebar. See
+// "Writing stories" in docs/codebase-overview.md.
+const KINDS = [
+	{ tag: 'recipe', Icon: MarkupIcon, label: 'Recipe: a typed example file' },
+	{ tag: 'controls', Icon: ControlsIcon, label: 'Controls story' },
+];
+const visuallyHidden = {
+	position: 'absolute',
+	width: 1,
+	height: 1,
+	overflow: 'hidden',
+	clip: 'rect(0 0 0 0)',
+	whiteSpace: 'nowrap',
+};
+const renderLabel = (item) => {
+	if (item.type !== 'story') return undefined;
+	const kind = KINDS.find(({ tag }) => item.tags?.includes(tag));
+	if (!kind) return undefined;
+	return React.createElement(
+		'span',
+		{
+			title: kind.label,
+			style: { display: 'inline-flex', alignItems: 'center', gap: 6 },
+		},
+		React.createElement(kind.Icon, {
+			size: 12,
+			'aria-hidden': true,
+			style: { flexShrink: 0, opacity: 0.7 },
+		}),
+		React.createElement('span', { style: visuallyHidden }, `${kind.label}: `),
+		item.name
+	);
+};
+
 addons.setConfig({
+	sidebar: { renderLabel },
 	layoutCustomisations: {
 		// Hide the addon panel and the toolbar on the Get started landing page
 		// only; every component story keeps them as the user last left them.

@@ -33,6 +33,8 @@ const rtlDecorator: Decorator = (Story) => (
 
 const meta = {
 	title: 'Components/ColorPicker',
+	// The sidebar shows a Controls icon; recipe stories swap it for a code icon.
+	tags: ['controls'],
 	component: ColorPicker,
 	args: {
 		value: '',
@@ -240,5 +242,6 @@ export const MenuOpen: Story = {
 export const DocSiteDefault: Story = {
 	name: 'Doc site Default',
 	render: () => <ControlledColor />,
+	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(controlledColorSource),
 };
