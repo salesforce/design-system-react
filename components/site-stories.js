@@ -174,19 +174,19 @@ const documentationSiteLiveExamples = {
 	checkbox: [
 		{
 			heading: 'Default',
-			path: require('raw-loader!@salesforce/design-system-react/components/checkbox/__examples__/default.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/checkbox/__examples__/default.tsx'),
 		},
 		{
 			heading: 'Error State',
-			path: require('raw-loader!@salesforce/design-system-react/components/checkbox/__examples__/error.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/checkbox/__examples__/error.tsx'),
 		},
 		{
 			heading: 'Toggle',
-			path: require('raw-loader!@salesforce/design-system-react/components/checkbox/__examples__/toggle.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/checkbox/__examples__/toggle.tsx'),
 		},
 		{
 			heading: 'Grouped with Tri-State',
-			path: require('raw-loader!@salesforce/design-system-react/components/checkbox/__examples__/grouped-with-tristate.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/checkbox/__examples__/grouped-with-tristate.tsx'),
 		},
 	],
 	'color-picker': [

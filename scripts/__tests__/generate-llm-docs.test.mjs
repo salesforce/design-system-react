@@ -197,38 +197,43 @@ describe('generate-llm-docs', () => {
 	it('includes every Storybook story, with the __examples__ files it renders', () => {
 		const md = read('components/checkbox.md');
 		const stories = readFileSync(
-			join(root, 'components/checkbox/__docs__/Checkbox.stories.jsx'),
+			join(root, 'components/checkbox/__docs__/Checkbox.stories.tsx'),
 			'utf8'
 		);
 		const exported = [...stories.matchAll(/^export const (\w+)/gm)];
+		const recipes = [...stories.matchAll(/tags: \['!controls', 'recipe'\]/g)];
 		const examples = md.slice(md.indexOf('\n## Examples\n'));
-		// One heading per story, plus the shared-code heading.
-		expect(examples.match(/^### /gm)).toHaveLength(exported.length + 1);
+		// One heading per recipe story, plus one for the stories that only set props.
+		expect(recipes.length).toBeGreaterThan(0);
+		expect(recipes.length).toBeLessThan(exported.length);
+		expect(examples.match(/^### /gm)).toHaveLength(recipes.length + 1);
 		// One Storybook link per component, not one per story.
 		expect(md.match(/\?path=\/docs\/components-checkbox--docs/g)).toHaveLength(
 			1
 		);
-		// A Template story is written out as a component with the args in place.
+		// An args story is written out as the component with the args in place.
 		expect(md).toContain(
-			'const Base = () => (\n\t<ControlledCheckbox\n\t\tid="checkbox-base"'
+			'// Base\n<Checkbox checked={false} id="checkbox-base"'
 		);
 		expect(md).toContain(
 			"import Checkbox from '@salesforce/design-system-react/components/checkbox';"
 		);
-		// The __examples__ file is shown with package imports.
+		// The __examples__ file is shown as it is, with package imports.
 		const example = readFileSync(
-			join(root, 'components/checkbox/__examples__/default.jsx'),
+			join(root, 'components/checkbox/__examples__/default.tsx'),
 			'utf8'
 		);
-		expect(example).toContain("from '~/components/checkbox'");
+		expect(example).toContain(
+			"from '@salesforce/design-system-react/components/checkbox'"
+		);
 		const block = md.slice(
 			md.indexOf(
-				'`default.jsx` (from `components/checkbox/__examples__/default.jsx`):'
+				'`default.tsx` (from `components/checkbox/__examples__/default.tsx`):'
 			)
 		);
-		expect(block).toMatch(/^[^\n]+\n\n```jsx\n/);
+		expect(block).toMatch(/^[^\n]+\n\n```tsx\n/);
 		expect(block.split('```')[1]).toContain(
-			"import Checkbox from '@salesforce/design-system-react/components/checkbox';"
+			"import Checkbox, {\n\ttype CheckboxChangeHandler,\n} from '@salesforce/design-system-react/components/checkbox';"
 		);
 	});
 

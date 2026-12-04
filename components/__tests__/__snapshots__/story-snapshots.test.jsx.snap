@@ -2731,6 +2731,39 @@ exports[`Story HTML snapshots > Checkbox > DocSiteError 1`] = `
 </div>"
 `;
 
+exports[`Story HTML snapshots > Checkbox > DocSiteGroupedWithTristate 1`] = `
+"<div class="slds-p-around_medium">
+  <fieldset>
+    <legend class="slds-p-bottom_xx-small">Grouped with Tristate</legend>
+    <div class="slds-form-element">
+      <div class="slds-form-element__control"><span class="slds-checkbox"><input id="checkbox-example-all-condiments" type="checkbox" aria-checked="mixed" aria-controls="checkbox-mayonnaise checkbox-mustard checkbox-oil checkbox-vinegar" /><label class="slds-checkbox__label" for="checkbox-example-all-condiments"><span class="slds-checkbox_faux"></span><span class="slds-form-element__label">All Condiments</span><span class="slds-assistive-text">All Condiments</span></label></span></div>
+    </div>
+    <ul class="slds-p-left_large slds-p-top_xx-small">
+      <li>
+        <div class="slds-form-element">
+          <div class="slds-form-element__control"><span class="slds-checkbox"><input id="checkbox-mayonnaise" type="checkbox" checked="" /><label class="slds-checkbox__label" for="checkbox-mayonnaise"><span class="slds-checkbox_faux"></span><span class="slds-form-element__label">Mayonnaise</span><span class="slds-assistive-text">Mayonnaise</span></label></span></div>
+        </div>
+      </li>
+      <li>
+        <div class="slds-form-element">
+          <div class="slds-form-element__control"><span class="slds-checkbox"><input id="checkbox-mustard" type="checkbox" /><label class="slds-checkbox__label" for="checkbox-mustard"><span class="slds-checkbox_faux"></span><span class="slds-form-element__label">Mustard</span><span class="slds-assistive-text">Mustard</span></label></span></div>
+        </div>
+      </li>
+      <li>
+        <div class="slds-form-element">
+          <div class="slds-form-element__control"><span class="slds-checkbox"><input id="checkbox-oil" type="checkbox" checked="" /><label class="slds-checkbox__label" for="checkbox-oil"><span class="slds-checkbox_faux"></span><span class="slds-form-element__label">Oil</span><span class="slds-assistive-text">Oil</span></label></span></div>
+        </div>
+      </li>
+      <li>
+        <div class="slds-form-element">
+          <div class="slds-form-element__control"><span class="slds-checkbox"><input id="checkbox-vinegar" type="checkbox" /><label class="slds-checkbox__label" for="checkbox-vinegar"><span class="slds-checkbox_faux"></span><span class="slds-form-element__label">Vinegar</span><span class="slds-assistive-text">Vinegar</span></label></span></div>
+        </div>
+      </li>
+    </ul>
+  </fieldset>
+</div>"
+`;
+
 exports[`Story HTML snapshots > Checkbox > DocSiteToggle 1`] = `
 "<div class="slds-p-around_medium">
   <div>
