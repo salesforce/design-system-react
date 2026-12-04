@@ -49,6 +49,14 @@ describe('incompatibleProps', () => {
 		}
 	);
 
+	it('warns once for the same message', () => {
+		check({ type: 'path', variant: 'shade' }, ['path'], null);
+		check({ type: 'path', variant: 'shade' }, ['path'], null);
+		check({ type: 'path', variant: 'modal' }, ['path'], ['modal']);
+
+		expect(consoleError).toHaveBeenCalledTimes(2);
+	});
+
 	it('does not warn when a value is not in the list', () => {
 		check({ type: 'path', variant: 'base' }, ['path'], ['modal', 'shade']);
 

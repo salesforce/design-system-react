@@ -38,6 +38,9 @@ describe('useLatestRef', () => {
 		const { rerender } = render(<Parent value="first" isOpen={false} />);
 		rerender(<Parent value="second" isOpen />);
 
-		expect(seen).toEqual(['second']);
+		// StrictMode runs a new child's layout effect two times; each run must
+		// read the new value
+		expect(seen.length).toBeGreaterThan(0);
+		expect(seen.every((value) => value === 'second')).toBe(true);
 	});
 });

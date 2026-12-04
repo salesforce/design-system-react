@@ -1,4 +1,4 @@
-import { forwardRef, useState } from 'react';
+import { StrictMode, forwardRef, useState } from 'react';
 import { render, fireEvent, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, it, expect, vi } from 'vitest';
@@ -1186,7 +1186,9 @@ describe('SimpleDataTable', () => {
 			const scroller = container.querySelector(
 				'.slds-table_header-fixed_scroller'
 			);
-			const [observer] = observers;
+			// StrictMode mounts the table a second time, which disconnects the
+			// first observer and creates a new one: check the current one.
+			const observer = observers.at(-1);
 			expect(observer.observed).toContain(scroller);
 
 			onLoadMore.mockClear();
@@ -1378,6 +1380,58 @@ describe('SimpleDataTable', () => {
 			expect(consoleError).toHaveBeenCalledWith(
 				expect.stringContaining('`onRequestFocus` will be removed')
 			);
+			consoleError.mockRestore();
+		});
+
+		it('focuses the new row elements after items change in StrictMode, with no console error', () => {
+			// Regression: the table reset its interactive-element map in
+			// `UNSAFE_componentWillUpdate`, which StrictMode reports with a
+			// console error. The map now starts again when `items` changes.
+			const consoleError = vi.spyOn(console, 'error');
+			const InteractiveButton = SimpleDataTableInteractiveElement(Button);
+			const ButtonCell = ({ children: _children, ...props }) => (
+				<SimpleDataTableCell {...props}>
+					<InteractiveButton label={`Open ${props.item.name}`} />
+				</SimpleDataTableCell>
+			);
+			ButtonCell.displayName = SimpleDataTableCell.displayName;
+			const table = (tableItems) => (
+				<StrictMode>
+					<IconSettings iconPath="/assets/icons">
+						<SimpleDataTable
+							{...defaultProps}
+							items={tableItems}
+							selectRows={false}
+							fixedLayout
+							keyboardNavigation
+						>
+							<SimpleDataTableColumn label="Name" property="name">
+								<ButtonCell />
+							</SimpleDataTableColumn>
+						</SimpleDataTable>
+					</IconSettings>
+				</StrictMode>
+			);
+			const { container, rerender } = render(table(items));
+
+			// Reverse the rows: each row keeps its element, so a map kept from
+			// the old items would point the first row at the old first element.
+			const reversed = [...items].reverse();
+			rerender(table(reversed));
+
+			const cell = container.querySelector('tbody td[tabindex="0"]');
+			fireEvent.focus(cell);
+			fireEvent.keyDown(cell, { key: 'Enter' });
+			expect(document.activeElement).toHaveTextContent(
+				`Open ${reversed[0].name}`
+			);
+
+			fireEvent.keyDown(document.activeElement, { key: 'ArrowDown' });
+			expect(document.activeElement).toHaveTextContent(
+				`Open ${reversed[1].name}`
+			);
+
+			expect(consoleError).not.toHaveBeenCalled();
 			consoleError.mockRestore();
 		});
 
