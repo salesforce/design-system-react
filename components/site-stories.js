@@ -136,15 +136,15 @@ const documentationSiteLiveExamples = {
 	button: [
 		{
 			heading: 'Base Neutral',
-			path: require('raw-loader!@salesforce/design-system-react/components/button/__examples__/base-neutral.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/button/__examples__/base-neutral.tsx'),
 		},
 		{
 			heading: 'Variants',
-			path: require('raw-loader!@salesforce/design-system-react/components/button/__examples__/brand-disabled-destructive-inverse.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/button/__examples__/brand-disabled-destructive-inverse.tsx'),
 		},
 		{
 			heading: 'Button Icons',
-			path: require('raw-loader!@salesforce/design-system-react/components/button/__examples__/button-icons.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/button/__examples__/button-icons.tsx'),
 		},
 	],
 	card: [
@@ -188,7 +188,7 @@ const documentationSiteLiveExamples = {
 	'color-picker': [
 		{
 			heading: 'Default',
-			path: require('raw-loader!@salesforce/design-system-react/components/color-picker/__examples__/default.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/color-picker/__examples__/controlled-color.tsx'),
 		},
 	],
 	combobox: [
@@ -482,23 +482,23 @@ const documentationSiteLiveExamples = {
 	modal: [
 		{
 			heading: 'Default',
-			path: require('raw-loader!@salesforce/design-system-react/components/modal/__examples__/menu-contents.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/modal/__examples__/default.tsx'),
 		},
 		{
 			heading: 'With header and footer',
-			path: require('raw-loader!@salesforce/design-system-react/components/modal/__examples__/header-footer.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/modal/__examples__/with-footer.tsx'),
 		},
 		{
 			heading: 'With Tagline',
-			path: require('raw-loader!@salesforce/design-system-react/components/modal/__examples__/taglines.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/modal/__examples__/taglines.tsx'),
 		},
 		{
 			heading: 'Prompt',
-			path: require('raw-loader!@salesforce/design-system-react/components/modal/__examples__/prompt.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/modal/__examples__/prompts.tsx'),
 		},
 		{
 			heading: 'Various sizes',
-			path: require('raw-loader!@salesforce/design-system-react/components/modal/__examples__/sizes.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/modal/__examples__/sizes.tsx'),
 		},
 	],
 	'page-header': [

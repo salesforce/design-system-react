@@ -11,15 +11,15 @@
 	"site-stories": [
 		{
 			"heading": "Base Neutral",
-			"path": "/__examples__/base-neutral.jsx"
+			"path": "/__examples__/base-neutral.tsx"
 		},
 		{
 			"heading": "Variants",
-			"path": "/__examples__/brand-disabled-destructive-inverse.jsx"
+			"path": "/__examples__/brand-disabled-destructive-inverse.tsx"
 		},
 		{
 			"heading": "Button Icons",
-			"path": "/__examples__/button-icons.jsx"
+			"path": "/__examples__/button-icons.tsx"
 		}
 	],
 	"url-slug": "buttons"

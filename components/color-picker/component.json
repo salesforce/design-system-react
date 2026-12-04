@@ -7,7 +7,7 @@
 	"site-stories": [
 		{
 			"heading": "Default",
-			"path": "/__examples__/default.jsx"
+			"path": "/__examples__/controlled-color.tsx"
 		}
 	],
 	"url-slug": "color-picker"

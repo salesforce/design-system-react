@@ -195,9 +195,9 @@ describe('generate-llm-docs', () => {
 	});
 
 	it('includes every Storybook story, with the __examples__ files it renders', () => {
-		const md = read('components/button.md');
+		const md = read('components/checkbox.md');
 		const stories = readFileSync(
-			join(root, 'components/button/__docs__/Button.stories.jsx'),
+			join(root, 'components/checkbox/__docs__/Checkbox.stories.jsx'),
 			'utf8'
 		);
 		const exported = [...stories.matchAll(/^export const (\w+)/gm)];
@@ -205,29 +205,69 @@ describe('generate-llm-docs', () => {
 		// One heading per story, plus the shared-code heading.
 		expect(examples.match(/^### /gm)).toHaveLength(exported.length + 1);
 		// One Storybook link per component, not one per story.
-		expect(md.match(/\?path=\/docs\/components-button--docs/g)).toHaveLength(1);
-		// An args story is written out as a component with the args in place.
+		expect(md.match(/\?path=\/docs\/components-checkbox--docs/g)).toHaveLength(
+			1
+		);
+		// A Template story is written out as a component with the args in place.
 		expect(md).toContain(
-			'const Disabled = () => (\n\t<Button\n\t\tlabel="Disabled"\n\t\tdisabled'
+			'const Base = () => (\n\t<ControlledCheckbox\n\t\tid="checkbox-base"'
 		);
 		expect(md).toContain(
-			"import Button from '@salesforce/design-system-react/components/button';"
+			"import Checkbox from '@salesforce/design-system-react/components/checkbox';"
 		);
 		// The __examples__ file is shown with package imports.
 		const example = readFileSync(
-			join(root, 'components/button/__examples__/base-neutral.jsx'),
+			join(root, 'components/checkbox/__examples__/default.jsx'),
 			'utf8'
 		);
-		expect(example).toContain("from '~/components/button'");
+		expect(example).toContain("from '~/components/checkbox'");
 		const block = md.slice(
 			md.indexOf(
-				'`base-neutral.jsx` (from `components/button/__examples__/base-neutral.jsx`):'
+				'`default.jsx` (from `components/checkbox/__examples__/default.jsx`):'
 			)
 		);
 		expect(block).toMatch(/^[^\n]+\n\n```jsx\n/);
 		expect(block.split('```')[1]).toContain(
-			"import Button from '@salesforce/design-system-react/components/button';"
+			"import Checkbox from '@salesforce/design-system-react/components/checkbox';"
 		);
+	});
+
+	it('writes a recipe story as its typed __examples__ file', () => {
+		const md = read('components/modal.md');
+		const source = readFileSync(
+			join(root, 'components/modal/__examples__/default.tsx'),
+			'utf8'
+		);
+		const block = md.slice(
+			md.indexOf(
+				'### Default\n\n`default.tsx` (from `components/modal/__examples__/default.tsx`):'
+			)
+		);
+		// The file is shown as it is: it already imports the package paths.
+		expect(block.split('```')[1]).toBe(`tsx\n${source.trimEnd()}\n`);
+		expect(source).toContain(
+			"import Modal from '@salesforce/design-system-react/components/modal';"
+		);
+		// Storybook's recipe code (`?raw`, `recipeParameters`, `useArgs`) and
+		// the args stories that only open the meta's wrapper are left out.
+		expect(md).not.toMatch(/\?raw|recipeParameters|useArgs|isOpen=\{false\}/);
+		expect(md).not.toContain('### Variants');
+	});
+
+	it('writes args stories without their fn() spies', () => {
+		const md = read('components/button.md');
+		expect(md).not.toContain('fn()');
+		expect(md).toContain('// Brand\n<Button label="Brand" variant="brand" />');
+		// A story with its own render is written out, with the args in place.
+		expect(md).toContain(
+			'<Button label="Track Me" variant="neutral" data-analytics-id="button-123" />'
+		);
+		// The recipe is shown once, under the story that renders it.
+		expect(
+			md.match(
+				/`base-neutral\.tsx` \(from `components\/button\/__examples__\/base-neutral\.tsx`\):/g
+			)
+		).toHaveLength(1);
 	});
 
 	it('writes the stories that only set props as one Variants block of JSX', () => {
@@ -251,7 +291,9 @@ describe('generate-llm-docs', () => {
 				if (line.startsWith('<')) {
 					expect(line, file).toMatch(/ \/>$/);
 					expect(line, file).not.toMatch(/,\s*[}\]]/);
-					expect(line, file).not.toMatch(/=\{(?!(?:true|false|null)\})[a-z]\w*\}/i);
+					expect(line, file).not.toMatch(
+						/=\{(?!(?:true|false|null)\})[a-z]\w*\}/i
+					);
 				}
 		}
 	});
