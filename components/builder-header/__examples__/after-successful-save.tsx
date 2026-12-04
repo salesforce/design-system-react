@@ -1,15 +1,14 @@
-import IconSettings from '../../icon-settings';
-import Button from '../../button';
-import ButtonGroup from '../../button-group';
-import Tooltip from '../../tooltip';
-import BuilderHeader from '..';
-import BuilderHeaderNav from '../nav';
-import BuilderHeaderNavLink from '../nav-link';
-import BuilderHeaderNavDropdown from '../nav-dropdown';
-import BuilderHeaderToolbar from '../toolbar';
+import Button from '@salesforce/design-system-react/components/button';
+import ButtonGroup from '@salesforce/design-system-react/components/button-group';
+import Tooltip from '@salesforce/design-system-react/components/tooltip';
+import BuilderHeader from '@salesforce/design-system-react/components/builder-header';
+import BuilderHeaderNav from '@salesforce/design-system-react/components/builder-header/nav';
+import BuilderHeaderNavLink from '@salesforce/design-system-react/components/builder-header/nav-link';
+import BuilderHeaderNavDropdown from '@salesforce/design-system-react/components/builder-header/nav-dropdown';
+import BuilderHeaderToolbar from '@salesforce/design-system-react/components/builder-header/toolbar';
 
-const Example = () => (
-	<IconSettings iconPath="/assets/icons">
+export default function BuilderHeaderAfterSuccessfulSave() {
+	return (
 		<BuilderHeader
 			assistiveText={{
 				backIcon: 'Back',
@@ -26,7 +25,7 @@ const Example = () => (
 		>
 			<BuilderHeaderNav>
 				<BuilderHeaderNavLink
-					assistiveText={{ label: 'Link' }}
+					assistiveText={{ icon: 'Link' }}
 					iconCategory="utility"
 					iconName="settings"
 					label="Link"
@@ -73,7 +72,10 @@ const Example = () => (
 					</div>
 				}
 			>
-				<ButtonGroup label="Canvas Actions" id="button-group-canvas-actions">
+				<ButtonGroup
+					id="button-group-canvas-actions"
+					{...{ label: 'Canvas Actions' }}
+				>
 					<Button
 						assistiveText={{ icon: 'Undo' }}
 						iconCategory="utility"
@@ -89,7 +91,10 @@ const Example = () => (
 						variant="icon"
 					/>
 				</ButtonGroup>
-				<ButtonGroup label="Edit Actions" id="button-group-edit-actions">
+				<ButtonGroup
+					id="button-group-edit-actions"
+					{...{ label: 'Edit Actions' }}
+				>
 					<Button
 						assistiveText={{ icon: 'Cut' }}
 						iconCategory="utility"
@@ -114,8 +119,5 @@ const Example = () => (
 				</ButtonGroup>
 			</BuilderHeaderToolbar>
 		</BuilderHeader>
-	</IconSettings>
-);
-
-Example.displayName = 'BuilderHeaderAfterSuccessfulSave';
-export default Example; // export is replaced with `ReactDOM.render(<Example />, mountNode);` at runtime
+	);
+}

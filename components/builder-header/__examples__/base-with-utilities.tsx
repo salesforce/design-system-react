@@ -1,12 +1,11 @@
-import IconSettings from '../../icon-settings';
-import BuilderHeader from '../../builder-header';
-import BuilderHeaderNav from '../nav';
-import BuilderHeaderNavDropdown from '../nav-dropdown';
-import BuilderHeaderNavLink from '../nav-link';
-import BuilderHeaderUtilities from '../utilities';
+import BuilderHeader from '@salesforce/design-system-react/components/builder-header';
+import BuilderHeaderNav from '@salesforce/design-system-react/components/builder-header/nav';
+import BuilderHeaderNavDropdown from '@salesforce/design-system-react/components/builder-header/nav-dropdown';
+import BuilderHeaderNavLink from '@salesforce/design-system-react/components/builder-header/nav-link';
+import BuilderHeaderUtilities from '@salesforce/design-system-react/components/builder-header/utilities';
 
-const Example = () => (
-	<IconSettings iconPath="/assets/icons">
+export default function BuilderHeaderBaseWithUtilities() {
+	return (
 		<BuilderHeader
 			assistiveText={{
 				icon: 'Builder',
@@ -14,8 +13,8 @@ const Example = () => (
 				helpIcon: 'Help',
 			}}
 			events={{
-				onClickBack: () => console.log('onClickBack'),
-				onClickHelp: () => console.log('onClickHelp'),
+				onClickBack: () => {},
+				onClickHelp: () => {},
 			}}
 			labels={{
 				back: 'Back',
@@ -27,11 +26,11 @@ const Example = () => (
 		>
 			<BuilderHeaderNav>
 				<BuilderHeaderNavLink
-					assistiveText={{ label: 'Link' }}
+					assistiveText={{ icon: 'Link' }}
 					iconCategory="utility"
 					iconName="settings"
 					label="Link"
-					onClick={() => console.log('link/onClick')}
+					onClick={() => {}}
 				/>
 				<BuilderHeaderNavDropdown
 					assistiveText={{ icon: 'Dropdown' }}
@@ -43,16 +42,16 @@ const Example = () => (
 						{ label: 'Menu Item One', value: 'A0' },
 						{ label: 'Menu Item Two', value: 'B0' },
 					]}
-					onSelect={() => console.log('dropdown/onSelect')}
+					onSelect={() => {}}
 				/>
 			</BuilderHeaderNav>
 			<BuilderHeaderUtilities>
 				<BuilderHeaderNavLink
-					assistiveText={{ label: 'Back' }}
+					assistiveText={{ icon: 'Back' }}
 					iconCategory="utility"
 					iconName="back"
 					label="Back"
-					onClick={() => console.log('link/onClick')}
+					onClick={() => {}}
 				/>
 				<BuilderHeaderNavDropdown
 					assistiveText={{ icon: 'Dropdown' }}
@@ -79,13 +78,10 @@ const Example = () => (
 							},
 						},
 					]}
-					onSelect={() => console.log('dropdown/onSelect')}
+					onSelect={() => {}}
 					width="x-small"
 				/>
 			</BuilderHeaderUtilities>
 		</BuilderHeader>
-	</IconSettings>
-);
-
-Example.displayName = 'BuilderHeaderBaseWithUtilities';
-export default Example; // export is replaced with `ReactDOM.render(<Example />, mountNode);` at runtime
+	);
+}

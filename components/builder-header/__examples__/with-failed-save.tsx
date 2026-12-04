@@ -1,16 +1,14 @@
-import IconSettings from '~/components/icon-settings';
-import Button from '~/components/button';
-import ButtonGroup from '~/components/button-group';
-import Popover from '~/components/popover'; // `~` is replaced with design-system-react at runtime
-import Tooltip from '~/components/tooltip';
-import BuilderHeader from '~/components/builder-header';
-import BuilderHeaderNav from '~/components/builder-header/nav';
-import BuilderHeaderNavLink from '~/components/builder-header/nav-link';
-import BuilderHeaderNavDropdown from '~/components/builder-header/nav-dropdown';
-import BuilderHeaderToolbar from '~/components/builder-header/toolbar';
+import Button from '@salesforce/design-system-react/components/button';
+import ButtonGroup from '@salesforce/design-system-react/components/button-group';
+import Tooltip from '@salesforce/design-system-react/components/tooltip';
+import BuilderHeader from '@salesforce/design-system-react/components/builder-header';
+import BuilderHeaderNav from '@salesforce/design-system-react/components/builder-header/nav';
+import BuilderHeaderNavLink from '@salesforce/design-system-react/components/builder-header/nav-link';
+import BuilderHeaderNavDropdown from '@salesforce/design-system-react/components/builder-header/nav-dropdown';
+import BuilderHeaderToolbar from '@salesforce/design-system-react/components/builder-header/toolbar';
 
-const Example = () => (
-	<IconSettings iconPath="/assets/icons">
+export default function BuilderHeaderWithFailedSave() {
+	return (
 		<BuilderHeader
 			assistiveText={{
 				backIcon: 'Back',
@@ -27,7 +25,7 @@ const Example = () => (
 		>
 			<BuilderHeaderNav>
 				<BuilderHeaderNavLink
-					assistiveText={{ label: 'Link' }}
+					assistiveText={{ icon: 'Link' }}
 					iconCategory="utility"
 					iconName="settings"
 					label="Link"
@@ -63,33 +61,15 @@ const Example = () => (
 								</button>
 							}
 						/>
-						<Popover
-							align="top left"
-							body={
-								<div>
-									<p className="slds-p-bottom_x-small">
-										Pellentesque magna tellus, dapibus vitae placerat nec,
-										viverra vel mi.{' '}
-										<a href="#learn-more" title="Learn More">
-											Learn More
-										</a>
-									</p>
-								</div>
-							}
-							heading="Review warning"
-							id="popover-error"
-							variant="error"
-						>
-							<Button
-								assistiveText={{ icon: 'Error' }}
-								iconCategory="utility"
-								iconClassName="slds-icon-text-error"
-								iconName="error"
-								iconSize="medium"
-								iconVariant="container"
-								variant="icon"
-							/>
-						</Popover>
+						<Button
+							assistiveText={{ icon: 'Error' }}
+							iconCategory="utility"
+							iconClassName="slds-icon-text-error"
+							iconName="error"
+							iconSize="medium"
+							iconVariant="container"
+							variant="icon"
+						/>
 						<Button
 							iconCategory="utility"
 							iconName="right"
@@ -101,7 +81,10 @@ const Example = () => (
 					</div>
 				}
 			>
-				<ButtonGroup label="Canvas Actions" id="button-group-canvas-actions">
+				<ButtonGroup
+					id="button-group-canvas-actions"
+					{...{ label: 'Canvas Actions' }}
+				>
 					<Button
 						assistiveText={{ icon: 'Undo' }}
 						iconCategory="utility"
@@ -117,7 +100,10 @@ const Example = () => (
 						variant="icon"
 					/>
 				</ButtonGroup>
-				<ButtonGroup label="Edit Actions" id="button-group-edit-actions">
+				<ButtonGroup
+					id="button-group-edit-actions"
+					{...{ label: 'Edit Actions' }}
+				>
 					<Button
 						assistiveText={{ icon: 'Cut' }}
 						iconCategory="utility"
@@ -142,8 +128,5 @@ const Example = () => (
 				</ButtonGroup>
 			</BuilderHeaderToolbar>
 		</BuilderHeader>
-	</IconSettings>
-);
-
-Example.displayName = 'BuilderHeaderFailedSave';
-export default Example; // export is replaced with `ReactDOM.render(<Example />, mountNode);` at runtime
+	);
+}
