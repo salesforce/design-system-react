@@ -392,19 +392,19 @@ const documentationSiteLiveExamples = {
 	filter: [
 		{
 			heading: 'Default',
-			path: require('raw-loader!@salesforce/design-system-react/components/filter/__examples__/default.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/filter/__examples__/default.tsx'),
 		},
 		{
 			heading: 'New',
-			path: require('raw-loader!@salesforce/design-system-react/components/filter/__examples__/new.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/filter/__examples__/new.tsx'),
 		},
 		{
 			heading: 'Error',
-			path: require('raw-loader!@salesforce/design-system-react/components/filter/__examples__/error.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/filter/__examples__/error.tsx'),
 		},
 		{
 			heading: 'Locked',
-			path: require('raw-loader!@salesforce/design-system-react/components/filter/__examples__/locked.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/filter/__examples__/locked.tsx'),
 		},
 	],
 	icon: [

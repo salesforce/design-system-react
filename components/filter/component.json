@@ -7,19 +7,19 @@
 	"site-stories": [
 		{
 			"heading": "Default",
-			"path": "/__examples__/default.jsx"
+			"path": "/__examples__/default.tsx"
 		},
 		{
 			"heading": "New",
-			"path": "/__examples__/new.jsx"
+			"path": "/__examples__/new.tsx"
 		},
 		{
 			"heading": "Error",
-			"path": "/__examples__/error.jsx"
+			"path": "/__examples__/error.tsx"
 		},
 		{
 			"heading": "Locked",
-			"path": "/__examples__/locked.jsx"
+			"path": "/__examples__/locked.tsx"
 		}
 	],
 	"url-slug": "filters"
