@@ -208,6 +208,20 @@ class Dialog extends React.Component {
 	};
 
 	componentDidMount() {
+		// StrictMode calls `componentWillUnmount` and then `componentDidMount`
+		// again on the same instance, right after the first mount. That
+		// `componentWillUnmount` scheduled its teardown instead of running it, so
+		// cancel it: the dialog is still open, and its consumer must not see a
+		// close and a second open.
+		if (this.pendingTeardown) {
+			this.pendingTeardown = null;
+			this.restorePopper();
+			return;
+		}
+		this.isMounting = true;
+		queueMicrotask(() => {
+			this.isMounting = false;
+		});
 		if (
 			this.props.position === 'absolute' ||
 			this.props.position === 'relative'
@@ -245,11 +259,6 @@ class Dialog extends React.Component {
 	}
 
 	componentWillUnmount() {
-		if (this.props.variant === 'popover') {
-			DOMElementFocus.teardownScopedFocus();
-			DOMElementFocus.returnFocusToStoredElement();
-		}
-
 		if (
 			this.props.position === 'absolute' ||
 			this.props.position === 'overflowBoundaryElement'
@@ -257,8 +266,42 @@ class Dialog extends React.Component {
 			this.destroyPopper();
 		}
 
-		this.handleClose(undefined, { componentWillUnmount: true });
+		const teardown = () => {
+			if (this.pendingTeardown !== teardown) {
+				return;
+			}
+			this.pendingTeardown = null;
+			if (this.props.variant === 'popover') {
+				DOMElementFocus.teardownScopedFocus();
+				DOMElementFocus.returnFocusToStoredElement();
+			}
+			this.handleClose(undefined, { componentWillUnmount: true });
+		};
+		this.pendingTeardown = teardown;
+		// An unmount in the same task as the mount can be StrictMode's test
+		// unmount, which `componentDidMount` follows at once. Wait a microtask
+		// so `componentDidMount` can cancel it. Any other unmount is real.
+		if (this.isMounting) {
+			queueMicrotask(teardown);
+		} else {
+			teardown();
+		}
 	}
+
+	// Positioning is destroyed on unmount. After a StrictMode remount, start it
+	// again for the dialog content that is already rendered.
+	restorePopper = () => {
+		if (
+			this.state.triggerPopperJS &&
+			!this.cleanupFloating &&
+			(this.props.position === 'absolute' ||
+				this.props.position === 'overflowBoundaryElement') &&
+			this.dialogContent &&
+			this.props.onRequestTargetElement()
+		) {
+			this.createPopper();
+		}
+	};
 
 	getPropOffsetsInPixels = (offsetString) => {
 		const offsetArray = offsetString.split(' ');
@@ -349,6 +392,12 @@ class Dialog extends React.Component {
 	};
 
 	handleOpen = () => {
+		// Report the open once. The portal can call this again when StrictMode
+		// runs its effects a second time.
+		if (this.isOpenReported) {
+			return;
+		}
+		this.isOpenReported = true;
 		if (this.props.variant === 'popover' && this.dialogContent) {
 			DOMElementFocus.storeActiveElement();
 			DOMElementFocus.setupScopedFocus({
