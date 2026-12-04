@@ -842,7 +842,7 @@ const documentationSiteLiveExamples = {
 	'trial-bar': [
 		{
 			heading: 'Base',
-			path: require('raw-loader!@salesforce/design-system-react/components/trial-bar/__examples__/default.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/trial-bar/__examples__/default.tsx'),
 		},
 	],
 	'vertical-navigation': [

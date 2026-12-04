@@ -17,7 +17,7 @@
 	"site-stories": [
 		{
 			"heading": "Base",
-			"path": "/__examples__/default.jsx"
+			"path": "/__examples__/default.tsx"
 		}
 	],
 	"url-slug": "trial-bars"
