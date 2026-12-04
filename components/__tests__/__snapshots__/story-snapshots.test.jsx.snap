@@ -10726,6 +10726,19 @@ exports[`Story HTML snapshots > Spinner > Default 1`] = `
 </div>"
 `;
 
+exports[`Story HTML snapshots > Spinner > DocSiteDefault 1`] = `
+"<div class="slds-p-around_medium">
+  <div style="position:relative;height:5rem">
+    <div class="slds-spinner_container">
+      <div aria-hidden="false" class="slds-spinner slds-spinner_small" role="status"><span class="slds-assistive-text">Main Frame Loading...</span>
+        <div class="slds-spinner__dot-a"></div>
+        <div class="slds-spinner__dot-b"></div>
+      </div>
+    </div>
+  </div>
+</div>"
+`;
+
 exports[`Story HTML snapshots > Spinner > InlineSpinner 1`] = `
 "<div class="slds-p-around_medium">
   <div class="slds-align_absolute-center" style="height:4rem">
