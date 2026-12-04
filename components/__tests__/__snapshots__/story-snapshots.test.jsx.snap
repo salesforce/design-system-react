@@ -14632,6 +14632,97 @@ exports[`Story HTML snapshots > Toast > AllVariants 1`] = `
 </div>"
 `;
 
+exports[`Story HTML snapshots > Toast > DocSiteError 1`] = `
+"<div class="slds-p-around_medium">
+  <div style="height:8rem;transform:translateZ(0)">
+    <div class="slds-notify_container">
+      <div class="slds-notify slds-notify_toast slds-theme_error" role="status" tabindex="0"><span class="slds-assistive-text">error</span><span class="slds-m-right_small slds-no-flex slds-align-top"><svg class="slds-icon slds-icon_small" aria-hidden="true">
+            <use href="/assets/icons/utility-sprite/svg/symbols.svg#error"></use>
+          </svg></span>
+        <div class="slds-notify__content">
+          <h2 class="slds-text-heading_small">Can’t save lead “Sally Wong” because another lead has the same name. </h2>
+        </div><button class="slds-button slds-button_icon-inverse slds-notify__close" title="Close" type="button"><svg class="slds-button__icon" aria-hidden="true">
+            <use href="/assets/icons/utility-sprite/svg/symbols.svg#close"></use>
+          </svg><span class="slds-assistive-text">Close</span></button>
+      </div>
+    </div>
+  </div>
+</div>"
+`;
+
+exports[`Story HTML snapshots > Toast > DocSiteErrorWithDetails 1`] = `
+"<div class="slds-p-around_medium">
+  <div style="height:8rem;transform:translateZ(0)">
+    <div class="slds-notify_container">
+      <div class="slds-notify slds-notify_toast slds-theme_error" role="status" tabindex="0"><span class="slds-assistive-text">error</span><span class="slds-m-right_small slds-no-flex slds-align-top"><svg class="slds-icon slds-icon_small" aria-hidden="true">
+            <use href="/assets/icons/utility-sprite/svg/symbols.svg#error"></use>
+          </svg></span>
+        <div class="slds-notify__content">
+          <h2 class="slds-text-heading_small">You&#x27;ve encountered some errors when trying to save edits to Samuel Smith. </h2>
+          <p>Here&#x27;s some detail of what happened, being very descriptive and transparent.</p>
+        </div><button class="slds-button slds-button_icon-inverse slds-notify__close" title="Close" type="button"><svg class="slds-button__icon" aria-hidden="true">
+            <use href="/assets/icons/utility-sprite/svg/symbols.svg#close"></use>
+          </svg><span class="slds-assistive-text">Close</span></button>
+      </div>
+    </div>
+  </div>
+</div>"
+`;
+
+exports[`Story HTML snapshots > Toast > DocSiteInfo 1`] = `
+"<div class="slds-p-around_medium">
+  <div style="height:8rem;transform:translateZ(0)">
+    <div class="slds-notify_container">
+      <div class="slds-notify slds-notify_toast slds-theme_info" role="status" tabindex="0"><span class="slds-assistive-text">info</span><span class="slds-m-right_small slds-no-flex slds-align-top"><svg class="slds-icon slds-icon_small" aria-hidden="true">
+            <use href="/assets/icons/utility-sprite/svg/symbols.svg#info"></use>
+          </svg></span>
+        <div class="slds-notify__content">
+          <h2 class="slds-text-heading_small">26 potential duplicate leads were found. <a href="#">Select Leads to Merge</a></h2>
+        </div><button class="slds-button slds-button_icon-inverse slds-notify__close" title="Close" type="button"><svg class="slds-button__icon" aria-hidden="true">
+            <use href="/assets/icons/utility-sprite/svg/symbols.svg#close"></use>
+          </svg><span class="slds-assistive-text">Close</span></button>
+      </div>
+    </div>
+  </div>
+</div>"
+`;
+
+exports[`Story HTML snapshots > Toast > DocSiteSuccess 1`] = `
+"<div class="slds-p-around_medium">
+  <div style="height:8rem;transform:translateZ(0)">
+    <div class="slds-notify_container">
+      <div class="slds-notify slds-notify_toast slds-theme_success" role="status" tabindex="0"><span class="slds-assistive-text">success</span><span class="slds-m-right_small slds-no-flex slds-align-top"><svg class="slds-icon slds-icon_small" aria-hidden="true">
+            <use href="/assets/icons/utility-sprite/svg/symbols.svg#success"></use>
+          </svg></span>
+        <div class="slds-notify__content">
+          <h2 class="slds-text-heading_small">Account <a href="#acme-100">ACME - 100</a> widgets was created. </h2>
+        </div><button class="slds-button slds-button_icon-inverse slds-notify__close" title="Close" type="button"><svg class="slds-button__icon" aria-hidden="true">
+            <use href="/assets/icons/utility-sprite/svg/symbols.svg#close"></use>
+          </svg><span class="slds-assistive-text">Close</span></button>
+      </div>
+    </div>
+  </div>
+</div>"
+`;
+
+exports[`Story HTML snapshots > Toast > DocSiteWarning 1`] = `
+"<div class="slds-p-around_medium">
+  <div style="height:8rem;transform:translateZ(0)">
+    <div class="slds-notify_container">
+      <div class="slds-notify slds-notify_toast slds-theme_warning" role="status" tabindex="0"><span class="slds-assistive-text">warning</span><span class="slds-m-right_small slds-no-flex slds-align-top"><svg class="slds-icon slds-icon_small" aria-hidden="true">
+            <use href="/assets/icons/utility-sprite/svg/symbols.svg#warning"></use>
+          </svg></span>
+        <div class="slds-notify__content">
+          <h2 class="slds-text-heading_small">Can’t share file “report-q3.pdf” with the selected users. </h2>
+        </div><button class="slds-button slds-button_icon-inverse slds-notify__close" title="Close" type="button"><svg class="slds-button__icon" aria-hidden="true">
+            <use href="/assets/icons/utility-sprite/svg/symbols.svg#close"></use>
+          </svg><span class="slds-assistive-text">Close</span></button>
+      </div>
+    </div>
+  </div>
+</div>"
+`;
+
 exports[`Story HTML snapshots > Toast > Error 1`] = `
 "<div class="slds-p-around_medium">
   <div class="slds-notify slds-notify_toast slds-theme_error" role="status" tabindex="0"><span class="slds-assistive-text">error</span><span class="slds-m-right_small slds-no-flex slds-align-top"><svg class="slds-icon slds-icon_small" aria-hidden="true">
@@ -14688,6 +14779,26 @@ exports[`Story HTML snapshots > Toast > Success 1`] = `
     </div><button class="slds-button slds-button_icon-inverse slds-notify__close" title="Close" type="button"><svg class="slds-button__icon" aria-hidden="true">
         <use href="/assets/icons/utility-sprite/svg/symbols.svg#close"></use>
       </svg><span class="slds-assistive-text">Close</span></button>
+  </div>
+</div>"
+`;
+
+exports[`Story HTML snapshots > Toast > Toggle 1`] = `
+"<div class="slds-p-around_medium">
+  <div style="height:8rem;transform:translateZ(0)">
+    <div>
+      <div class="slds-notify_container">
+        <div class="slds-notify slds-notify_toast slds-theme_info" role="status" tabindex="0"><span class="slds-assistive-text">info</span><span class="slds-m-right_small slds-no-flex slds-align-top"><svg class="slds-icon slds-icon_small" aria-hidden="true">
+              <use href="/assets/icons/utility-sprite/svg/symbols.svg#info"></use>
+            </svg></span>
+          <div class="slds-notify__content">
+            <h2 class="slds-text-heading_small">26 potential duplicate leads were found. <a href="#">Select Leads to Merge</a></h2>
+          </div><button class="slds-button slds-button_icon-inverse slds-notify__close" title="Close" type="button"><svg class="slds-button__icon" aria-hidden="true">
+              <use href="/assets/icons/utility-sprite/svg/symbols.svg#close"></use>
+            </svg><span class="slds-assistive-text">Close</span></button>
+        </div>
+      </div><button class="slds-button slds-button_neutral" type="button">Toggle toast</button>
+    </div>
   </div>
 </div>"
 `;
