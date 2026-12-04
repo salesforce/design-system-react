@@ -1110,6 +1110,76 @@ exports[`Story HTML snapshots > ButtonGroup > Default 1`] = `
 </div>"
 `;
 
+exports[`Story HTML snapshots > ButtonGroup > DocSiteIconGroup 1`] = `
+"<div class="slds-p-around_medium">
+  <div class="slds-button-group" id="button-group-icon-group-1" role="group"><button aria-live="polite" class="slds-button slds-button_stateful slds-not-selected slds-button_icon-border" type="button"><svg class="slds-button__icon slds-button__icon_stateful" aria-hidden="true">
+        <use href="/assets/icons/utility-sprite/svg/symbols.svg#chart"></use>
+      </svg><span class="slds-assistive-text">Show Chart</span></button><button aria-live="polite" class="slds-button slds-button_stateful slds-not-selected slds-button_icon-border" type="button"><svg class="slds-button__icon slds-button__icon_stateful" aria-hidden="true">
+        <use href="/assets/icons/utility-sprite/svg/symbols.svg#filterList"></use>
+      </svg><span class="slds-assistive-text">Filter List</span></button>
+    <div class="slds-dropdown-trigger slds-dropdown-trigger_click slds-button_last" id="icon-dropdown-example-1"><button class="slds-button slds-button_icon-more ignore-click-icon-dropdown-example-1" tabindex="0" type="button" aria-expanded="false" aria-haspopup="true"><svg class="slds-button__icon" aria-hidden="true">
+          <use href="/assets/icons/utility-sprite/svg/symbols.svg#settings"></use>
+        </svg><svg class="slds-button__icon slds-button__icon_x-small" aria-hidden="true">
+          <use href="/assets/icons/utility-sprite/svg/symbols.svg#down"></use>
+        </svg><span class="slds-assistive-text">Settings</span></button></div>
+  </div><br /><br />
+  <fieldset class="slds-form-element">
+    <legend class="slds-form-element__legend slds-form-element__label">Actions</legend>
+    <div class="slds-form-element__control">
+      <div class="slds-button-group" id="button-group-icon-group-2" role="group"><button aria-live="polite" class="slds-button slds-button_stateful slds-not-selected slds-button_icon-border" type="button"><svg class="slds-button__icon slds-button__icon_stateful" aria-hidden="true">
+            <use href="/assets/icons/utility-sprite/svg/symbols.svg#chart"></use>
+          </svg><span class="slds-assistive-text">Show Chart</span></button><button aria-live="polite" class="slds-button slds-button_stateful slds-not-selected slds-button_icon-border" type="button"><svg class="slds-button__icon slds-button__icon_stateful" aria-hidden="true">
+            <use href="/assets/icons/utility-sprite/svg/symbols.svg#filterList"></use>
+          </svg><span class="slds-assistive-text">Filter List</span></button>
+        <div class="slds-dropdown-trigger slds-dropdown-trigger_click slds-button_last" id="icon-dropdown-example-2"><button class="slds-button slds-button_icon-more ignore-click-icon-dropdown-example-2" tabindex="0" type="button" aria-expanded="false" aria-haspopup="true"><svg class="slds-button__icon" aria-hidden="true">
+              <use href="/assets/icons/utility-sprite/svg/symbols.svg#settings"></use>
+            </svg><svg class="slds-button__icon slds-button__icon_x-small" aria-hidden="true">
+              <use href="/assets/icons/utility-sprite/svg/symbols.svg#down"></use>
+            </svg><span class="slds-assistive-text">Settings</span></button></div>
+      </div>
+    </div>
+  </fieldset>
+</div>"
+`;
+
+exports[`Story HTML snapshots > ButtonGroup > DocSiteListVariant 1`] = `
+"<div class="slds-p-around_medium">
+  <ul class="slds-button-group-list" id="button-group-list-1">
+    <li><button class="slds-button slds-button_neutral" id="refresh-button-1" type="button">Refresh</button></li>
+    <li><button class="slds-button slds-button_neutral" id="edit-button-1" type="button">Edit</button></li>
+    <li>
+      <div class="slds-dropdown-trigger slds-dropdown-trigger_click" id="options-1"><button class="slds-button slds-button_icon-border-filled ignore-click-options-1" tabindex="0" type="button" aria-expanded="false" aria-haspopup="true"><svg class="slds-button__icon" aria-hidden="true">
+            <use href="/assets/icons/utility-sprite/svg/symbols.svg#down"></use>
+          </svg><span class="slds-assistive-text">More Options</span></button></div>
+    </li>
+  </ul><br /><br />
+  <fieldset class="slds-form-element custom-container-class">
+    <legend class="slds-form-element__legend slds-form-element__label">Actions</legend>
+    <div class="slds-form-element__control">
+      <ul class="slds-button-group-list" id="button-group-list-2">
+        <li><button class="slds-button slds-button_neutral" id="refresh-button-2" type="button">Refresh</button></li>
+        <li><button class="slds-button slds-button_neutral" id="edit-button-2" type="button">Edit</button></li>
+        <li>
+          <div class="slds-dropdown-trigger slds-dropdown-trigger_click" id="options-2"><button class="slds-button slds-button_icon-border-filled ignore-click-options-2" tabindex="0" type="button" aria-expanded="false" aria-haspopup="true"><svg class="slds-button__icon" aria-hidden="true">
+                <use href="/assets/icons/utility-sprite/svg/symbols.svg#down"></use>
+              </svg><span class="slds-assistive-text">More Options</span></button></div>
+        </li>
+      </ul>
+    </div>
+  </fieldset>
+</div>"
+`;
+
+exports[`Story HTML snapshots > ButtonGroup > DocSiteWithMoreIcon 1`] = `
+"<div class="slds-p-around_medium">
+  <div class="slds-button-group" id="button-group-more-icon" role="group"><button class="slds-button slds-button_neutral" type="button">Refresh</button><button class="slds-button slds-button_neutral" type="button">Edit</button><button class="slds-button slds-button_neutral" type="button">Save</button>
+    <div class="slds-dropdown-trigger slds-dropdown-trigger_click slds-button_last" id="ButtonGroupExampleDropdown"><button class="slds-button slds-button_icon-border-filled ignore-click-ButtonGroupExampleDropdown" tabindex="0" type="button" aria-expanded="false" aria-haspopup="true"><svg class="slds-button__icon" aria-hidden="true">
+          <use href="/assets/icons/utility-sprite/svg/symbols.svg#down"></use>
+        </svg><span class="slds-assistive-text">More Options</span></button></div>
+  </div>
+</div>"
+`;
+
 exports[`Story HTML snapshots > ButtonGroup > IconGroup 1`] = `
 "<div class="slds-p-around_medium">
   <div class="slds-button-group" id="_R_0_" role="group"><button class="slds-button slds-button_icon-border-filled" type="button"><svg class="slds-button__icon" aria-hidden="true">
