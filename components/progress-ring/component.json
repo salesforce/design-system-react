@@ -15,27 +15,27 @@
 	"site-stories": [
 		{
 			"heading": "Base",
-			"path": "/__examples__/base.jsx"
+			"path": "/__examples__/base.tsx"
 		},
 		{
 			"heading": "Complete",
-			"path": "/__examples__/complete.jsx"
+			"path": "/__examples__/complete.tsx"
 		},
 		{
 			"heading": "Warning",
-			"path": "/__examples__/warning.jsx"
+			"path": "/__examples__/warning.tsx"
 		},
 		{
 			"heading": "Expired",
-			"path": "/__examples__/expired.jsx"
+			"path": "/__examples__/expired.tsx"
 		},
 		{
 			"heading": "Active",
-			"path": "/__examples__/active.jsx"
+			"path": "/__examples__/active.tsx"
 		},
 		{
 			"heading": "With Custom Icon",
-			"path": "/__examples__/customIcon.jsx"
+			"path": "/__examples__/customIcon.tsx"
 		}
 	],
 	"url-slug": "progress-rings"

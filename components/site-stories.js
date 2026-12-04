@@ -642,27 +642,27 @@ const documentationSiteLiveExamples = {
 	'progress-ring': [
 		{
 			heading: 'Base',
-			path: require('raw-loader!@salesforce/design-system-react/components/progress-ring/__examples__/base.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/progress-ring/__examples__/base.tsx'),
 		},
 		{
 			heading: 'Complete',
-			path: require('raw-loader!@salesforce/design-system-react/components/progress-ring/__examples__/complete.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/progress-ring/__examples__/complete.tsx'),
 		},
 		{
 			heading: 'Warning',
-			path: require('raw-loader!@salesforce/design-system-react/components/progress-ring/__examples__/warning.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/progress-ring/__examples__/warning.tsx'),
 		},
 		{
 			heading: 'Expired',
-			path: require('raw-loader!@salesforce/design-system-react/components/progress-ring/__examples__/expired.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/progress-ring/__examples__/expired.tsx'),
 		},
 		{
 			heading: 'Active',
-			path: require('raw-loader!@salesforce/design-system-react/components/progress-ring/__examples__/active.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/progress-ring/__examples__/active.tsx'),
 		},
 		{
 			heading: 'With Custom Icon',
-			path: require('raw-loader!@salesforce/design-system-react/components/progress-ring/__examples__/customIcon.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/progress-ring/__examples__/customIcon.tsx'),
 		},
 	],
 	'radio-button-group': [
