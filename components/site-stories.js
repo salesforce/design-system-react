@@ -454,11 +454,11 @@ const documentationSiteLiveExamples = {
 	'media-object': [
 		{
 			heading: 'Default',
-			path: require('raw-loader!@salesforce/design-system-react/components/media-object/__examples__/default.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/media-object/__examples__/default.tsx'),
 		},
 		{
 			heading: 'Vertically Centered',
-			path: require('raw-loader!@salesforce/design-system-react/components/media-object/__examples__/vertically-centered.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/media-object/__examples__/vertically-centered.tsx'),
 		},
 	],
 	'menu-dropdown': [
