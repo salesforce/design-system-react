@@ -880,27 +880,27 @@ const documentationSiteLiveExamples = {
 	'welcome-mat': [
 		{
 			heading: 'Default',
-			path: require('raw-loader!@salesforce/design-system-react/components/welcome-mat/__examples__/default.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/welcome-mat/__examples__/default.tsx'),
 		},
 		{
 			heading: 'With Steps Completed',
-			path: require('raw-loader!@salesforce/design-system-react/components/welcome-mat/__examples__/steps-complete.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/welcome-mat/__examples__/steps-complete.tsx'),
 		},
 		{
 			heading: 'Info-Only',
-			path: require('raw-loader!@salesforce/design-system-react/components/welcome-mat/__examples__/info-only.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/welcome-mat/__examples__/info-only.tsx'),
 		},
 		{
 			heading: 'Splash',
-			path: require('raw-loader!@salesforce/design-system-react/components/welcome-mat/__examples__/splash.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/welcome-mat/__examples__/splash.tsx'),
 		},
 		{
 			heading: 'Trailhead',
-			path: require('raw-loader!@salesforce/design-system-react/components/welcome-mat/__examples__/trailhead.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/welcome-mat/__examples__/trailhead.tsx'),
 		},
 		{
 			heading: 'Trailhead - Complete',
-			path: require('raw-loader!@salesforce/design-system-react/components/welcome-mat/__examples__/trailhead-complete.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/welcome-mat/__examples__/trailhead-complete.tsx'),
 		},
 	],
 };
