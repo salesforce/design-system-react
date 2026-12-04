@@ -712,19 +712,19 @@ const documentationSiteLiveExamples = {
 	'setup-assistant': [
 		{
 			heading: 'Base',
-			path: require('raw-loader!@salesforce/design-system-react/components/setup-assistant/__examples__/base.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/setup-assistant/__examples__/base.tsx'),
 		},
 		{
 			heading: 'Step Progress Indicator',
-			path: require('raw-loader!@salesforce/design-system-react/components/setup-assistant/__examples__/step-progress.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/setup-assistant/__examples__/step-progress.tsx'),
 		},
 		{
 			heading: 'Expandable Steps',
-			path: require('raw-loader!@salesforce/design-system-react/components/setup-assistant/__examples__/hub-expandable-steps.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/setup-assistant/__examples__/hub-expandable-steps.tsx'),
 		},
 		{
 			heading: 'With Card',
-			path: require('raw-loader!@salesforce/design-system-react/components/setup-assistant/__examples__/card.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/setup-assistant/__examples__/card.tsx'),
 		},
 	],
 	slider: [
