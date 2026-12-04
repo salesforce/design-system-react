@@ -1,8 +1,14 @@
-import Spinner from '../../spinner';
+import type { Decorator, Meta, StoryObj } from '@storybook/react-vite';
+import Spinner from '../index';
 import IconSettings from '../../icon-settings';
+import { recipeParameters } from '../../../.storybook/recipe';
+import AllSizesExample from '../__examples__/all-sizes';
+import allSizesSource from '../__examples__/all-sizes?raw';
+import DefaultExample from '../__examples__/default';
+import defaultSource from '../__examples__/default?raw';
 
 // Reusable decorator for inverse backgrounds
-const inverseDecorator = (Story) => (
+const inverseDecorator: Decorator = (Story) => (
 	<div
 		style={{
 			backgroundColor: 'var(--slds-g-color-neutral-base-10, #16325c)',
@@ -16,24 +22,28 @@ const inverseDecorator = (Story) => (
 );
 
 // Decorator for inline spinners
-const inlineDecorator = (Story) => (
+const inlineDecorator: Decorator = (Story) => (
 	<div className="slds-align_absolute-center" style={{ height: '4rem' }}>
 		<Story />
 	</div>
 );
 
-export default {
+// Decorators are typed constants: an inline one makes `satisfies Meta` infer
+// `never` for union props.
+const iconSettingsDecorator: Decorator = (Story) => (
+	<div className="slds-p-around_medium">
+		<IconSettings iconPath="/assets/icons">
+			<Story />
+		</IconSettings>
+	</div>
+);
+
+const meta = {
 	title: 'Components/Spinner',
+	// The sidebar shows a Controls icon; recipe stories swap it for a code icon.
+	tags: ['controls'],
 	component: Spinner,
-	decorators: [
-		(Story) => (
-			<div className="slds-p-around_medium">
-				<IconSettings iconPath="/assets/icons">
-					<Story />
-				</IconSettings>
-			</div>
-		),
-	],
+	decorators: [iconSettingsDecorator],
 	argTypes: {
 		size: {
 			control: 'select',
@@ -54,13 +64,15 @@ export default {
 			options: ['container', 'inline', 'input'],
 		},
 	},
-	tags: ['autodocs'],
-};
+} satisfies Meta<typeof Spinner>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
 
 /**
  * Default medium spinner
  */
-export const Default = {
+export const Default: Story = {
 	args: {
 		size: 'medium',
 		variant: 'base',
@@ -74,7 +86,7 @@ export const Default = {
 /**
  * Extra extra small spinner (xx-small)
  */
-export const SizeXxSmall = {
+export const SizeXxSmall: Story = {
 	args: {
 		size: 'xx-small',
 		variant: 'base',
@@ -85,7 +97,7 @@ export const SizeXxSmall = {
 /**
  * Extra small spinner (x-small)
  */
-export const SizeXSmall = {
+export const SizeXSmall: Story = {
 	args: {
 		size: 'x-small',
 		variant: 'base',
@@ -95,7 +107,7 @@ export const SizeXSmall = {
 /**
  * Small spinner
  */
-export const SizeSmall = {
+export const SizeSmall: Story = {
 	args: {
 		size: 'small',
 		variant: 'base',
@@ -105,7 +117,7 @@ export const SizeSmall = {
 /**
  * Medium spinner
  */
-export const SizeMedium = {
+export const SizeMedium: Story = {
 	args: {
 		size: 'medium',
 		variant: 'base',
@@ -115,7 +127,7 @@ export const SizeMedium = {
 /**
  * Large spinner
  */
-export const SizeLarge = {
+export const SizeLarge: Story = {
 	args: {
 		size: 'large',
 		variant: 'base',
@@ -129,7 +141,7 @@ export const SizeLarge = {
 /**
  * Brand variant - xx-small
  */
-export const BrandXxSmall = {
+export const BrandXxSmall: Story = {
 	args: {
 		size: 'xx-small',
 		variant: 'brand',
@@ -139,7 +151,7 @@ export const BrandXxSmall = {
 /**
  * Brand variant - medium
  */
-export const BrandMedium = {
+export const BrandMedium: Story = {
 	args: {
 		size: 'medium',
 		variant: 'brand',
@@ -149,7 +161,7 @@ export const BrandMedium = {
 /**
  * Brand variant - large
  */
-export const BrandLarge = {
+export const BrandLarge: Story = {
 	args: {
 		size: 'large',
 		variant: 'brand',
@@ -164,7 +176,7 @@ export const BrandLarge = {
 /**
  * Inverse variant for dark backgrounds
  */
-export const InverseMedium = {
+export const InverseMedium: Story = {
 	args: {
 		size: 'medium',
 		variant: 'inverse',
@@ -175,7 +187,7 @@ export const InverseMedium = {
 /**
  * Inverse large variant
  */
-export const InverseLarge = {
+export const InverseLarge: Story = {
 	args: {
 		size: 'large',
 		variant: 'inverse',
@@ -190,7 +202,7 @@ export const InverseLarge = {
 /**
  * Spinner with 300ms delay
  */
-export const WithDelay = {
+export const WithDelay: Story = {
 	args: {
 		size: 'large',
 		variant: 'base',
@@ -201,7 +213,7 @@ export const WithDelay = {
 /**
  * Inline spinner (no container)
  */
-export const InlineSpinner = {
+export const InlineSpinner: Story = {
 	args: {
 		placement: 'inline',
 		hasContainer: false,
@@ -212,7 +224,7 @@ export const InlineSpinner = {
 /**
  * Spinner without container
  */
-export const NoContainer = {
+export const NoContainer: Story = {
 	args: {
 		hasContainer: false,
 	},
@@ -222,29 +234,18 @@ export const NoContainer = {
 /**
  * All sizes comparison
  */
-export const AllSizes = {
-	render: () => (
-		<div style={{ display: 'flex', gap: '2rem', alignItems: 'center' }}>
-			<div style={{ textAlign: 'center' }}>
-				<Spinner size="xx-small" hasContainer={false} placement="inline" />
-				<div style={{ marginTop: '2rem', fontSize: '12px' }}>xx-small</div>
-			</div>
-			<div style={{ textAlign: 'center' }}>
-				<Spinner size="x-small" hasContainer={false} placement="inline" />
-				<div style={{ marginTop: '2rem', fontSize: '12px' }}>x-small</div>
-			</div>
-			<div style={{ textAlign: 'center' }}>
-				<Spinner size="small" hasContainer={false} placement="inline" />
-				<div style={{ marginTop: '2rem', fontSize: '12px' }}>small</div>
-			</div>
-			<div style={{ textAlign: 'center' }}>
-				<Spinner size="medium" hasContainer={false} placement="inline" />
-				<div style={{ marginTop: '2rem', fontSize: '12px' }}>medium</div>
-			</div>
-			<div style={{ textAlign: 'center' }}>
-				<Spinner size="large" hasContainer={false} placement="inline" />
-				<div style={{ marginTop: '2rem', fontSize: '12px' }}>large</div>
-			</div>
-		</div>
-	),
+export const AllSizes: Story = {
+	render: () => <AllSizesExample />,
+	tags: ['!controls', 'recipe'],
+	parameters: recipeParameters(allSizesSource),
+};
+
+// ============================================
+// Doc Site Examples
+// ============================================
+
+export const DocSiteDefault: Story = {
+	render: () => <DefaultExample />,
+	tags: ['!controls', 'recipe'],
+	parameters: recipeParameters(defaultSource),
 };

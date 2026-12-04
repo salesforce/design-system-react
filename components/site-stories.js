@@ -748,7 +748,7 @@ const documentationSiteLiveExamples = {
 	spinner: [
 		{
 			heading: 'Default',
-			path: require('raw-loader!@salesforce/design-system-react/components/spinner/__examples__/default.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/spinner/__examples__/default.tsx'),
 		},
 	],
 	'split-view': [
