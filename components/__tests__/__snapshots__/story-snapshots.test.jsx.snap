@@ -4763,6 +4763,225 @@ exports[`Story HTML snapshots > Files > Default 1`] = `
 </div>"
 `;
 
+exports[`Story HTML snapshots > Files > DocSiteActions 1`] = `
+"<link rel="preload" as="image" href="/assets/images/placeholder-img@16x9.jpg" />
+<div class="slds-p-around_medium">
+  <ul class="slds-grid slds-grid_pull-padded" id="files-with-actions-example">
+    <li class="slds-p-horizontal_xx-small slds-size_1-of-3 slds-medium-size_1-of-4">
+      <div id="file-without-title" class="slds-file slds-file_card">
+        <figure><a href="#" class="slds-file__crop slds-file__crop_4-by-3"><span class="slds-assistive-text">Preview:</span><img alt="Proposal.pdf" src="/assets/images/placeholder-img@16x9.jpg" /></a></figure>
+        <div class="slds-file__title slds-file__title_scrim">
+          <div class="slds-file__actions-menu">
+            <div class="slds-button-group" role="group"><button class="slds-button slds-button_icon slds-button_icon-inverse" title="Download" type="button"><span><svg class="slds-icon slds-icon_xx-small" aria-hidden="true">
+                    <use href="/assets/icons/utility-sprite/svg/symbols.svg#download"></use>
+                  </svg><span class="slds-assistive-text">download</span></span></button>
+              <div class="slds-dropdown-trigger slds-dropdown-trigger_click slds-button_last" id="file-more-actions"><button class="slds-button slds-button_icon slds-button_icon-inverse slds-button_icon-bare ignore-click-file-more-actions" tabindex="0" type="button" aria-expanded="false" aria-haspopup="true"><svg class="slds-button__icon" aria-hidden="true">
+                    <use href="/assets/icons/utility-sprite/svg/symbols.svg#down"></use>
+                  </svg><span class="slds-assistive-text">more actions</span></button></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </li>
+    <li class="slds-p-horizontal_xx-small slds-size_1-of-3 slds-medium-size_1-of-4">
+      <div id="file-with-title" class="slds-file slds-file_card slds-has-title">
+        <figure><a href="https://example.com" class="slds-file__crop slds-file__crop_4-by-3"><span class="slds-assistive-text">Preview:</span><img alt="Proposal.pdf" src="/assets/images/placeholder-img@16x9.jpg" /></a>
+          <figcaption class="slds-file__title slds-file__title_card">
+            <div class="slds-media__figure slds-line-height_reset"><span class="slds-icon_container"><svg class="slds-icon slds-icon_x-small" aria-hidden="true">
+                  <use href="/assets/icons/doctype-sprite/svg/symbols.svg#pdf"></use>
+                </svg></span></div>
+            <div class="slds-media__body"><span class="slds-file__text slds-truncate" title="Proposal.pdf">Proposal.pdf</span></div>
+          </figcaption>
+        </figure>
+        <div class="slds-file__actions-menu">
+          <div class="slds-button-group" role="group"><button class="slds-button slds-button_icon slds-button_icon-inverse" title="Download" type="button"><span><svg class="slds-icon slds-icon_xx-small slds-icon-text-default" aria-hidden="true">
+                  <use href="/assets/icons/utility-sprite/svg/symbols.svg#download"></use>
+                </svg><span class="slds-assistive-text">download</span></span></button>
+            <div class="slds-dropdown-trigger slds-dropdown-trigger_click slds-button_last" id="file-with-title-more-actions"><button class="slds-button slds-button_icon slds-button_icon-bare ignore-click-file-with-title-more-actions" tabindex="0" type="button" aria-expanded="false" aria-haspopup="true"><svg class="slds-button__icon" aria-hidden="true">
+                  <use href="/assets/icons/utility-sprite/svg/symbols.svg#down"></use>
+                </svg><span class="slds-assistive-text">more actions</span></button></div>
+          </div>
+        </div>
+      </div>
+    </li>
+    <li class="slds-p-horizontal_xx-small slds-size_1-of-3 slds-medium-size_1-of-4">
+      <div class="slds-file slds-file_card" id="more-file-card">
+        <figure><a href="#" class="slds-file__crop slds-file__crop_4-by-3">
+            <div class="slds-file_overlay"></div><span class="slds-assistive-text">Preview:</span><img src="/assets/images/placeholder-img@16x9.jpg" alt="Show more files" />
+          </a>
+          <figcaption class="slds-file__title slds-file__title_overlay slds-align_absolute-center slds-text-heading_large">
+            <div class="slds-media slds-media_small slds-media_center">
+              <div class="slds-media__figure slds-line-height_reset"></div>
+              <div class="slds-media__body"><span class="slds-file__text slds-truncate" title="22+"><span>22+</span><span class="slds-assistive-text">more files</span></span></div>
+            </div>
+          </figcaption>
+        </figure>
+      </div>
+    </li>
+  </ul>
+</div>"
+`;
+
+exports[`Story HTML snapshots > Files > DocSiteCrops 1`] = `
+"<link rel="preload" as="image" href="/assets/images/placeholder-img@16x9.jpg" />
+<div class="slds-p-around_medium">
+  <ul class="slds-grid slds-grid_pull-padded" id="files-with-crop-example">
+    <li class="slds-p-horizontal_xx-small slds-size_1-of-3 slds-medium-size_1-of-4">
+      <div id="file-crop-1-1" class="slds-file slds-file_card slds-has-title">
+        <figure><a href="#" class="slds-file__crop slds-file__crop_1-by-1"><span class="slds-assistive-text">Preview:</span><img alt="Proposal.pdf" src="/assets/images/placeholder-img@16x9.jpg" /></a>
+          <figcaption class="slds-file__title slds-file__title_card">
+            <div class="slds-media__figure slds-line-height_reset"><span class="slds-icon_container"><svg class="slds-icon slds-icon_x-small" aria-hidden="true">
+                  <use href="/assets/icons/doctype-sprite/svg/symbols.svg#pdf"></use>
+                </svg></span></div>
+            <div class="slds-media__body"><span class="slds-file__text slds-truncate" title="Proposal.pdf">Proposal.pdf</span></div>
+          </figcaption>
+        </figure>
+      </div>
+    </li>
+    <li class="slds-p-horizontal_xx-small slds-size_1-of-3 slds-medium-size_1-of-4">
+      <div id="file-crop-16-9" class="slds-file slds-file_card slds-has-title">
+        <figure><a href="#" class="slds-file__crop slds-file__crop_16-by-9"><span class="slds-assistive-text">Preview:</span><img alt="Proposal.pdf" src="/assets/images/placeholder-img@16x9.jpg" /></a>
+          <figcaption class="slds-file__title slds-file__title_card">
+            <div class="slds-media__figure slds-line-height_reset"><span class="slds-icon_container"><svg class="slds-icon slds-icon_x-small" aria-hidden="true">
+                  <use href="/assets/icons/doctype-sprite/svg/symbols.svg#pdf"></use>
+                </svg></span></div>
+            <div class="slds-media__body"><span class="slds-file__text slds-truncate" title="Proposal.pdf">Proposal.pdf</span></div>
+          </figcaption>
+        </figure>
+      </div>
+    </li>
+    <li class="slds-p-horizontal_xx-small slds-size_1-of-3 slds-medium-size_1-of-4">
+      <div id="file-crop-4-3" class="slds-file slds-file_card slds-has-title">
+        <figure><a href="https://example.com" class="slds-file__crop slds-file__crop_4-by-3"><span class="slds-assistive-text">Preview:</span><img alt="Proposal.pdf" src="/assets/images/placeholder-img@16x9.jpg" /></a>
+          <figcaption class="slds-file__title slds-file__title_card">
+            <div class="slds-media__figure slds-line-height_reset"><span class="slds-icon_container"><svg class="slds-icon slds-icon_x-small" aria-hidden="true">
+                  <use href="/assets/icons/doctype-sprite/svg/symbols.svg#pdf"></use>
+                </svg></span></div>
+            <div class="slds-media__body"><span class="slds-file__text slds-truncate" title="Proposal.pdf">Proposal.pdf</span></div>
+          </figcaption>
+        </figure>
+      </div>
+    </li>
+  </ul>
+</div>"
+`;
+
+exports[`Story HTML snapshots > Files > DocSiteDefault 1`] = `
+"<link rel="preload" as="image" href="/assets/images/placeholder-img@16x9.jpg" />
+<div class="slds-p-around_medium">
+  <ul class="slds-grid slds-grid_pull-padded" id="files-default-example">
+    <li class="slds-p-horizontal_xx-small slds-size_1-of-3 slds-medium-size_1-of-4">
+      <div id="file-default-example" class="slds-file slds-file_card slds-has-title">
+        <figure><a href="#" class="slds-file__crop slds-file__crop_4-by-3"><span class="slds-assistive-text">Preview:</span><img alt="Placeholder image" src="/assets/images/placeholder-img@16x9.jpg" /></a>
+          <figcaption class="slds-file__title slds-file__title_card">
+            <div class="slds-media__figure slds-line-height_reset"><span class="slds-icon_container"><svg class="slds-icon slds-icon_x-small" aria-hidden="true">
+                  <use href="/assets/icons/doctype-sprite/svg/symbols.svg#pdf"></use>
+                </svg></span></div>
+            <div class="slds-media__body"><span class="slds-file__text slds-truncate" title="Proposal.pdf">Proposal.pdf</span></div>
+          </figcaption>
+        </figure>
+      </div>
+    </li>
+  </ul>
+</div>"
+`;
+
+exports[`Story HTML snapshots > Files > DocSiteLoading 1`] = `
+"<div class="slds-p-around_medium">
+  <ul class="slds-grid slds-grid_pull-padded" id="files-loading-example">
+    <li class="slds-p-horizontal_xx-small slds-size_1-of-3 slds-medium-size_1-of-4">
+      <div id="file-without-title-loading" class="slds-file slds-file_card">
+        <figure><a href="#" class="slds-file__crop slds-file__crop_4-by-3"><span class="slds-assistive-text">Preview:</span>
+            <div class="slds-spinner_container" style="z-index:1">
+              <div aria-hidden="false" class="slds-spinner slds-spinner_medium" role="status"><span class="slds-assistive-text">loading</span>
+                <div class="slds-spinner__dot-a"></div>
+                <div class="slds-spinner__dot-b"></div>
+              </div>
+            </div>
+          </a></figure>
+      </div>
+    </li>
+    <li class="slds-p-horizontal_xx-small slds-size_1-of-3 slds-medium-size_1-of-4">
+      <div id="file-with-title-loading" class="slds-file slds-file_card slds-has-title">
+        <figure><a href="#" class="slds-file__crop slds-file__crop_4-by-3"><span class="slds-assistive-text">Preview:</span>
+            <div class="slds-spinner_container" style="z-index:1">
+              <div aria-hidden="false" class="slds-spinner slds-spinner_medium" role="status"><span class="slds-assistive-text">loading</span>
+                <div class="slds-spinner__dot-a"></div>
+                <div class="slds-spinner__dot-b"></div>
+              </div>
+            </div>
+          </a>
+          <figcaption class="slds-file__title slds-file__title_card">
+            <div class="slds-media__figure slds-line-height_reset"><span class="slds-icon_container"><svg class="slds-icon slds-icon_x-small" aria-hidden="true">
+                  <use href="/assets/icons/doctype-sprite/svg/symbols.svg#image"></use>
+                </svg></span></div>
+            <div class="slds-media__body"><span class="slds-file__text slds-truncate" title="Proposal.pdf">Proposal.pdf</span></div>
+          </figcaption>
+        </figure>
+      </div>
+    </li>
+  </ul>
+</div>"
+`;
+
+exports[`Story HTML snapshots > Files > DocSiteNoImage 1`] = `
+"<div class="slds-p-around_medium">
+  <ul class="slds-grid slds-grid_pull-padded" id="files-with-no-image-example">
+    <li class="slds-p-horizontal_xx-small slds-size_1-of-3 slds-medium-size_1-of-4">
+      <div id="file-with-no-image" class="slds-file slds-file_card slds-has-title">
+        <figure><a href="#" class="slds-file__crop slds-file__crop_4-by-3"><span class="slds-assistive-text">Preview:</span><span class="slds-file__icon slds-icon_container" title="Proposal.pdf"><span class="slds-icon_container"><svg class="slds-icon" aria-hidden="true">
+                  <use href="/assets/icons/doctype-sprite/svg/symbols.svg#pdf"></use>
+                </svg></span></span></a>
+          <figcaption class="slds-file__title slds-file__title_card">
+            <div class="slds-media__figure slds-line-height_reset"><span class="slds-icon_container"><svg class="slds-icon slds-icon_x-small" aria-hidden="true">
+                  <use href="/assets/icons/doctype-sprite/svg/symbols.svg#pdf"></use>
+                </svg></span></div>
+            <div class="slds-media__body"><span class="slds-file__text slds-truncate" title="Proposal.pdf">Proposal.pdf</span></div>
+          </figcaption>
+        </figure>
+      </div>
+    </li>
+  </ul>
+</div>"
+`;
+
+exports[`Story HTML snapshots > Files > DocSiteNoTitle 1`] = `
+"<link rel="preload" as="image" href="/assets/images/placeholder-img@16x9.jpg" />
+<div class="slds-p-around_medium">
+  <ul class="slds-grid slds-grid_pull-padded" id="files-with-no-title-example">
+    <li class="slds-p-horizontal_xx-small slds-size_1-of-3 slds-medium-size_1-of-4">
+      <div id="file-with-no-title" class="slds-file slds-file_card">
+        <figure><a href="#" class="slds-file__crop slds-file__crop_4-by-3"><span class="slds-assistive-text">Preview:</span><img alt="Proposal.pdf" src="/assets/images/placeholder-img@16x9.jpg" /></a></figure>
+      </div>
+    </li>
+  </ul>
+</div>"
+`;
+
+exports[`Story HTML snapshots > Files > DocSiteWithExternalIcon 1`] = `
+"<div class="slds-p-around_medium">
+  <ul class="slds-grid slds-grid_pull-padded" id="files-with-external-icon-example">
+    <li class="slds-p-horizontal_xx-small slds-size_1-of-3 slds-medium-size_1-of-4">
+      <div id="file-with-external-icon" class="slds-file slds-file_card slds-has-title">
+        <figure><a href="#" class="slds-file__crop slds-file__crop_4-by-3"><span class="slds-assistive-text">Preview:</span><span class="slds-file__icon slds-icon_container" title="Proposal.pdf"><span class="slds-icon_container"><svg class="slds-icon" aria-hidden="true">
+                  <use href="/assets/icons/doctype-sprite/svg/symbols.svg#pdf"></use>
+                </svg></span></span></a>
+          <figcaption class="slds-file__title slds-file__title_card">
+            <div class="slds-media__figure slds-line-height_reset"><span class="slds-icon_container"><svg class="slds-icon slds-icon_x-small" aria-hidden="true">
+                  <use href="/assets/icons/doctype-sprite/svg/symbols.svg#pdf"></use>
+                </svg></span></div>
+            <div class="slds-media__body"><span class="slds-file__text slds-truncate" title="Proposal.pdf">Proposal.pdf</span></div>
+          </figcaption>
+        </figure>
+        <div class="slds-file__external-icon"><span class="slds-file__icon slds-icon_container"><svg class="slds-icon slds-icon-text-default" aria-hidden="true">
+              <use href="/assets/icons/utility-sprite/svg/symbols.svg#salesforce1"></use>
+            </svg></span></div>
+      </div>
+    </li>
+  </ul>
+</div>"
+`;
+
 exports[`Story HTML snapshots > Files > NoTitleWithActions 1`] = `
 "<link rel="preload" as="image" href="/assets/images/placeholder-img@16x9.jpg" />
 <div class="slds-p-around_medium">
