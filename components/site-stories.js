@@ -348,15 +348,15 @@ const documentationSiteLiveExamples = {
 	'expandable-section': [
 		{
 			heading: 'Deault',
-			path: require('raw-loader!@salesforce/design-system-react/components/expandable-section/__examples__/default.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/expandable-section/__examples__/default.tsx'),
 		},
 		{
 			heading: 'Controlled',
-			path: require('raw-loader!@salesforce/design-system-react/components/expandable-section/__examples__/controlled.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/expandable-section/__examples__/controlled.tsx'),
 		},
 		{
 			heading: 'Non-collapsible',
-			path: require('raw-loader!@salesforce/design-system-react/components/expandable-section/__examples__/non-collapsible.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/expandable-section/__examples__/non-collapsible.tsx'),
 		},
 	],
 	files: [
