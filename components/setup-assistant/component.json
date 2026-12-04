@@ -13,19 +13,19 @@
 	"site-stories": [
 		{
 			"heading": "Base",
-			"path": "/__examples__/base.jsx"
+			"path": "/__examples__/base.tsx"
 		},
 		{
 			"heading": "Step Progress Indicator",
-			"path": "/__examples__/step-progress.jsx"
+			"path": "/__examples__/step-progress.tsx"
 		},
 		{
 			"heading": "Expandable Steps",
-			"path": "/__examples__/hub-expandable-steps.jsx"
+			"path": "/__examples__/hub-expandable-steps.tsx"
 		},
 		{
 			"heading": "With Card",
-			"path": "/__examples__/card.jsx"
+			"path": "/__examples__/card.tsx"
 		}
 	],
 	"url-slug": "setup-assistant"
