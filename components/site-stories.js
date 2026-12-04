@@ -485,10 +485,6 @@ const documentationSiteLiveExamples = {
 			path: require('raw-loader!@salesforce/design-system-react/components/modal/__examples__/default.tsx'),
 		},
 		{
-			heading: 'With header and footer',
-			path: require('raw-loader!@salesforce/design-system-react/components/modal/__examples__/with-footer.tsx'),
-		},
-		{
 			heading: 'With Tagline',
 			path: require('raw-loader!@salesforce/design-system-react/components/modal/__examples__/taglines.tsx'),
 		},

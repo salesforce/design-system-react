@@ -7,8 +7,6 @@ import IconSettings from '../../icon-settings';
 import { recipeParameters } from '../../../.storybook/recipe';
 import DefaultExample from '../__examples__/default';
 import defaultSource from '../__examples__/default?raw';
-import WithFooterExample from '../__examples__/with-footer';
-import withFooterSource from '../__examples__/with-footer?raw';
 import DirectionalFooterExample from '../__examples__/directional-footer';
 import directionalFooterSource from '../__examples__/directional-footer?raw';
 import SizesExample from '../__examples__/sizes';
@@ -54,6 +52,7 @@ const meta = {
 	},
 	argTypes: {
 		onRequestClose: { control: false },
+		footer: { control: false },
 		children: { control: 'text' },
 		size: { control: 'select', options: ['small', 'medium', 'large'] },
 		prompt: {
@@ -74,6 +73,7 @@ const meta = {
 	// story's args, so the Controls panel follows them.
 	render: function Render(args) {
 		const [, updateArgs] = useArgs();
+		const close = () => updateArgs({ isOpen: false });
 		return (
 			<>
 				<Button
@@ -82,6 +82,11 @@ const meta = {
 				/>
 				<Modal
 					{...args}
+					// A modal without a footer has no bottom edge and looks broken.
+					footer={[
+						<Button key="cancel" label="Cancel" onClick={close} />,
+						<Button key="ok" label="OK" variant="brand" onClick={close} />,
+					]}
 					onRequestClose={(event, data) => {
 						updateArgs({ isOpen: false });
 						args.onRequestClose?.(event, data);
@@ -110,12 +115,6 @@ export const Default: Story = {
 	render: () => <DefaultExample />,
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(defaultSource),
-};
-
-export const WithFooter: Story = {
-	render: () => <WithFooterExample />,
-	tags: ['!controls', 'recipe'],
-	parameters: recipeParameters(withFooterSource),
 };
 
 export const DirectionalFooter: Story = {
