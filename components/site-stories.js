@@ -786,15 +786,15 @@ const documentationSiteLiveExamples = {
 	textarea: [
 		{
 			heading: 'Default',
-			path: require('raw-loader!@salesforce/design-system-react/components/textarea/__examples__/default.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/textarea/__examples__/default.tsx'),
 		},
 		{
 			heading: 'Error',
-			path: require('raw-loader!@salesforce/design-system-react/components/textarea/__examples__/error.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/textarea/__examples__/error.tsx'),
 		},
 		{
 			heading: 'Disabled',
-			path: require('raw-loader!@salesforce/design-system-react/components/textarea/__examples__/disabled.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/textarea/__examples__/disabled.tsx'),
 		},
 	],
 	toast: [
