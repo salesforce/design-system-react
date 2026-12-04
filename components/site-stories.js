@@ -130,11 +130,11 @@ const documentationSiteLiveExamples = {
 	'button-stateful': [
 		{
 			heading: 'Icon Only',
-			path: require('raw-loader!@salesforce/design-system-react/components/button-stateful/__examples__/icon.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/button-stateful/__examples__/icon.tsx'),
 		},
 		{
 			heading: 'Icon and Text',
-			path: require('raw-loader!@salesforce/design-system-react/components/button-stateful/__examples__/icon-text.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/button-stateful/__examples__/icon-text.tsx'),
 		},
 	],
 	button: [
