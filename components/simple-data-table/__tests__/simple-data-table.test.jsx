@@ -1186,7 +1186,9 @@ describe('SimpleDataTable', () => {
 			const scroller = container.querySelector(
 				'.slds-table_header-fixed_scroller'
 			);
-			const [observer] = observers;
+			// StrictMode mounts the table a second time, which disconnects the
+			// first observer and creates a new one: check the current one.
+			const observer = observers.at(-1);
 			expect(observer.observed).toContain(scroller);
 
 			onLoadMore.mockClear();
