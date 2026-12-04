@@ -680,11 +680,11 @@ const documentationSiteLiveExamples = {
 	radio: [
 		{
 			heading: 'Default',
-			path: require('raw-loader!@salesforce/design-system-react/components/radio/__examples__/default.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/radio/__examples__/default.tsx'),
 		},
 		{
 			heading: 'Disabled',
-			path: require('raw-loader!@salesforce/design-system-react/components/radio/__examples__/disabled.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/radio/__examples__/disabled.tsx'),
 		},
 	],
 	'scoped-notification': [

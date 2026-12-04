@@ -6149,6 +6149,10 @@ exports[`Story HTML snapshots > Radio > Default 1`] = `"<div class="slds-p-aroun
 
 exports[`Story HTML snapshots > Radio > Disabled 1`] = `"<div class="slds-p-around_medium"><span class="slds-radio"><input type="radio" id="_R_0_" disabled="" name="disabled-radio" /><label class="slds-radio__label" for="_R_0_"><span class="slds-radio_faux"></span><span class="slds-form-element__label">Disabled Option</span></label></span></div>"`;
 
+exports[`Story HTML snapshots > Radio > DocSiteDefault 1`] = `"<div class="slds-p-around_medium"><span class="slds-radio"><input type="radio" id="radioId1" /><label class="slds-radio__label" for="radioId1"><span class="slds-radio_faux"></span><span class="slds-form-element__label">Radio Label</span></label></span></div>"`;
+
+exports[`Story HTML snapshots > Radio > DocSiteDisabled 1`] = `"<div class="slds-p-around_medium"><span class="slds-radio"><input type="radio" id="radioId2" disabled="" /><label class="slds-radio__label" for="radioId2"><span class="slds-radio_faux"></span><span class="slds-form-element__label">Radio Label</span></label></span></div>"`;
+
 exports[`Story HTML snapshots > Radio > RadioGroup 1`] = `
 "<div class="slds-p-around_medium">
   <fieldset class="slds-form-element">
