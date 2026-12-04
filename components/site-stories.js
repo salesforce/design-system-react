@@ -76,15 +76,15 @@ const documentationSiteLiveExamples = {
 	breadcrumb: [
 		{
 			heading: 'Base',
-			path: require('raw-loader!@salesforce/design-system-react/components/breadcrumb/__examples__/base.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/breadcrumb/__examples__/base.tsx'),
 		},
 		{
 			heading: 'One Item',
-			path: require('raw-loader!@salesforce/design-system-react/components/breadcrumb/__examples__/one-item.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/breadcrumb/__examples__/one-item.tsx'),
 		},
 		{
 			heading: 'With Overflow Menu',
-			path: require('raw-loader!@salesforce/design-system-react/components/breadcrumb/__examples__/base-with-overflow-menu.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/breadcrumb/__examples__/base-with-overflow-menu.tsx'),
 		},
 	],
 	'builder-header': [
