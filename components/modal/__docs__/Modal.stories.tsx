@@ -101,8 +101,9 @@ const meta = {
 	parameters: {
 		docs: {
 			description: {
-				component: `The Modal component is used for the Lightning Design System Modal and Notification > Prompt components.
-				The Modal opens from a state change outside of the component itself (pass this state to the \`isOpen\` prop).`,
+				// One line: an indented second line is a Markdown code block.
+				component:
+					'The Modal component is used for the Lightning Design System Modal and Notification > Prompt components. The Modal opens from a state change outside of the component itself (pass this state to the `isOpen` prop).',
 			},
 		},
 	},
