@@ -1265,6 +1265,8 @@ const MenuDropdown: React.FC<MenuDropdownProps> & {
 	// Cleanup on unmount
 	useEffect(() => {
 		const openDropdown = openDropdownRef.current;
+		// StrictMode unmounts and mounts again: clear the flag the cleanup set
+		isUnmountingRef.current = false;
 		return () => {
 			isUnmountingRef.current = true;
 			if (currentOpenDropdown === openDropdown) {
