@@ -304,6 +304,41 @@ exports[`Story HTML snapshots > Avatar > BaseWithImage 1`] = `
 </div>"
 `;
 
+exports[`Story HTML snapshots > Avatar > DocSiteBase 1`] = `
+"<link rel="preload" as="image" href="https://lightningdesignsystem.com/assets/images/avatar2.jpg" />
+<div class="slds-p-around_medium">
+  <div><span class="slds-avatar slds-avatar_circle slds-avatar_medium"><img alt="Person Name" src="https://lightningdesignsystem.com/assets/images/avatar2.jpg" title="user avatar" /></span></div>
+</div>"
+`;
+
+exports[`Story HTML snapshots > Avatar > DocSiteEntityIcon 1`] = `
+"<div class="slds-p-around_medium">
+  <div><span class="slds-avatar slds-avatar_medium"><span class="slds-icon_container slds-icon-standard-account"><svg class="slds-icon" aria-hidden="true">
+          <use href="/assets/icons/standard-sprite/svg/symbols.svg#account"></use>
+        </svg><span class="slds-assistive-text">Avatar icon avatar</span></span></span></div>
+</div>"
+`;
+
+exports[`Story HTML snapshots > Avatar > DocSiteEntityInitials 1`] = `
+"<div class="slds-p-around_medium">
+  <div><span class="slds-avatar slds-avatar_medium"><abbr class="slds-avatar__initials slds-icon-standard-account" title="Acme Communications">AC</abbr></span></div>
+</div>"
+`;
+
+exports[`Story HTML snapshots > Avatar > DocSiteUserIcon 1`] = `
+"<div class="slds-p-around_medium">
+  <div><span class="slds-avatar slds-avatar_circle slds-avatar_medium"><span class="slds-icon_container slds-icon-standard-user"><svg class="slds-icon" aria-hidden="true">
+          <use href="/assets/icons/standard-sprite/svg/symbols.svg#user"></use>
+        </svg><span class="slds-assistive-text">User Icon Avatar</span></span></span></div>
+</div>"
+`;
+
+exports[`Story HTML snapshots > Avatar > DocSiteUserInitials 1`] = `
+"<div class="slds-p-around_medium">
+  <div><span class="slds-avatar slds-avatar_circle slds-avatar_medium"><abbr class="slds-avatar__initials slds-icon-standard-user" title="Annie Wilson">AW</abbr></span></div>
+</div>"
+`;
+
 exports[`Story HTML snapshots > Avatar > EntityIcon 1`] = `
 "<div class="slds-p-around_medium">
   <div><span class="slds-avatar slds-avatar_medium"><span class="slds-icon_container slds-icon-standard-account"><svg class="slds-icon" aria-hidden="true">

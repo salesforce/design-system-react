@@ -40,23 +40,23 @@ const documentationSiteLiveExamples = {
 	avatar: [
 		{
 			heading: 'Base',
-			path: require('raw-loader!@salesforce/design-system-react/components/avatar/__examples__/base.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/avatar/__examples__/base.tsx'),
 		},
 		{
 			heading: 'User Initials',
-			path: require('raw-loader!@salesforce/design-system-react/components/avatar/__examples__/user-initials.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/avatar/__examples__/user-initials.tsx'),
 		},
 		{
 			heading: 'User Icon',
-			path: require('raw-loader!@salesforce/design-system-react/components/avatar/__examples__/user-icon.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/avatar/__examples__/user-icon.tsx'),
 		},
 		{
 			heading: 'Entity Initials',
-			path: require('raw-loader!@salesforce/design-system-react/components/avatar/__examples__/entity-initials.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/avatar/__examples__/entity-initials.tsx'),
 		},
 		{
 			heading: 'Entity Icon',
-			path: require('raw-loader!@salesforce/design-system-react/components/avatar/__examples__/entity-icon.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/avatar/__examples__/entity-icon.tsx'),
 		},
 	],
 	badge: [
