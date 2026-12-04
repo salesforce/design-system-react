@@ -7,15 +7,15 @@
 	"site-stories": [
 		{
 			"heading": "Default",
-			"path": "/__examples__/default.jsx"
+			"path": "/__examples__/default.tsx"
 		},
 		{
 			"heading": "Items with Icons",
-			"path": "/__examples__/icons.jsx"
+			"path": "/__examples__/icons.tsx"
 		},
 		{
 			"heading": "Items with Notifications",
-			"path": "/__examples__/notifications.jsx"
+			"path": "/__examples__/notifications.tsx"
 		}
 	],
 	"url-slug": "vertical-navigation"

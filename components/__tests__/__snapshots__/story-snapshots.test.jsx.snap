@@ -15638,6 +15638,91 @@ exports[`Story HTML snapshots > VerticalNavigation > Default 1`] = `
 </div>"
 `;
 
+exports[`Story HTML snapshots > VerticalNavigation > DocSiteDefault 1`] = `
+"<div class="slds-p-around_medium" style="max-width:320px">
+  <div style="width:320px">
+    <nav id="sample-navigation" class="slds-nav-vertical">
+      <div class="slds-nav-vertical__section">
+        <h2 id="sample-navigation-reports" class="slds-nav-vertical__title">Reports</h2>
+        <ul>
+          <li class="slds-nav-vertical__item slds-is-active"><button data-id="recent_reports" type="button" class="slds-button_reset slds-nav-vertical__action" aria-describedby="sample-navigation-reports" aria-current="page">Recent</button></li>
+          <li class="slds-nav-vertical__item"><button data-id="my_reports" type="button" class="slds-button_reset slds-nav-vertical__action" aria-describedby="sample-navigation-reports">Created by Me</button></li>
+          <li class="slds-nav-vertical__item"><button data-id="private_reports" type="button" class="slds-button_reset slds-nav-vertical__action" aria-describedby="sample-navigation-reports">Private Reports</button></li>
+          <li class="slds-nav-vertical__item"><button data-id="public_reports" type="button" class="slds-button_reset slds-nav-vertical__action" aria-describedby="sample-navigation-reports">Public Reports</button></li>
+          <li class="slds-nav-vertical__item"><button data-id="all_reports" type="button" class="slds-button_reset slds-nav-vertical__action" aria-describedby="sample-navigation-reports">All Reports</button></li>
+        </ul>
+      </div>
+      <div class="slds-nav-vertical__section">
+        <h2 id="sample-navigation-folders" class="slds-nav-vertical__title">Folders</h2>
+        <ul>
+          <li class="slds-nav-vertical__item"><button data-id="my_folders" type="button" class="slds-button_reset slds-nav-vertical__action" aria-describedby="sample-navigation-folders">Created by Me</button></li>
+          <li class="slds-nav-vertical__item"><button data-id="shared_folders" type="button" class="slds-button_reset slds-nav-vertical__action" aria-describedby="sample-navigation-folders">Shared with Me</button></li>
+          <li class="slds-nav-vertical__item"><button data-id="all_folders" type="button" class="slds-button_reset slds-nav-vertical__action" aria-describedby="sample-navigation-folders">All Folders</button></li>
+        </ul>
+      </div>
+    </nav>
+  </div>
+</div>"
+`;
+
+exports[`Story HTML snapshots > VerticalNavigation > DocSiteItemsWithIcons 1`] = `
+"<div class="slds-p-around_medium" style="max-width:320px">
+  <div style="width:320px">
+    <nav id="sample-navigation" class="slds-nav-vertical">
+      <div class="slds-nav-vertical__section">
+        <h2 id="sample-navigation-reports" class="slds-nav-vertical__title">Reports</h2>
+        <ul>
+          <li class="slds-nav-vertical__item slds-is-active"><button data-id="recent_reports" type="button" class="slds-button_reset slds-nav-vertical__action" aria-describedby="sample-navigation-reports" aria-current="page">Recent</button></li>
+          <li class="slds-nav-vertical__item"><button data-id="my_reports" type="button" class="slds-button_reset slds-nav-vertical__action" aria-describedby="sample-navigation-reports">Created by Me</button></li>
+          <li class="slds-nav-vertical__item"><button data-id="private_reports" type="button" class="slds-button_reset slds-nav-vertical__action" aria-describedby="sample-navigation-reports">Private Reports</button></li>
+          <li class="slds-nav-vertical__item"><button data-id="public_reports" type="button" class="slds-button_reset slds-nav-vertical__action" aria-describedby="sample-navigation-reports">Public Reports</button></li>
+          <li class="slds-nav-vertical__item"><button data-id="all_reports" type="button" class="slds-button_reset slds-nav-vertical__action" aria-describedby="sample-navigation-reports">All Reports</button></li>
+        </ul>
+      </div>
+      <div class="slds-nav-vertical__section">
+        <h2 id="sample-navigation-folders" class="slds-nav-vertical__title">Folders</h2>
+        <ul>
+          <li class="slds-nav-vertical__item"><button data-id="my_folders" type="button" class="slds-button_reset slds-nav-vertical__action" aria-describedby="sample-navigation-folders"><span><svg class="slds-m-right_x-small slds-icon slds-icon_x-small slds-icon-text-default" aria-hidden="true">
+                  <use href="/assets/icons/utility-sprite/svg/symbols.svg#open_folder"></use>
+                </svg></span>Created by Me</button></li>
+          <li class="slds-nav-vertical__item"><button data-id="shared_folders" type="button" class="slds-button_reset slds-nav-vertical__action" aria-describedby="sample-navigation-folders"><span><svg class="slds-m-right_x-small slds-icon slds-icon_x-small slds-icon-text-default" aria-hidden="true">
+                  <use href="/assets/icons/utility-sprite/svg/symbols.svg#open_folder"></use>
+                </svg></span>Shared with Me</button></li>
+          <li class="slds-nav-vertical__item"><button data-id="all_folders" type="button" class="slds-button_reset slds-nav-vertical__action" aria-describedby="sample-navigation-folders">All Folders</button></li>
+        </ul>
+      </div>
+    </nav>
+  </div>
+</div>"
+`;
+
+exports[`Story HTML snapshots > VerticalNavigation > DocSiteItemsWithNotifications 1`] = `
+"<div class="slds-p-around_medium" style="max-width:320px">
+  <div style="width:320px">
+    <nav id="sample-navigation" class="slds-nav-vertical">
+      <div class="slds-nav-vertical__section">
+        <h2 id="sample-navigation-reports" class="slds-nav-vertical__title">Reports</h2>
+        <ul>
+          <li class="slds-nav-vertical__item slds-is-active"><button data-id="recent_reports" type="button" class="slds-button_reset slds-nav-vertical__action" aria-describedby="sample-navigation-reports" aria-current="page">Recent</button></li>
+          <li class="slds-nav-vertical__item"><button data-id="my_reports" type="button" class="slds-button_reset slds-nav-vertical__action" aria-describedby="sample-navigation-reports">Created by Me</button></li>
+          <li class="slds-nav-vertical__item"><button data-id="private_reports" type="button" class="slds-button_reset slds-nav-vertical__action" aria-describedby="sample-navigation-reports">Private Reports</button></li>
+          <li class="slds-nav-vertical__item"><button data-id="public_reports" type="button" class="slds-button_reset slds-nav-vertical__action" aria-describedby="sample-navigation-reports">Public Reports</button></li>
+          <li class="slds-nav-vertical__item"><button data-id="all_reports" type="button" class="slds-button_reset slds-nav-vertical__action" aria-describedby="sample-navigation-reports">All Reports</button></li>
+        </ul>
+      </div>
+      <div class="slds-nav-vertical__section">
+        <h2 id="sample-navigation-folders" class="slds-nav-vertical__title">Folders</h2>
+        <ul>
+          <li class="slds-nav-vertical__item"><button data-id="my_folders" type="button" class="slds-button_reset slds-nav-vertical__action" aria-describedby="sample-navigation-folders">Created by Me<span id="notification-badge" class="slds-badge slds-col_bump-left">3</span></button></li>
+          <li class="slds-nav-vertical__item"><button data-id="shared_folders" type="button" class="slds-button_reset slds-nav-vertical__action" aria-describedby="sample-navigation-folders">Shared with Me</button></li>
+          <li class="slds-nav-vertical__item"><button data-id="all_folders" type="button" class="slds-button_reset slds-nav-vertical__action" aria-describedby="sample-navigation-folders">All Folders</button></li>
+        </ul>
+      </div>
+    </nav>
+  </div>
+</div>"
+`;
+
 exports[`Story HTML snapshots > VerticalNavigation > Interactive 1`] = `
 "<div class="slds-p-around_medium" style="max-width:320px">
   <nav id="_R_0_" class="slds-nav-vertical">
