@@ -402,6 +402,34 @@ exports[`Story HTML snapshots > Badge > AllColorVariants 1`] = `
 
 exports[`Story HTML snapshots > Badge > Default 1`] = `"<div class="slds-p-around_medium"><span id="_R_0_" class="slds-badge">Badge Label</span></div>"`;
 
+exports[`Story HTML snapshots > Badge > DocSiteColorVariants 1`] = `
+"<div class="slds-p-around_medium"><span id="badge-base-example-default" class="slds-badge"><span class="slds-badge__icon slds-badge__icon_left"><span><svg class="slds-icon slds-icon_xx-small slds-icon-text-default" aria-hidden="true">
+          <use href="/assets/icons/utility-sprite/svg/symbols.svg#moneybag"></use>
+        </svg></span></span>423 Credits Available</span><span id="badge-base-example-light" class="slds-badge slds-badge_lightest"><span class="slds-badge__icon slds-badge__icon_left"><span><svg class="slds-icon slds-icon_xx-small slds-icon-text-default" aria-hidden="true">
+          <use href="/assets/icons/utility-sprite/svg/symbols.svg#moneybag"></use>
+        </svg></span></span>423 Credits Available</span><span id="badge-base-example-inverse" class="slds-badge slds-badge_inverse"><span class="slds-badge__icon slds-badge__icon_left"><span><svg class="slds-icon slds-icon_xx-small" aria-hidden="true">
+          <use href="/assets/icons/utility-sprite/svg/symbols.svg#moneybag"></use>
+        </svg></span></span>423 Credits Available</span><span id="badge-base-example-info" class="slds-badge slds-theme_info"><span class="slds-badge__icon slds-badge__icon_left"><span><svg class="slds-icon slds-icon_xx-small" aria-hidden="true">
+          <use href="/assets/icons/utility-sprite/svg/symbols.svg#moneybag"></use>
+        </svg></span></span>423 Credits Available</span><span id="badge-base-example-success" class="slds-badge slds-theme_success"><span class="slds-badge__icon slds-badge__icon_left"><span><svg class="slds-icon slds-icon_xx-small" aria-hidden="true">
+          <use href="/assets/icons/utility-sprite/svg/symbols.svg#moneybag"></use>
+        </svg></span></span>423 Credits Available</span><span id="badge-base-example-warning" class="slds-badge slds-theme_warning"><span class="slds-badge__icon slds-badge__icon_left"><span><svg class="slds-icon slds-icon_xx-small slds-icon-text-default" aria-hidden="true">
+          <use href="/assets/icons/utility-sprite/svg/symbols.svg#moneybag"></use>
+        </svg></span></span>423 Credits Available</span><span id="badge-base-example-error" class="slds-badge slds-theme_error"><span class="slds-badge__icon slds-badge__icon_left"><span><svg class="slds-icon slds-icon_xx-small" aria-hidden="true">
+          <use href="/assets/icons/utility-sprite/svg/symbols.svg#moneybag"></use>
+        </svg></span></span>423 Credits Available</span></div>"
+`;
+
+exports[`Story HTML snapshots > Badge > DocSiteDefault 1`] = `"<div class="slds-p-around_medium"><span id="badge-base-example" class="slds-badge">423 Credits Available</span></div>"`;
+
+exports[`Story HTML snapshots > Badge > DocSiteWithIcon 1`] = `
+"<div class="slds-p-around_medium"><span id="badge-base-example-icon-left" class="slds-badge"><span class="slds-badge__icon slds-badge__icon_left"><span><svg class="slds-icon slds-icon_xx-small slds-icon-text-default" aria-hidden="true">
+          <use href="/assets/icons/utility-sprite/svg/symbols.svg#moneybag"></use>
+        </svg></span></span>423 Credits Available</span><span id="badge-base-example-icon-right" class="slds-badge">423 Credits Available<span class="slds-badge__icon slds-badge__icon_right"><span><svg class="slds-icon slds-icon_xx-small slds-icon-text-default" aria-hidden="true">
+          <use href="/assets/icons/utility-sprite/svg/symbols.svg#moneybag"></use>
+        </svg></span></span></span></div>"
+`;
+
 exports[`Story HTML snapshots > Badge > ErrorBadge 1`] = `"<div class="slds-p-around_medium"><span id="_R_0_" class="slds-badge slds-theme_error">Error</span></div>"`;
 
 exports[`Story HTML snapshots > Badge > InfoBadge 1`] = `"<div class="slds-p-around_medium"><span id="_R_0_" class="slds-badge slds-theme_info">Info</span></div>"`;
