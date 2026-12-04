@@ -1,13 +1,9 @@
-import React from 'react';
+import Carousel, {
+	type CarouselItemData,
+} from '@salesforce/design-system-react/components/carousel';
 
-import Carousel from '~/components/carousel';
-import IconSettings from '~/components/icon-settings';
-
-import log from '~/utilities/log';
-
-const items = [
+const items: CarouselItemData[] = [
 	{
-		buttonLabel: 'Get Started',
 		id: '1',
 		heading: 'Visit App Exchange',
 		description: 'Extend Salesforce with the #1 business marketplace.',
@@ -16,7 +12,6 @@ const items = [
 		href: 'https://www.salesforce.com',
 	},
 	{
-		buttonLabel: 'Get Started',
 		id: '2',
 		heading: 'Click to Customize',
 		description:
@@ -26,7 +21,6 @@ const items = [
 		href: 'https://www.salesforce.com',
 	},
 	{
-		buttonLabel: 'Get Started',
 		id: '3',
 		heading: 'Download Salesforce Apps',
 		description: "Get the mobile app that's just for Salesforce admins.",
@@ -35,7 +29,6 @@ const items = [
 		href: 'https://www.salesforce.com',
 	},
 	{
-		buttonLabel: 'Get Started',
 		id: '4',
 		heading: 'Carousel Item 4',
 		description: 'Description for carousel item #4',
@@ -44,7 +37,6 @@ const items = [
 		href: 'https://www.salesforce.com',
 	},
 	{
-		buttonLabel: 'Learn More',
 		id: '5',
 		heading: 'Carousel Item 5',
 		description: 'Description for carousel item #5',
@@ -53,7 +45,6 @@ const items = [
 		href: 'https://www.salesforce.com',
 	},
 	{
-		buttonLabel: 'Learn More',
 		id: '6',
 		heading: 'Carousel Item 6',
 		description: 'Description for carousel item #6',
@@ -62,7 +53,6 @@ const items = [
 		href: 'https://www.salesforce.com',
 	},
 	{
-		buttonLabel: 'Learn More',
 		id: '7',
 		heading: 'Carousel Item 7',
 		description: 'Description for carousel item #7',
@@ -72,37 +62,21 @@ const items = [
 	},
 ];
 
-class Example extends React.Component {
-	static displayName = 'FiveItemsExample';
-
-	render() {
-		return (
-			<IconSettings iconPath="/assets/icons">
-				<div
-					style={{
-						maxWidth: '1280px',
-						padding: '20px',
-					}}
-				>
-					<Carousel
-						hasPreviousNextPanelNavigation
-						id="carousel-five-items-example"
-						items={items}
-						itemsPerPanel={5}
-						onItemClick={(event, data) => {
-							event.preventDefault();
-							log({
-								action: this.props.action,
-								event,
-								eventName: 'Item Clicked',
-								data,
-							});
-						}}
-					/>
-				</div>
-			</IconSettings>
-		);
-	}
+export default function CarouselDefault() {
+	return (
+		<div
+			style={{
+				margin: '0 auto',
+				maxWidth: '774px',
+			}}
+		>
+			<Carousel
+				id="carousel-default-example"
+				items={items}
+				onItemClick={(event) => {
+					event.preventDefault();
+				}}
+			/>
+		</div>
+	);
 }
-
-export default Example;

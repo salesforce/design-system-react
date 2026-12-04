@@ -160,15 +160,15 @@ const documentationSiteLiveExamples = {
 	carousel: [
 		{
 			heading: 'Three Items',
-			path: require('raw-loader!@salesforce/design-system-react/components/carousel/__examples__/three-items.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/carousel/__examples__/three-items.tsx'),
 		},
 		{
 			heading: 'Default',
-			path: require('raw-loader!@salesforce/design-system-react/components/carousel/__examples__/default.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/carousel/__examples__/default.tsx'),
 		},
 		{
 			heading: 'With Navigation',
-			path: require('raw-loader!@salesforce/design-system-react/components/carousel/__examples__/default-with-navigation.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/carousel/__examples__/default-with-navigation.tsx'),
 		},
 	],
 	checkbox: [
