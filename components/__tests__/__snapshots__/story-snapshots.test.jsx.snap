@@ -224,6 +224,68 @@ exports[`Story HTML snapshots > Alert > DismissibleInteractive 1`] = `
 </div>"
 `;
 
+exports[`Story HTML snapshots > Alert > DocSiteDismissable 1`] = `
+"<div class="slds-p-around_medium slds-p-top_xx-large">
+  <div class="slds-notify_container">
+    <div class="slds-notify slds-notify_alert" role="alert"><span class="slds-assistive-text">info</span><span class="slds-m-right_x-small"><svg class="slds-icon slds-icon_x-small" aria-hidden="true">
+          <use href="/assets/icons/utility-sprite/svg/symbols.svg#user"></use>
+        </svg></span>
+      <h2>Logged in as John Smith (johnsmith@acme.com). <a href="#">Log out</a></h2><button class="slds-button slds-button_icon-inverse slds-notify__close" title="Close" type="button"><svg class="slds-button__icon" aria-hidden="true">
+          <use href="/assets/icons/utility-sprite/svg/symbols.svg#close"></use>
+        </svg><span class="slds-assistive-text">Close</span></button>
+    </div>
+  </div>
+</div>"
+`;
+
+exports[`Story HTML snapshots > Alert > DocSiteError 1`] = `
+"<div class="slds-p-around_medium slds-p-top_xx-large">
+  <div class="slds-notify_container">
+    <div class="slds-notify slds-notify_alert slds-alert_error" role="alert"><span class="slds-assistive-text">error</span><span class="slds-m-right_x-small"><svg class="slds-icon slds-icon_x-small" aria-hidden="true">
+          <use href="/assets/icons/utility-sprite/svg/symbols.svg#error"></use>
+        </svg></span>
+      <h2>Your browser is currently not supported. Your Salesforce may be degraded. <a href="#">More Information</a></h2>
+    </div>
+  </div>
+</div>"
+`;
+
+exports[`Story HTML snapshots > Alert > DocSiteInfo 1`] = `
+"<div class="slds-p-around_medium slds-p-top_xx-large">
+  <div class="slds-notify_container">
+    <div class="slds-notify slds-notify_alert" role="alert"><span class="slds-assistive-text">info</span><span class="slds-m-right_x-small"><svg class="slds-icon slds-icon_x-small" aria-hidden="true">
+          <use href="/assets/icons/utility-sprite/svg/symbols.svg#user"></use>
+        </svg></span>
+      <h2>Logged in as John Smith (johnsmith@acme.com). <a href="#">Log out</a></h2>
+    </div>
+  </div>
+</div>"
+`;
+
+exports[`Story HTML snapshots > Alert > DocSiteOffline 1`] = `
+"<div class="slds-p-around_medium slds-p-top_xx-large">
+  <div class="slds-notify_container">
+    <div class="slds-notify slds-notify_alert slds-alert_offline" role="alert"><span class="slds-assistive-text">offline</span><span class="slds-m-right_x-small"><svg class="slds-icon slds-icon_x-small" aria-hidden="true">
+          <use href="/assets/icons/utility-sprite/svg/symbols.svg#offline"></use>
+        </svg></span>
+      <h2>You are in offline mode. <a href="#">More information</a></h2>
+    </div>
+  </div>
+</div>"
+`;
+
+exports[`Story HTML snapshots > Alert > DocSiteWarning 1`] = `
+"<div class="slds-p-around_medium slds-p-top_xx-large">
+  <div class="slds-notify_container">
+    <div class="slds-notify slds-notify_alert slds-alert_warning" role="alert"><span class="slds-assistive-text">warning</span><span class="slds-m-right_x-small"><svg class="slds-icon slds-icon_x-small" aria-hidden="true">
+          <use href="/assets/icons/utility-sprite/svg/symbols.svg#warning"></use>
+        </svg></span>
+      <h2>Your browser is outdated. Your Salesforce experience may be degraded. <a href="#">More Information</a></h2>
+    </div>
+  </div>
+</div>"
+`;
+
 exports[`Story HTML snapshots > Alert > ErrorAlert 1`] = `
 "<div class="slds-p-around_medium slds-p-top_xx-large">
   <div class="slds-notify slds-notify_alert slds-alert_error" role="alert"><span class="slds-assistive-text">error</span><span class="slds-m-right_x-small"><svg class="slds-icon slds-icon_x-small" aria-hidden="true">

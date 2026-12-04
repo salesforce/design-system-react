@@ -18,23 +18,23 @@ const documentationSiteLiveExamples = {
 	alert: [
 		{
 			heading: 'Informational',
-			path: require('raw-loader!@salesforce/design-system-react/components/alert/__examples__/info.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/alert/__examples__/info.tsx'),
 		},
 		{
 			heading: 'Warning',
-			path: require('raw-loader!@salesforce/design-system-react/components/alert/__examples__/warning.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/alert/__examples__/warning.tsx'),
 		},
 		{
 			heading: 'System Status',
-			path: require('raw-loader!@salesforce/design-system-react/components/alert/__examples__/offline.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/alert/__examples__/offline.tsx'),
 		},
 		{
 			heading: 'Error',
-			path: require('raw-loader!@salesforce/design-system-react/components/alert/__examples__/error.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/alert/__examples__/error.tsx'),
 		},
 		{
 			heading: 'Dismissable',
-			path: require('raw-loader!@salesforce/design-system-react/components/alert/__examples__/dismissable.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/alert/__examples__/dismissable.tsx'),
 		},
 	],
 	avatar: [
