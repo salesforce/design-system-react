@@ -1,11 +1,8 @@
-import React from 'react';
+import Carousel, {
+	type CarouselItemData,
+} from '@salesforce/design-system-react/components/carousel';
 
-import Carousel from '~/components/carousel';
-import IconSettings from '~/components/icon-settings';
-
-import log from '~/utilities/log';
-
-const items = [
+const items: CarouselItemData[] = [
 	{
 		id: '1',
 		heading: 'Visit App Exchange',
@@ -65,35 +62,22 @@ const items = [
 	},
 ];
 
-class Example extends React.Component {
-	static displayName = 'DefaultExample';
-
-	render() {
-		return (
-			<IconSettings iconPath="/assets/icons">
-				<div
-					style={{
-						margin: '0 auto',
-						maxWidth: '774px',
-					}}
-				>
-					<Carousel
-						id="carousel-default-example"
-						items={items}
-						onItemClick={(event, data) => {
-							event.preventDefault();
-							log({
-								action: this.props.action,
-								event,
-								eventName: 'Item Clicked',
-								data,
-							});
-						}}
-					/>
-				</div>
-			</IconSettings>
-		);
-	}
+export default function CarouselDefaultWithNavigation() {
+	return (
+		<div
+			style={{
+				margin: '0 auto',
+				maxWidth: '774px',
+			}}
+		>
+			<Carousel
+				hasPreviousNextPanelNavigation
+				id="carousel-default-with-navigation-example"
+				items={items}
+				onItemClick={(event) => {
+					event.preventDefault();
+				}}
+			/>
+		</div>
+	);
 }
-
-export default Example;
