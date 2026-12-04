@@ -800,23 +800,23 @@ const documentationSiteLiveExamples = {
 	toast: [
 		{
 			heading: 'Informational',
-			path: require('raw-loader!@salesforce/design-system-react/components/toast/__examples__/info.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/toast/__examples__/info.tsx'),
 		},
 		{
 			heading: 'Success',
-			path: require('raw-loader!@salesforce/design-system-react/components/toast/__examples__/success.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/toast/__examples__/success.tsx'),
 		},
 		{
 			heading: 'Warning',
-			path: require('raw-loader!@salesforce/design-system-react/components/toast/__examples__/warning.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/toast/__examples__/warning.tsx'),
 		},
 		{
 			heading: 'Error',
-			path: require('raw-loader!@salesforce/design-system-react/components/toast/__examples__/error.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/toast/__examples__/error.tsx'),
 		},
 		{
 			heading: 'Error with Details',
-			path: require('raw-loader!@salesforce/design-system-react/components/toast/__examples__/error-with-details.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/toast/__examples__/error-with-details.tsx'),
 		},
 	],
 	tooltip: [
