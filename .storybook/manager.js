@@ -1,6 +1,6 @@
 import React from 'react';
 import { addons } from 'storybook/manager-api';
-import { ControlsIcon, MarkupIcon } from '@storybook/icons';
+import { ControlsIcon, DocumentIcon, MarkupIcon } from '@storybook/icons';
 import { GLOBALS_UPDATED, SET_GLOBALS } from 'storybook/internal/core-events';
 import { darkTheme, isDarkScheme, lightTheme } from './storybook-themes';
 
@@ -34,9 +34,11 @@ const urlScheme = new URLSearchParams(window.location.search)
 	?.match(/(?:^|;)theme:(light|dark|system)(?:;|$)/)?.[1];
 if (urlScheme) scheme = urlScheme;
 
-// A story tagged `controls` (it only sets args) or `recipe` (it renders a
-// typed __examples__ file) gets an icon before its name in the sidebar. See
-// "Writing stories" in docs/codebase-overview.md.
+// The sidebar draws each row's icon in the label, before the name, so the
+// icons line up: a component's docs page (renamed "Overview"), and a story
+// tagged `controls` (it only sets args) or `recipe` (it renders a typed
+// __examples__ file). manager.css hides Storybook's own icons for these rows.
+// See "Writing stories" in docs/codebase-overview.md.
 const KINDS = [
 	{ tag: 'recipe', Icon: MarkupIcon, label: 'Recipe: a typed example file' },
 	{ tag: 'controls', Icon: ControlsIcon, label: 'Controls story' },
@@ -49,24 +51,29 @@ const visuallyHidden = {
 	clip: 'rect(0 0 0 0)',
 	whiteSpace: 'nowrap',
 };
-const renderLabel = (item) => {
-	if (item.type !== 'story') return undefined;
-	const kind = KINDS.find(({ tag }) => item.tags?.includes(tag));
-	if (!kind) return undefined;
-	return React.createElement(
+const iconLabel = (Icon, name, label) =>
+	React.createElement(
 		'span',
 		{
-			title: kind.label,
+			title: label,
 			style: { display: 'inline-flex', alignItems: 'center', gap: 6 },
 		},
-		React.createElement(kind.Icon, {
+		React.createElement(Icon, {
 			size: 12,
 			'aria-hidden': true,
-			style: { flexShrink: 0, opacity: 0.7 },
+			style: { flexShrink: 0, opacity: 0.7, color: 'currentColor' },
 		}),
-		React.createElement('span', { style: visuallyHidden }, `${kind.label}: `),
-		item.name
+		label &&
+			React.createElement('span', { style: visuallyHidden }, `${label}: `),
+		name
 	);
+const renderLabel = (item) => {
+	// Only the label changes: the docs page id stays `...--docs`, which the
+	// prop warnings link to.
+	if (item.type === 'docs') return iconLabel(DocumentIcon, 'Overview');
+	if (item.type !== 'story') return undefined;
+	const kind = KINDS.find(({ tag }) => item.tags?.includes(tag));
+	return kind ? iconLabel(kind.Icon, item.name, kind.label) : undefined;
 };
 
 addons.setConfig({
