@@ -730,23 +730,23 @@ const documentationSiteLiveExamples = {
 	slider: [
 		{
 			heading: 'Base',
-			path: require('raw-loader!@salesforce/design-system-react/components/slider/__examples__/base.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/slider/__examples__/base.tsx'),
 		},
 		{
 			heading: 'Disabled',
-			path: require('raw-loader!@salesforce/design-system-react/components/slider/__examples__/disabled.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/slider/__examples__/disabled.tsx'),
 		},
 		{
 			heading: 'Error',
-			path: require('raw-loader!@salesforce/design-system-react/components/slider/__examples__/error.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/slider/__examples__/error.tsx'),
 		},
 		{
 			heading: 'Size Variants',
-			path: require('raw-loader!@salesforce/design-system-react/components/slider/__examples__/sizes.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/slider/__examples__/sizes.tsx'),
 		},
 		{
 			heading: 'Vertical',
-			path: require('raw-loader!@salesforce/design-system-react/components/slider/__examples__/vertical.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/slider/__examples__/vertical.tsx'),
 		},
 	],
 	spinner: [

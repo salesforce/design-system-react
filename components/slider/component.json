@@ -7,23 +7,23 @@
 	"site-stories": [
 		{
 			"heading": "Base",
-			"path": "/__examples__/base.jsx"
+			"path": "/__examples__/base.tsx"
 		},
 		{
 			"heading": "Disabled",
-			"path": "/__examples__/disabled.jsx"
+			"path": "/__examples__/disabled.tsx"
 		},
 		{
 			"heading": "Error",
-			"path": "/__examples__/error.jsx"
+			"path": "/__examples__/error.tsx"
 		},
 		{
 			"heading": "Size Variants",
-			"path": "/__examples__/sizes.jsx"
+			"path": "/__examples__/sizes.tsx"
 		},
 		{
 			"heading": "Vertical",
-			"path": "/__examples__/vertical.jsx"
+			"path": "/__examples__/vertical.tsx"
 		}
 	],
 	"url-slug": "slider"

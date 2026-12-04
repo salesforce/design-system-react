@@ -1,0 +1,66 @@
+import { useState } from 'react';
+import Slider, {
+	type SliderProps,
+} from '@salesforce/design-system-react/components/slider';
+
+// Slider is controlled, so each demo keeps its own value in state.
+const DemoSlider = (props: Omit<SliderProps, 'onChange'>) => {
+	const [value, setValue] = useState(props.value);
+	return (
+		<Slider
+			{...props}
+			value={value}
+			onChange={(event, data) => setValue(data.value)}
+		/>
+	);
+};
+
+export default function SliderBase() {
+	return (
+		<section>
+			<ol>
+				<li className="slds-p-bottom_large">
+					<h1 className="slds-text-title_caps slds-p-vertical_medium">
+						1. Base Input with label
+					</h1>
+					<DemoSlider id="base-id" labels={{ label: 'My Label' }} value={0} />
+				</li>
+				<li className="slds-p-bottom_large">
+					<h1 className="slds-text-title_caps slds-p-vertical_medium">
+						2. Base Input with no label (assistive text)
+					</h1>
+					<DemoSlider
+						id="assistiveText-id"
+						assistiveText={{ label: 'My Label' }}
+						value={0}
+					/>
+				</li>
+				<li className="slds-p-bottom_large">
+					<h1 className="slds-text-title_caps slds-p-vertical_medium">
+						3. Base Input with min and max.
+					</h1>
+					<DemoSlider
+						id="min-max-id"
+						labels={{ label: 'My Label' }}
+						min={0}
+						max={400}
+						value={200}
+					/>
+				</li>
+				<li className="slds-p-bottom_large">
+					<h1 className="slds-text-title_caps slds-p-vertical_medium">
+						4. Base Input with min, max and step.
+					</h1>
+					<DemoSlider
+						id="min-max-step-id"
+						labels={{ label: 'My Label' }}
+						min={0}
+						max={400}
+						step={100}
+						value={200}
+					/>
+				</li>
+			</ol>
+		</section>
+	);
+}
