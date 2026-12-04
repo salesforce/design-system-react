@@ -84,6 +84,60 @@ Wire any deprecated prop, unrepresentable-by-types constraint, or `"prototype"`-
 
 Set the story `title` to `Components/<classKey>`, using the `classKey` from the component's `component.json` (for example `Components/ButtonGroup`). Prop warnings link to the component's Storybook docs page by that name (see [Deprecation Warnings](#deprecation-warnings)), and `scripts/__tests__/storybook-doc-links.test.mjs` fails if a title does not match.
 
+#### Writing stories
+
+The stories are three things at once: the Storybook demo, the story HTML snapshots, and the examples in the LLM docs (`npm run build:llm-docs`, `dist/llms/components/<name>.md`). Write them so that each one works for all three. Button, ColorPicker and Modal follow this convention; use them as the reference.
+
+A story file has two kinds of story:
+
+- **Control stories** set only `args`. They drive the Controls panel, and the LLM docs write each one as one line of JSX under `### Variants`.
+- **Recipe stories** render a typed `__examples__/<recipe>.tsx` file: a function component with its own state and handlers. Storybook shows that file as the story's code, and the LLM docs show the file as it is.
+
+```tsx
+import type { Decorator, Meta, StoryObj } from '@storybook/react-vite';
+import { fn } from 'storybook/test';
+import IconSettings from '../../icon-settings';
+import Button from '../../button';
+import { recipeParameters } from '../../../.storybook/recipe';
+import BaseNeutral from '../__examples__/base-neutral';
+import baseNeutralSource from '../__examples__/base-neutral?raw';
+
+const iconSettingsDecorator: Decorator = (Story) => (
+	<IconSettings iconPath="/assets/icons">
+		<Story />
+	</IconSettings>
+);
+
+const meta = {
+	title: 'Components/Button',
+	component: Button,
+	decorators: [iconSettingsDecorator],
+	args: { onClick: fn() },
+	argTypes: { onClick: { control: false } },
+} satisfies Meta<typeof Button>;
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+// A control story
+export const Brand: Story = { args: { label: 'Brand', variant: 'brand' } };
+
+// A recipe story
+export const DocSiteBaseNeutral: Story = {
+	render: () => <BaseNeutral />,
+	parameters: recipeParameters(baseNeutralSource),
+};
+```
+
+- **Type the meta with `satisfies Meta<typeof X>`**, and the stories with `StoryObj<typeof meta>`. Then `tsc` checks each `args` value against the props.
+- **Make each decorator a typed `Decorator` constant.** An inline decorator in a `satisfies Meta` object makes the args of a component with a union props type infer as `never`.
+- **Use `fn()` for callbacks, and set `{ control: false }` on them** in `argTypes`. The LLM docs leave out `fn()` args.
+- **Keep a controlled prop in sync with `useArgs`** (from `storybook/preview-api`) in a meta `render` that returns `<X {...args} />`, as ColorPicker does. If the meta `render` wraps the component (Modal renders a trigger button), the LLM docs show only the recipes.
+- **A recipe imports the package paths** (`@salesforce/design-system-react/components/<name>`), not `~/components` or a relative path, so an app can copy it without changes. Storybook, Vitest and `tsconfig.examples.json` resolve those paths to the source.
+- **A recipe has no Storybook code and no app setup.** It does not use `IconSettings` (a decorator gives it) or call `Settings.setAppElement` (the app does that once; see the quick start in `docs/llms-rules.md`).
+- **List each recipe the docs site shows** in the `site-stories` of `component.json`. `components/__tests__/site-stories.test.js` fails if a path does not exist.
+- **Props that are not in the props type** (for example `data-*`) go in the JSX of a story `render`, not in `args`.
+- `npm run typecheck` checks the `.tsx` stories and recipes with `tsconfig.examples.json`. The `.jsx` story files are not checked; convert one to this convention when you substantially change it.
+
 ### 7. Export and verify
 
 - Add the export to `index.tsx`.
