@@ -758,19 +758,19 @@ const documentationSiteLiveExamples = {
 	'split-view': [
 		{
 			heading: 'Base',
-			path: require('raw-loader!@salesforce/design-system-react/components/split-view/__examples__/base.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/split-view/__examples__/base.tsx'),
 		},
 		{
 			heading: 'Multiple',
-			path: require('raw-loader!@salesforce/design-system-react/components/split-view/__examples__/base-multiple.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/split-view/__examples__/base-multiple.tsx'),
 		},
 		{
 			heading: 'With External State',
-			path: require('raw-loader!@salesforce/design-system-react/components/split-view/__examples__/external-state.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/split-view/__examples__/external-state.tsx'),
 		},
 		{
 			heading: 'Custom Items List',
-			path: require('raw-loader!@salesforce/design-system-react/components/split-view/__examples__/custom-items-list.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/split-view/__examples__/custom-items-list.tsx'),
 		},
 	],
 	tabs: [
