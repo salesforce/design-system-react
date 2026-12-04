@@ -504,19 +504,19 @@ const documentationSiteLiveExamples = {
 	'page-header': [
 		{
 			heading: 'Record Home',
-			path: require('raw-loader!@salesforce/design-system-react/components/page-header/__examples__/record-home.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/page-header/__examples__/record-home.tsx'),
 		},
 		{
 			heading: 'Object Home',
-			path: require('raw-loader!@salesforce/design-system-react/components/page-header/__examples__/object-home.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/page-header/__examples__/object-home.tsx'),
 		},
 		{
 			heading: 'Related list',
-			path: require('raw-loader!@salesforce/design-system-react/components/page-header/__examples__/related-list.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/page-header/__examples__/related-list.tsx'),
 		},
 		{
 			heading: 'Setup',
-			path: require('raw-loader!@salesforce/design-system-react/components/page-header/__examples__/setup.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/page-header/__examples__/setup.tsx'),
 		},
 	],
 	panel: [

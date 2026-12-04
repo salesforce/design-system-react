@@ -13,19 +13,19 @@
 	"site-stories": [
 		{
 			"heading": "Record Home",
-			"path": "/__examples__/record-home.jsx"
+			"path": "/__examples__/record-home.tsx"
 		},
 		{
 			"heading": "Object Home",
-			"path": "/__examples__/object-home.jsx"
+			"path": "/__examples__/object-home.tsx"
 		},
 		{
 			"heading": "Related list",
-			"path": "/__examples__/related-list.jsx"
+			"path": "/__examples__/related-list.tsx"
 		},
 		{
 			"heading": "Setup",
-			"path": "/__examples__/setup.jsx"
+			"path": "/__examples__/setup.tsx"
 		}
 	],
 	"url-slug": "page-headers"
