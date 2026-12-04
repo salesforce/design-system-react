@@ -133,10 +133,11 @@ html[data-dsr-scheme='dark'] {
 	font-family: var(--dsr-chrome-font);
 }
 
-/* Hide the component and story icons: a typed story shows its kind
-   (Controls or recipe) before its name instead (see .storybook/manager.js).
-   The folder and docs icons stay. */
+/* Hide Storybook's component, docs and story icons. The docs and typed
+   story rows draw their icon in the label instead, before the name (see
+   .storybook/manager.js). The folder icons stay. */
 .sidebar-item svg[type='component'],
+.sidebar-item svg[type='document'],
 .sidebar-item svg[type='story'] {
 	display: none;
 }
