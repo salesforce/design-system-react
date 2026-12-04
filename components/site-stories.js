@@ -90,27 +90,27 @@ const documentationSiteLiveExamples = {
 	'builder-header': [
 		{
 			heading: 'Base',
-			path: require('raw-loader!@salesforce/design-system-react/components/builder-header/__examples__/base.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/builder-header/__examples__/base.tsx'),
 		},
 		{
 			heading: 'Base with Toolbar',
-			path: require('raw-loader!@salesforce/design-system-react/components/builder-header/__examples__/base-with-toolbar.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/builder-header/__examples__/base-with-toolbar.tsx'),
 		},
 		{
 			heading: 'Base with Utilities',
-			path: require('raw-loader!@salesforce/design-system-react/components/builder-header/__examples__/base-with-utilities.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/builder-header/__examples__/base-with-utilities.tsx'),
 		},
 		{
 			heading: 'Successful Save',
-			path: require('raw-loader!@salesforce/design-system-react/components/builder-header/__examples__/successful-save.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/builder-header/__examples__/successful-save.tsx'),
 		},
 		{
 			heading: 'After Successful Save',
-			path: require('raw-loader!@salesforce/design-system-react/components/builder-header/__examples__/after-successful-save.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/builder-header/__examples__/after-successful-save.tsx'),
 		},
 		{
 			heading: 'Save Error',
-			path: require('raw-loader!@salesforce/design-system-react/components/builder-header/__examples__/failed-save.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/builder-header/__examples__/failed-save.tsx'),
 		},
 	],
 	'button-group': [

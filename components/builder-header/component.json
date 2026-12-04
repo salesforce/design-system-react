@@ -33,27 +33,27 @@
 	"site-stories": [
 		{
 			"heading": "Base",
-			"path": "/__examples__/base.jsx"
+			"path": "/__examples__/base.tsx"
 		},
 		{
 			"heading": "Base with Toolbar",
-			"path": "/__examples__/base-with-toolbar.jsx"
+			"path": "/__examples__/base-with-toolbar.tsx"
 		},
 		{
 			"heading": "Base with Utilities",
-			"path": "/__examples__/base-with-utilities.jsx"
+			"path": "/__examples__/base-with-utilities.tsx"
 		},
 		{
 			"heading": "Successful Save",
-			"path": "/__examples__/successful-save.jsx"
+			"path": "/__examples__/successful-save.tsx"
 		},
 		{
 			"heading": "After Successful Save",
-			"path": "/__examples__/after-successful-save.jsx"
+			"path": "/__examples__/after-successful-save.tsx"
 		},
 		{
 			"heading": "Save Error",
-			"path": "/__examples__/failed-save.jsx"
+			"path": "/__examples__/failed-save.tsx"
 		}
 	],
 	"url-slug": "builder-header"
