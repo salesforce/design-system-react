@@ -3967,6 +3967,57 @@ exports[`Story HTML snapshots > DockedComposer > Closed 1`] = `
 </div>"
 `;
 
+exports[`Story HTML snapshots > DockedComposer > DocSiteBase 1`] = `
+"<div class="slds-p-around_medium" style="min-height:300px;position:relative">
+  <div style="height:500px;position:relative">
+    <div id="docked-composer-container" class="slds-docked_container">
+      <section class="slds-docked-composer slds-grid slds-grid_vertical slds-is-open" role="dialog" tabindex="-1" aria-labelledby="docked-composer-dialog-heading" aria-describedby="docked-composer-body">
+        <header class="slds-docked-composer__header slds-grid slds-shrink-none" aria-live="assertive">
+          <div class="slds-media slds-media_center slds-no-space">
+            <div class="slds-media__body">
+              <h2 class="slds-truncate" id="docked-composer-dialog-heading" title="What&#x27;s New this Release?">What&#x27;s New this Release?</h2>
+            </div>
+          </div>
+          <div class="slds-col_bump-left slds-shrink-none"><button class="slds-button slds-button_icon slds-button_icon-bare" id="docked-composer-minimize-button" title="Minimize" type="button"><svg class="slds-button__icon" aria-hidden="true">
+                <use href="/assets/icons/utility-sprite/svg/symbols.svg#minimize_window"></use>
+              </svg><span class="slds-assistive-text">Minimize</span></button><button class="slds-button slds-button_icon slds-button_icon-bare" id="docked-composer-close-button" title="Close" type="button"><svg class="slds-button__icon" aria-hidden="true">
+                <use href="/assets/icons/utility-sprite/svg/symbols.svg#close"></use>
+              </svg><span class="slds-assistive-text">Close</span></button></div>
+        </header>
+        <div class="slds-docked-composer__body" id="docked-composer-body">
+          <div class="slds-p-around_medium"><textarea aria-label="Message" class="slds-textarea" placeholder="Write a message" rows="4"></textarea>
+            <div class="slds-m-top_small slds-text-align_right"><button class="slds-button slds-button_brand" type="button">Send</button></div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>"
+`;
+
+exports[`Story HTML snapshots > DockedComposer > DocSiteMinimized 1`] = `
+"<div class="slds-p-around_medium" style="min-height:300px;position:relative">
+  <div style="height:500px;position:relative">
+    <div id="docked-composer-container" class="slds-docked_container hello-world">
+      <section class="slds-docked-composer slds-grid slds-grid_vertical slds-is-closed" role="dialog" tabindex="-1" aria-labelledby="docked-composer-dialog-heading">
+        <header class="slds-docked-composer__header slds-grid slds-shrink-none" aria-live="assertive">
+          <div class="slds-media slds-media_center slds-no-space">
+            <div class="slds-media__body">
+              <h2 class="slds-truncate" id="docked-composer-dialog-heading" title="What&#x27;s New this Release?">What&#x27;s New this Release?</h2>
+            </div>
+          </div>
+          <div class="slds-col_bump-left slds-shrink-none"><button class="slds-button slds-button_icon slds-button_icon-bare" id="docked-composer-expand-button" title="ExPaNd" type="button"><svg class="slds-button__icon" aria-hidden="true">
+                <use href="/assets/icons/utility-sprite/svg/symbols.svg#expand_alt"></use>
+              </svg><span class="slds-assistive-text">ExPaNd</span></button><button class="slds-button slds-button_icon slds-button_icon-bare" id="docked-composer-close-button" title="ClOsE" type="button"><svg class="slds-button__icon" aria-hidden="true">
+                <use href="/assets/icons/utility-sprite/svg/symbols.svg#close"></use>
+              </svg><span class="slds-assistive-text">ClOsE</span></button></div>
+        </header>
+      </section>
+    </div>
+  </div>
+</div>"
+`;
+
 exports[`Story HTML snapshots > DockedComposer > Interactive 1`] = `
 "<div class="slds-p-around_medium" style="min-height:300px;position:relative">
   <div id="_R_0_-container" class="slds-docked_container">
@@ -3994,6 +4045,7 @@ exports[`Story HTML snapshots > DockedComposer > Interactive 1`] = `
           <div class="slds-form-element slds-m-top_small"><label class="slds-form-element__label" for="body-field">Body</label>
             <div class="slds-form-element__control"><textarea id="body-field" class="slds-textarea" placeholder="Enter message" rows="4"></textarea></div>
           </div>
+          <div class="slds-m-top_small slds-text-align_right"><button class="slds-button slds-button_brand" type="button">Send</button></div>
         </div>
       </div>
     </section>
@@ -4020,6 +4072,7 @@ exports[`Story HTML snapshots > DockedComposer > Open 1`] = `
       <div class="slds-docked-composer__body" id="_R_0_-body">
         <div class="slds-p-around_medium">
           <p>Email composer content goes here...</p>
+          <div class="slds-m-top_small slds-text-align_right"><button class="slds-button slds-button_brand" type="button">Send</button></div>
         </div>
       </div>
     </section>
