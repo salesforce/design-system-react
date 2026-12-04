@@ -362,31 +362,31 @@ const documentationSiteLiveExamples = {
 	files: [
 		{
 			heading: 'Default',
-			path: require('raw-loader!@salesforce/design-system-react/components/files/__examples__/default.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/files/__examples__/default.tsx'),
 		},
 		{
 			heading: 'Cropped',
-			path: require('raw-loader!@salesforce/design-system-react/components/files/__examples__/crops.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/files/__examples__/crops.tsx'),
 		},
 		{
 			heading: 'Loading',
-			path: require('raw-loader!@salesforce/design-system-react/components/files/__examples__/loading.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/files/__examples__/loading.tsx'),
 		},
 		{
 			heading: 'No Title',
-			path: require('raw-loader!@salesforce/design-system-react/components/files/__examples__/no-title.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/files/__examples__/no-title.tsx'),
 		},
 		{
 			heading: 'With External Icon',
-			path: require('raw-loader!@salesforce/design-system-react/components/files/__examples__/with-external-icon.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/files/__examples__/with-external-icon.tsx'),
 		},
 		{
 			heading: 'No Image',
-			path: require('raw-loader!@salesforce/design-system-react/components/files/__examples__/no-image.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/files/__examples__/no-image.tsx'),
 		},
 		{
 			heading: 'Actions',
-			path: require('raw-loader!@salesforce/design-system-react/components/files/__examples__/actions.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/files/__examples__/actions.tsx'),
 		},
 	],
 	filter: [
