@@ -230,6 +230,32 @@ describe('generate-llm-docs', () => {
 		);
 	});
 
+	it('writes the stories that only set props as one Variants block of JSX', () => {
+		const md = read('components/badge.md');
+		const block = md.slice(md.indexOf('\n### Variants\n'));
+		const code = block.split('```')[1];
+		expect(code).toMatch(
+			/^tsx\nimport Badge from '@salesforce\/design-system-react\/components\/badge';\n/
+		);
+		expect(code).toContain(
+			'// Inverse Badge\n<Badge content="Inverse Badge" color="inverse" />'
+		);
+		// The variants are not also written out as stories of their own.
+		expect(md).not.toContain('### Inverse Badge');
+		expect(md.match(/^### Variants$/gm)).toHaveLength(1);
+		// A Variants line has only literal props, and no trailing commas.
+		for (const file of componentFiles()) {
+			const variants = read(`components/${file}`).split('\n### Variants\n')[1];
+			if (!variants) continue;
+			for (const line of variants.split('```')[1].split('\n'))
+				if (line.startsWith('<')) {
+					expect(line, file).toMatch(/ \/>$/);
+					expect(line, file).not.toMatch(/,\s*[}\]]/);
+					expect(line, file).not.toMatch(/=\{(?!(?:true|false|null)\})[a-z]\w*\}/i);
+				}
+		}
+	});
+
 	it('writes examples an app can use: no Storybook code or repo-relative imports', () => {
 		const files = readdirSync(join(out, 'components'));
 		for (const file of files) {
