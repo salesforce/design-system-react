@@ -209,7 +209,10 @@ export const PromptInfo: Story = {
 	},
 };
 
+// Open on load, for visual checks of one story. It is not on the docs page,
+// where an open modal covers the page and hides the other stories.
 export const AlwaysOpen: Story = {
+	tags: ['!autodocs'],
 	args: {
 		isOpen: true,
 		heading: 'Always Open Modal',
