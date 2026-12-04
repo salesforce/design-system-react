@@ -5602,6 +5602,79 @@ exports[`Story HTML snapshots > ProgressBar > Descriptive 1`] = `
 </div>"
 `;
 
+exports[`Story HTML snapshots > ProgressBar > DocSiteColor 1`] = `
+"<div class="slds-p-around_medium" style="width:400px">
+  <div><span>Color: success</span>
+    <div id="progress-bar-success" style="height:100%">
+      <div aria-valuemin="0" aria-valuemax="100" aria-valuenow="75" aria-valuetext="Progress: 75%" role="progressbar" class="slds-progress-bar"><span class="slds-progress-bar__value slds-progress-bar__value_success" style="width:75%"><span class="slds-assistive-text">Progress: 75%</span></span></div>
+    </div>
+  </div>
+</div>"
+`;
+
+exports[`Story HTML snapshots > ProgressBar > DocSiteDefault 1`] = `
+"<div class="slds-p-around_medium" style="width:400px">
+  <div>
+    <div id="progress-bar" style="height:100%">
+      <div aria-valuemin="0" aria-valuemax="100" aria-valuenow="75" aria-valuetext="Progress: 75%" role="progressbar" class="slds-progress-bar"><span class="slds-progress-bar__value" style="width:75%"><span class="slds-assistive-text">Progress: 75%</span></span></div>
+    </div>
+  </div>
+</div>"
+`;
+
+exports[`Story HTML snapshots > ProgressBar > DocSiteDescriptive 1`] = `
+"<div class="slds-p-around_medium" style="width:400px">
+  <div>
+    <div id="setup-progress-bar" style="height:100%">
+      <div class="slds-grid slds-grid_align-spread slds-p-bottom_x-small" id="progress-bar-label-setup-progress-bar"><span>Einstein Setup Assistant</span><span><strong>90% Complete</strong></span></div>
+      <div aria-labelledby="progress-bar-label-setup-progress-bar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="90" aria-valuetext="Progress: 90%" role="progressbar" class="slds-progress-bar"><span class="slds-progress-bar__value" style="width:90%"><span class="slds-assistive-text">Progress: 90%</span></span></div>
+    </div>
+  </div>
+</div>"
+`;
+
+exports[`Story HTML snapshots > ProgressBar > DocSiteRadius 1`] = `
+"<div class="slds-p-around_medium" style="width:400px">
+  <div><span>Radius: circular</span>
+    <div id="progress-bar-circular" style="height:100%">
+      <div aria-valuemin="0" aria-valuemax="100" aria-valuenow="75" aria-valuetext="Progress: 75%" role="progressbar" class="slds-progress-bar slds-progress-bar_circular"><span class="slds-progress-bar__value" style="width:75%"><span class="slds-assistive-text">Progress: 75%</span></span></div>
+    </div>
+  </div>
+</div>"
+`;
+
+exports[`Story HTML snapshots > ProgressBar > DocSiteThickness 1`] = `
+"<div class="slds-p-around_medium" style="width:400px">
+  <div><span>Thickness: x-small</span>
+    <div id="progress-bar-x-small" style="height:100%">
+      <div aria-valuemin="0" aria-valuemax="100" aria-valuenow="90" aria-valuetext="Progress: 90%" role="progressbar" class="slds-progress-bar slds-progress-bar_x-small"><span class="slds-progress-bar__value" style="width:90%"><span class="slds-assistive-text">Progress: 90%</span></span></div>
+    </div>
+    <hr /><span>Thickness: small</span>
+    <div id="progress-bar-small" style="height:100%">
+      <div aria-valuemin="0" aria-valuemax="100" aria-valuenow="75" aria-valuetext="Progress: 75%" role="progressbar" class="slds-progress-bar slds-progress-bar_small"><span class="slds-progress-bar__value" style="width:75%"><span class="slds-assistive-text">Progress: 75%</span></span></div>
+    </div>
+    <hr /><span>Thickness: medium</span>
+    <div id="progress-bar-medium" style="height:100%">
+      <div aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" aria-valuetext="Progress: 50%" role="progressbar" class="slds-progress-bar slds-progress-bar_medium"><span class="slds-progress-bar__value" style="width:50%"><span class="slds-assistive-text">Progress: 50%</span></span></div>
+    </div>
+    <hr /><span>Thickness: large</span>
+    <div id="progress-bar-large" style="height:100%">
+      <div aria-valuemin="0" aria-valuemax="100" aria-valuenow="25" aria-valuetext="Progress: 25%" role="progressbar" class="slds-progress-bar slds-progress-bar_large"><span class="slds-progress-bar__value" style="width:25%"><span class="slds-assistive-text">Progress: 25%</span></span></div>
+    </div>
+  </div>
+</div>"
+`;
+
+exports[`Story HTML snapshots > ProgressBar > DocSiteVertical 1`] = `
+"<div class="slds-p-around_medium" style="width:400px">
+  <div>
+    <div id="progress-bar-vertical" style="height:200px">
+      <div aria-valuemin="0" aria-valuemax="100" aria-valuenow="60" aria-valuetext="Progress: 60%" role="progressbar" class="slds-progress-bar slds-progress-bar_vertical"><span class="slds-progress-bar__value" style="height:60%"><span class="slds-assistive-text">Progress: 60%</span></span></div>
+    </div>
+  </div>
+</div>"
+`;
+
 exports[`Story HTML snapshots > ProgressBar > ProgressValues 1`] = `
 "<div class="slds-p-around_medium" style="width:400px">
   <div style="display:flex;flex-direction:column;gap:1rem">
