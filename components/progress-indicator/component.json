@@ -15,15 +15,15 @@
 	"site-stories": [
 		{
 			"heading": "Default",
-			"path": "/__examples__/default.jsx"
+			"path": "/__examples__/default.tsx"
 		},
 		{
 			"heading": "Vertical",
-			"path": "/__examples__/vertical.jsx"
+			"path": "/__examples__/vertical.tsx"
 		},
 		{
 			"heading": "Path",
-			"path": "/__examples__/path.jsx"
+			"path": "/__examples__/path.tsx"
 		}
 	],
 	"url-slug": "progress-indicators"
