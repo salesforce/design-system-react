@@ -6168,6 +6168,207 @@ exports[`Story HTML snapshots > ProgressRing > Default 1`] = `
 </div>"
 `;
 
+exports[`Story HTML snapshots > ProgressRing > DocSiteActive 1`] = `
+"<div class="slds-p-around_medium">
+  <div class="slds-grid slds-grid_pull-padded slds-grid_vertical-align-center">
+    <div class="slds-col_padded">
+      <div class="slds-progress-ring slds-progress-ring_active-step">
+        <div aria-valuemin="0" aria-valuemax="100" aria-valuenow="20" class="slds-progress-ring__progress" role="progressbar" style="height:1.5rem;transform:scaleX(1) rotate(-90deg)"><svg viewBox="-1 -1 2 2">
+            <path class="slds-progress-ring__path" d="M 1 0 A 1 1 0 0 1 0.30901699437494745 0.9510565162951535 L 0 0"></path>
+          </svg></div>
+        <div class="slds-progress-ring__content"></div>
+      </div>
+    </div>
+    <div class="slds-col_padded">
+      <div class="slds-progress-ring slds-progress-ring_active-step">
+        <div aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" class="slds-progress-ring__progress" role="progressbar" style="height:1.5rem"><svg viewBox="-1 -1 2 2">
+            <path class="slds-progress-ring__path" d="M 1 0 A 1 1 0 1 1 1 -2.4492935982947064e-16 L 0 0"></path>
+          </svg></div>
+        <div class="slds-progress-ring__content"></div>
+      </div>
+    </div>
+  </div>
+</div>"
+`;
+
+exports[`Story HTML snapshots > ProgressRing > DocSiteBase 1`] = `
+"<div class="slds-p-around_medium">
+  <div class="slds-grid slds-grid_pull-padded slds-grid_vertical-align-center">
+    <div class="slds-col_padded">
+      <div class="slds-progress-ring">
+        <div aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" class="slds-progress-ring__progress" role="progressbar" style="height:1.5rem"><svg viewBox="-1 -1 2 2">
+            <path class="slds-progress-ring__path" d="M 1 0 A 1 1 0 0 1 1 0 L 0 0"></path>
+          </svg></div>
+        <div class="slds-progress-ring__content"></div>
+      </div>
+    </div>
+    <div class="slds-col_padded">
+      <div class="slds-progress-ring">
+        <div aria-valuemin="0" aria-valuemax="100" aria-valuenow="20" class="slds-progress-ring__progress" role="progressbar" style="height:1.5rem"><svg viewBox="-1 -1 2 2">
+            <path class="slds-progress-ring__path" d="M 1 0 A 1 1 0 0 1 0.30901699437494745 0.9510565162951535 L 0 0"></path>
+          </svg></div>
+        <div class="slds-progress-ring__content"></div>
+      </div>
+    </div>
+    <div class="slds-col_padded">
+      <div class="slds-progress-ring slds-progress-ring_large">
+        <div aria-valuemin="0" aria-valuemax="100" aria-valuenow="40" class="slds-progress-ring__progress" role="progressbar" style="height:2rem;transform:scaleX(1) rotate(-90deg)"><svg viewBox="-1 -1 2 2">
+            <path class="slds-progress-ring__path" d="M 1 0 A 1 1 0 0 1 -0.8090169943749473 0.5877852522924732 L 0 0"></path>
+          </svg></div>
+        <div class="slds-progress-ring__content"></div>
+      </div>
+    </div>
+    <div class="slds-col_padded">
+      <div class="slds-progress-ring slds-progress-ring_large">
+        <div aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" class="slds-progress-ring__progress" role="progressbar" style="height:2rem"><svg viewBox="-1 -1 2 2">
+            <path class="slds-progress-ring__path" d="M 1 0 A 1 1 0 1 1 1 -2.4492935982947064e-16 L 0 0"></path>
+          </svg></div>
+        <div class="slds-progress-ring__content"></div>
+      </div>
+    </div>
+  </div>
+</div>"
+`;
+
+exports[`Story HTML snapshots > ProgressRing > DocSiteComplete 1`] = `
+"<div class="slds-p-around_medium">
+  <div class="slds-grid slds-grid_pull-padded slds-grid_vertical-align-center">
+    <div class="slds-col_padded">
+      <div class="slds-progress-ring slds-progress-ring_complete">
+        <div aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" class="slds-progress-ring__progress" role="progressbar" style="height:1.5rem"><svg viewBox="-1 -1 2 2">
+            <path class="slds-progress-ring__path" d="M 1 0 A 1 1 0 1 1 1 -2.4492935982947064e-16 L 0 0"></path>
+          </svg></div>
+        <div class="slds-progress-ring__content"></div>
+      </div>
+    </div>
+    <div class="slds-col_padded">
+      <div class="slds-progress-ring slds-progress-ring_complete">
+        <div aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" class="slds-progress-ring__progress" role="progressbar" style="height:1.5rem"><svg viewBox="-1 -1 2 2">
+            <path class="slds-progress-ring__path" d="M 1 0 A 1 1 0 1 1 1 -2.4492935982947064e-16 L 0 0"></path>
+          </svg></div>
+        <div class="slds-progress-ring__content"><span title="Complete"><svg class="slds-icon slds-icon-text-default" aria-hidden="true">
+              <use href="/assets/icons/utility-sprite/svg/symbols.svg#check"></use>
+            </svg></span></div>
+      </div>
+    </div>
+    <div class="slds-col_padded"></div>
+  </div>
+</div>"
+`;
+
+exports[`Story HTML snapshots > ProgressRing > DocSiteCustomIcon 1`] = `
+"<div class="slds-p-around_medium">
+  <div class="slds-grid slds-grid_pull-padded slds-grid_vertical-align-center">
+    <div class="slds-col_padded">
+      <div class="slds-progress-ring slds-progress-ring_expired">
+        <div aria-valuemin="0" aria-valuemax="100" aria-valuenow="20" class="slds-progress-ring__progress" role="progressbar" style="height:1.5rem"><svg viewBox="-1 -1 2 2">
+            <path class="slds-progress-ring__path" d="M 1 0 A 1 1 0 0 1 0.30901699437494745 0.9510565162951535 L 0 0"></path>
+          </svg></div>
+        <div class="slds-progress-ring__content"><span><svg class="slds-icon slds-icon-text-default" aria-hidden="true">
+              <use href="/assets/icons/utility-sprite/svg/symbols.svg#lock"></use>
+            </svg><span class="slds-assistive-text">Expired</span></span></div>
+      </div>
+    </div>
+    <div class="slds-col_padded">
+      <div class="slds-progress-ring slds-progress-ring_expired">
+        <div aria-valuemin="0" aria-valuemax="100" aria-valuenow="60" class="slds-progress-ring__progress" role="progressbar" style="height:1.5rem;transform:scaleX(1) rotate(-90deg)"><svg viewBox="-1 -1 2 2">
+            <path class="slds-progress-ring__path" d="M 1 0 A 1 1 0 1 1 -0.8090169943749475 -0.587785252292473 L 0 0"></path>
+          </svg></div>
+        <div class="slds-progress-ring__content"><span><svg class="slds-icon slds-icon-text-default" aria-hidden="true">
+              <use href="/assets/icons/utility-sprite/svg/symbols.svg#lock"></use>
+            </svg><span class="slds-assistive-text">Expired</span></span></div>
+      </div>
+    </div>
+  </div>
+</div>"
+`;
+
+exports[`Story HTML snapshots > ProgressRing > DocSiteExpired 1`] = `
+"<div class="slds-p-around_medium">
+  <div class="slds-grid slds-grid_pull-padded slds-grid_vertical-align-center">
+    <div class="slds-col_padded">
+      <div class="slds-progress-ring slds-progress-ring_expired">
+        <div aria-valuemin="0" aria-valuemax="100" aria-valuenow="20" class="slds-progress-ring__progress" role="progressbar" style="height:1.5rem"><svg viewBox="-1 -1 2 2">
+            <path class="slds-progress-ring__path" d="M 1 0 A 1 1 0 0 1 0.30901699437494745 0.9510565162951535 L 0 0"></path>
+          </svg></div>
+        <div class="slds-progress-ring__content"></div>
+      </div>
+    </div>
+    <div class="slds-col_padded">
+      <div class="slds-progress-ring slds-progress-ring_expired">
+        <div aria-valuemin="0" aria-valuemax="100" aria-valuenow="20" class="slds-progress-ring__progress" role="progressbar" style="height:1.5rem"><svg viewBox="-1 -1 2 2">
+            <path class="slds-progress-ring__path" d="M 1 0 A 1 1 0 0 1 0.30901699437494745 0.9510565162951535 L 0 0"></path>
+          </svg></div>
+        <div class="slds-progress-ring__content"><span title="Expired"><svg class="slds-icon slds-icon-text-default" aria-hidden="true">
+              <use href="/assets/icons/utility-sprite/svg/symbols.svg#error"></use>
+            </svg></span></div>
+      </div>
+    </div>
+    <div class="slds-col_padded">
+      <div class="slds-progress-ring slds-progress-ring_expired">
+        <div aria-valuemin="0" aria-valuemax="100" aria-valuenow="40" class="slds-progress-ring__progress" role="progressbar" style="height:1.5rem;transform:scaleX(1) rotate(-90deg)"><svg viewBox="-1 -1 2 2">
+            <path class="slds-progress-ring__path" d="M 1 0 A 1 1 0 0 1 -0.8090169943749473 0.5877852522924732 L 0 0"></path>
+          </svg></div>
+        <div class="slds-progress-ring__content"><span title="Expired"><svg class="slds-icon slds-icon-text-default" aria-hidden="true">
+              <use href="/assets/icons/utility-sprite/svg/symbols.svg#error"></use>
+            </svg></span></div>
+      </div>
+    </div>
+    <div class="slds-col_padded">
+      <div class="slds-progress-ring slds-progress-ring_expired">
+        <div aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" class="slds-progress-ring__progress" role="progressbar" style="height:1.5rem"><svg viewBox="-1 -1 2 2">
+            <path class="slds-progress-ring__path" d="M 1 0 A 1 1 0 1 1 1 -2.4492935982947064e-16 L 0 0"></path>
+          </svg></div>
+        <div class="slds-progress-ring__content"></div>
+      </div>
+    </div>
+  </div>
+</div>"
+`;
+
+exports[`Story HTML snapshots > ProgressRing > DocSiteWarning 1`] = `
+"<div class="slds-p-around_medium">
+  <div class="slds-grid slds-grid_pull-padded slds-grid_vertical-align-center">
+    <div class="slds-col_padded">
+      <div class="slds-progress-ring slds-progress-ring_warning">
+        <div aria-valuemin="0" aria-valuemax="100" aria-valuenow="20" class="slds-progress-ring__progress" role="progressbar" style="height:1.5rem"><svg viewBox="-1 -1 2 2">
+            <path class="slds-progress-ring__path" d="M 1 0 A 1 1 0 0 1 0.30901699437494745 0.9510565162951535 L 0 0"></path>
+          </svg></div>
+        <div class="slds-progress-ring__content"></div>
+      </div>
+    </div>
+    <div class="slds-col_padded">
+      <div class="slds-progress-ring slds-progress-ring_warning">
+        <div aria-valuemin="0" aria-valuemax="100" aria-valuenow="20" class="slds-progress-ring__progress" role="progressbar" style="height:1.5rem"><svg viewBox="-1 -1 2 2">
+            <path class="slds-progress-ring__path" d="M 1 0 A 1 1 0 0 1 0.30901699437494745 0.9510565162951535 L 0 0"></path>
+          </svg></div>
+        <div class="slds-progress-ring__content"><span title="Warning"><svg class="slds-icon slds-icon-text-default" aria-hidden="true">
+              <use href="/assets/icons/utility-sprite/svg/symbols.svg#warning"></use>
+            </svg></span></div>
+      </div>
+    </div>
+    <div class="slds-col_padded">
+      <div class="slds-progress-ring slds-progress-ring_warning">
+        <div aria-valuemin="0" aria-valuemax="100" aria-valuenow="40" class="slds-progress-ring__progress" role="progressbar" style="height:1.5rem;transform:scaleX(1) rotate(-90deg)"><svg viewBox="-1 -1 2 2">
+            <path class="slds-progress-ring__path" d="M 1 0 A 1 1 0 0 1 -0.8090169943749473 0.5877852522924732 L 0 0"></path>
+          </svg></div>
+        <div class="slds-progress-ring__content"><span title="Warning"><svg class="slds-icon slds-icon-text-default" aria-hidden="true">
+              <use href="/assets/icons/utility-sprite/svg/symbols.svg#warning"></use>
+            </svg></span></div>
+      </div>
+    </div>
+    <div class="slds-col_padded">
+      <div class="slds-progress-ring slds-progress-ring_warning">
+        <div aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" class="slds-progress-ring__progress" role="progressbar" style="height:1.5rem"><svg viewBox="-1 -1 2 2">
+            <path class="slds-progress-ring__path" d="M 1 0 A 1 1 0 1 1 1 -2.4492935982947064e-16 L 0 0"></path>
+          </svg></div>
+        <div class="slds-progress-ring__content"></div>
+      </div>
+    </div>
+  </div>
+</div>"
+`;
+
 exports[`Story HTML snapshots > ProgressRing > Expired 1`] = `
 "<div class="slds-p-around_medium">
   <div class="slds-progress-ring slds-progress-ring_expired">
