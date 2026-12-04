@@ -302,7 +302,7 @@ const documentationSiteLiveExamples = {
 	'date-picker': [
 		{
 			heading: 'Default',
-			path: require('raw-loader!@salesforce/design-system-react/components/date-picker/__examples__/default.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/date-picker/__examples__/default.tsx'),
 		},
 	],
 	'docked-composer': [
