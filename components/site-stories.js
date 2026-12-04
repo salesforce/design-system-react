@@ -632,11 +632,15 @@ const documentationSiteLiveExamples = {
 	'progress-indicator': [
 		{
 			heading: 'Default',
-			path: require('raw-loader!@salesforce/design-system-react/components/progress-indicator/__examples__/default.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/progress-indicator/__examples__/default.tsx'),
 		},
 		{
 			heading: 'Vertical',
-			path: require('raw-loader!@salesforce/design-system-react/components/progress-indicator/__examples__/vertical.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/progress-indicator/__examples__/vertical.tsx'),
+		},
+		{
+			heading: 'Path',
+			path: require('raw-loader!@salesforce/design-system-react/components/progress-indicator/__examples__/path.tsx'),
 		},
 	],
 	'progress-ring': [
