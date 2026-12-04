@@ -62,15 +62,15 @@ const documentationSiteLiveExamples = {
 	badge: [
 		{
 			heading: 'Color Variants',
-			path: require('raw-loader!@salesforce/design-system-react/components/badge/__examples__/color-variants.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/badge/__examples__/color-variants.tsx'),
 		},
 		{
 			heading: 'Default',
-			path: require('raw-loader!@salesforce/design-system-react/components/badge/__examples__/default.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/badge/__examples__/default.tsx'),
 		},
 		{
 			heading: 'With Icon',
-			path: require('raw-loader!@salesforce/design-system-react/components/badge/__examples__/with-icon.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/badge/__examples__/with-icon.tsx'),
 		},
 	],
 	breadcrumb: [
