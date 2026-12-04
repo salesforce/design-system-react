@@ -380,8 +380,10 @@ const Tooltip = ({
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, []); // Only run on mount
 
-	// Cleanup on unmount
+	// Cleanup on unmount. Clear the flag on mount: StrictMode unmounts and
+	// mounts again, and a flag left `true` would block every open and close.
 	useEffect(() => {
+		isUnmountingRef.current = false;
 		return () => {
 			isUnmountingRef.current = true;
 			if (tooltipTimeoutRef.current) {
