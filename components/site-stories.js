@@ -690,19 +690,19 @@ const documentationSiteLiveExamples = {
 	'scoped-notification': [
 		{
 			heading: 'Base',
-			path: require('raw-loader!@salesforce/design-system-react/components/scoped-notification/__examples__/base.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/scoped-notification/__examples__/base.tsx'),
 		},
 		{
 			heading: 'Light',
-			path: require('raw-loader!@salesforce/design-system-react/components/scoped-notification/__examples__/light.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/scoped-notification/__examples__/light.tsx'),
 		},
 		{
 			heading: 'Dark',
-			path: require('raw-loader!@salesforce/design-system-react/components/scoped-notification/__examples__/dark.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/scoped-notification/__examples__/dark.tsx'),
 		},
 		{
 			heading: 'With Custom Icon',
-			path: require('raw-loader!@salesforce/design-system-react/components/scoped-notification/__examples__/custom-icon.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/scoped-notification/__examples__/custom-icon.tsx'),
 		},
 	],
 	'setup-assistant': [
