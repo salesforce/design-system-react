@@ -1,47 +1,57 @@
+import type { Decorator, Meta, StoryObj } from '@storybook/react-vite';
 import IconSettings from '../../icon-settings';
-import Panel from '../';
+import Panel from '../index';
 
-export default {
+// Decorators are typed constants: an inline one makes `satisfies Meta` infer
+// `never` for union props.
+const iconSettingsDecorator: Decorator = (Story) => (
+	<div
+		className="slds-p-around_medium"
+		style={{ maxWidth: '400px', height: '400px' }}
+	>
+		<IconSettings iconPath="/assets/icons">
+			<Story />
+		</IconSettings>
+	</div>
+);
+
+const meta = {
 	title: 'Components/Panel',
+	// The sidebar shows a Controls icon; recipe stories swap it for a code icon.
+	tags: ['controls'],
 	component: Panel,
-	decorators: [
-		(Story) => (
-			<div
-				className="slds-p-around_medium"
-				style={{ maxWidth: '400px', height: '400px' }}
-			>
-				<IconSettings iconPath="/assets/icons">
-					<Story />
-				</IconSettings>
-			</div>
-		),
-	],
+	decorators: [iconSettingsDecorator],
 	argTypes: {
+		children: { control: false },
 		variant: {
 			control: { type: 'select' },
 			options: ['filters'],
 		},
 	},
-};
+} satisfies Meta<typeof Panel>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
 
 // Default panel
-export const Default = {
-	render: () => (
-		<Panel>
+export const Default: Story = {
+	args: {
+		children: (
 			<div className="slds-p-around_medium">
 				<h2 className="slds-text-heading_small slds-m-bottom_small">
 					Panel Content
 				</h2>
 				<p>This is a basic panel that can contain any content.</p>
 			</div>
-		</Panel>
-	),
+		),
+	},
 };
 
 // Filters variant
-export const FiltersVariant = {
-	render: () => (
-		<Panel variant="filters">
+export const FiltersVariant: Story = {
+	args: {
+		variant: 'filters',
+		children: (
 			<div className="slds-panel__section">
 				<h3 className="slds-text-heading_small slds-m-bottom_medium">
 					Filters
@@ -77,14 +87,14 @@ export const FiltersVariant = {
 					</div>
 				</div>
 			</div>
-		</Panel>
-	),
+		),
+	},
 };
 
 // With scrollable content
-export const ScrollableContent = {
-	render: () => (
-		<Panel>
+export const ScrollableContent: Story = {
+	args: {
+		children: (
 			<div className="slds-p-around_medium">
 				<h2 className="slds-text-heading_small slds-m-bottom_small">
 					Scrollable Panel
@@ -96,6 +106,6 @@ export const ScrollableContent = {
 					</p>
 				))}
 			</div>
-		</Panel>
-	),
+		),
+	},
 };
