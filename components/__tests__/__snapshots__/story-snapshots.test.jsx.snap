@@ -5187,6 +5187,139 @@ exports[`Story HTML snapshots > PillContainer > Default 1`] = `
 </div>"
 `;
 
+exports[`Story HTML snapshots > PillContainer > DocSiteBare 1`] = `
+"<div class="slds-p-around_medium" style="max-width:600px">
+  <div>
+    <div class="slds-p-vertical_medium">
+      <h3 class="slds-text-heading_small">Static Examples</h3>
+    </div>
+    <div class="slds-grid slds-grid_vertical-align-start">
+      <div class="slds-pill_container" id="bare-pill-container-listbox-of-pill-options">
+        <ul class="slds-listbox slds-listbox_horizontal slds-p-top_xxx-small" aria-label="Selected Options:" role="listbox" aria-multiselectable="true" aria-orientation="horizontal">
+          <li role="presentation" class="slds-listbox__item"><span role="option" aria-selected="true" tabindex="0" class="slds-pill slds-pill_bare"><span class="slds-pill__label" title="Pill Label 1">Pill Label 1</span><span class="slds-icon_container slds-pill__remove" title="Remove" role="button"><svg class="slds-icon slds-icon_x-small slds-icon-text-default" style="cursor:pointer">
+                  <use href="/assets/icons/utility-sprite/svg/symbols.svg#close"></use>
+                </svg><span class="slds-assistive-text">Press delete or backspace to remove</span></span></span></li>
+          <li role="presentation" class="slds-listbox__item"><span role="option" aria-selected="true" tabindex="-1" class="slds-pill slds-pill_bare"><span class="slds-pill__label" title="Pill Label 2">Pill Label 2</span><span class="slds-icon_container slds-pill__remove" title="Remove" role="button"><svg class="slds-icon slds-icon_x-small slds-icon-text-default" style="cursor:pointer">
+                  <use href="/assets/icons/utility-sprite/svg/symbols.svg#close"></use>
+                </svg><span class="slds-assistive-text">Press delete or backspace to remove</span></span></span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>"
+`;
+
+exports[`Story HTML snapshots > PillContainer > DocSiteBase 1`] = `
+"<div class="slds-p-around_medium" style="max-width:600px">
+  <div>
+    <div class="slds-p-vertical_medium">
+      <h3 class="slds-text-heading_small">Static Examples</h3>
+    </div>
+    <div class="slds-grid slds-grid_vertical-align-start">
+      <div class="slds-pill_container" id="base-pill-container-listbox-of-pill-options">
+        <ul class="slds-listbox slds-listbox_horizontal slds-p-top_xxx-small" aria-label="Selected Options:" role="listbox" aria-multiselectable="true" aria-orientation="horizontal">
+          <li role="presentation" class="slds-listbox__item"><span role="option" aria-selected="true" tabindex="0" class="slds-pill"><span class="slds-pill__label" title="Pill Label 1">Pill Label 1</span><span class="slds-icon_container slds-pill__remove" title="Remove" role="button"><svg class="slds-icon slds-icon_x-small slds-icon-text-default" style="cursor:pointer">
+                  <use href="/assets/icons/utility-sprite/svg/symbols.svg#close"></use>
+                </svg><span class="slds-assistive-text">Press delete or backspace to remove</span></span></span></li>
+          <li role="presentation" class="slds-listbox__item"><span role="option" aria-selected="true" tabindex="-1" class="slds-pill"><span class="slds-pill__label" title="Pill Label 2">Pill Label 2</span><span class="slds-icon_container slds-pill__remove" title="Remove" role="button"><svg class="slds-icon slds-icon_x-small slds-icon-text-default" style="cursor:pointer">
+                  <use href="/assets/icons/utility-sprite/svg/symbols.svg#close"></use>
+                </svg><span class="slds-assistive-text">Press delete or backspace to remove</span></span></span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>"
+`;
+
+exports[`Story HTML snapshots > PillContainer > DocSiteWithAvatars 1`] = `
+"<link rel="preload" as="image" href="https://lightningdesignsystem.com/assets/images/avatar1.jpg" />
+<link rel="preload" as="image" href="https://lightningdesignsystem.com/assets/images/avatar2.jpg" />
+<div class="slds-p-around_medium" style="max-width:600px">
+  <div>
+    <div class="slds-p-vertical_medium">
+      <h3 class="slds-text-heading_small">Static Examples</h3>
+    </div>
+    <div class="slds-grid slds-grid_vertical-align-start">
+      <div class="slds-pill_container" id="pill-container-with-avatars-listbox-of-pill-options">
+        <ul class="slds-listbox slds-listbox_horizontal slds-p-top_xxx-small" aria-label="Selected Options:" role="listbox" aria-multiselectable="true" aria-orientation="horizontal">
+          <li role="presentation" class="slds-listbox__item"><span role="option" aria-selected="true" tabindex="0" class="slds-pill"><span class="slds-pill__icon_container">
+                <div><span class="slds-avatar slds-avatar_circle slds-avatar_medium"><img alt="" src="https://lightningdesignsystem.com/assets/images/avatar1.jpg" title="User 1" /></span></div>
+              </span><span class="slds-pill__label" title="Pill Label 1">Pill Label 1</span><span class="slds-icon_container slds-pill__remove" title="Remove" role="button"><svg class="slds-icon slds-icon_x-small slds-icon-text-default" style="cursor:pointer">
+                  <use href="/assets/icons/utility-sprite/svg/symbols.svg#close"></use>
+                </svg><span class="slds-assistive-text">Press delete or backspace to remove</span></span></span></li>
+          <li role="presentation" class="slds-listbox__item"><span role="option" aria-selected="true" tabindex="-1" class="slds-pill"><span class="slds-pill__icon_container">
+                <div><span class="slds-avatar slds-avatar_circle slds-avatar_medium"><img alt="" src="https://lightningdesignsystem.com/assets/images/avatar2.jpg" title="User 2" /></span></div>
+              </span><span class="slds-pill__label" title="Pill Label 2">Pill Label 2</span><span class="slds-icon_container slds-pill__remove" title="Remove" role="button"><svg class="slds-icon slds-icon_x-small slds-icon-text-default" style="cursor:pointer">
+                  <use href="/assets/icons/utility-sprite/svg/symbols.svg#close"></use>
+                </svg><span class="slds-assistive-text">Press delete or backspace to remove</span></span></span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>"
+`;
+
+exports[`Story HTML snapshots > PillContainer > DocSiteWithIcons 1`] = `
+"<div class="slds-p-around_medium" style="max-width:600px">
+  <div>
+    <div class="slds-p-vertical_medium">
+      <h3 class="slds-text-heading_small">Static Examples</h3>
+    </div>
+    <div class="slds-grid slds-grid_vertical-align-start">
+      <div class="slds-pill_container" id="pill-container-with-icons-listbox-of-pill-options">
+        <ul class="slds-listbox slds-listbox_horizontal slds-p-top_xxx-small" aria-label="Selected Options:" role="listbox" aria-multiselectable="true" aria-orientation="horizontal">
+          <li role="presentation" class="slds-listbox__item"><span role="option" aria-selected="true" tabindex="0" class="slds-pill"><span class="slds-pill__icon_container"><span class="slds-icon_container slds-icon-standard-account" title="Account"><svg class="slds-icon" aria-hidden="true">
+                    <use href="/assets/icons/standard-sprite/svg/symbols.svg#account"></use>
+                  </svg></span></span><span class="slds-pill__label" title="Pill Label 1">Pill Label 1</span><span class="slds-icon_container slds-pill__remove" title="Remove" role="button"><svg class="slds-icon slds-icon_x-small slds-icon-text-default" style="cursor:pointer">
+                  <use href="/assets/icons/utility-sprite/svg/symbols.svg#close"></use>
+                </svg><span class="slds-assistive-text">Press delete or backspace to remove</span></span></span></li>
+          <li role="presentation" class="slds-listbox__item"><span role="option" aria-selected="true" tabindex="-1" class="slds-pill"><span class="slds-pill__icon_container"><span class="slds-icon_container slds-icon-standard-case" title="Case"><svg class="slds-icon" aria-hidden="true">
+                    <use href="/assets/icons/standard-sprite/svg/symbols.svg#case"></use>
+                  </svg></span></span><span class="slds-pill__label" title="Pill Label 2">Pill Label 2</span><span class="slds-icon_container slds-pill__remove" title="Remove" role="button"><svg class="slds-icon slds-icon_x-small slds-icon-text-default" style="cursor:pointer">
+                  <use href="/assets/icons/utility-sprite/svg/symbols.svg#close"></use>
+                </svg><span class="slds-assistive-text">Press delete or backspace to remove</span></span></span></li>
+          <li role="presentation" class="slds-listbox__item"><span role="option" aria-selected="true" tabindex="-1" class="slds-pill"><span class="slds-pill__icon_container"><span title="Retweet"><svg class="slds-icon slds-icon-text-default" aria-hidden="true">
+                    <use href="/assets/icons/utility-sprite/svg/symbols.svg#retweet"></use>
+                  </svg></span></span><span class="slds-pill__label" title="Pill Label 3">Pill Label 3</span><span class="slds-icon_container slds-pill__remove" title="Remove" role="button"><svg class="slds-icon slds-icon_x-small slds-icon-text-default" style="cursor:pointer">
+                  <use href="/assets/icons/utility-sprite/svg/symbols.svg#close"></use>
+                </svg><span class="slds-assistive-text">Press delete or backspace to remove</span></span></span></li>
+          <li role="presentation" class="slds-listbox__item"><span role="option" aria-selected="true" tabindex="-1" class="slds-pill"><span class="slds-pill__icon_container"><span class="slds-icon_container slds-icon-standard-solution" title="Solution"><svg class="slds-icon" aria-hidden="true">
+                    <use href="/assets/icons/standard-sprite/svg/symbols.svg#solution"></use>
+                  </svg></span></span><span class="slds-pill__label" title="Pill Label 4">Pill Label 4</span><span class="slds-icon_container slds-pill__remove" title="Remove" role="button"><svg class="slds-icon slds-icon_x-small slds-icon-text-default" style="cursor:pointer">
+                  <use href="/assets/icons/utility-sprite/svg/symbols.svg#close"></use>
+                </svg><span class="slds-assistive-text">Press delete or backspace to remove</span></span></span></li>
+          <li role="presentation" class="slds-listbox__item"><span role="option" aria-selected="true" tabindex="-1" class="slds-pill"><span class="slds-pill__icon_container"><span class="slds-icon_container slds-icon-standard-custom-notification" title="Custom Notification"><svg class="slds-icon" aria-hidden="true">
+                    <use href="/assets/icons/standard-sprite/svg/symbols.svg#custom_notification"></use>
+                  </svg></span></span><span class="slds-pill__label" title="Pill Label 5">Pill Label 5</span><span class="slds-icon_container slds-pill__remove" title="Remove" role="button"><svg class="slds-icon slds-icon_x-small slds-icon-text-default" style="cursor:pointer">
+                  <use href="/assets/icons/utility-sprite/svg/symbols.svg#close"></use>
+                </svg><span class="slds-assistive-text">Press delete or backspace to remove</span></span></span></li>
+          <li role="presentation" class="slds-listbox__item"><span role="option" aria-selected="true" tabindex="-1" class="slds-pill"><span class="slds-pill__icon_container"><span class="slds-icon_container slds-icon-standard-email" title="Email"><svg class="slds-icon" aria-hidden="true">
+                    <use href="/assets/icons/standard-sprite/svg/symbols.svg#email"></use>
+                  </svg></span></span><span class="slds-pill__label" title="Pill Label 6">Pill Label 6</span><span class="slds-icon_container slds-pill__remove" title="Remove" role="button"><svg class="slds-icon slds-icon_x-small slds-icon-text-default" style="cursor:pointer">
+                  <use href="/assets/icons/utility-sprite/svg/symbols.svg#close"></use>
+                </svg><span class="slds-assistive-text">Press delete or backspace to remove</span></span></span></li>
+          <li role="presentation" class="slds-listbox__item"><span role="option" aria-selected="true" tabindex="-1" class="slds-pill"><span class="slds-pill__icon_container"><span class="slds-icon_container slds-icon-standard-endorsement" title="Endorsement"><svg class="slds-icon" aria-hidden="true">
+                    <use href="/assets/icons/standard-sprite/svg/symbols.svg#endorsement"></use>
+                  </svg></span></span><span class="slds-pill__label" title="Pill Label 7">Pill Label 7</span><span class="slds-icon_container slds-pill__remove" title="Remove" role="button"><svg class="slds-icon slds-icon_x-small slds-icon-text-default" style="cursor:pointer">
+                  <use href="/assets/icons/utility-sprite/svg/symbols.svg#close"></use>
+                </svg><span class="slds-assistive-text">Press delete or backspace to remove</span></span></span></li>
+          <li role="presentation" class="slds-listbox__item"><span role="option" aria-selected="true" tabindex="-1" class="slds-pill"><span class="slds-pill__icon_container"><span class="slds-icon_container slds-icon-standard-recent" title="Recent"><svg class="slds-icon" aria-hidden="true">
+                    <use href="/assets/icons/standard-sprite/svg/symbols.svg#recent"></use>
+                  </svg></span></span><span class="slds-pill__label" title="Pill Label 8">Pill Label 8</span><span class="slds-icon_container slds-pill__remove" title="Remove" role="button"><svg class="slds-icon slds-icon_x-small slds-icon-text-default" style="cursor:pointer">
+                  <use href="/assets/icons/utility-sprite/svg/symbols.svg#close"></use>
+                </svg><span class="slds-assistive-text">Press delete or backspace to remove</span></span></span></li>
+          <li role="presentation" class="slds-listbox__item"><span role="option" aria-selected="true" tabindex="-1" class="slds-pill"><span class="slds-pill__icon_container"><span class="slds-icon_container slds-icon-custom-custom31" title="Custom 31"><svg class="slds-icon" aria-hidden="true">
+                    <use href="/assets/icons/custom-sprite/svg/symbols.svg#custom31"></use>
+                  </svg></span></span><span class="slds-pill__label" title="Pill Label 9">Pill Label 9</span><span class="slds-icon_container slds-pill__remove" title="Remove" role="button"><svg class="slds-icon slds-icon_x-small slds-icon-text-default" style="cursor:pointer">
+                  <use href="/assets/icons/utility-sprite/svg/symbols.svg#close"></use>
+                </svg><span class="slds-assistive-text">Press delete or backspace to remove</span></span></span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>"
+`;
+
 exports[`Story HTML snapshots > PillContainer > Empty 1`] = `
 "<div class="slds-p-around_medium" style="max-width:600px">
   <div>

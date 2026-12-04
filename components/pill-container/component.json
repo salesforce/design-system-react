@@ -7,19 +7,19 @@
 	"site-stories": [
 		{
 			"heading": "Base",
-			"path": "/__examples__/base.jsx"
+			"path": "/__examples__/base.tsx"
 		},
 		{
 			"heading": "With Icons",
-			"path": "/__examples__/icons.jsx"
+			"path": "/__examples__/icons.tsx"
 		},
 		{
 			"heading": "With Avatars",
-			"path": "/__examples__/avatars.jsx"
+			"path": "/__examples__/avatars.tsx"
 		},
 		{
 			"heading": "Bare",
-			"path": "/__examples__/bare.jsx"
+			"path": "/__examples__/bare.tsx"
 		}
 	],
 	"url-slug": "pill-container"

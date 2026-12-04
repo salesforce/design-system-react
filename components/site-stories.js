@@ -536,19 +536,19 @@ const documentationSiteLiveExamples = {
 	'pill-container': [
 		{
 			heading: 'Base',
-			path: require('raw-loader!@salesforce/design-system-react/components/pill-container/__examples__/base.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/pill-container/__examples__/base.tsx'),
 		},
 		{
 			heading: 'With Icons',
-			path: require('raw-loader!@salesforce/design-system-react/components/pill-container/__examples__/icons.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/pill-container/__examples__/icons.tsx'),
 		},
 		{
 			heading: 'With Avatars',
-			path: require('raw-loader!@salesforce/design-system-react/components/pill-container/__examples__/avatars.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/pill-container/__examples__/avatars.tsx'),
 		},
 		{
 			heading: 'Bare',
-			path: require('raw-loader!@salesforce/design-system-react/components/pill-container/__examples__/bare.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/pill-container/__examples__/bare.tsx'),
 		},
 	],
 	pill: [
