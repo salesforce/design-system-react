@@ -1271,6 +1271,32 @@ exports[`Story HTML snapshots > ButtonStateful > Disabled 1`] = `
       </svg>Unfollow</span></button></div>"
 `;
 
+exports[`Story HTML snapshots > ButtonStateful > DocSiteIconAndText 1`] = `
+"<div class="slds-p-around_medium">
+  <div class="slds-x-small-buttons_horizontal"><button aria-live="assertive" class="slds-button slds-button_stateful slds-button_neutral slds-not-selected" type="button"><span class="slds-text-not-selected"><svg class="slds-button__icon slds-button__icon_small slds-button__icon_left slds-button__icon_stateful" aria-hidden="true">
+          <use href="/assets/icons/utility-sprite/svg/symbols.svg#add"></use>
+        </svg>Follow</span><span class="slds-text-selected"><svg class="slds-button__icon slds-button__icon_small slds-button__icon_left slds-button__icon_stateful" aria-hidden="true">
+          <use href="/assets/icons/utility-sprite/svg/symbols.svg#check"></use>
+        </svg>Following</span><span class="slds-text-selected-focus"><svg class="slds-button__icon slds-button__icon_small slds-button__icon_left slds-button__icon_stateful" aria-hidden="true">
+          <use href="/assets/icons/utility-sprite/svg/symbols.svg#close"></use>
+        </svg>Unfollow</span></button>
+    <div style="background-color:#ededed;padding:10px;display:inline-block" class="slds-m-horizontal_small"><button aria-live="assertive" class="slds-button slds-button_stateful slds-button_neutral slds-not-selected" type="button"><span class="slds-text-not-selected"><svg class="slds-button__icon slds-button__icon_small slds-button__icon_left slds-button__icon_stateful" aria-hidden="true">
+            <use href="/assets/icons/utility-sprite/svg/symbols.svg#add"></use>
+          </svg>Join</span><span class="slds-text-selected"><svg class="slds-button__icon slds-button__icon_small slds-button__icon_left slds-button__icon_stateful" aria-hidden="true">
+            <use href="/assets/icons/utility-sprite/svg/symbols.svg#check"></use>
+          </svg>Member</span><span class="slds-text-selected-focus"><svg class="slds-button__icon slds-button__icon_small slds-button__icon_left slds-button__icon_stateful" aria-hidden="true">
+            <use href="/assets/icons/utility-sprite/svg/symbols.svg#close"></use>
+          </svg>Leave</span></button></div>
+  </div>
+</div>"
+`;
+
+exports[`Story HTML snapshots > ButtonStateful > DocSiteIconOnly 1`] = `
+"<div class="slds-p-around_medium"><button aria-pressed="false" class="slds-button slds-button_stateful slds-not-selected slds-button_icon-border-filled" type="button"><svg class="slds-button__icon slds-button__icon_stateful" aria-hidden="true">
+      <use href="/assets/icons/utility-sprite/svg/symbols.svg#like"></use>
+    </svg><span class="slds-assistive-text">not liked</span></button></div>"
+`;
+
 exports[`Story HTML snapshots > ButtonStateful > IconFilledVariant 1`] = `
 "<div class="slds-p-around_medium"><button aria-live="polite" class="slds-button slds-button_stateful slds-not-selected slds-button_icon-border-filled" type="button"><svg class="slds-button__icon slds-button__icon_stateful" aria-hidden="true">
       <use href="/assets/icons/utility-sprite/svg/symbols.svg#like"></use>
