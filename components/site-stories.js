@@ -116,15 +116,15 @@ const documentationSiteLiveExamples = {
 	'button-group': [
 		{
 			heading: 'With More Icon',
-			path: require('raw-loader!@salesforce/design-system-react/components/button-group/__examples__/more-icon.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/button-group/__examples__/more-icon.tsx'),
 		},
 		{
 			heading: 'Icon Group',
-			path: require('raw-loader!@salesforce/design-system-react/components/button-group/__examples__/icon-group.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/button-group/__examples__/icon-group.tsx'),
 		},
 		{
 			heading: 'List variant',
-			path: require('raw-loader!@salesforce/design-system-react/components/button-group/__examples__/list-variant.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/button-group/__examples__/list-variant.tsx'),
 		},
 	],
 	'button-stateful': [
