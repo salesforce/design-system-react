@@ -674,7 +674,7 @@ const documentationSiteLiveExamples = {
 	'radio-group': [
 		{
 			heading: 'Base',
-			path: require('raw-loader!@salesforce/design-system-react/components/radio-group/__examples__/base.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/radio-group/__examples__/base.tsx'),
 		},
 	],
 	radio: [
