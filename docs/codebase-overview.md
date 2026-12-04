@@ -110,6 +110,7 @@ const iconSettingsDecorator: Decorator = (Story) => (
 
 const meta = {
 	title: 'Components/Button',
+	tags: ['controls'],
 	component: Button,
 	decorators: [iconSettingsDecorator],
 	args: { onClick: fn() },
@@ -124,10 +125,12 @@ export const Brand: Story = { args: { label: 'Brand', variant: 'brand' } };
 // A recipe story
 export const DocSiteBaseNeutral: Story = {
 	render: () => <BaseNeutral />,
+	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(baseNeutralSource),
 };
 ```
 
+- **Tag the kind of story.** The meta has `tags: ['controls']`, and each recipe story has `tags: ['!controls', 'recipe']`. The sidebar shows an icon for each kind (`.storybook/manager.js`), and its tag filter can show one kind only. Write the tags in the story object: the Storybook indexer reads them statically, so a helper that returns them does not work.
 - **Type the meta with `satisfies Meta<typeof X>`**, and the stories with `StoryObj<typeof meta>`. Then `tsc` checks each `args` value against the props.
 - **Make each decorator a typed `Decorator` constant.** An inline decorator in a `satisfies Meta` object makes the args of a component with a union props type infer as `never`.
 - **Use `fn()` for callbacks, and set `{ control: false }` on them** in `argTypes`. The LLM docs leave out `fn()` args.

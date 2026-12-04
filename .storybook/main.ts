@@ -36,6 +36,10 @@ const config: StorybookConfig = {
 		'@storybook/addon-docs',
 	],
 
+	// The story kinds of the typed stories (see .storybook/manager.js), listed
+	// in the sidebar tag filter.
+	tags: { controls: {}, recipe: {} },
+
 	features: {
 		// Hide Storybook's "Get started" onboarding checklist in the sidebar.
 		sidebarOnboardingChecklist: false,
