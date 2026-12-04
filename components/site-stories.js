@@ -866,15 +866,15 @@ const documentationSiteLiveExamples = {
 	'visual-picker': [
 		{
 			heading: 'Coverable',
-			path: require('raw-loader!@salesforce/design-system-react/components/visual-picker/__examples__/coverable.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/visual-picker/__examples__/coverable.tsx'),
 		},
 		{
 			heading: 'Non-coverable',
-			path: require('raw-loader!@salesforce/design-system-react/components/visual-picker/__examples__/non-coverable.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/visual-picker/__examples__/non-coverable.tsx'),
 		},
 		{
 			heading: 'Vertical',
-			path: require('raw-loader!@salesforce/design-system-react/components/visual-picker/__examples__/vertical.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/visual-picker/__examples__/vertical.tsx'),
 		},
 	],
 	'welcome-mat': [

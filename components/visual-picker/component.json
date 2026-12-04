@@ -13,15 +13,15 @@
 	"site-stories": [
 		{
 			"heading": "Coverable",
-			"path": "/__examples__/coverable.jsx"
+			"path": "/__examples__/coverable.tsx"
 		},
 		{
 			"heading": "Non-coverable",
-			"path": "/__examples__/non-coverable.jsx"
+			"path": "/__examples__/non-coverable.tsx"
 		},
 		{
 			"heading": "Vertical",
-			"path": "/__examples__/vertical.jsx"
+			"path": "/__examples__/vertical.tsx"
 		}
 	],
 	"url-slug": "visual-pickers"
