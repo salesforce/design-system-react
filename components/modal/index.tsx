@@ -209,6 +209,17 @@ const Modal = forwardRef<HTMLElement, ModalProps>(
 
 		// State
 		const [returnFocusTo, setReturnFocusTo] = useState<Element | null>(null);
+		// react-modal opens in `componentDidMount` but cleans up in
+		// `componentWillUnmount` only after its own async `setState` lands.
+		// StrictMode unmounts in between, so the modal stayed registered and the
+		// app element kept `aria-hidden` after the modal closed. Mount react-modal
+		// closed and open it after this component has mounted, from its
+		// `componentDidUpdate`, which StrictMode does not run two times.
+		const [hasMounted, setHasMounted] = useState(false);
+		useEffect(() => {
+			// eslint-disable-next-line react-hooks/set-state-in-effect -- react-modal must mount closed, see above
+			setHasMounted(true);
+		}, []);
 
 		// Refs
 		const generatedId = useRef(generateId());
@@ -548,7 +559,7 @@ const Modal = forwardRef<HTMLElement, ModalProps>(
 			<ReactModal
 				aria={ariaAttributes}
 				ariaHideApp={ariaHideApp}
-				isOpen={isOpen}
+				isOpen={isOpen && hasMounted}
 				onRequestClose={handleReactModalRequestClose}
 				role={disableClose ? 'alertdialog' : 'dialog'}
 				style={customStyles}

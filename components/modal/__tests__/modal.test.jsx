@@ -474,4 +474,20 @@ describe('SLDSModal', () => {
 		// from Enter on a focused <button>. (Escape-to-close, above, is a keyboard
 		// path jsdom *can* test.)
 	});
+	it('shows the app element to assistive technology again after it closes', () => {
+		// Regression: under StrictMode (on for every render here) react-modal
+		// stayed registered, and the app element kept `aria-hidden` after close.
+		const modal = (isOpen) => (
+			<IconSettings iconPath="/assets/icons">
+				<Modal {...defaultProps} isOpen={isOpen} heading="Heading" />
+			</IconSettings>
+		);
+		const { rerender } = render(modal(true));
+		expect(getModalNode()).toBeInTheDocument();
+		expect(appNode).toHaveAttribute('aria-hidden', 'true');
+
+		rerender(modal(false));
+		expect(getModalNode()).not.toBeInTheDocument();
+		expect(appNode).not.toHaveAttribute('aria-hidden');
+	});
 });
