@@ -606,27 +606,27 @@ const documentationSiteLiveExamples = {
 	'progress-bar': [
 		{
 			heading: 'Default',
-			path: require('raw-loader!@salesforce/design-system-react/components/progress-bar/__examples__/default.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/progress-bar/__examples__/default.tsx'),
 		},
 		{
 			heading: 'Descriptive',
-			path: require('raw-loader!@salesforce/design-system-react/components/progress-bar/__examples__/descriptive.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/progress-bar/__examples__/descriptive.tsx'),
 		},
 		{
 			heading: 'Success',
-			path: require('raw-loader!@salesforce/design-system-react/components/progress-bar/__examples__/color.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/progress-bar/__examples__/color.tsx'),
 		},
 		{
 			heading: 'Circular Radius',
-			path: require('raw-loader!@salesforce/design-system-react/components/progress-bar/__examples__/radius.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/progress-bar/__examples__/radius.tsx'),
 		},
 		{
 			heading: 'Thickness Variants',
-			path: require('raw-loader!@salesforce/design-system-react/components/progress-bar/__examples__/thickness.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/progress-bar/__examples__/thickness.tsx'),
 		},
 		{
 			heading: 'Vertical',
-			path: require('raw-loader!@salesforce/design-system-react/components/progress-bar/__examples__/vertical.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/progress-bar/__examples__/vertical.tsx'),
 		},
 	],
 	'progress-indicator': [
