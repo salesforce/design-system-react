@@ -7,8 +7,12 @@
 const documentationSiteLiveExamples = {
 	accordion: [
 		{
-			heading: 'Base',
-			path: require('raw-loader!@salesforce/design-system-react/components/accordion/__examples__/base.jsx'),
+			heading: 'Default',
+			path: require('raw-loader!@salesforce/design-system-react/components/accordion/__examples__/default.tsx'),
+		},
+		{
+			heading: 'Panel Actions',
+			path: require('raw-loader!@salesforce/design-system-react/components/accordion/__examples__/panel-actions.tsx'),
 		},
 	],
 	alert: [

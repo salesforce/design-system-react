@@ -43,6 +43,52 @@ exports[`Story HTML snapshots > Accordion > Default 1`] = `
 </div>"
 `;
 
+exports[`Story HTML snapshots > Accordion > DocSitePanelActions 1`] = `
+"<div class="slds-p-around_medium" style="max-width:600px">
+  <ul name="base-example-accordion" class="slds-accordion">
+    <li class="slds-accordion__list-item">
+      <section class="slds-accordion__section">
+        <div class="slds-accordion__summary">
+          <h3 class="slds-text-heading_small slds-accordion__summary-heading slds-has-flexi-truncate"><button class="slds-button slds-button_reset slds-accordion__summary-action" id="1-accordion-button" type="button" aria-controls="1-accordion-panel" aria-expanded="false"><svg class="slds-button__icon slds-accordion__summary-action-icon slds-button__icon slds-button__icon_left" aria-hidden="true">
+                <use href="/assets/icons/utility-sprite/svg/symbols.svg#switch"></use>
+              </svg><span class="slds-truncate" title="Accordion Summary">Accordion Summary</span></button></h3>
+          <div class="slds-dropdown-trigger slds-dropdown-trigger_click" id="accordion-menu-1"><button class="slds-button slds-button_icon-border-filled slds-button_icon-x-small ignore-click-accordion-menu-1 slds-shrink-none" tabindex="0" type="button" aria-expanded="false" aria-haspopup="true"><svg class="slds-button__icon" aria-hidden="true">
+                <use href="/assets/icons/utility-sprite/svg/symbols.svg#down"></use>
+              </svg><span class="slds-assistive-text">More Options</span></button></div>
+        </div>
+        <div aria-hidden="true" class="slds-accordion__content" id="1-accordion-panel">Accordion details - A</div>
+      </section>
+    </li>
+    <li class="slds-accordion__list-item">
+      <section class="slds-accordion__section">
+        <div class="slds-accordion__summary">
+          <h3 class="slds-text-heading_small slds-accordion__summary-heading slds-has-flexi-truncate"><button class="slds-button slds-button_reset slds-accordion__summary-action" id="2-accordion-button" type="button" aria-controls="2-accordion-panel" aria-expanded="false"><svg class="slds-button__icon slds-accordion__summary-action-icon slds-button__icon slds-button__icon_left" aria-hidden="true">
+                <use href="/assets/icons/utility-sprite/svg/symbols.svg#switch"></use>
+              </svg><span class="slds-truncate" title="Accordion Summary">Accordion Summary</span></button></h3>
+          <div class="slds-dropdown-trigger slds-dropdown-trigger_click" id="accordion-menu-2"><button class="slds-button slds-button_icon-border-filled slds-button_icon-x-small ignore-click-accordion-menu-2 slds-shrink-none" tabindex="0" type="button" aria-expanded="false" aria-haspopup="true"><svg class="slds-button__icon" aria-hidden="true">
+                <use href="/assets/icons/utility-sprite/svg/symbols.svg#down"></use>
+              </svg><span class="slds-assistive-text">More Options</span></button></div>
+        </div>
+        <div aria-hidden="true" class="slds-accordion__content" id="2-accordion-panel">Accordion details - B</div>
+      </section>
+    </li>
+    <li class="slds-accordion__list-item">
+      <section class="slds-accordion__section">
+        <div class="slds-accordion__summary">
+          <h3 class="slds-text-heading_small slds-accordion__summary-heading slds-has-flexi-truncate"><button class="slds-button slds-button_reset slds-accordion__summary-action" id="3-accordion-button" type="button" aria-controls="3-accordion-panel" aria-expanded="false"><svg class="slds-button__icon slds-accordion__summary-action-icon slds-button__icon slds-button__icon_left" aria-hidden="true">
+                <use href="/assets/icons/utility-sprite/svg/symbols.svg#switch"></use>
+              </svg><span class="slds-truncate" title="Accordion Summary">Accordion Summary</span></button></h3>
+          <div class="slds-dropdown-trigger slds-dropdown-trigger_click" id="accordion-menu-3"><button class="slds-button slds-button_icon-border-filled slds-button_icon-x-small ignore-click-accordion-menu-3 slds-shrink-none" tabindex="0" type="button" aria-expanded="false" aria-haspopup="true"><svg class="slds-button__icon" aria-hidden="true">
+                <use href="/assets/icons/utility-sprite/svg/symbols.svg#down"></use>
+              </svg><span class="slds-assistive-text">More Options</span></button></div>
+        </div>
+        <div aria-hidden="true" class="slds-accordion__content" id="3-accordion-panel">Accordion details - C</div>
+      </section>
+    </li>
+  </ul>
+</div>"
+`;
+
 exports[`Story HTML snapshots > Accordion > MultipleExpanded 1`] = `
 "<div class="slds-p-around_medium" style="max-width:600px">
   <ul name="accordion-example" class="slds-accordion">
