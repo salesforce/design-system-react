@@ -154,7 +154,7 @@ const documentationSiteLiveExamples = {
 	card: [
 		{
 			heading: 'Card with Data Table',
-			path: require('raw-loader!@salesforce/design-system-react/components/card/__examples__/related-list-with-table.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/card/__examples__/related-list-with-table.tsx'),
 		},
 	],
 	carousel: [

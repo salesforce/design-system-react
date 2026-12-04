@@ -21,7 +21,7 @@
 	"site-stories": [
 		{
 			"heading": "Card with Data Table",
-			"path": "/__examples__/related-list-with-table.jsx"
+			"path": "/__examples__/related-list-with-table.tsx"
 		}
 	],
 	"url-slug": "cards"
