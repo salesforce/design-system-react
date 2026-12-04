@@ -869,11 +869,21 @@ const unwrap = (node: ts.Expression): ts.Expression =>
 
 type Arg = { name?: string; text: string; node?: ts.Expression };
 
-/** `fn()` from `storybook/test`: a Storybook spy, which a consumer leaves out */
-const isSpy = (node: ts.Expression | undefined) => {
+/**
+ * `fn()` from `storybook/test` (a Storybook spy, which a consumer leaves
+ * out), or an object of them, such as `events: { onChange: fn() }`
+ */
+const isSpy = (node: ts.Expression | undefined): boolean => {
 	const value = node && unwrap(node);
+	if (!value) return false;
+	if (ts.isObjectLiteralExpression(value))
+		return (
+			value.properties.length > 0 &&
+			value.properties.every(
+				(p) => ts.isPropertyAssignment(p) && isSpy(p.initializer)
+			)
+		);
 	return (
-		!!value &&
 		ts.isCallExpression(value) &&
 		ts.isIdentifier(value.expression) &&
 		value.expression.text === 'fn'
@@ -1075,8 +1085,6 @@ const storyExamples = async (dir: string): Promise<Examples> => {
 		const stories = csf.indexInputs;
 		const exportNames = new Set(stories.map((story) => story.exportName));
 		const examples = new Map<string, string>();
-		/** `import x from '../__examples__/y?raw'`: the file each name holds */
-		const rawSources = new Map<string, string>();
 
 		// The meta: `export default {...}`, or `export default meta`.
 		let metaNode: ts.Expression | undefined;
@@ -1136,9 +1144,20 @@ const storyExamples = async (dir: string): Promise<Examples> => {
 		const metaRender = property(metaNode, 'render');
 		const metaComponent = property(metaNode, 'component')?.getText(source);
 		// A meta `render` that only keeps a controlled prop in sync with the
-		// Controls panel (`useArgs`) renders the component with its args.
+		// Controls panel (`useArgs`) renders the component with its args: it
+		// returns `<Component {...args} …/>` and nothing else.
+		const metaRenderText = metaRender?.getText(source) ?? '';
+		const metaRenderSyncs = /\buseArgs\b/.test(metaRenderText);
 		const metaRenderIsArgs =
-			!metaRender || /\buseArgs\b/.test(metaRender.getText(source));
+			!metaRender ||
+			(metaRenderSyncs &&
+				new RegExp(
+					`return\\s*\\(?\\s*<${metaComponent}\\s+\\{\\.\\.\\.args\\}[^]*?\\/>\\s*\\)?;?\\s*\\}$`
+				).test(metaRenderText));
+		// A `useArgs` render that wraps the component (a button that opens a
+		// Modal) is Storybook's own. The recipes show that as app code, so the
+		// stories that only set its args are left out.
+		const metaRenderWraps = metaRenderSyncs && !metaRenderIsArgs;
 
 		// Statements: imports and shared code, and each story's own.
 		const setup: { text: string; names: string[]; isImport: boolean }[] = [];
@@ -1167,14 +1186,8 @@ const storyExamples = async (dir: string): Promise<Examples> => {
 			) {
 				const specifier = statement.moduleSpecifier.text;
 				if (/^(@storybook\/|storybook\/)/.test(specifier)) continue;
-				// The story helpers in .storybook (`recipe`) are Storybook code.
-				if (/^(\.\.\/)+\.storybook\//.test(specifier)) continue;
-				if (specifier.endsWith('?raw')) {
-					const file = exampleFile(path, specifier.replace(/\?raw$/, ''));
-					const local = statement.importClause?.name?.text;
-					if (file && local) rawSources.set(local, file);
-					continue;
-				}
+				// The docs source of a recipe story: the example file, shown as is.
+				if (specifier.endsWith('?raw')) continue;
 				const file = exampleFile(path, specifier);
 				const clause = statement.importClause;
 				if (file) {
@@ -1271,7 +1284,6 @@ const storyExamples = async (dir: string): Promise<Examples> => {
 			let description: string | undefined;
 			let bindOf: string | undefined;
 			let ownRender = false;
-			let recipeFile: string | undefined;
 			for (const statement of statements) {
 				const init = initializer(statement);
 				if (init) {
@@ -1291,17 +1303,6 @@ const storyExamples = async (dir: string): Promise<Examples> => {
 					) {
 						bindOf = value.expression.expression.text;
 						render = helpers.get(bindOf);
-						ownRender = true;
-					} else if (
-						ts.isCallExpression(value) &&
-						ts.isIdentifier(value.expression) &&
-						value.expression.text === 'recipe'
-					) {
-						// `recipe(Example, exampleSource)` from .storybook/recipe.tsx
-						const [component, code] = value.arguments.map((a) =>
-							a.getText(source)
-						);
-						recipeFile = rawSources.get(code) ?? examples.get(component);
 						ownRender = true;
 					} else {
 						render = value;
@@ -1326,34 +1327,52 @@ const storyExamples = async (dir: string): Promise<Examples> => {
 				}
 			}
 			const args = mergeArgs(metaArgs, storyArgs);
-			if (recipeFile) {
-				storyCode.push({ heading, description, code: '', file: recipeFile });
-				continue;
-			}
-			// A story that only sets props: one JSX element, without the spies.
+			// A story that only sets props: the component with them, without the
+			// spies. With literal props it is one line of the Variants block.
 			const shownArgs = args.filter((arg) => !isSpy(arg.node));
+			if (!ownRender && metaRenderWraps) continue;
+			const argsOnly = !ownRender && metaRenderIsArgs && metaComponent;
 			if (
-				!ownRender &&
-				metaRenderIsArgs &&
-				metaComponent &&
+				argsOnly &&
 				shownArgs.every((arg) => arg.name && arg.node && isLiteral(arg.node))
 			) {
+				const children = shownArgs.find((arg) => arg.name === 'children');
 				const attributes = jsxAttributes(
-					shownArgs.map((arg) => ({
-						...arg,
-						text: oneLine(arg.text).replace(/,(\s*[}\]])/g, '$1'),
-					}))
+					shownArgs
+						.filter((arg) => arg !== children)
+						.map((arg) => ({
+							...arg,
+							text: oneLine(arg.text).replace(/,(\s*[}\]])/g, '$1'),
+						}))
 				);
+				const open = `<${metaComponent}${attributes ? ` ${attributes}` : ''}`;
+				const childText =
+					children &&
+					(/^'[^'{}<>]*'$/.test(children.text)
+						? children.text.slice(1, -1)
+						: `{${children.text}}`);
 				storyCode.push({
 					heading,
 					description,
 					code: '',
-					variant: `<${metaComponent}${attributes ? ` ${attributes}` : ''} />`,
+					variant: childText
+						? `${open}>${childText}</${metaComponent}>`
+						: `${open} />`,
+				});
+				continue;
+			}
+			const name = asComponent(story.exportName);
+			if (argsOnly) {
+				storyCode.push({
+					heading,
+					description,
+					code: withoutActions(
+						`const ${name} = () => <${metaComponent} ${jsxAttributes(shownArgs.filter((arg) => arg.name))} />;`
+					),
 				});
 				continue;
 			}
 			render ??= metaRender;
-			const name = asComponent(story.exportName);
 			let code = '';
 			let file: string | undefined;
 			if (
@@ -1372,7 +1391,7 @@ const storyExamples = async (dir: string): Promise<Examples> => {
 					if (ts.isArrowFunction(fn) || ts.isFunctionExpression(fn))
 						code =
 							fn.parameters.length && args.length
-								? renderWithArgs(fn, args, name, source)
+								? renderWithArgs(fn, shownArgs, name, source)
 								: ts.isFunctionExpression(fn) && fn.name
 									? fn.getText(source)
 									: `const ${name} = () => ${fn.body!.getText(source)};`;
@@ -1451,13 +1470,15 @@ const storyExamples = async (dir: string): Promise<Examples> => {
 			stories: [],
 		};
 		const variants = storyCode.filter((story) => story.variant);
+		let variantsShown = false;
 		const componentImport =
 			metaComponent &&
 			setup.find((s) => s.isImport && s.names.includes(metaComponent))?.text;
 		for (const { heading, description, code, file, variant } of storyCode) {
 			if (variant) {
 				// Every args story goes in one block, where the first one was.
-				if (variants[0].variant !== variant) continue;
+				if (variantsShown) continue;
+				variantsShown = true;
 				const lines = variants.map(
 					(v) =>
 						`// ${v.heading}${v.description ? `: ${oneLine(v.description)}` : ''}\n${v.variant}`

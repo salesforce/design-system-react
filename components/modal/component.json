@@ -7,23 +7,23 @@
 	"site-stories": [
 		{
 			"heading": "Default",
-			"path": "/__examples__/menu-contents.jsx"
+			"path": "/__examples__/default.tsx"
 		},
 		{
-			"heading": "With header and footer",
-			"path": "/__examples__/header-footer.jsx"
+			"heading": "With footer",
+			"path": "/__examples__/with-footer.tsx"
 		},
 		{
 			"heading": "With Tagline",
-			"path": "/__examples__/taglines.jsx"
+			"path": "/__examples__/taglines.tsx"
 		},
 		{
 			"heading": "Prompt",
-			"path": "/__examples__/prompt.jsx"
+			"path": "/__examples__/prompts.tsx"
 		},
 		{
 			"heading": "Various sizes",
-			"path": "/__examples__/sizes.jsx"
+			"path": "/__examples__/sizes.tsx"
 		}
 	],
 	"url-slug": "modals"
