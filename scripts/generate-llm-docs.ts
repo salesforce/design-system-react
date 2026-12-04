@@ -867,7 +867,41 @@ const unwrap = (node: ts.Expression): ts.Expression =>
 		? unwrap(node.expression)
 		: node;
 
-type Arg = { name?: string; text: string };
+type Arg = { name?: string; text: string; node?: ts.Expression };
+
+/** `fn()` from `storybook/test`: a Storybook spy, which a consumer leaves out */
+const isSpy = (node: ts.Expression | undefined) => {
+	const value = node && unwrap(node);
+	return (
+		!!value &&
+		ts.isCallExpression(value) &&
+		ts.isIdentifier(value.expression) &&
+		value.expression.text === 'fn'
+	);
+};
+
+/** A value that reads the same in an app as in the story: no names or calls */
+const isLiteral = (node: ts.Expression): boolean => {
+	const value = unwrap(node);
+	if (
+		ts.isStringLiteral(value) ||
+		ts.isNumericLiteral(value) ||
+		ts.isNoSubstitutionTemplateLiteral(value) ||
+		value.kind === ts.SyntaxKind.TrueKeyword ||
+		value.kind === ts.SyntaxKind.FalseKeyword ||
+		value.kind === ts.SyntaxKind.NullKeyword
+	)
+		return true;
+	if (ts.isPrefixUnaryExpression(value))
+		return ts.isNumericLiteral(value.operand);
+	if (ts.isArrayLiteralExpression(value))
+		return value.elements.every(isLiteral);
+	if (ts.isObjectLiteralExpression(value))
+		return value.properties.every(
+			(p) => ts.isPropertyAssignment(p) && isLiteral(p.initializer)
+		);
+	return false;
+};
 
 const objectArgs = (
 	node: ts.Expression | undefined,
@@ -878,7 +912,11 @@ const objectArgs = (
 	return object.properties.map((property) =>
 		ts.isPropertyAssignment(property) &&
 		(ts.isIdentifier(property.name) || ts.isStringLiteral(property.name))
-			? { name: property.name.text, text: property.initializer.getText(source) }
+			? {
+					name: property.name.text,
+					text: property.initializer.getText(source),
+					node: property.initializer,
+				}
 			: ts.isShorthandPropertyAssignment(property)
 				? { name: property.name.text, text: property.name.text }
 				: { text: property.getText(source) }
@@ -1037,6 +1075,8 @@ const storyExamples = async (dir: string): Promise<Examples> => {
 		const stories = csf.indexInputs;
 		const exportNames = new Set(stories.map((story) => story.exportName));
 		const examples = new Map<string, string>();
+		/** `import x from '../__examples__/y?raw'`: the file each name holds */
+		const rawSources = new Map<string, string>();
 
 		// The meta: `export default {...}`, or `export default meta`.
 		let metaNode: ts.Expression | undefined;
@@ -1095,6 +1135,10 @@ const storyExamples = async (dir: string): Promise<Examples> => {
 		const metaArgs = objectArgs(expression(property(metaNode, 'args')), source);
 		const metaRender = property(metaNode, 'render');
 		const metaComponent = property(metaNode, 'component')?.getText(source);
+		// A meta `render` that only keeps a controlled prop in sync with the
+		// Controls panel (`useArgs`) renders the component with its args.
+		const metaRenderIsArgs =
+			!metaRender || /\buseArgs\b/.test(metaRender.getText(source));
 
 		// Statements: imports and shared code, and each story's own.
 		const setup: { text: string; names: string[]; isImport: boolean }[] = [];
@@ -1123,6 +1167,14 @@ const storyExamples = async (dir: string): Promise<Examples> => {
 			) {
 				const specifier = statement.moduleSpecifier.text;
 				if (/^(@storybook\/|storybook\/)/.test(specifier)) continue;
+				// The story helpers in .storybook (`recipe`) are Storybook code.
+				if (/^(\.\.\/)+\.storybook\//.test(specifier)) continue;
+				if (specifier.endsWith('?raw')) {
+					const file = exampleFile(path, specifier.replace(/\?raw$/, ''));
+					const local = statement.importClause?.name?.text;
+					if (file && local) rawSources.set(local, file);
+					continue;
+				}
 				const file = exampleFile(path, specifier);
 				const clause = statement.importClause;
 				if (file) {
@@ -1208,6 +1260,8 @@ const storyExamples = async (dir: string): Promise<Examples> => {
 			description?: string;
 			code: string;
 			file?: string;
+			/** An args story, as one JSX element for the Variants block */
+			variant?: string;
 		}[] = [];
 		for (const story of stories) {
 			const statements = own.get(story.exportName) ?? [];
@@ -1216,12 +1270,15 @@ const storyExamples = async (dir: string): Promise<Examples> => {
 			let storyArgs: Arg[] = [];
 			let description: string | undefined;
 			let bindOf: string | undefined;
+			let ownRender = false;
+			let recipeFile: string | undefined;
 			for (const statement of statements) {
 				const init = initializer(statement);
 				if (init) {
 					const value = unwrap(init);
 					if (ts.isObjectLiteralExpression(value)) {
 						render = property(value, 'render');
+						ownRender = !!render;
 						storyArgs = objectArgs(expression(property(value, 'args')), source);
 						const story = property(value, 'parameters');
 						const text = story?.getText(source).match(/story:\s*'([^']*)'/);
@@ -1234,9 +1291,26 @@ const storyExamples = async (dir: string): Promise<Examples> => {
 					) {
 						bindOf = value.expression.expression.text;
 						render = helpers.get(bindOf);
-					} else render = value;
-				} else if (ts.isFunctionDeclaration(statement)) render = statement;
-				else if (
+						ownRender = true;
+					} else if (
+						ts.isCallExpression(value) &&
+						ts.isIdentifier(value.expression) &&
+						value.expression.text === 'recipe'
+					) {
+						// `recipe(Example, exampleSource)` from .storybook/recipe.tsx
+						const [component, code] = value.arguments.map((a) =>
+							a.getText(source)
+						);
+						recipeFile = rawSources.get(code) ?? examples.get(component);
+						ownRender = true;
+					} else {
+						render = value;
+						ownRender = true;
+					}
+				} else if (ts.isFunctionDeclaration(statement)) {
+					render = statement;
+					ownRender = true;
+				} else if (
 					ts.isExpressionStatement(statement) &&
 					ts.isBinaryExpression(statement.expression)
 				) {
@@ -1251,8 +1325,34 @@ const storyExamples = async (dir: string): Promise<Examples> => {
 					}
 				}
 			}
-			render ??= metaRender;
 			const args = mergeArgs(metaArgs, storyArgs);
+			if (recipeFile) {
+				storyCode.push({ heading, description, code: '', file: recipeFile });
+				continue;
+			}
+			// A story that only sets props: one JSX element, without the spies.
+			const shownArgs = args.filter((arg) => !isSpy(arg.node));
+			if (
+				!ownRender &&
+				metaRenderIsArgs &&
+				metaComponent &&
+				shownArgs.every((arg) => arg.name && arg.node && isLiteral(arg.node))
+			) {
+				const attributes = jsxAttributes(
+					shownArgs.map((arg) => ({
+						...arg,
+						text: oneLine(arg.text).replace(/,(\s*[}\]])/g, '$1'),
+					}))
+				);
+				storyCode.push({
+					heading,
+					description,
+					code: '',
+					variant: `<${metaComponent}${attributes ? ` ${attributes}` : ''} />`,
+				});
+				continue;
+			}
+			render ??= metaRender;
 			const name = asComponent(story.exportName);
 			let code = '';
 			let file: string | undefined;
@@ -1350,7 +1450,38 @@ const storyExamples = async (dir: string): Promise<Examples> => {
 				: '',
 			stories: [],
 		};
-		for (const { heading, description, code, file } of storyCode) {
+		const variants = storyCode.filter((story) => story.variant);
+		const componentImport =
+			metaComponent &&
+			setup.find((s) => s.isImport && s.names.includes(metaComponent))?.text;
+		for (const { heading, description, code, file, variant } of storyCode) {
+			if (variant) {
+				// Every args story goes in one block, where the first one was.
+				if (variants[0].variant !== variant) continue;
+				const lines = variants.map(
+					(v) =>
+						`// ${v.heading}${v.description ? `: ${oneLine(v.description)}` : ''}\n${v.variant}`
+				);
+				const block = fence(
+					[componentImport, ...lines].filter(Boolean).join('\n\n'),
+					'tsx'
+				);
+				firstStory ||= [
+					`From \`${relative(root, path)}\`, the stories that only set props:`,
+					'',
+					block,
+				].join('\n');
+				group.stories.push(
+					[
+						'### Variants',
+						'',
+						`The stories in ${title} that only set props, as the JSX each one renders.`,
+						'',
+						block,
+					].join('\n')
+				);
+				continue;
+			}
 			if (file && shown.has(file) && /^docs? ?site/i.test(heading)) continue;
 			const out = [`### ${heading}`, ''];
 			if (description) out.push(description, '');
