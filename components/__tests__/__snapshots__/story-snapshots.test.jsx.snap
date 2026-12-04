@@ -1423,6 +1423,61 @@ exports[`Story HTML snapshots > Card > CustomHeading 1`] = `
 </div>"
 `;
 
+exports[`Story HTML snapshots > Card > DocSiteCardWithDataTable 1`] = `
+"<div class="slds-p-around_medium">
+  <div class="slds-grid slds-grid_vertical">
+    <article id="ExampleCard" class="slds-card">
+      <div class="slds-card__header slds-grid">
+        <div class="slds-media slds-media_center slds-has-flexi-truncate">
+          <div class="slds-media__figure"><span class="slds-icon_container slds-icon-standard-document"><svg class="slds-icon slds-icon_small" aria-hidden="true">
+                <use href="/assets/icons/standard-sprite/svg/symbols.svg#document"></use>
+              </svg></span></div>
+          <div class="slds-media__body">
+            <h2 id="ExampleCard__heading" class="slds-text-heading_small slds-truncate" title="Releated Items">Releated Items</h2>
+          </div>
+        </div>
+        <div class="slds-input-has-icon slds-input-has-icon_left slds-size_1-of-3">
+          <div class="slds-form-element"><label class="slds-form-element__label slds-assistive-text" for="ExampleCard__filter-input">Find in List</label>
+            <div class="slds-form-element__control slds-input-has-icon slds-input-has-icon_left"><svg class="slds-input__icon slds-icon-text-default slds-input__icon_left" style="pointer-events:none" aria-hidden="true">
+                <use href="/assets/icons/utility-sprite/svg/symbols.svg#search"></use>
+              </svg><input class="slds-input" id="ExampleCard__filter-input" placeholder="Find in List" type="text" /></div>
+          </div>
+        </div>
+        <div id="ExampleCard__header-actions" class="slds-no-flex slds-size_1-of-3 slds-text-align_right"><button class="slds-button slds-button_neutral" type="button">Delete All Items</button></div>
+      </div>
+      <div class="slds-card__body" id="ExampleCard__body">
+        <table class="slds-table slds-table_bordered slds-table_cell-buffer" id="SimpleDataTableExample-1">
+          <thead class="" style="border-radius:inherit">
+            <tr class="slds-line-height_reset" style="border-radius:inherit">
+              <th id="SimpleDataTableExample-1-name-th" aria-label="Opportunity Name" aria-sort="none" class="" scope="col" style="border-start-start-radius:inherit;border-start-end-radius:inherit">
+                <div class="slds-truncate" title="Opportunity Name">Opportunity Name</div>
+              </th>
+            </tr>
+          </thead>
+          <tbody style="border-radius:inherit">
+            <tr class="">
+              <td class="slds-truncate" data-label="Opportunity Name">
+                <div class="" title="Cloudhub">Cloudhub</div>
+              </td>
+            </tr>
+            <tr class="">
+              <td class="slds-truncate" data-label="Opportunity Name">
+                <div class="" title="Cloudhub + Anypoint Connectors">Cloudhub + Anypoint Connectors</div>
+              </td>
+            </tr>
+            <tr class="" style="border-radius:inherit">
+              <td class="slds-truncate" data-label="Opportunity Name" style="border-end-start-radius:inherit;border-end-end-radius:inherit">
+                <div class="" title="Cloud City">Cloud City</div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </article>
+  </div>
+</div>"
+`;
+
 exports[`Story HTML snapshots > Card > EmptyCard 1`] = `
 "<div class="slds-p-around_medium">
   <article id="EmptyCard" class="slds-card">
