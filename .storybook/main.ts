@@ -1,7 +1,23 @@
 import type { StorybookConfig } from '@storybook/react-vite';
+import { packageSourceAlias } from '../package-source-alias';
 
 // A quoted root-relative asset path, not preceded by a backslash.
 const ASSET_PATH = /(?<!\\)(['"`])\/assets\//g;
+
+type Alias = { find: string | RegExp; replacement: string };
+
+/** Vite accepts an alias object or array; turn it into an array. */
+const normalizeAlias = (
+	alias: readonly Alias[] | Record<string, string> | undefined
+): readonly Alias[] =>
+	!alias
+		? []
+		: Array.isArray(alias)
+			? alias
+			: Object.entries(alias).map(([find, replacement]) => ({
+					find,
+					replacement,
+				}));
 
 const config: StorybookConfig = {
 	// Auto-discover every component story. Stories live at
@@ -43,6 +59,14 @@ const config: StorybookConfig = {
 	// and tests keep the root-relative form.
 	viteFinal: (viteConfig) => ({
 		...viteConfig,
+		resolve: {
+			...viteConfig.resolve,
+			// Recipes import the package name; resolve it to the source.
+			alias: [
+				...packageSourceAlias,
+				...normalizeAlias(viteConfig.resolve?.alias),
+			],
+		},
 		plugins: [
 			...(viteConfig.plugins ?? []),
 			{
