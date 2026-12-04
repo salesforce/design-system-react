@@ -91,7 +91,7 @@ The stories are three things at once: the Storybook demo, the story HTML snapsho
 A story file has two kinds of story:
 
 - **Control stories** set only `args`. They drive the Controls panel, and the LLM docs write each one as one line of JSX under `### Variants`.
-- **Recipe stories** render a typed `__examples__/<recipe>.tsx` file: a function component with its own state and handlers. Storybook shows that file as the story's code, and the LLM docs show the file as it is.
+- **Recipe stories** render a typed `__examples__/<recipe>.tsx` file: a function component with its own state and handlers. Storybook shows that file as the story's code, with no Controls tab (args do not reach it), and the LLM docs show the file as it is.
 
 ```tsx
 import type { Decorator, Meta, StoryObj } from '@storybook/react-vite';

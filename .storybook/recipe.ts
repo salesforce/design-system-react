@@ -15,4 +15,6 @@
  */
 export const recipeParameters = (code: string) => ({
 	docs: { source: { code, language: 'tsx' } },
+	// A recipe renders its own state, so args do not reach it: no Controls tab.
+	controls: { disable: true },
 });
