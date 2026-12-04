@@ -477,6 +477,43 @@ exports[`Story HTML snapshots > Breadcrumb > CustomStyles 1`] = `
 </div>"
 `;
 
+exports[`Story HTML snapshots > Breadcrumb > DocSiteBase 1`] = `
+"<div class="slds-p-around_medium">
+  <nav role="navigation" aria-label="Two item breadcrumb">
+    <ol class="slds-breadcrumb slds-list_horizontal">
+      <li class="slds-breadcrumb__item"><a id="parent-entity" href="#entity">Parent Entity</a></li>
+      <li class="slds-breadcrumb__item"><a href="#record">Parent Record Name</a></li>
+    </ol>
+  </nav>
+</div>"
+`;
+
+exports[`Story HTML snapshots > Breadcrumb > DocSiteOneItem 1`] = `
+"<div class="slds-p-around_medium">
+  <nav role="navigation" aria-label="Breadcrumbs">
+    <ol class="slds-breadcrumb slds-list_horizontal">
+      <li class="slds-breadcrumb__item"><a href="#entity">Parent Entity</a></li>
+    </ol>
+  </nav>
+</div>"
+`;
+
+exports[`Story HTML snapshots > Breadcrumb > DocSiteWithOverflowMenu 1`] = `
+"<div class="slds-p-around_medium">
+  <nav role="navigation" aria-label="Breadcrumb with overflow menu">
+    <ol class="slds-breadcrumb slds-list_horizontal">
+      <li class="slds-breadcrumb__item">
+        <div class="slds-dropdown-trigger slds-dropdown-trigger_click" id="ADFA34_-dropdown"><button class="slds-button slds-button_neutral slds-button_icon-bare ignore-click-ADFA34_-dropdown" tabindex="0" type="button" aria-expanded="false" aria-haspopup="true"><svg class="slds-button__icon" aria-hidden="true">
+              <use href="/assets/icons/utility-sprite/svg/symbols.svg#threedots"></use>
+            </svg><span class="slds-assistive-text">More Options</span></button></div>
+      </li>
+      <li class="slds-breadcrumb__item"><a href="#entity">Parent Entity</a></li>
+      <li class="slds-breadcrumb__item"><a href="#record">Parent Record Name</a></li>
+    </ol>
+  </nav>
+</div>"
+`;
+
 exports[`Story HTML snapshots > Breadcrumb > MultipleItems 1`] = `
 "<div class="slds-p-around_medium">
   <nav role="navigation" aria-label="Breadcrumbs">
