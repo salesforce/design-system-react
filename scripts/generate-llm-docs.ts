@@ -31,7 +31,15 @@ import {
 	rmSync,
 	writeFileSync,
 } from 'fs';
-import { basename, dirname, extname, join, relative, resolve } from 'path';
+import {
+	basename,
+	dirname,
+	extname,
+	join,
+	posix,
+	relative,
+	resolve,
+} from 'path';
 import { fileURLToPath } from 'url';
 import prettier from 'prettier';
 import { sanitize } from 'storybook/internal/csf';
@@ -63,7 +71,28 @@ const distTag = pkg.publishConfig?.tag;
 const componentUrl = (dir: string) => `${site}components/${dir}.md`;
 
 /** Hand-written guides to ship alongside the component files. */
-const GUIDES: { path: string; title: string; description: string }[] = [];
+const GUIDES: { path: string; title: string; description: string }[] = [
+	{
+		path: 'docs/migration-v11.md',
+		title: 'Migrating from 0.10.x',
+		description:
+			'each 0.10.x pattern and its v11 replacement. Read it before you change 0.10.x code, or code written from memory of the 0.10.x API.',
+	},
+];
+
+/**
+ * Where a guide's repo-relative links (`../README.md`) point. The site is built
+ * from a release tag, so the links go to the files at that tag on GitHub.
+ */
+const repoBlob = `https://github.com/salesforce/design-system-react/blob/v${pkg.version}/`;
+
+/** A guide with its relative links (`../README.md`) pointed at the files on GitHub. */
+const guideMarkdown = (path: string) =>
+	readFileSync(join(root, path), 'utf8').replace(
+		/\]\((?![a-z]+:|#)([^)\s]+)\)/gi,
+		(_link, target: string) =>
+			`](${repoBlob}${posix.normalize(posix.join(posix.dirname(path), target))})`
+	);
 
 /** Hand-written quick start and rules, inlined into llms.txt and shipped as rules.md */
 const RULES = 'docs/llms-rules.md';
@@ -1566,7 +1595,7 @@ writeFileSync(join(outDir, 'rules.md'), readFileSync(join(root, RULES)));
 for (const guide of guides) {
 	const target = join(outDir, guide.path);
 	mkdirSync(dirname(target), { recursive: true });
-	writeFileSync(target, readFileSync(join(root, guide.path)));
+	writeFileSync(target, guideMarkdown(guide.path));
 }
 
 const rules = readFileSync(join(root, RULES), 'utf8').trimEnd();
@@ -1649,9 +1678,7 @@ const llmsTxt = [
 
 const llmsFull = [
 	...header,
-	...guides.map(
-		(guide) => readFileSync(join(root, guide.path), 'utf8').trimEnd() + '\n'
-	),
+	...guides.map((guide) => guideMarkdown(guide.path).trimEnd() + '\n'),
 	...rendered.map((component) => component.summaryMarkdown),
 ].join('\n');
 

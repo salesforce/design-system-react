@@ -275,4 +275,25 @@ describe('generate-llm-docs', () => {
 		// The component file keeps every story.
 		expect(read('components/combobox.md')).toContain('\n## Types\n');
 	});
+
+	it('links the migration guide before the components, with absolute links', () => {
+		const index = read('llms.txt');
+		const entry =
+			'- [Migrating from 0.10.x](https://opensource.salesforce.com/design-system-react/docs/migration-v11.md)';
+		expect(index).toContain(entry);
+		expect(index.indexOf('\n## Guides\n')).toBeLessThan(
+			index.indexOf('\n## Components\n')
+		);
+		const guide = read('docs/migration-v11.md');
+		expect(guide).toMatch(/^# Migrating from 0\.10\.x to v11/);
+		expect(read('llms-full.txt')).toContain('# Migrating from 0.10.x to v11');
+		// Repo-relative links (../CHANGELOG.md, __tests__/…) have no target on the
+		// hosted site.
+		for (const md of [guide, read('llms-full.txt')]) {
+			expect(md).not.toMatch(/\]\((?!https?:|#)[^)]*\)/);
+		}
+		expect(guide).toMatch(
+			/\]\(https:\/\/github\.com\/salesforce\/design-system-react\/blob\/v[^/]+\/CHANGELOG\.md\)/
+		);
+	});
 });
