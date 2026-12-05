@@ -424,31 +424,31 @@ const documentationSiteLiveExamples = {
 	input: [
 		{
 			heading: 'Default',
-			path: require('raw-loader!@salesforce/design-system-react/components/input/__examples__/default.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/input/__examples__/default.tsx'),
 		},
 		{
 			heading: 'With Icons',
-			path: require('raw-loader!@salesforce/design-system-react/components/input/__examples__/icons.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/input/__examples__/icons.tsx'),
 		},
 		{
 			heading: 'Error State',
-			path: require('raw-loader!@salesforce/design-system-react/components/input/__examples__/error.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/input/__examples__/error.tsx'),
 		},
 		{
 			heading: 'Disabled',
-			path: require('raw-loader!@salesforce/design-system-react/components/input/__examples__/inactiveInputs.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/input/__examples__/inactive-inputs.tsx'),
 		},
 		{
 			heading: 'With Inline Help',
-			path: require('raw-loader!@salesforce/design-system-react/components/input/__examples__/inline-help.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/input/__examples__/inline-help.tsx'),
 		},
 		{
 			heading: 'With Field Level Help',
-			path: require('raw-loader!@salesforce/design-system-react/components/input/__examples__/field-level-help.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/input/__examples__/field-level-help.tsx'),
 		},
 		{
 			heading: 'Counter',
-			path: require('raw-loader!@salesforce/design-system-react/components/input/__examples__/counter-input.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/input/__examples__/counter-input.tsx'),
 		},
 	],
 	'media-object': [
