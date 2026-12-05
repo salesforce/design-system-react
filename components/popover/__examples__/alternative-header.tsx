@@ -1,9 +1,6 @@
-import React from 'react';
-
-import IconSettings from '~/components/icon-settings';
-import Popover from '~/components/popover'; // `~` is replaced with design-system-react at runtime
-import Button from '~/components/button';
-import Icon from '~/components/icon';
+import Popover from '@salesforce/design-system-react/components/popover';
+import Button from '@salesforce/design-system-react/components/button';
+import Icon from '@salesforce/design-system-react/components/icon';
 
 const panelContent = (
 	<div>
@@ -16,7 +13,6 @@ const panelContent = (
 							category="standard"
 							name="opportunity"
 							size="small"
-							tabIndex={0}
 						/>
 					</div>
 					<div className="slds-media__body">
@@ -67,24 +63,16 @@ const panelContent = (
 	</div>
 );
 
-class Example extends React.Component {
-	static displayName = 'PopoverExample';
-
-	render() {
-		return (
-			<IconSettings iconPath="/assets/icons">
-				<div>
-					<Popover
-						ariaLabelledby="ALTERNATIVE-HEADING"
-						body={panelContent}
-						id="popover-alternative-header"
-					>
-						<Button label="Trigger Popover" />
-					</Popover>
-				</div>
-			</IconSettings>
-		);
-	}
+export default function PopoverAlternativeHeader() {
+	return (
+		<div>
+			<Popover
+				ariaLabelledby="ALTERNATIVE-HEADING"
+				body={panelContent}
+				id="popover-alternative-header"
+			>
+				<Button label="Trigger Popover" />
+			</Popover>
+		</div>
+	);
 }
-
-export default Example; // export is replaced with `ReactDOM.render(<Example />, mountNode);` at runtime

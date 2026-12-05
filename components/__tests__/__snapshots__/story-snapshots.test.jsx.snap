@@ -7028,6 +7028,79 @@ exports[`Story HTML snapshots > Popover > Default 1`] = `
 </div>"
 `;
 
+exports[`Story HTML snapshots > Popover > DocSiteAlternativeHeader 1`] = `
+"<div class="slds-p-around_large" style="min-height:300px">
+  <div>
+    <div style="display:inline-block"><button class="slds-button slds-button_neutral" id="popover-alternative-header" tabindex="0" type="button" aria-haspopup="dialog">Trigger Popover</button></div>
+  </div>
+</div>"
+`;
+
+exports[`Story HTML snapshots > Popover > DocSiteControlledWithFooter 1`] = `
+"<div class="slds-p-around_large" style="min-height:300px">
+  <div>
+    <div style="display:inline-block"><button class="slds-button slds-button_neutral" id="popover-controlled-with-footer" tabindex="0" type="button" aria-haspopup="dialog">Trigger Popover</button></div>
+  </div>
+</div>"
+`;
+
+exports[`Story HTML snapshots > Popover > DocSiteCustomTarget 1`] = `
+"<div class="slds-p-around_large" style="min-height:300px">
+  <div style="display:flex">
+    <div style="display:inline-block"><button class="slds-button slds-button_neutral" id="popover-custom-target" tabindex="0" type="button" aria-haspopup="dialog">Trigger Popover</button></div>
+    <div style="background:#706e6b;border-radius:4px;color:#fff;height:32px;margin:0 0 0 30px;padding:6px;text-align:center;width:132px">Popover Target</div>
+  </div>
+</div>"
+`;
+
+exports[`Story HTML snapshots > Popover > DocSiteEditDialog 1`] = `
+"<div class="slds-p-around_large" style="min-height:300px">
+  <div><span class="slds-p-right_x-small">John Smith</span>
+    <div style="display:inline-block"><button class="slds-button slds-button_icon slds-button_reset" id="edit-dialog-popover" tabindex="0" type="button" style="vertical-align:middle" aria-haspopup="dialog"><svg class="slds-button__icon slds-button__icon slds-button__icon_hint" aria-hidden="true">
+          <use href="/assets/icons/utility-sprite/svg/symbols.svg#edit"></use>
+        </svg><span class="slds-assistive-text">Edit: Status</span></button></div>
+  </div>
+</div>"
+`;
+
+exports[`Story HTML snapshots > Popover > DocSiteError 1`] = `
+"<div class="slds-p-around_large" style="min-height:300px">
+  <div style="display:inline-block"><button class="slds-button slds-button_neutral" id="popover-error" tabindex="0" type="button" aria-haspopup="dialog">Trigger Popover</button></div>
+</div>"
+`;
+
+exports[`Story HTML snapshots > Popover > DocSiteFeature 1`] = `
+"<div class="slds-p-around_large" style="min-height:300px">
+  <div style="display:inline-block"><button class="slds-button slds-button_neutral" id="popover-feature" tabindex="0" type="button" aria-haspopup="dialog">Trigger Popover</button></div>
+</div>"
+`;
+
+exports[`Story HTML snapshots > Popover > DocSiteHeader 1`] = `
+"<div class="slds-p-around_large" style="min-height:300px">
+  <div>
+    <div style="display:inline-block"><button class="slds-button slds-button_neutral" id="popover-heading" tabindex="0" type="button" aria-haspopup="dialog">Trigger Popover</button></div>
+  </div>
+</div>"
+`;
+
+exports[`Story HTML snapshots > Popover > DocSiteWalkthrough 1`] = `
+"<div class="slds-p-around_large" style="min-height:300px">
+  <div style="display:inline-block"><button class="slds-button slds-button_neutral" id="popover-walkthrough" tabindex="0" type="button" aria-haspopup="dialog">Trigger Popover</button></div>
+</div>"
+`;
+
+exports[`Story HTML snapshots > Popover > DocSiteWalkthroughAction 1`] = `
+"<div class="slds-p-around_large" style="min-height:300px">
+  <div style="display:inline-block"><button class="slds-button slds-button_neutral" id="popover-walkthrough" tabindex="0" type="button" aria-haspopup="dialog">Trigger Popover</button></div>
+</div>"
+`;
+
+exports[`Story HTML snapshots > Popover > DocSiteWarning 1`] = `
+"<div class="slds-p-around_large" style="min-height:300px">
+  <div style="display:inline-block"><button class="slds-button slds-button_neutral" id="popover-error" tabindex="0" type="button" aria-haspopup="dialog">Trigger Popover</button></div>
+</div>"
+`;
+
 exports[`Story HTML snapshots > Popover > ErrorVariant 1`] = `
 "<div class="slds-p-around_large" style="min-height:300px">
   <div style="display:inline-block"><button class="slds-button slds-button_destructive" id="error-popover" tabindex="0" type="button" aria-haspopup="dialog">Show Error</button></div>
