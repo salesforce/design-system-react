@@ -15254,6 +15254,48 @@ exports[`Story HTML snapshots > Tooltip > DefaultTrigger 1`] = `
 </div>"
 `;
 
+exports[`Story HTML snapshots > Tooltip > DocSiteBase 1`] = `
+"<div class="slds-p-around_medium slds-m-horizontal_x-large" style="margin:150px auto;width:500px">
+  <div class="slds-tooltip-trigger" style="display:inline-block;line-height:var(--slds-g-font-line-height-1, 1)"><button class="slds-button slds-button_icon" type="button" aria-disabled="true"><svg class="slds-button__icon" aria-hidden="true">
+        <use href="/assets/icons/utility-sprite/svg/symbols.svg#info"></use>
+      </svg><span class="slds-assistive-text">Help</span></button><span></span></div>
+</div>"
+`;
+
+exports[`Story HTML snapshots > Tooltip > DocSiteButton 1`] = `
+"<div class="slds-p-around_medium slds-m-horizontal_x-large" style="margin:150px auto;width:500px">
+  <div class="slds-tooltip-trigger" style="display:inline-block;line-height:var(--slds-g-font-line-height-1, 1)"><button class="slds-button slds-button_neutral" id="button" type="button">Hover or focus to Open</button><span></span></div>
+</div>"
+`;
+
+exports[`Story HTML snapshots > Tooltip > DocSiteButtonGroup 1`] = `
+"<div class="slds-p-around_medium slds-m-horizontal_x-large" style="margin:150px auto;width:500px">
+  <ul class="slds-button-group-list slds-p-bottom_medium" id="button-group-tooltip">
+    <li>
+      <div class="slds-tooltip-trigger" style="display:inline-block;line-height:var(--slds-g-font-line-height-1, 1)"><button class="slds-button slds-button_neutral" id="refresh-button" type="button">Refresh</button><span></span></div>
+    </li>
+    <li>
+      <div class="slds-tooltip-trigger" style="display:inline-block;line-height:var(--slds-g-font-line-height-1, 1)"><button class="slds-button slds-button_neutral" id="edit-button" type="button">Edit</button><span></span></div>
+    </li>
+    <li>
+      <div class="slds-tooltip-trigger" style="display:inline-block;line-height:var(--slds-g-font-line-height-1, 1)">
+        <div class="slds-dropdown-trigger slds-dropdown-trigger_click" id="options"><button class="slds-button slds-button_icon-border-filled ignore-click-options" tabindex="0" type="button" aria-expanded="false" aria-haspopup="true"><svg class="slds-button__icon" aria-hidden="true">
+              <use href="/assets/icons/utility-sprite/svg/symbols.svg#down"></use>
+            </svg><span class="slds-assistive-text">More Options</span></button></div><span></span>
+      </div>
+    </li>
+  </ul>
+</div>"
+`;
+
+exports[`Story HTML snapshots > Tooltip > DocSiteLearnMore 1`] = `
+"<div class="slds-p-around_medium slds-m-horizontal_x-large" style="margin:150px auto;width:500px">
+  <div class="slds-tooltip-trigger" style="display:inline-block;line-height:var(--slds-g-font-line-height-1, 1)"><a href="#"><span><svg class="slds-icon slds-icon_x-small slds-icon-text-default" aria-hidden="true">
+          <use href="/assets/icons/utility-sprite/svg/symbols.svg#info"></use>
+        </svg><span class="slds-assistive-text">Help</span></span></a><span></span></div>
+</div>"
+`;
+
 exports[`Story HTML snapshots > Tooltip > ErrorTheme 1`] = `
 "<div class="slds-p-around_medium slds-m-horizontal_x-large" style="margin:150px auto;width:500px">
   <div class="slds-tooltip-trigger" style="display:inline-block;line-height:var(--slds-g-font-line-height-1, 1)"><button class="slds-button slds-button_destructive" type="button" aria-describedby="_R_0_">Error Theme</button>
