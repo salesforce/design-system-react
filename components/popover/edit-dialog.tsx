@@ -46,8 +46,6 @@ interface EditDialogOwnProps {
 	 * This object is merged with the default props object on every render.
 	 * * `cancel`: text for Cancel button
 	 * * `save`: text for Save button
-	 *
-	 * _Tested with snapshot testing._
 	 */
 	labels?: EditDialogLabels;
 	/**
@@ -59,7 +57,7 @@ interface EditDialogOwnProps {
 	 */
 	onSave?: (event: React.MouseEvent) => void;
 	/**
-	 * Popover of type `~/components/popover`. This popover will be cloned and additional props appended, if passed in.
+	 * A `Popover` element. This popover will be cloned and additional props appended, if passed in.
 	 */
 	popover?: ReactNode;
 }

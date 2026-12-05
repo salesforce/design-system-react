@@ -53,6 +53,14 @@ npm 7 and later also installs the peer dependencies: `react`, `react-dom`, and `
 - **Node.js**: >= 24 (declared in `engines`; npm warns on older versions)
 - **A bundler that understands the `exports` field** (Vite, webpack 5, Rollup, esbuild, and so on). The package ships ES modules, CommonJS, and `.d.ts` files.
 
+## Documentation
+
+- **Storybook**: [opensource.salesforce.com/design-system-react](https://opensource.salesforce.com/design-system-react/), built from the `docs-latest` branch, which a maintainer moves to each release.
+- **For LLM agents**: [`llms.txt`](https://opensource.salesforce.com/design-system-react/llms.txt) indexes one markdown file per component (import lines, props table, examples), generated from the package's `.d.ts` files. [`llms-full.txt`](https://opensource.salesforce.com/design-system-react/llms-full.txt) has them all in one file.
+- **Offline, in your project**: the same files ship in the package. Point your coding agent at `node_modules/@salesforce/design-system-react/dist/llms/llms.txt`; it matches the version you installed, which the hosted copy (the latest release) may not.
+- **Rules for coding agents**: [`rules.md`](https://opensource.salesforce.com/design-system-react/rules.md) (also in `dist/llms/`) has a quick start and the library's rules: `(event, data)` callbacks, controlled props, labels, SLDS layout classes. Copy it into your `AGENTS.md`, `CLAUDE.md` or editor rules file.
+- **Types**: the `.d.ts` files are the API contract, with JSDoc on the props. Props marked `@deprecated` name their replacement.
+
 ## Getting Started
 
 Welcome to this community-supported project! This library is the [React](https://react.dev/) implementation of the [Salesforce Lightning Design System](https://www.lightningdesignsystem.com/).
@@ -91,7 +99,7 @@ import IconSettings from '@salesforce/design-system-react/components/icon-settin
 
 ### Catch deprecated props
 
-Deprecated props still compile in v11. Enable [`@typescript-eslint/no-deprecated`](https://typescript-eslint.io/rules/no-deprecated/) so that using one is a lint error that names the replacement. This matters most if coding agents work in your repo, because they read lint output, not editor strikethroughs:
+Deprecated props still compile in v11 rc releases. Enable [`@typescript-eslint/no-deprecated`](https://typescript-eslint.io/rules/no-deprecated/) so that using one is a lint error that names the replacement. This matters most if coding agents work in your repo, because they read lint output, not editor strikethroughs:
 
 ```js
 // eslint.config.mjs

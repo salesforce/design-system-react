@@ -12,8 +12,9 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build && npm run build:types && npm run build:shims && npm run test:exports",
+    "build": "tsc --noEmit && vite build && npm run build:types && npm run build:llm-docs && npm run build:shims && npm run test:exports",
     "build:types": "tsc -p tsconfig.dts.json && tsx scripts/prune-internal-types.ts",
+    "build:llm-docs": "tsx scripts/generate-llm-docs.ts",
     "build:shims": "node scripts/generate-entry-shims.mjs",
     "test:exports": "node scripts/check-package-exports.mjs",
     "check:prop-docs": "tsx scripts/check-prop-docs.ts",
@@ -33,7 +34,8 @@
     "build-storybook": "storybook build",
     "prepack": "npm run build",
     "prepare": "husky",
-    "release-pr": "tsx scripts/release.ts"
+    "release-pr": "tsx scripts/release.ts",
+    "docs-latest": "tsx scripts/docs-latest.ts"
   },
   "lint-staged": {
     "*.{js,jsx,ts,tsx}": [
@@ -118,7 +120,7 @@
     "./components/vertical-navigation/private/*": null,
     "./package.json": "./package.json"
   },
-  "homepage": "https://react.lightningdesignsystem.com",
+  "homepage": "https://opensource.salesforce.com/design-system-react/",
   "dependencies": {
     "@floating-ui/dom": "^1.8.0",
     "@salesforce-ux/design-system-2": "^2.264.1",

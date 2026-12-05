@@ -275,8 +275,9 @@ const defaultLabels: CheckboxLabels = {
 };
 
 /**
- * The ability to style checkboxes with CSS varies across browsers.
- * Using this component ensures checkboxes look the same everywhere.
+ * A checkbox, a toggle (`variant="toggle"`) or a button-group checkbox
+ * (`variant="button-group"`). It is controlled: pass `checked` and update it
+ * from `onChange`. It looks the same in every browser.
  */
 const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>((props, ref) => {
 	const {

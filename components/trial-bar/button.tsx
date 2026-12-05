@@ -3,7 +3,7 @@ import Button, { type ButtonProps } from '../button';
 import { TRIAL_BAR_BUTTON } from '../../utilities/constants';
 
 /**
- *  A [Button](/components/buttons/) within the Trial Bar.
+ *  A `Button` within the Trial Bar.
  */
 const TrialBarButton = ({ className, style, ...props }: ButtonProps) => (
 	<Button

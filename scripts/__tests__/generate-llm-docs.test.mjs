@@ -1,0 +1,278 @@
+/*
+ * Test for scripts/generate-llm-docs.ts (`npm run build:llm-docs`).
+ *
+ * `test:ci` runs the tests before `build`, so this emits the declarations
+ * itself (into a gitignored `.tmp-*` directory inside the repo, so `react`
+ * types resolve from node_modules) and runs the generator on them.
+ */
+import { execFileSync } from 'child_process';
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'fs';
+import { join } from 'path';
+import { fileURLToPath } from 'url';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+
+const root = fileURLToPath(new URL('../..', import.meta.url));
+const bin = (name) => join(root, 'node_modules/.bin', name);
+
+let tmp;
+let out;
+/** The component files, without the `<name>.examples.md` overflow files */
+const componentFiles = () =>
+	readdirSync(join(out, 'components')).filter(
+		(file) => !file.endsWith('.examples.md')
+	);
+const read = (path) => readFileSync(join(out, path), 'utf8');
+/** The props-table row for `prop` in a component file */
+const row = (file, prop) =>
+	read(`components/${file}.md`)
+		.split('\n')
+		.find((line) => line.startsWith(`| \`${prop}\` |`));
+
+beforeAll(() => {
+	tmp = mkdtempSync(join(root, '.tmp-llm-docs-'));
+	out = join(tmp, 'llms');
+	const types = join(tmp, 'types');
+	execFileSync(bin('tsc'), ['-p', 'tsconfig.dts.json', '--outDir', types], {
+		cwd: root,
+		stdio: 'pipe',
+	});
+	execFileSync(
+		bin('tsx'),
+		['scripts/generate-llm-docs.ts', '--types', types, '--out', out],
+		{ cwd: root, stdio: 'pipe' }
+	);
+}, 120000);
+
+afterAll(() => {
+	if (tmp) rmSync(tmp, { recursive: true, force: true });
+});
+
+describe('generate-llm-docs', () => {
+	it('writes a file for every public component', () => {
+		// Independent of the generator: component directories whose index the
+		// package root re-exports.
+		const rootIndex = readFileSync(join(root, 'components/index.ts'), 'utf8');
+		const exported = new Set(
+			[...rootIndex.matchAll(/from '\.\/([^/']+)/g)].map(([, dir]) => dir)
+		);
+		const publicDirs = readdirSync(join(root, 'components')).filter(
+			(dir) =>
+				exported.has(dir) &&
+				existsSync(join(root, 'components', dir, 'component.json'))
+		);
+		expect(publicDirs.length).toBeGreaterThan(40);
+
+		const written = componentFiles();
+		expect(written.sort()).toEqual(publicDirs.map((dir) => `${dir}.md`).sort());
+
+		const index = read('llms.txt');
+		for (const dir of publicDirs) {
+			expect(index).toContain(
+				`(https://opensource.salesforce.com/design-system-react/components/${dir}.md)`
+			);
+		}
+		expect(written).not.toContain('utilities.md');
+		expect(written).not.toContain('settings.md');
+	});
+
+	it('writes llms.txt with install and import lines, and llms-full.txt with every component', () => {
+		const index = read('llms.txt');
+		expect(index).toMatch(/^# @salesforce\/design-system-react /);
+		// The install tag follows publishConfig.tag (`rc` for 11.0.0-rc.N).
+		const { publishConfig } = JSON.parse(
+			readFileSync(new URL('../../package.json', import.meta.url), 'utf8')
+		);
+		expect(index).toContain(
+			`npm install @salesforce/design-system-react${publishConfig?.tag ? `@${publishConfig.tag}` : ''}\n`
+		);
+		expect(index).not.toContain('@alpha');
+		expect(index).toContain(
+			"import Button from '@salesforce/design-system-react/components/button';"
+		);
+
+		const full = read('llms-full.txt');
+		for (const file of componentFiles()) {
+			// Everything before the Types and Examples sections: description,
+			// import lines and the props tables.
+			const [api] = read(`components/${file}`).split(
+				/\n## (?:Types|Examples)\n/
+			);
+			expect(full).toContain(api.trimEnd());
+		}
+	});
+
+	it('puts the quick start, the rules and component groups in llms.txt', () => {
+		const index = read('llms.txt');
+		const rules = readFileSync(join(root, 'docs/llms-rules.md'), 'utf8');
+		expect(read('rules.md')).toBe(rules);
+		expect(index).toContain(rules.trimEnd());
+		expect(read('llms-full.txt')).toContain(rules.trimEnd());
+		expect(index).toContain("Settings.setAppElement('#root');");
+		expect(index).toContain('**Callbacks are `(event, data)`.**');
+		// Rules come before the components, and every component is in one group.
+		expect(index.indexOf('## Rules')).toBeLessThan(
+			index.indexOf('## Components')
+		);
+		for (const group of [
+			'App setup',
+			'Forms',
+			'Data display',
+			'Overlays and feedback',
+			'Navigation and layout',
+		])
+			expect(index).toContain(`\n### ${group}\n`);
+		expect(index).not.toContain('### Other');
+		for (const file of componentFiles()) {
+			const link = `(https://opensource.salesforce.com/design-system-react/components/${file})`;
+			expect(index.split(link).length - 1, file).toBe(1);
+			// The SLDS<Name> aliases are in the rules, not in each file.
+			expect(read(`components/${file}`)).not.toContain('also exported as');
+		}
+	});
+
+	it('takes a description the .d.ts drops from the component source JSDoc', () => {
+		// Breadcrumb assigns `displayName`, so tsc emits it without its JSDoc.
+		expect(read('components/breadcrumb.md').split('\n')[2]).toBe(
+			'Use breadcrumbs to note the path of a record and help the user navigate back to the parent.'
+		);
+	});
+
+	it('links to the hosted site, and never to the 0.10.x docs site', () => {
+		const site = 'https://opensource.salesforce.com/design-system-react/';
+		expect(read('llms.txt')).toContain(`[llms-full.txt](${site}llms-full.txt)`);
+		expect(read('llms-full.txt')).not.toContain(
+			'react.lightningdesignsystem.com'
+		);
+		for (const file of readdirSync(join(out, 'components'))) {
+			expect(read(`components/${file}`)).not.toContain(
+				'react.lightningdesignsystem.com'
+			);
+		}
+		const relative = /\]\((?!https?:|#)[^)]*\)/;
+		for (const file of ['llms.txt', 'llms-full.txt']) {
+			const prose = read(file).replace(/```[\s\S]*?```/g, '');
+			expect(prose).not.toMatch(relative);
+		}
+	});
+
+	it('marks required props', () => {
+		expect(row('combobox', 'selection')).toMatch(/\| Yes \|/);
+		expect(row('simple-data-table', 'items')).toMatch(/\| Yes \|/);
+		expect(row('combobox', 'value')).not.toMatch(/\| Yes \|/);
+	});
+
+	it('shows the replacement of a @deprecated prop', () => {
+		expect(row('page-header', 'onRenderActions')).toContain(
+			'**Deprecated.** Use `actions` instead.'
+		);
+		expect(row('progress-indicator', 'errorSteps')).toContain(
+			"**Deprecated.** Set `status: 'error'` on the step."
+		);
+	});
+
+	it('lists the callbacks of an events prop with their signatures', () => {
+		expect(row('combobox', 'events.onSelect')).toContain(
+			'data: { selection: ComboboxOption[] }) => void'
+		);
+		expect(row('color-picker', 'events.onChange')).toMatch(
+			/data: \{ color: string; isValid\?: boolean \}\) => void` \| Yes \|/
+		);
+		// Not for an object prop that is not a set of callbacks.
+		expect(row('date-picker', 'value.getTime')).toBeUndefined();
+		expect(read('llms-full.txt')).toContain('| `events.onSelect` |');
+	});
+
+	it('lists the values of a literal-union prop', () => {
+		expect(row('tooltip', 'variant')).toContain(
+			"`TooltipVariant` (`'base' \\| 'learnMore' \\| 'list-item'`)"
+		);
+	});
+
+	it('merges the members of a union props type', () => {
+		// Button's props are a union on `variant`; `iconVariant` comes from one member.
+		expect(row('button', 'iconVariant')).toBeDefined();
+		expect(row('button', 'variant')).toContain("'icon'");
+	});
+
+	it('includes every Storybook story, with the __examples__ files it renders', () => {
+		const md = read('components/button.md');
+		const stories = readFileSync(
+			join(root, 'components/button/__docs__/Button.stories.jsx'),
+			'utf8'
+		);
+		const exported = [...stories.matchAll(/^export const (\w+)/gm)];
+		const examples = md.slice(md.indexOf('\n## Examples\n'));
+		// One heading per story, plus the shared-code heading.
+		expect(examples.match(/^### /gm)).toHaveLength(exported.length + 1);
+		// One Storybook link per component, not one per story.
+		expect(md.match(/\?path=\/docs\/components-button--docs/g)).toHaveLength(1);
+		// An args story is written out as a component with the args in place.
+		expect(md).toContain(
+			'const Disabled = () => (\n\t<Button\n\t\tlabel="Disabled"\n\t\tdisabled'
+		);
+		expect(md).toContain(
+			"import Button from '@salesforce/design-system-react/components/button';"
+		);
+		// The __examples__ file is shown with package imports.
+		const example = readFileSync(
+			join(root, 'components/button/__examples__/base-neutral.jsx'),
+			'utf8'
+		);
+		expect(example).toContain("from '~/components/button'");
+		const block = md.slice(
+			md.indexOf(
+				'`base-neutral.jsx` (from `components/button/__examples__/base-neutral.jsx`):'
+			)
+		);
+		expect(block).toMatch(/^[^\n]+\n\n```jsx\n/);
+		expect(block.split('```')[1]).toContain(
+			"import Button from '@salesforce/design-system-react/components/button';"
+		);
+	});
+
+	it('writes examples an app can use: no Storybook code or repo-relative imports', () => {
+		const files = readdirSync(join(out, 'components'));
+		for (const file of files) {
+			const md = read(`components/${file}`);
+			const code = (md.match(/```[\s\S]*?```/g) ?? []).join('\n');
+			expect(code, file).not.toMatch(/from '@?storybook/);
+			expect(code, file).not.toContain('~/components');
+			expect(code, file).not.toMatch(/from '\.\.\//);
+			expect(code, file).not.toMatch(/^export default \{/m);
+			expect(md, file).not.toContain('Open in Storybook');
+		}
+	});
+
+	it('moves the stories over the size budget to a <name>.examples.md file', () => {
+		const files = readdirSync(join(out, 'components'));
+		for (const file of files.filter((f) => !f.endsWith('.examples.md'))) {
+			const name = file.replace(/\.md$/, '');
+			const overflow = `${name}.examples.md`;
+			if (files.includes(overflow)) {
+				expect(read(`components/${file}`)).toContain(
+					`More stories: [${overflow}](https://opensource.salesforce.com/design-system-react/components/${overflow})`
+				);
+			} else {
+				// The Types block is not counted in the budget.
+				const [md] = read(`components/${file}`).split('\n## Types\n');
+				expect(md.length, file).toBeLessThan(48_000);
+			}
+		}
+		expect(files).toContain('simple-data-table.examples.md');
+	});
+
+	it('keeps llms-full.txt to the props and one example per component', () => {
+		const full = read('llms-full.txt');
+		// About 120k tokens: small enough to load into one context window.
+		expect(full.length).toBeLessThan(480_000);
+		expect(full).not.toContain('\n## Types\n');
+		expect(full).not.toContain('Open in Storybook');
+		for (const file of componentFiles()) {
+			expect(full).toContain(
+				`(https://opensource.salesforce.com/design-system-react/components/${file})`
+			);
+		}
+		// The component file keeps every story.
+		expect(read('components/combobox.md')).toContain('\n## Types\n');
+	});
+});

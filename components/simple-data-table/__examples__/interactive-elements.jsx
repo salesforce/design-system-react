@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { action } from 'storybook/actions';
 
 import SimpleDataTable from '~/components/simple-data-table'; // `~` is replaced with design-system-react at runtime
 import SimpleDataTableColumn from '~/components/simple-data-table/column';
@@ -23,9 +22,14 @@ const CustomSimpleDataTableCell = ({ id, children: _children, ...props }) => {
 				checked={checked}
 				onChange={(event, data) => setChecked(data.checked)}
 			/>
-			<InteractiveButton onClick={action('button clicked')} label="Open" />
+			<InteractiveButton
+				onClick={() => console.log('button clicked')}
+				label="Open"
+			/>
 			<div>
-				<SimpleDataTableInteractiveLink onClick={action('link clicked')}>
+				<SimpleDataTableInteractiveLink
+					onClick={() => console.log('link clicked')}
+				>
 					Click me
 				</SimpleDataTableInteractiveLink>
 			</div>

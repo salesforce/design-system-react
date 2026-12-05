@@ -15,7 +15,7 @@ export interface TabsPanelProps {
 	 */
 	value?: string;
 	/**
-	 * The `children` are the actual tab panels to be rendered. They get created by [tabs/index.jsx](./index.jsx) in the `renderTabPanels` function.
+	 * The `children` are the actual tab panels to be rendered. `<Tabs />` renders them.
 	 *
 	 * Note that the `<TabsPanel />` component inserts a `div` element around the children, because React requires exactly one "parent" element returned. The `<TabPanel />` component simply dips down into `children` to get the children of this wrapping `div` so that it does not get rendered in the DOM.
 	 */

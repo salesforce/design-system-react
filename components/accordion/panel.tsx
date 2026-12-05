@@ -18,31 +18,31 @@ import { ACCORDION_PANEL } from '../../utilities/constants';
 
 export interface AccordionPanelProps {
 	/**
-	 * The panel content for the Accordion component. Accordion panels should be added as <AccordionPanel />. Event handler for the accordion panels should be added to `<AccordionPanel />`. Optional `panelContentActions` component may be passed as prop. _Tested with Mocha framework and snapshot testing._
+	 * The panel content for the Accordion component. Accordion panels should be added as <AccordionPanel />. Event handler for the accordion panels should be added to `<AccordionPanel />`. Optional `panelContentActions` component may be passed as prop.
 	 */
 	children?: ReactNode;
 	/**
-	 * Indicates whether item is expanded or not, which should be handled by `onTogglePanel`. _Tested with Mocha framework and snapshot testing._
+	 * Indicates whether item is expanded or not, which should be handled by `onTogglePanel`.
 	 */
 	expanded: boolean;
 	/**
-	 * Id of the item belonging to this panel. _Tested with snapshot testing._
+	 * Id of the item belonging to this panel.
 	 */
 	id: number | string;
 	/**
-	 * Component that can be passed as prop to `<Panel />`. As an example, a menu dropdown could be used here to handle additional actions for each accordion panel. _Tested with Mocha framework._
+	 * Component that can be passed as prop to `<Panel />`. As an example, a menu dropdown could be used here to handle additional actions for each accordion panel.
 	 */
 	panelContentActions?: ReactNode;
 	/**
-	 * Callback that will run whenever a panel is toggled. Function should handle state to toggle `expanded` prop. _Tested with Mocha framework._
+	 * Callback that will run whenever a panel is toggled. Function should handle state to toggle `expanded` prop.
 	 */
 	onTogglePanel: (event: MouseEvent) => void;
 	/**
-	 * Summary in the span element in the header of this panel. The summary is truncated and so the title element should contain the full text so that it is accessible on hover. _Tested with snapshot testing._
+	 * Summary in the span element in the header of this panel. The summary is truncated and so the title element should contain the full text so that it is accessible on hover.
 	 */
 	summary: string | ReactNode;
 	/**
-	 * HTML title attribute. _Tested with snapshot testing._
+	 * HTML title attribute.
 	 */
 	title?: string;
 }
