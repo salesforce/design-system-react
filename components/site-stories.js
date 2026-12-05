@@ -822,19 +822,19 @@ const documentationSiteLiveExamples = {
 	tooltip: [
 		{
 			heading: 'Base',
-			path: require('raw-loader!@salesforce/design-system-react/components/tooltip/__examples__/base.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/tooltip/__examples__/base.tsx'),
 		},
 		{
 			heading: 'Button Trigger',
-			path: require('raw-loader!@salesforce/design-system-react/components/tooltip/__examples__/button.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/tooltip/__examples__/button.tsx'),
 		},
 		{
 			heading: 'Button Group Trigger',
-			path: require('raw-loader!@salesforce/design-system-react/components/tooltip/__examples__/button-group.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/tooltip/__examples__/button-group.tsx'),
 		},
 		{
 			heading: 'Learn more',
-			path: require('raw-loader!@salesforce/design-system-react/components/tooltip/__examples__/learn-more.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/tooltip/__examples__/learn-more.tsx'),
 		},
 	],
 	tree: [
