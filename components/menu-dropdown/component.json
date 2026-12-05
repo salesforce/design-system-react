@@ -17,23 +17,23 @@
 	"site-stories": [
 		{
 			"heading": "Default",
-			"path": "/__examples__/default.jsx"
+			"path": "/__examples__/default.tsx"
 		},
 		{
 			"heading": "With Icon Label",
-			"path": "/__examples__/default-icon-label.jsx"
+			"path": "/__examples__/default-icon-label.tsx"
 		},
 		{
 			"heading": "With Subheadings",
-			"path": "/__examples__/sub-heading.jsx"
+			"path": "/__examples__/sub-heading.tsx"
 		},
 		{
 			"heading": "Custom trigger",
-			"path": "/__examples__/custom-trigger.jsx"
+			"path": "/__examples__/custom-trigger.tsx"
 		},
 		{
 			"heading": "Checkmark Selection",
-			"path": "/__examples__/checkmark.jsx"
+			"path": "/__examples__/checkmark.tsx"
 		}
 	],
 	"url-slug": "menu-dropdowns"

@@ -5971,6 +5971,57 @@ exports[`Story HTML snapshots > MenuDropdown > CustomTrigger 1`] = `
 </div>"
 `;
 
+exports[`Story HTML snapshots > MenuDropdown > DocSiteCheckmark 1`] = `
+"<div class="slds-p-around_medium slds-text-align_center">
+  <div class="slds-grid slds-grid_pull-padded slds-grid_vertical-align-center">
+    <div class="slds-col_padded"><span>Checkmark </span>
+      <div class="slds-dropdown-trigger slds-dropdown-trigger_click" id="checkmark-menu-dropdown"><button class="slds-button slds-button_icon-border-filled ignore-click-checkmark-menu-dropdown" tabindex="0" type="button" aria-expanded="false" aria-haspopup="true"><svg class="slds-button__icon" aria-hidden="true">
+            <use href="/assets/icons/utility-sprite/svg/symbols.svg#down"></use>
+          </svg><span class="slds-assistive-text">Checkmark</span></button></div>
+    </div>
+    <div class="slds-col_padded"><span>Checkmark with right icon </span>
+      <div class="slds-dropdown-trigger slds-dropdown-trigger_click" id="checkmark-menu-dropdown-right-icon"><button class="slds-button slds-button_icon-more slds-button_icon-large ignore-click-checkmark-menu-dropdown-right-icon" tabindex="0" type="button" aria-expanded="false" aria-haspopup="true"><svg class="slds-button__icon" aria-hidden="true">
+            <use href="/assets/icons/utility-sprite/svg/symbols.svg#table"></use>
+          </svg><svg class="slds-button__icon slds-button__icon_x-small" aria-hidden="true">
+            <use href="/assets/icons/utility-sprite/svg/symbols.svg#down"></use>
+          </svg><span class="slds-assistive-text">Checkmark with right icon</span></button></div>
+    </div>
+  </div>
+</div>"
+`;
+
+exports[`Story HTML snapshots > MenuDropdown > DocSiteCustomTrigger 1`] = `
+"<div class="slds-p-around_medium slds-text-align_center">
+  <div class="slds-dropdown-trigger slds-dropdown-trigger_click" id="slds-snapshot-id-1"><button class="slds-button slds-button_neutral ignore-click-slds-snapshot-id-1" tabindex="-1" type="button" aria-expanded="false" aria-haspopup="true">Dropdown<svg class="slds-button__icon slds-button__icon_right" aria-hidden="true">
+        <use href="/assets/icons/utility-sprite/svg/symbols.svg#down"></use>
+      </svg></button></div>
+</div>"
+`;
+
+exports[`Story HTML snapshots > MenuDropdown > DocSiteDefault 1`] = `
+"<div class="slds-p-around_medium slds-text-align_center">
+  <div class="slds-dropdown-trigger slds-dropdown-trigger_click" id="slds-snapshot-id-1"><button class="slds-button slds-button_icon-border-filled ignore-click-slds-snapshot-id-1" tabindex="0" type="button" aria-expanded="false" aria-haspopup="true"><svg class="slds-button__icon" aria-hidden="true">
+        <use href="/assets/icons/utility-sprite/svg/symbols.svg#down"></use>
+      </svg><span class="slds-assistive-text">More Options</span></button></div>
+</div>"
+`;
+
+exports[`Story HTML snapshots > MenuDropdown > DocSiteDefaultIconLabel 1`] = `
+"<div class="slds-p-around_medium slds-text-align_center">
+  <div class="slds-dropdown-trigger slds-dropdown-trigger_click" id="slds-snapshot-id-1"><button class="slds-button slds-button_neutral ignore-click-slds-snapshot-id-1" tabindex="0" type="button" aria-expanded="false" aria-haspopup="true">Dropdown<svg class="slds-button__icon slds-button__icon_right" aria-hidden="true">
+        <use href="/assets/icons/utility-sprite/svg/symbols.svg#down"></use>
+      </svg></button></div>
+</div>"
+`;
+
+exports[`Story HTML snapshots > MenuDropdown > DocSiteSubHeading 1`] = `
+"<div class="slds-p-around_medium slds-text-align_center">
+  <div class="slds-dropdown-trigger slds-dropdown-trigger_click" id="slds-snapshot-id-1"><button class="slds-button slds-button_icon-border-filled ignore-click-slds-snapshot-id-1" tabindex="0" type="button" aria-expanded="false" aria-haspopup="true"><svg class="slds-button__icon" aria-hidden="true">
+        <use href="/assets/icons/utility-sprite/svg/symbols.svg#down"></use>
+      </svg><span class="slds-assistive-text">More Options</span></button></div>
+</div>"
+`;
+
 exports[`Story HTML snapshots > MenuDropdown > HoverTrigger 1`] = `
 "<div class="slds-p-around_medium slds-text-align_center">
   <div class="slds-dropdown-trigger slds-dropdown-trigger_click" id="hover-dropdown"><button class="slds-button slds-button_icon-more ignore-click-hover-dropdown" tabindex="0" type="button" aria-expanded="false" aria-haspopup="true"><svg class="slds-button__icon" aria-hidden="true">

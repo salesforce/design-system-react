@@ -464,23 +464,23 @@ const documentationSiteLiveExamples = {
 	'menu-dropdown': [
 		{
 			heading: 'Default',
-			path: require('raw-loader!@salesforce/design-system-react/components/menu-dropdown/__examples__/default.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/menu-dropdown/__examples__/default.tsx'),
 		},
 		{
 			heading: 'With Icon Label',
-			path: require('raw-loader!@salesforce/design-system-react/components/menu-dropdown/__examples__/default-icon-label.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/menu-dropdown/__examples__/default-icon-label.tsx'),
 		},
 		{
 			heading: 'With Subheadings',
-			path: require('raw-loader!@salesforce/design-system-react/components/menu-dropdown/__examples__/sub-heading.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/menu-dropdown/__examples__/sub-heading.tsx'),
 		},
 		{
 			heading: 'Custom trigger',
-			path: require('raw-loader!@salesforce/design-system-react/components/menu-dropdown/__examples__/custom-trigger.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/menu-dropdown/__examples__/custom-trigger.tsx'),
 		},
 		{
 			heading: 'Checkmark Selection',
-			path: require('raw-loader!@salesforce/design-system-react/components/menu-dropdown/__examples__/checkmark.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/menu-dropdown/__examples__/checkmark.tsx'),
 		},
 	],
 	modal: [
