@@ -256,47 +256,47 @@ const documentationSiteLiveExamples = {
 	'simple-data-table': [
 		{
 			heading: 'Basic',
-			path: require('raw-loader!@salesforce/design-system-react/components/simple-data-table/__examples__/basic-fluid.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/simple-data-table/__examples__/basic-fluid.tsx'),
 		},
 		{
 			heading: 'Basic: Fluid and Striped',
-			path: require('raw-loader!@salesforce/design-system-react/components/simple-data-table/__examples__/basic-fluid-striped.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/simple-data-table/__examples__/basic-fluid-striped.tsx'),
 		},
 		{
 			heading: 'Basic: No row hover',
-			path: require('raw-loader!@salesforce/design-system-react/components/simple-data-table/__examples__/basic-fluid-no-row-hover.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/simple-data-table/__examples__/basic-fluid-no-row-hover.tsx'),
 		},
 		{
 			heading: 'Basic: Columns bordered',
-			path: require('raw-loader!@salesforce/design-system-react/components/simple-data-table/__examples__/basic-fluid-column-bordered.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/simple-data-table/__examples__/basic-fluid-column-bordered.tsx'),
 		},
 		{
 			heading: 'Basic: Headless',
-			path: require('raw-loader!@salesforce/design-system-react/components/simple-data-table/__examples__/basic-fluid-headless.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/simple-data-table/__examples__/basic-fluid-headless.tsx'),
 		},
 		{
 			heading: 'Fixed Layout',
-			path: require('raw-loader!@salesforce/design-system-react/components/simple-data-table/__examples__/basic-fixed-layout.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/simple-data-table/__examples__/basic-fixed-layout.tsx'),
 		},
 		{
 			heading: 'Advanced',
-			path: require('raw-loader!@salesforce/design-system-react/components/simple-data-table/__examples__/advanced.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/simple-data-table/__examples__/advanced.tsx'),
 		},
 		{
 			heading: 'Advanced: Single Selection',
-			path: require('raw-loader!@salesforce/design-system-react/components/simple-data-table/__examples__/advanced-single-select.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/simple-data-table/__examples__/advanced-single-select.tsx'),
 		},
 		{
 			heading: 'Advanced: Fixed Header',
-			path: require('raw-loader!@salesforce/design-system-react/components/simple-data-table/__examples__/fixed-header.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/simple-data-table/__examples__/fixed-header.tsx'),
 		},
 		{
 			heading: 'Advanced: Joined with Page Header',
-			path: require('raw-loader!@salesforce/design-system-react/components/simple-data-table/__examples__/joined-with-page-header.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/simple-data-table/__examples__/joined-with-page-header.tsx'),
 		},
 		{
 			heading: 'Infinite Scrolling',
-			path: require('raw-loader!@salesforce/design-system-react/components/simple-data-table/__examples__/infinite-scrolling.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/simple-data-table/__examples__/infinite-scrolling.tsx'),
 		},
 	],
 	'date-picker': [
