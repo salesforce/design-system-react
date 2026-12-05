@@ -165,7 +165,7 @@ Callback data types are exported, for example `TabsSelectData`, `MenuDropdownSel
 
 `Slider`, `Spinner`, `Tree`, `Modal`, `WelcomeMat` and `VerticalNavigation` follow the same rule, and `WelcomeMat` moved its `className` from the info content to `.slds-welcome-mat`. This is a runtime change: the old code compiles but styles a different element.
 
-Focus through a ref instead of the imperative focus props. `requestFocus` and `onRequestFocus` on `Button`, `Checkbox` and `Radio` still work in 11.x and warn once.
+Focus through a ref instead of the imperative focus props. `requestFocus` and `onRequestFocus` on `Button`, `Checkbox` and `Radio` work only in the 11.0.0 release candidates, and warn once. 11.0.0 removes them.
 
 ```tsx
 const ref = useRef<HTMLButtonElement>(null);
@@ -278,7 +278,7 @@ Zero-argument `onRender*` functions became `ReactNode` slots, and render props t
 />
 ```
 
-The `onRender*` props are deprecated and still work in 11.x.
+The `onRender*` props are deprecated. They work only in the 11.0.0 release candidates, and 11.0.0 removes them.
 
 Triggers are a `trigger` prop on `Tooltip` and `MenuDropdown`, and the component merges its props into your element:
 
@@ -322,7 +322,7 @@ Status:
 
 - **Breaking**: 0.10.x code is a type error in v11. The fix is in the v11 column.
 - **Breaking (runtime)**: 0.10.x code still compiles but behaves differently. Check these by hand.
-- **Deprecated**: the 0.10.x or early-v11 name still works in 11.x and logs a one-time development warning. Move to the v11 name; the old one will be removed in the next major version unless the row says otherwise. Each one is tagged `@deprecated` in the types, so [`@typescript-eslint/no-deprecated`](lint-deprecated-props.md) can list them as lint errors.
+- **Deprecated**: the 0.10.x or early-v11 name works only in the 11.0.0 release candidates (`rc`), and logs a one-time development warning. 11.0.0 removes it, so move to the v11 name before you upgrade. Each one is tagged `@deprecated` in the types, so [`@typescript-eslint/no-deprecated`](lint-deprecated-props.md) can list them as lint errors.
 
 Removed props are ignored at runtime, kept off the DOM, and log a development warning that names the replacement.
 
@@ -377,7 +377,7 @@ Removed props are ignored at runtime, kept off the DOM, and log a development wa
 | `Filter`                                                                                                        | Clicking opened a popover with `isOpen` set                                                                                  | `isOpen` controls it; `defaultIsOpen` starts it open                                                                                                                   | Breaking (runtime)                                            |
 | `Grid`                                                                                                          | Any `flavor` string                                                                                                          | One of the SLDS grid modifiers                                                                                                                                         | Breaking                                                      |
 | `Icon`                                                                                                          | String `assistiveText`                                                                                                       | `assistiveText={{ label: '…' }}`                                                                                                                                       | Breaking                                                      |
-| `Icon`                                                                                                          | `productTheme`                                                                                                               | Set the background yourself: `style={{ backgroundColor: '#00857d' }}` or a class you own. Removed before 11.0.0, not in the next major                                 | Deprecated                                                    |
+| `Icon`                                                                                                          | `productTheme`                                                                                                               | Set the background yourself: `style={{ backgroundColor: '#00857d' }}` or a class you own                                                                               | Deprecated                                                    |
 | `Input`                                                                                                         | `defaultValue`                                                                                                               | `value` and `onChange`; the counter no longer steps itself                                                                                                             | Breaking                                                      |
 | `Input`                                                                                                         | `assistiveText.fieldLevelHelpButton`                                                                                         | `assistiveText.triggerLearnMoreIcon` on the `Tooltip` in `fieldLevelHelpTooltip`                                                                                       | Breaking                                                      |
 | `Input`                                                                                                         | Counter props on the base variant; `label` with `assistiveText.label`; `fixedTextLeft` with `fixedTextRight`; string lengths | Rejected. `tabIndex`, `maxLength`, `minLength` are numbers                                                                                                             | Breaking                                                      |
