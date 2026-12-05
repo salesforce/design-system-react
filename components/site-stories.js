@@ -410,15 +410,15 @@ const documentationSiteLiveExamples = {
 	icon: [
 		{
 			heading: 'Category Options',
-			path: require('raw-loader!@salesforce/design-system-react/components/icon/__examples__/categories.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/icon/__examples__/categories.tsx'),
 		},
 		{
 			heading: 'Color Options',
-			path: require('raw-loader!@salesforce/design-system-react/components/icon/__examples__/colors.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/icon/__examples__/colors.tsx'),
 		},
 		{
 			heading: 'Size Options',
-			path: require('raw-loader!@salesforce/design-system-react/components/icon/__examples__/sizes.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/icon/__examples__/sizes.tsx'),
 		},
 	],
 	input: [
