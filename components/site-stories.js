@@ -198,59 +198,59 @@ const documentationSiteLiveExamples = {
 	combobox: [
 		{
 			heading: 'Base',
-			path: require('raw-loader!@salesforce/design-system-react/components/combobox/__examples__/base.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/combobox/__examples__/base.tsx'),
 		},
 		{
 			heading: 'Base: With subheader',
-			path: require('raw-loader!@salesforce/design-system-react/components/combobox/__examples__/base-menu-subheader.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/combobox/__examples__/base-menu-subheader.tsx'),
 		},
 		{
 			heading: 'Base: Inherit Menu Width',
-			path: require('raw-loader!@salesforce/design-system-react/components/combobox/__examples__/base-inherit-menu-width.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/combobox/__examples__/base-inherit-menu-width.tsx'),
 		},
 		{
 			heading: 'Base: Predefined options only',
-			path: require('raw-loader!@salesforce/design-system-react/components/combobox/__examples__/base-predefined-options-only.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/combobox/__examples__/base-predefined-options-only.tsx'),
 		},
 		{
 			heading: 'Base With Scroll',
-			path: require('raw-loader!@salesforce/design-system-react/components/combobox/__examples__/base-with-scroll.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/combobox/__examples__/base-with-scroll.tsx'),
 		},
 		{
 			heading: 'Base: With dialog',
-			path: require('raw-loader!@salesforce/design-system-react/components/combobox/__examples__/dialog.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/combobox/__examples__/dialog.tsx'),
 		},
 		{
 			heading: 'Inline single selection',
-			path: require('raw-loader!@salesforce/design-system-react/components/combobox/__examples__/inline-single.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/combobox/__examples__/inline-single.tsx'),
 		},
 		{
 			heading: 'Inline single selection invalid',
-			path: require('raw-loader!@salesforce/design-system-react/components/combobox/__examples__/inline-single-invalid.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/combobox/__examples__/inline-single-invalid.tsx'),
 		},
 		{
 			heading: 'Inline: Single Selection with Entity Selection',
-			path: require('raw-loader!@salesforce/design-system-react/components/combobox/__examples__/inline-single-entity-combobox.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/combobox/__examples__/inline-single-entity-combobox.tsx'),
 		},
 		{
 			heading: 'Inline: Single Selection with Search and Add Menu Items',
-			path: require('raw-loader!@salesforce/design-system-react/components/combobox/__examples__/inline-single-search-add-entities.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/combobox/__examples__/inline-single-search-add-entities.tsx'),
 		},
 		{
-			heading: 'Inline: Multiple Selection with Loading State',
-			path: require('raw-loader!@salesforce/design-system-react/components/combobox/__examples__/inline-multiple-loading.jsx'),
+			heading: 'Inline: Multiple Selection with Loading State (deprecated, use Base)',
+			path: require('raw-loader!@salesforce/design-system-react/components/combobox/__examples__/inline-multiple-loading.tsx'),
 		},
 		{
 			heading: 'Read-only: Single Selection (Picklist)',
-			path: require('raw-loader!@salesforce/design-system-react/components/combobox/__examples__/readonly-single.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/combobox/__examples__/readonly-single.tsx'),
 		},
 		{
 			heading: 'Read-only: Multiple Selection (Picklist)',
-			path: require('raw-loader!@salesforce/design-system-react/components/combobox/__examples__/readonly-multiple.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/combobox/__examples__/readonly-multiple.tsx'),
 		},
 		{
 			heading: 'Required Input and Error State',
-			path: require('raw-loader!@salesforce/design-system-react/components/combobox/__examples__/required-input-error-state.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/combobox/__examples__/required-input-error-state.tsx'),
 		},
 	],
 	'simple-data-table': [

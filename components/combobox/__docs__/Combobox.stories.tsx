@@ -1,34 +1,109 @@
-/* Copyright (c) 2015-present, salesforce.com, inc. All rights reserved */
-/* Licensed under BSD 3-Clause - see LICENSE.txt or git.io/sfdc-license */
-
-import { useState } from 'react';
-import type { Meta, StoryObj } from '@storybook/react-vite';
-import { action } from 'storybook/actions';
-
-import Combobox, {
-	type ComboboxItemOption,
-	type ComboboxOption,
-} from '../index';
-import Checkbox from '../../checkbox';
-import Icon from '../../icon';
+import type { Decorator, Meta, StoryObj } from '@storybook/react-vite';
+import Combobox from '../index';
 import IconSettings from '../../icon-settings';
-import Input from '../../input';
-import Popover from '../../popover';
-import Tooltip from '../../tooltip';
-import UNSAFE_DirectionSettings from '../../utilities/UNSAFE_direction';
+import { recipeParameters } from '../../../.storybook/recipe';
+import ComboboxBaseExample from '../__examples__/base-recipe';
+import comboboxBaseSource from '../__examples__/base-recipe?raw';
+import ComboboxBaseWithMenuSubheaderExample from '../__examples__/base-with-menu-subheader';
+import comboboxBaseWithMenuSubheaderSource from '../__examples__/base-with-menu-subheader?raw';
+import ComboboxWithMenuSeparatorExample from '../__examples__/with-menu-separator';
+import comboboxWithMenuSeparatorSource from '../__examples__/with-menu-separator?raw';
+import ComboboxWithInlineHelpTooltipExample from '../__examples__/with-inline-help-tooltip';
+import comboboxWithInlineHelpTooltipSource from '../__examples__/with-inline-help-tooltip?raw';
+import ComboboxWithInheritedMenuWidthExample from '../__examples__/with-inherited-menu-width';
+import comboboxWithInheritedMenuWidthSource from '../__examples__/with-inherited-menu-width?raw';
+import ComboboxWithScrollableMenuExample from '../__examples__/with-scrollable-menu';
+import comboboxWithScrollableMenuSource from '../__examples__/with-scrollable-menu?raw';
+import ComboboxWithCustomInputComponentExample from '../__examples__/with-custom-input-component';
+import comboboxWithCustomInputComponentSource from '../__examples__/with-custom-input-component?raw';
+import ComboboxInlineSingleExample from '../__examples__/inline-single-recipe';
+import comboboxInlineSingleSource from '../__examples__/inline-single-recipe?raw';
+import ComboboxInlineMultipleExample from '../__examples__/inline-multiple';
+import comboboxInlineMultipleSource from '../__examples__/inline-multiple?raw';
+import ComboboxSearchAndAddEntitiesExample from '../__examples__/search-and-add-entities';
+import comboboxSearchAndAddEntitiesSource from '../__examples__/search-and-add-entities?raw';
+import ComboboxControlledOpenStateExample from '../__examples__/controlled-open-state';
+import comboboxControlledOpenStateSource from '../__examples__/controlled-open-state?raw';
+import ComboboxInlineMultipleLoadingExample from '../__examples__/inline-multiple-loading-recipe';
+import comboboxInlineMultipleLoadingSource from '../__examples__/inline-multiple-loading-recipe?raw';
+import ComboboxReadonlySingleExample from '../__examples__/readonly-single-recipe';
+import comboboxReadonlySingleSource from '../__examples__/readonly-single-recipe?raw';
+import ComboboxReadonlySingleWithSelectionExample from '../__examples__/readonly-single-with-selection';
+import comboboxReadonlySingleWithSelectionSource from '../__examples__/readonly-single-with-selection?raw';
+import ComboboxReadonlyMultipleExample from '../__examples__/readonly-multiple-recipe';
+import comboboxReadonlyMultipleSource from '../__examples__/readonly-multiple-recipe?raw';
+import ComboboxReadonlyWithDisabledOptionExample from '../__examples__/readonly-with-disabled-option';
+import comboboxReadonlyWithDisabledOptionSource from '../__examples__/readonly-with-disabled-option?raw';
+import ComboboxReadonlyWithDeselectExample from '../__examples__/readonly-with-deselect';
+import comboboxReadonlyWithDeselectSource from '../__examples__/readonly-with-deselect?raw';
+import ComboboxReadonlyMultipleWithDeselectExample from '../__examples__/readonly-multiple-with-deselect';
+import comboboxReadonlyMultipleWithDeselectSource from '../__examples__/readonly-multiple-with-deselect?raw';
+import ComboboxReadonlyWithCustomMenuItemExample from '../__examples__/readonly-with-custom-menu-item';
+import comboboxReadonlyWithCustomMenuItemSource from '../__examples__/readonly-with-custom-menu-item?raw';
+import ComboboxReadonlyDisabledExample from '../__examples__/readonly-disabled';
+import comboboxReadonlyDisabledSource from '../__examples__/readonly-disabled?raw';
+import ComboboxPopoverVariantExample from '../__examples__/popover-variant';
+import comboboxPopoverVariantSource from '../__examples__/popover-variant?raw';
+import ComboboxWithErrorStateExample from '../__examples__/with-error-state';
+import comboboxWithErrorStateSource from '../__examples__/with-error-state?raw';
+import ComboboxWithLoadingSpinnerExample from '../__examples__/with-loading-spinner';
+import comboboxWithLoadingSpinnerSource from '../__examples__/with-loading-spinner?raw';
+import ComboboxWithMenuSpinnerExample from '../__examples__/with-menu-spinner';
+import comboboxWithMenuSpinnerSource from '../__examples__/with-menu-spinner?raw';
+import ComboboxWithCustomMenuItemExample from '../__examples__/with-custom-menu-item';
+import comboboxWithCustomMenuItemSource from '../__examples__/with-custom-menu-item?raw';
+import ComboboxWithCustomMenuItemDisabledOptionExample from '../__examples__/with-custom-menu-item-disabled-option';
+import comboboxWithCustomMenuItemDisabledOptionSource from '../__examples__/with-custom-menu-item-disabled-option?raw';
+import ComboboxWithDisabledOptionsExample from '../__examples__/with-disabled-options';
+import comboboxWithDisabledOptionsSource from '../__examples__/with-disabled-options?raw';
+import ComboboxWithDisabledOptionTooltipExample from '../__examples__/with-disabled-option-tooltip';
+import comboboxWithDisabledOptionTooltipSource from '../__examples__/with-disabled-option-tooltip?raw';
+import ComboboxRightToLeftExample from '../__examples__/right-to-left';
+import comboboxRightToLeftSource from '../__examples__/right-to-left?raw';
+import ComboboxPredefinedOptionsOnlyExample from '../__examples__/predefined-options-only';
+import comboboxPredefinedOptionsOnlySource from '../__examples__/predefined-options-only?raw';
+import DocSiteBaseExample from '../__examples__/base';
+import docSiteBaseSource from '../__examples__/base?raw';
+import DocSiteBaseMenuSubheaderExample from '../__examples__/base-menu-subheader';
+import docSiteBaseMenuSubheaderSource from '../__examples__/base-menu-subheader?raw';
+import DocSiteBaseInheritMenuWidthExample from '../__examples__/base-inherit-menu-width';
+import docSiteBaseInheritMenuWidthSource from '../__examples__/base-inherit-menu-width?raw';
+import DocSiteBasePredefinedOptionsOnlyExample from '../__examples__/base-predefined-options-only';
+import docSiteBasePredefinedOptionsOnlySource from '../__examples__/base-predefined-options-only?raw';
+import DocSiteBaseWithScrollExample from '../__examples__/base-with-scroll';
+import docSiteBaseWithScrollSource from '../__examples__/base-with-scroll?raw';
+import DocSiteDialogExample from '../__examples__/dialog';
+import docSiteDialogSource from '../__examples__/dialog?raw';
+import DocSiteInlineSingleExample from '../__examples__/inline-single';
+import docSiteInlineSingleSource from '../__examples__/inline-single?raw';
+import DocSiteInlineSingleInvalidExample from '../__examples__/inline-single-invalid';
+import docSiteInlineSingleInvalidSource from '../__examples__/inline-single-invalid?raw';
+import DocSiteInlineSingleEntityComboboxExample from '../__examples__/inline-single-entity-combobox';
+import docSiteInlineSingleEntityComboboxSource from '../__examples__/inline-single-entity-combobox?raw';
+import DocSiteInlineSingleSearchAddEntitiesExample from '../__examples__/inline-single-search-add-entities';
+import docSiteInlineSingleSearchAddEntitiesSource from '../__examples__/inline-single-search-add-entities?raw';
+import DocSiteInlineMultipleLoadingExample from '../__examples__/inline-multiple-loading';
+import docSiteInlineMultipleLoadingSource from '../__examples__/inline-multiple-loading?raw';
+import DocSiteReadonlySingleExample from '../__examples__/readonly-single';
+import docSiteReadonlySingleSource from '../__examples__/readonly-single?raw';
+import DocSiteReadonlyMultipleExample from '../__examples__/readonly-multiple';
+import docSiteReadonlyMultipleSource from '../__examples__/readonly-multiple?raw';
+import DocSiteRequiredInputErrorStateExample from '../__examples__/required-input-error-state';
+import docSiteRequiredInputErrorStateSource from '../__examples__/required-input-error-state?raw';
 
-const meta: Meta<typeof Combobox> = {
+const iconSettingsDecorator: Decorator = (Story) => (
+	<IconSettings iconPath="/assets/icons">
+		<div className="slds-p-around_medium">
+			<Story />
+		</div>
+	</IconSettings>
+);
+
+const meta = {
 	title: 'Components/Combobox',
+	tags: ['controls'],
 	component: Combobox,
-	decorators: [
-		(Story) => (
-			<IconSettings iconPath="/assets/icons">
-				<div className="slds-p-around_medium">
-					<Story />
-				</div>
-			</IconSettings>
-		),
-	],
+	decorators: [iconSettingsDecorator],
 	parameters: {
 		docs: {
 			description: {
@@ -37,1260 +112,293 @@ const meta: Meta<typeof Combobox> = {
 			},
 		},
 	},
-};
+} satisfies Meta<typeof Combobox>;
 
 export default meta;
-type Story = StoryObj<typeof Combobox>;
+// The meta does not set the required props, so the recipes (which take no
+// args) use this type.
+type RecipeStory = StoryObj<typeof Combobox>;
 
-// Sample account options
-const accounts = [
-	{
-		id: '1',
-		label: 'Acme',
-		subTitle: 'Account • San Francisco',
-		category: 'account',
-	},
-	{
-		id: '2',
-		label: 'Salesforce.com, Inc.',
-		subTitle: 'Account • San Francisco',
-		category: 'account',
-	},
-	{
-		id: '3',
-		label: 'Global Media',
-		subTitle: 'Account • New York',
-		category: 'account',
-	},
-	{
-		id: '4',
-		label: 'United Partners',
-		subTitle: 'Account • Chicago',
-		category: 'account',
-	},
-	{
-		id: '5',
-		label: 'Edge Communications',
-		subTitle: 'Account • Austin',
-		category: 'account',
-	},
-];
-
-// Sample accounts with icons
-const accountsWithIcons = accounts.map((account) => ({
-	...account,
-	icon: (
-		<Icon
-			assistiveText={{ label: 'Account' }}
-			category="standard"
-			name="account"
-		/>
-	),
-}));
-
-// ===== Base Variant Stories =====
-
-export const Base: Story = {
-	render: () => {
-		const [inputValue, setInputValue] = useState('');
-		const [selection, setSelection] = useState<ComboboxOption[]>(
-			accountsWithIcons.slice(0, 2)
-		);
-
-		return (
-			<Combobox
-				id="base-combobox"
-				labels={{ label: 'Search', placeholder: 'Search Salesforce' }}
-				multiple
-				options={accountsWithIcons.filter(
-					(account) =>
-						!inputValue ||
-						account.label.toLowerCase().includes(inputValue.toLowerCase())
-				)}
-				selection={selection}
-				value={inputValue}
-				events={{
-					onChange: (_event, { value }) => setInputValue(value),
-					onSelect: (_event, { selection: newSelection }) => {
-						setSelection(newSelection);
-						setInputValue('');
-					},
-					onRequestRemoveSelectedOption: (
-						_event,
-						{ selection: newSelection }
-					) => {
-						setSelection(newSelection);
-					},
-				}}
-			/>
-		);
+// SLDS deprecated the inline listbox, so these recipes say so in the docs.
+const deprecatedInline = {
+	description: {
+		story:
+			'Deprecated: SLDS deprecated the inline listbox, and it puts the selections before the input for screen reader users. Use `variant="base"` with `multiple`, which lists them after the input.',
 	},
 };
 
-export const BaseWithMenuSubheader: Story = {
-	render: () => {
-		const [inputValue, setInputValue] = useState('');
-		const [selection, setSelection] = useState<ComboboxOption[]>([]);
-
-		const optionsWithSeparator: ComboboxOption[] = [
-			{ id: 'header', label: 'Recent Accounts', type: 'separator' },
-			...accountsWithIcons.slice(0, 3),
-			{ id: 'divider', type: 'separator' },
-			...accountsWithIcons.slice(3),
-		];
-
-		return (
-			<Combobox
-				id="base-with-subheader"
-				labels={{ label: 'Search', placeholder: 'Search Salesforce' }}
-				multiple
-				options={optionsWithSeparator}
-				selection={selection}
-				value={inputValue}
-				events={{
-					onChange: (_event, { value }) => setInputValue(value),
-					onSelect: (_event, { selection: newSelection }) => {
-						setSelection(newSelection);
-						setInputValue('');
-					},
-					onRequestRemoveSelectedOption: (
-						_event,
-						{ selection: newSelection }
-					) => {
-						setSelection(newSelection);
-					},
-				}}
-			/>
-		);
-	},
+const deprecatedRecipeParameters = (code: string) => {
+	const parameters = recipeParameters(code);
+	return {
+		...parameters,
+		docs: { ...parameters.docs, ...deprecatedInline },
+	};
 };
 
-// A separator entry with no `label` renders as a plain divider rather than
-// a labeled subheader (see `BaseWithMenuSubheader` above).
-export const WithMenuSeparator: Story = {
-	render: () => {
-		const [inputValue, setInputValue] = useState('');
-		const [selection, setSelection] = useState<ComboboxOption[]>([]);
-
-		const optionsWithSeparator: ComboboxOption[] = [
-			...accountsWithIcons.slice(0, 2),
-			{ id: 'divider-1', type: 'separator' },
-			...accountsWithIcons.slice(2, 4),
-			{ id: 'divider-2', type: 'separator' },
-			...accountsWithIcons.slice(4),
-		];
-
-		return (
-			<Combobox
-				id="base-with-separator"
-				labels={{ label: 'Search', placeholder: 'Search Salesforce' }}
-				options={optionsWithSeparator}
-				selection={selection}
-				value={inputValue}
-				events={{
-					onChange: (_event, { value }) => setInputValue(value),
-					onSelect: (_event, { selection: newSelection }) => {
-						setSelection(newSelection);
-						setInputValue('');
-					},
-					onRequestRemoveSelectedOption: (
-						_event,
-						{ selection: newSelection }
-					) => {
-						setSelection(newSelection);
-					},
-				}}
-			/>
-		);
-	},
+export const Base: RecipeStory = {
+	tags: ['!controls', 'recipe'],
+	render: () => <ComboboxBaseExample />,
+	parameters: recipeParameters(comboboxBaseSource),
 };
 
-// A field-level help tooltip icon rendered next to the label.
-export const WithInlineHelpTooltip: Story = {
-	render: () => {
-		const [inputValue, setInputValue] = useState('');
-		const [selection, setSelection] = useState<ComboboxOption[]>([]);
-
-		return (
-			<Combobox
-				id="inline-help-tooltip"
-				fieldLevelHelpTooltip={
-					<Tooltip
-						align="top left"
-						content="Type to search Salesforce objects..."
-						id="combobox-help-tooltip"
-					/>
-				}
-				labels={{ label: 'Search', placeholder: 'Search Salesforce' }}
-				options={accountsWithIcons.filter(
-					(account) =>
-						!inputValue ||
-						account.label.toLowerCase().includes(inputValue.toLowerCase())
-				)}
-				selection={selection}
-				value={inputValue}
-				events={{
-					onChange: (_event, { value }) => setInputValue(value),
-					onSelect: (_event, { selection: newSelection }) => {
-						setSelection(newSelection);
-						setInputValue('');
-					},
-					onRequestRemoveSelectedOption: (
-						_event,
-						{ selection: newSelection }
-					) => {
-						setSelection(newSelection);
-					},
-				}}
-			/>
-		);
-	},
+export const BaseWithMenuSubheader: RecipeStory = {
+	tags: ['!controls', 'recipe'],
+	render: () => <ComboboxBaseWithMenuSubheaderExample />,
+	parameters: recipeParameters(comboboxBaseWithMenuSubheaderSource),
 };
 
-// The menu can inherit its width from a target other than the input
-// (here, the menu itself is capped via `menuMaxWidth`) so long option
-// labels don't force the input to grow.
-export const WithInheritedMenuWidth: Story = {
-	render: () => {
-		const longLabelAccounts = [
-			{
-				id: '1',
-				label:
-					'A very very very very very very very very very very very long title to show how menu width will behave',
-				subTitle: 'Account • San Francisco',
-				category: 'account',
-			},
-			...accountsWithIcons.slice(1),
-		];
-		const [inputValue, setInputValue] = useState('');
-		const [selection, setSelection] = useState<ComboboxOption[]>([]);
-
-		return (
-			<Combobox
-				id="inherit-menu-width"
-				inheritWidthOf="menu"
-				labels={{ label: 'Search', placeholder: 'Search Salesforce' }}
-				menuMaxWidth="500px"
-				options={longLabelAccounts.filter(
-					(account) =>
-						!inputValue ||
-						account.label.toLowerCase().includes(inputValue.toLowerCase())
-				)}
-				selection={selection}
-				value={inputValue}
-				events={{
-					onChange: (_event, { value }) => setInputValue(value),
-					onSelect: (_event, { selection: newSelection }) => {
-						setSelection(newSelection);
-						setInputValue('');
-					},
-					onRequestRemoveSelectedOption: (
-						_event,
-						{ selection: newSelection }
-					) => {
-						setSelection(newSelection);
-					},
-				}}
-			/>
-		);
-	},
+export const WithMenuSeparator: RecipeStory = {
+	tags: ['!controls', 'recipe'],
+	render: () => <ComboboxWithMenuSeparatorExample />,
+	parameters: recipeParameters(comboboxWithMenuSeparatorSource),
 };
 
-// Limits the number of visible menu items before the menu scrolls, via
-// `menuItemVisibleLength`.
-export const WithScrollableMenu: Story = {
-	render: () => {
-		const manyOptions = Array.from({ length: 15 }, (_, index) => ({
-			id: `option-${index}`,
-			label: `Option ${index + 1}`,
-		}));
-		const [inputValue, setInputValue] = useState('');
-		const [selection, setSelection] = useState<ComboboxOption[]>([]);
-
-		return (
-			<Combobox
-				id="scrollable-menu"
-				labels={{ label: 'Search', placeholder: 'Search Options' }}
-				menuItemVisibleLength={5}
-				options={manyOptions.filter(
-					(option) =>
-						!inputValue ||
-						option.label.toLowerCase().includes(inputValue.toLowerCase())
-				)}
-				selection={selection}
-				value={inputValue}
-				events={{
-					onChange: (_event, { value }) => setInputValue(value),
-					onSelect: (_event, { selection: newSelection }) => {
-						setSelection(newSelection);
-						setInputValue('');
-					},
-					onRequestRemoveSelectedOption: (
-						_event,
-						{ selection: newSelection }
-					) => {
-						setSelection(newSelection);
-					},
-				}}
-			/>
-		);
-	},
+export const WithInlineHelpTooltip: RecipeStory = {
+	tags: ['!controls', 'recipe'],
+	render: () => <ComboboxWithInlineHelpTooltipExample />,
+	parameters: recipeParameters(comboboxWithInlineHelpTooltipSource),
 };
 
-// A custom `input` element can be supplied in place of the default
-// text input, e.g. to override its label or placeholder.
-export const WithCustomInputComponent: Story = {
-	render: () => {
-		const [inputValue, setInputValue] = useState('');
-		const [selection, setSelection] = useState<ComboboxOption[]>([]);
-
-		return (
-			<Combobox
-				id="custom-input"
-				input={
-					<Input
-						autoComplete="off"
-						label="Search"
-						placeholder="My overridden placeholder"
-					/>
-				}
-				labels={{ label: 'Search', placeholder: 'Search Salesforce' }}
-				options={accountsWithIcons.filter(
-					(account) =>
-						!inputValue ||
-						account.label.toLowerCase().includes(inputValue.toLowerCase())
-				)}
-				selection={selection}
-				value={inputValue}
-				events={{
-					onChange: (_event, { value }) => setInputValue(value),
-					onSelect: (_event, { selection: newSelection }) => {
-						setSelection(newSelection);
-						setInputValue('');
-					},
-					onRequestRemoveSelectedOption: (
-						_event,
-						{ selection: newSelection }
-					) => {
-						setSelection(newSelection);
-					},
-				}}
-			/>
-		);
-	},
+export const WithInheritedMenuWidth: RecipeStory = {
+	tags: ['!controls', 'recipe'],
+	render: () => <ComboboxWithInheritedMenuWidthExample />,
+	parameters: recipeParameters(comboboxWithInheritedMenuWidthSource),
 };
 
-// ===== Inline Listbox Variant Stories =====
-
-export const InlineSingle: Story = {
-	render: () => {
-		const [inputValue, setInputValue] = useState('');
-		const [selection, setSelection] = useState<ComboboxOption[]>([]);
-
-		return (
-			<Combobox
-				id="inline-single"
-				labels={{ label: 'Account', placeholder: 'Search Accounts' }}
-				options={accountsWithIcons.filter(
-					(account) =>
-						!inputValue ||
-						account.label.toLowerCase().includes(inputValue.toLowerCase())
-				)}
-				selection={selection}
-				value={inputValue}
-				variant="inline-listbox"
-				events={{
-					onChange: (_event, { value }) => setInputValue(value),
-					onSelect: (_event, { selection: newSelection }) => {
-						setSelection(newSelection);
-						setInputValue('');
-					},
-					onRequestRemoveSelectedOption: (
-						_event,
-						{ selection: newSelection }
-					) => {
-						setSelection(newSelection);
-					},
-				}}
-			/>
-		);
-	},
+export const WithScrollableMenu: RecipeStory = {
+	tags: ['!controls', 'recipe'],
+	render: () => <ComboboxWithScrollableMenuExample />,
+	parameters: recipeParameters(comboboxWithScrollableMenuSource),
 };
 
-const inlineMultipleDeprecation = {
-	docs: {
-		description: {
-			story:
-				'Deprecated: SLDS deprecated the inline listbox, and it puts the selections before the input for screen reader users. Use `variant="base"` with `multiple`, which lists them after the input.',
-		},
-	},
+export const WithCustomInputComponent: RecipeStory = {
+	tags: ['!controls', 'recipe'],
+	render: () => <ComboboxWithCustomInputComponentExample />,
+	parameters: recipeParameters(comboboxWithCustomInputComponentSource),
 };
 
-export const InlineMultiple: Story = {
+export const InlineSingle: RecipeStory = {
+	tags: ['!controls', 'recipe'],
+	render: () => <ComboboxInlineSingleExample />,
+	parameters: recipeParameters(comboboxInlineSingleSource),
+};
+
+export const InlineMultiple: RecipeStory = {
 	name: 'Inline Multiple (deprecated)',
-	parameters: inlineMultipleDeprecation,
-	render: () => {
-		const [inputValue, setInputValue] = useState('');
-		const [selection, setSelection] = useState<ComboboxOption[]>([]);
-
-		return (
-			<Combobox
-				id="inline-multiple"
-				labels={{ label: 'Accounts', placeholder: 'Search Accounts' }}
-				multiple
-				options={accountsWithIcons.filter(
-					(account) =>
-						!inputValue ||
-						account.label.toLowerCase().includes(inputValue.toLowerCase())
-				)}
-				selection={selection}
-				value={inputValue}
-				variant="inline-listbox"
-				events={{
-					onChange: (_event, { value }) => setInputValue(value),
-					onSelect: (_event, { selection: newSelection }) => {
-						setSelection(newSelection);
-						setInputValue('');
-					},
-					onRequestRemoveSelectedOption: (
-						_event,
-						{ selection: newSelection }
-					) => {
-						setSelection(newSelection);
-					},
-				}}
-			/>
-		);
-	},
+	tags: ['!controls', 'recipe'],
+	render: () => <ComboboxInlineMultipleExample />,
+	parameters: deprecatedRecipeParameters(comboboxInlineMultipleSource),
 };
 
-// Adds `optionsSearchEntity` (search-elsewhere shortcuts) and
-// `optionsAddItem` (create-new-entity shortcut) footer rows to the menu.
-// Choosing one fires `events.onSelectActionItem`, not `onSelect`.
-export const SearchAndAddEntities: Story = {
-	render: () => {
-		const [inputValue, setInputValue] = useState('');
-		const [selection, setSelection] = useState<ComboboxOption[]>([]);
-
-		return (
-			<Combobox
-				id="search-add-entities"
-				labels={{ label: 'Search', placeholder: 'Search Salesforce' }}
-				optionsAddItem={[
-					{
-						id: 'add-new-entity',
-						icon: (
-							<Icon
-								assistiveText={{ label: 'Add' }}
-								category="utility"
-								name="add"
-								size="x-small"
-							/>
-						),
-						label: 'New Entity',
-					},
-				]}
-				optionsSearchEntity={[
-					{
-						id: 'search-in-salesforce',
-						icon: (
-							<Icon
-								assistiveText={{ label: 'Search' }}
-								category="utility"
-								name="search"
-								size="x-small"
-							/>
-						),
-						label: 'Search in Salesforce',
-					},
-					{
-						id: 'search-in-accounts',
-						icon: (
-							<Icon
-								assistiveText={{ label: 'Search in Accounts' }}
-								category="utility"
-								name="search"
-								size="x-small"
-							/>
-						),
-						label: 'Search in Accounts',
-					},
-				]}
-				options={accountsWithIcons.filter(
-					(account) =>
-						!inputValue ||
-						account.label.toLowerCase().includes(inputValue.toLowerCase())
-				)}
-				selection={selection}
-				value={inputValue}
-				variant="inline-listbox"
-				events={{
-					onChange: (_event, { value }) => setInputValue(value),
-					onSelect: (_event, { selection: newSelection }) => {
-						setSelection(newSelection);
-						setInputValue('');
-					},
-					onSelectActionItem: action('onSelectActionItem'),
-					onRequestRemoveSelectedOption: (
-						_event,
-						{ selection: newSelection }
-					) => {
-						setSelection(newSelection);
-					},
-				}}
-			/>
-		);
-	},
+export const SearchAndAddEntities: RecipeStory = {
+	tags: ['!controls', 'recipe'],
+	render: () => <ComboboxSearchAndAddEntitiesExample />,
+	parameters: recipeParameters(comboboxSearchAndAddEntitiesSource),
 };
 
-// The open/closed state is fully controlled via `isOpen` +
-// `onRequestOpen`/`onRequestClose`, combined with `predefinedOptionsOnly`.
-export const ControlledOpenState: Story = {
-	render: () => {
-		const [inputValue, setInputValue] = useState('');
-		const [selection, setSelection] = useState<ComboboxOption[]>([]);
-		const [isOpen, setIsOpen] = useState(false);
-
-		return (
-			<Combobox
-				id="controlled-open-state"
-				isOpen={isOpen}
-				labels={{ label: 'Search', placeholder: 'Search Salesforce' }}
-				options={accountsWithIcons.filter(
-					(account) =>
-						!inputValue ||
-						account.label.toLowerCase().includes(inputValue.toLowerCase())
-				)}
-				predefinedOptionsOnly
-				selection={selection}
-				value={inputValue}
-				variant="inline-listbox"
-				events={{
-					onChange: (_event, { value }) => setInputValue(value),
-					onRequestClose: () => {
-						setIsOpen(false);
-						setInputValue('');
-					},
-					onRequestOpen: () => setIsOpen(true),
-					onSelect: (_event, { selection: newSelection }) => {
-						setSelection(newSelection);
-						setInputValue('');
-						setIsOpen(false);
-					},
-					onRequestRemoveSelectedOption: (
-						_event,
-						{ selection: newSelection }
-					) => {
-						setSelection(newSelection);
-					},
-				}}
-			/>
-		);
-	},
+export const ControlledOpenState: RecipeStory = {
+	tags: ['!controls', 'recipe'],
+	render: () => <ComboboxControlledOpenStateExample />,
+	parameters: recipeParameters(comboboxControlledOpenStateSource),
 };
 
-// Simulates async option loading: while `hasMenuSpinner` is active, a
-// smaller "loading" subset of options is shown.
-export const InlineMultipleLoading: Story = {
+export const InlineMultipleLoading: RecipeStory = {
 	name: 'Inline Multiple Loading (deprecated)',
-	parameters: inlineMultipleDeprecation,
-	render: () => {
-		const [inputValue, setInputValue] = useState('');
-		const [selection, setSelection] = useState<ComboboxOption[]>([]);
-		const [isLoading, setIsLoading] = useState(false);
-
-		return (
-			<Combobox
-				id="inline-multiple-loading"
-				hasMenuSpinner={isLoading}
-				labels={{ label: 'Search', placeholder: 'Search Salesforce' }}
-				multiple
-				options={(isLoading
-					? accountsWithIcons.slice(0, 3)
-					: accountsWithIcons
-				).filter(
-					(account) =>
-						!inputValue ||
-						account.label.toLowerCase().includes(inputValue.toLowerCase())
-				)}
-				selection={selection}
-				value={inputValue}
-				variant="inline-listbox"
-				events={{
-					onChange: (_event, { value }) => {
-						setInputValue(value);
-						setIsLoading(true);
-						setTimeout(() => setIsLoading(false), 1000);
-					},
-					onSelect: (_event, { selection: newSelection }) => {
-						setSelection(newSelection);
-						setInputValue('');
-					},
-					onRequestRemoveSelectedOption: (
-						_event,
-						{ selection: newSelection }
-					) => {
-						setSelection(newSelection);
-					},
-				}}
-			/>
-		);
-	},
+	tags: ['!controls', 'recipe'],
+	render: () => <ComboboxInlineMultipleLoadingExample />,
+	parameters: deprecatedRecipeParameters(comboboxInlineMultipleLoadingSource),
 };
 
-// ===== Readonly Variant Stories (Picklist) =====
-
-const picklistOptions = [
-	{ id: '1', label: 'Option One' },
-	{ id: '2', label: 'Option Two' },
-	{ id: '3', label: 'Option Three' },
-	{ id: '4', label: 'Option Four' },
-	{ id: '5', label: 'Option Five' },
-];
-
-export const ReadonlySingle: Story = {
-	render: () => {
-		const [selection, setSelection] = useState<ComboboxOption[]>([]);
-
-		return (
-			<Combobox
-				id="readonly-single"
-				labels={{ label: 'Select Option' }}
-				options={picklistOptions}
-				selection={selection}
-				variant="readonly"
-				events={{
-					onSelect: (_event, { selection: newSelection }) => {
-						setSelection(newSelection);
-					},
-				}}
-			/>
-		);
-	},
+export const ReadonlySingle: RecipeStory = {
+	tags: ['!controls', 'recipe'],
+	render: () => <ComboboxReadonlySingleExample />,
+	parameters: recipeParameters(comboboxReadonlySingleSource),
 };
 
-export const ReadonlySingleWithSelection: Story = {
-	render: () => {
-		const [selection, setSelection] = useState<ComboboxOption[]>([
-			picklistOptions[1],
-		]);
-
-		return (
-			<Combobox
-				id="readonly-single-selected"
-				labels={{ label: 'Select Option' }}
-				options={picklistOptions}
-				selection={selection}
-				variant="readonly"
-				events={{
-					onSelect: (_event, { selection: newSelection }) => {
-						setSelection(newSelection);
-					},
-				}}
-			/>
-		);
-	},
+export const ReadonlySingleWithSelection: RecipeStory = {
+	tags: ['!controls', 'recipe'],
+	render: () => <ComboboxReadonlySingleWithSelectionExample />,
+	parameters: recipeParameters(comboboxReadonlySingleWithSelectionSource),
 };
 
-export const ReadonlyMultiple: Story = {
-	render: () => {
-		const [selection, setSelection] = useState<ComboboxOption[]>([]);
-
-		return (
-			<Combobox
-				id="readonly-multiple"
-				labels={{ label: 'Select Options' }}
-				multiple
-				options={picklistOptions}
-				selection={selection}
-				variant="readonly"
-				events={{
-					onSelect: (_event, { selection: newSelection }) => {
-						setSelection(newSelection);
-					},
-					onRequestRemoveSelectedOption: (
-						_event,
-						{ selection: newSelection }
-					) => {
-						setSelection(newSelection);
-					},
-				}}
-			/>
-		);
-	},
+export const ReadonlyMultiple: RecipeStory = {
+	tags: ['!controls', 'recipe'],
+	render: () => <ComboboxReadonlyMultipleExample />,
+	parameters: recipeParameters(comboboxReadonlyMultipleSource),
 };
 
-// Individual options can be disabled in the readonly (picklist) variant
-// too, independent of `disabled` on the whole widget.
-export const ReadonlyWithDisabledOption: Story = {
-	render: () => {
-		const optionsWithDisabled = picklistOptions.map((option, index) => ({
-			...option,
-			disabled: index === 1 || index === 2,
-		}));
-		const [selection, setSelection] = useState<ComboboxOption[]>([]);
-
-		return (
-			<Combobox
-				id="readonly-disabled-option"
-				labels={{ label: 'Select Option' }}
-				options={optionsWithDisabled}
-				selection={selection}
-				variant="readonly"
-				events={{
-					onSelect: (_event, { selection: newSelection }) => {
-						setSelection(newSelection);
-					},
-				}}
-			/>
-		);
-	},
+export const ReadonlyWithDisabledOption: RecipeStory = {
+	tags: ['!controls', 'recipe'],
+	render: () => <ComboboxReadonlyWithDisabledOptionExample />,
+	parameters: recipeParameters(comboboxReadonlyWithDisabledOptionSource),
 };
 
-export const ReadonlyWithDeselect: Story = {
-	render: () => {
-		const [selection, setSelection] = useState<ComboboxOption[]>([
-			picklistOptions[0],
-		]);
-
-		return (
-			<Combobox
-				id="readonly-deselect"
-				hasDeselect
-				labels={{ label: 'Select Option', deselectOption: 'None' }}
-				options={picklistOptions}
-				selection={selection}
-				variant="readonly"
-				events={{
-					onSelect: (_event, { selection: newSelection }) => {
-						setSelection(newSelection);
-					},
-				}}
-			/>
-		);
-	},
+export const ReadonlyWithDeselect: RecipeStory = {
+	tags: ['!controls', 'recipe'],
+	render: () => <ComboboxReadonlyWithDeselectExample />,
+	parameters: recipeParameters(comboboxReadonlyWithDeselectSource),
 };
 
-// Combines `multiple` and `hasDeselect` in the readonly variant, distinct
-// from the single-select `ReadonlyWithDeselect` story above.
-export const ReadonlyMultipleWithDeselect: Story = {
-	render: () => {
-		const [selection, setSelection] = useState<ComboboxOption[]>([
-			picklistOptions[0],
-			picklistOptions[1],
-		]);
-
-		return (
-			<Combobox
-				id="readonly-multiple-deselect"
-				hasDeselect
-				labels={{ label: 'Select Options', deselectOption: 'None' }}
-				multiple
-				options={picklistOptions}
-				selection={selection}
-				variant="readonly"
-				events={{
-					onSelect: (_event, { selection: newSelection }) => {
-						setSelection(newSelection);
-					},
-					onRequestRemoveSelectedOption: (
-						_event,
-						{ selection: newSelection }
-					) => {
-						setSelection(newSelection);
-					},
-				}}
-			/>
-		);
-	},
+export const ReadonlyMultipleWithDeselect: RecipeStory = {
+	tags: ['!controls', 'recipe'],
+	render: () => <ComboboxReadonlyMultipleWithDeselectExample />,
+	parameters: recipeParameters(comboboxReadonlyMultipleWithDeselectSource),
 };
 
-// A custom `renderMenuItem` renderer in the readonly variant, showing
-// the assistive "selected" text alongside the option label.
-export const ReadonlyWithCustomMenuItem: Story = {
-	render: () => {
-		const [selection, setSelection] = useState<ComboboxOption[]>([]);
-
-		return (
-			<Combobox
-				id="readonly-custom-menu-item"
-				labels={{ label: 'Search', placeholderReadOnly: 'Select company' }}
-				renderMenuItem={renderEntityMenuItem}
-				options={accountsWithIcons}
-				selection={selection}
-				variant="readonly"
-				events={{
-					onSelect: (_event, { selection: newSelection }) => {
-						setSelection(newSelection);
-					},
-				}}
-			/>
-		);
-	},
+export const ReadonlyWithCustomMenuItem: RecipeStory = {
+	tags: ['!controls', 'recipe'],
+	render: () => <ComboboxReadonlyWithCustomMenuItemExample />,
+	parameters: recipeParameters(comboboxReadonlyWithCustomMenuItemSource),
 };
 
-export const ReadonlyDisabled: Story = {
-	render: () => {
-		const [selection] = useState<ComboboxOption[]>([picklistOptions[1]]);
-
-		return (
-			<Combobox
-				id="readonly-disabled"
-				labels={{ label: 'Select Option' }}
-				options={picklistOptions}
-				selection={selection}
-				disabled
-				variant="readonly"
-			/>
-		);
-	},
+export const ReadonlyDisabled: RecipeStory = {
+	tags: ['!controls', 'recipe'],
+	render: () => <ComboboxReadonlyDisabledExample />,
+	parameters: recipeParameters(comboboxReadonlyDisabledSource),
 };
 
-// ===== Popover Variant (Dialog) =====
-
-const languages = ['English', 'German', 'Tobagonian Creole English', 'Spanish'];
-
-// The `popover` variant renders a `Popover` (dialog) instead of a listbox
-// menu, letting arbitrary content — here, a set of checkboxes — drive
-// selection. Selection is only committed to the input when the popover
-// closes via "OK" (not "Cancel").
-export const PopoverVariant: Story = {
-	render: () => {
-		const [selection, setSelection] = useState<{ id: string; label: string }[]>(
-			[]
-		);
-		const [checked, setChecked] = useState<{ id: string; label: string }[]>([]);
-
-		const getInputString = (options: typeof selection) => {
-			if (options.length === 0) return 'Select an option';
-			if (options.length === 1) return options[0].label;
-			return `${options.length} options selected`;
-		};
-
-		return (
-			<Combobox
-				id="combobox-popover"
-				assistiveText={{ popoverLabel: 'Language Options' }}
-				labels={{ label: 'Languages', placeholder: getInputString(selection) }}
-				popover={
-					<Popover
-						body={
-							<fieldset className="slds-form-element">
-								<legend className="slds-form-element__legend slds-form-element__label">
-									Select up to 2
-								</legend>
-								<div className="slds-form-element__control">
-									{languages.map((language, index) => (
-										<Checkbox
-											checked={checked.some(
-												(option) => option.label === language
-											)}
-											id={`popover-checkbox-${index}`}
-											key={language}
-											labels={{ label: language }}
-											onChange={(_event, { checked: isChecked }) => {
-												setChecked((previous) =>
-													isChecked
-														? [
-																...previous,
-																{
-																	id: `popover-checkbox-${index}`,
-																	label: language,
-																},
-															]
-														: previous.filter(
-																(option) => option.label !== language
-															)
-												);
-											}}
-										/>
-									))}
-								</div>
-							</fieldset>
-						}
-						onClose={(
-							_event,
-							{ trigger }: { componentWillUnmount?: boolean; trigger?: string }
-						) => {
-							if (trigger === 'cancel') {
-								setChecked(selection);
-							} else {
-								setSelection(checked);
-							}
-						}}
-					>
-						{/* The combobox replaces the children with its input. */}
-						{null}
-					</Popover>
-				}
-				selection={selection}
-				value={getInputString(selection)}
-				variant="popover"
-			/>
-		);
-	},
+export const PopoverVariant: RecipeStory = {
+	tags: ['!controls', 'recipe'],
+	render: () => <ComboboxPopoverVariantExample />,
+	parameters: recipeParameters(comboboxPopoverVariantSource),
 };
 
-// ===== Error State =====
-
-export const WithErrorState: Story = {
-	render: () => {
-		const [inputValue, setInputValue] = useState('');
-		const [selection, setSelection] = useState<ComboboxOption[]>([]);
-
-		return (
-			<Combobox
-				id="error-state"
-				errorText="This field is required"
-				labels={{ label: 'Account', placeholder: 'Search Accounts' }}
-				options={accountsWithIcons}
-				required
-				selection={selection}
-				value={inputValue}
-				variant="inline-listbox"
-				events={{
-					onChange: (_event, { value }) => setInputValue(value),
-					onSelect: (_event, { selection: newSelection }) => {
-						setSelection(newSelection);
-						setInputValue('');
-					},
-					onRequestRemoveSelectedOption: (
-						_event,
-						{ selection: newSelection }
-					) => {
-						setSelection(newSelection);
-					},
-				}}
-			/>
-		);
-	},
+export const WithErrorState: RecipeStory = {
+	tags: ['!controls', 'recipe'],
+	render: () => <ComboboxWithErrorStateExample />,
+	parameters: recipeParameters(comboboxWithErrorStateSource),
 };
 
-// ===== Loading State =====
-
-export const WithLoadingSpinner: Story = {
-	render: () => {
-		const [inputValue, setInputValue] = useState('');
-		const [selection, setSelection] = useState<ComboboxOption[]>([]);
-
-		return (
-			<Combobox
-				id="loading-state"
-				hasInputSpinner
-				labels={{ label: 'Account', placeholder: 'Search Accounts' }}
-				options={accountsWithIcons}
-				selection={selection}
-				value={inputValue}
-				variant="inline-listbox"
-				events={{
-					onChange: (_event, { value }) => setInputValue(value),
-					onSelect: (_event, { selection: newSelection }) => {
-						setSelection(newSelection);
-						setInputValue('');
-					},
-					onRequestRemoveSelectedOption: (
-						_event,
-						{ selection: newSelection }
-					) => {
-						setSelection(newSelection);
-					},
-				}}
-			/>
-		);
-	},
+export const WithLoadingSpinner: RecipeStory = {
+	tags: ['!controls', 'recipe'],
+	render: () => <ComboboxWithLoadingSpinnerExample />,
+	parameters: recipeParameters(comboboxWithLoadingSpinnerSource),
 };
 
-export const WithMenuSpinner: Story = {
-	render: () => {
-		const [inputValue, setInputValue] = useState('');
-		const [selection, setSelection] = useState<ComboboxOption[]>([]);
-
-		return (
-			<Combobox
-				id="menu-loading"
-				hasMenuSpinner
-				labels={{ label: 'Account', placeholder: 'Search Accounts' }}
-				options={accountsWithIcons}
-				selection={selection}
-				value={inputValue}
-				events={{
-					onChange: (_event, { value }) => setInputValue(value),
-					onSelect: (_event, { selection: newSelection }) => {
-						setSelection(newSelection);
-						setInputValue('');
-					},
-					onRequestRemoveSelectedOption: (
-						_event,
-						{ selection: newSelection }
-					) => {
-						setSelection(newSelection);
-					},
-				}}
-			/>
-		);
-	},
+export const WithMenuSpinner: RecipeStory = {
+	tags: ['!controls', 'recipe'],
+	render: () => <ComboboxWithMenuSpinnerExample />,
+	parameters: recipeParameters(comboboxWithMenuSpinnerSource),
 };
 
-// ===== Custom Menu Item Rendering =====
-
-// A custom renderer for each option, showing a two-line entity layout
-// (label + meta) via `renderMenuItem`.
-const renderEntityMenuItem = ({
-	option,
-}: {
-	option: Pick<ComboboxItemOption, 'label' | 'subTitle' | 'disabled'>;
-}) => (
-	<span>
-		<span
-			className={`slds-listbox__option-text slds-listbox__option-text_entity${
-				option.disabled ? ' slds-disabled-text' : ''
-			}`}
-		>
-			{option.label}
-		</span>
-		<span
-			className={`slds-listbox__option-meta slds-listbox__option-meta_entity${
-				option.disabled ? ' slds-disabled-text' : ''
-			}`}
-		>
-			{option.subTitle || ' '}
-		</span>
-	</span>
-);
-
-export const WithCustomMenuItem: Story = {
-	render: () => {
-		const [inputValue, setInputValue] = useState('');
-		const [selection, setSelection] = useState<ComboboxOption[]>([]);
-
-		return (
-			<Combobox
-				id="custom-menu-item"
-				labels={{ label: 'Search', placeholder: 'Search Salesforce' }}
-				multiple
-				renderMenuItem={renderEntityMenuItem}
-				options={accountsWithIcons.filter(
-					(account) =>
-						!inputValue ||
-						account.label.toLowerCase().includes(inputValue.toLowerCase())
-				)}
-				selection={selection}
-				value={inputValue}
-				events={{
-					onChange: (_event, { value }) => setInputValue(value),
-					onSelect: (_event, { selection: newSelection }) => {
-						setSelection(newSelection);
-						setInputValue('');
-					},
-					onRequestRemoveSelectedOption: (
-						_event,
-						{ selection: newSelection }
-					) => {
-						setSelection(newSelection);
-					},
-				}}
-			/>
-		);
-	},
+export const WithCustomMenuItem: RecipeStory = {
+	tags: ['!controls', 'recipe'],
+	render: () => <ComboboxWithCustomMenuItemExample />,
+	parameters: recipeParameters(comboboxWithCustomMenuItemSource),
 };
 
-// A custom menu item renderer combined with a disabled option — confirms
-// `disabled` styling/behavior still applies when `renderMenuItem` is set.
-export const WithCustomMenuItemDisabledOption: Story = {
-	render: () => {
-		const optionsWithDisabled = accountsWithIcons.map((account, index) => ({
-			...account,
-			disabled: index === 1 || index === 2,
-		}));
-		const [inputValue, setInputValue] = useState('');
-		const [selection, setSelection] = useState<ComboboxOption[]>([]);
-
-		return (
-			<Combobox
-				id="custom-menu-item-disabled"
-				labels={{ label: 'Search', placeholder: 'Search Salesforce' }}
-				multiple
-				renderMenuItem={renderEntityMenuItem}
-				options={optionsWithDisabled.filter(
-					(account) =>
-						!inputValue ||
-						account.label.toLowerCase().includes(inputValue.toLowerCase())
-				)}
-				selection={selection}
-				value={inputValue}
-				events={{
-					onChange: (_event, { value }) => setInputValue(value),
-					onSelect: (_event, { selection: newSelection }) => {
-						setSelection(newSelection);
-						setInputValue('');
-					},
-					onRequestRemoveSelectedOption: (
-						_event,
-						{ selection: newSelection }
-					) => {
-						setSelection(newSelection);
-					},
-				}}
-			/>
-		);
-	},
+export const WithCustomMenuItemDisabledOption: RecipeStory = {
+	tags: ['!controls', 'recipe'],
+	render: () => <ComboboxWithCustomMenuItemDisabledOptionExample />,
+	parameters: recipeParameters(comboboxWithCustomMenuItemDisabledOptionSource),
 };
 
-// ===== Disabled Options =====
-
-// Individual options can be disabled via `disabled: true`; they render
-// dimmed and are not selectable, while the rest stay interactive.
-export const WithDisabledOptions: Story = {
-	render: () => {
-		const optionsWithDisabled = accountsWithIcons.map((account, index) => ({
-			...account,
-			disabled: index === 1 || index === 3,
-		}));
-		const [inputValue, setInputValue] = useState('');
-		const [selection, setSelection] = useState<ComboboxOption[]>([]);
-
-		return (
-			<Combobox
-				id="disabled-options"
-				labels={{ label: 'Search', placeholder: 'Search Salesforce' }}
-				multiple
-				options={optionsWithDisabled.filter(
-					(account) =>
-						!inputValue ||
-						account.label.toLowerCase().includes(inputValue.toLowerCase())
-				)}
-				selection={selection}
-				value={inputValue}
-				events={{
-					onChange: (_event, { value }) => setInputValue(value),
-					onSelect: (_event, { selection: newSelection }) => {
-						setSelection(newSelection);
-						setInputValue('');
-					},
-					onRequestRemoveSelectedOption: (
-						_event,
-						{ selection: newSelection }
-					) => {
-						setSelection(newSelection);
-					},
-				}}
-			/>
-		);
-	},
+export const WithDisabledOptions: RecipeStory = {
+	tags: ['!controls', 'recipe'],
+	render: () => <ComboboxWithDisabledOptionsExample />,
+	parameters: recipeParameters(comboboxWithDisabledOptionsSource),
 };
 
-// A disabled option can supply its own `tooltipContent`, shown via the
-// shared `tooltipMenuItemDisabled` template when that option is active.
-export const WithDisabledOptionTooltip: Story = {
-	render: () => {
-		const optionsWithDisabledTooltips = accountsWithIcons.map(
-			(account, index) => ({
-				...account,
-				disabled: index === 1 || index === 3,
-				tooltipContent:
-					index === 1
-						? 'This account has been removed from the system.'
-						: index === 3
-							? "You don't have permission to access this account."
-							: undefined,
-			})
-		);
-		const [inputValue, setInputValue] = useState('');
-		const [selection, setSelection] = useState<ComboboxOption[]>([]);
-
-		return (
-			<Combobox
-				id="disabled-option-tooltip"
-				labels={{ label: 'Search', placeholder: 'Search Salesforce' }}
-				multiple
-				options={optionsWithDisabledTooltips.filter(
-					(account) =>
-						!inputValue ||
-						account.label.toLowerCase().includes(inputValue.toLowerCase())
-				)}
-				selection={selection}
-				tooltipMenuItemDisabled={<Tooltip />}
-				value={inputValue}
-				events={{
-					onChange: (_event, { value }) => setInputValue(value),
-					onSelect: (_event, { selection: newSelection }) => {
-						setSelection(newSelection);
-						setInputValue('');
-					},
-					onRequestRemoveSelectedOption: (
-						_event,
-						{ selection: newSelection }
-					) => {
-						setSelection(newSelection);
-					},
-				}}
-			/>
-		);
-	},
+export const WithDisabledOptionTooltip: RecipeStory = {
+	tags: ['!controls', 'recipe'],
+	render: () => <ComboboxWithDisabledOptionTooltipExample />,
+	parameters: recipeParameters(comboboxWithDisabledOptionTooltipSource),
 };
 
-// ===== Right-to-Left =====
-
-// Combobox rendered in RTL mode. Note: the static SLDS 2 CSS is LTR-only,
-// so some visuals may look off — this exercises the component's RTL wiring.
-export const RightToLeft: Story = {
-	render: () => {
-		const [selection, setSelection] = useState<ComboboxOption[]>([]);
-
-		return (
-			<UNSAFE_DirectionSettings.Provider value="rtl">
-				<div dir="rtl" style={{ width: '300px' }}>
-					<Combobox
-						id="rtl-combobox"
-						labels={{ label: 'Search', placeholder: 'Search Salesforce' }}
-						options={picklistOptions}
-						selection={selection}
-						variant="readonly"
-						events={{
-							onSelect: (_event, { selection: newSelection }) => {
-								setSelection(newSelection);
-							},
-						}}
-					/>
-				</div>
-			</UNSAFE_DirectionSettings.Provider>
-		);
-	},
+export const RightToLeft: RecipeStory = {
+	tags: ['!controls', 'recipe'],
+	render: () => <ComboboxRightToLeftExample />,
+	parameters: recipeParameters(comboboxRightToLeftSource),
 };
 
-// ===== Predefined Options Only =====
+export const PredefinedOptionsOnly: RecipeStory = {
+	tags: ['!controls', 'recipe'],
+	render: () => <ComboboxPredefinedOptionsOnlyExample />,
+	parameters: recipeParameters(comboboxPredefinedOptionsOnlySource),
+};
 
-export const PredefinedOptionsOnly: Story = {
-	render: () => {
-		const [inputValue, setInputValue] = useState('');
-		const [selection, setSelection] = useState<ComboboxOption[]>([]);
+// Doc Site Examples
 
-		return (
-			<Combobox
-				id="predefined-only"
-				labels={{ label: 'Account', placeholder: 'Search Accounts' }}
-				options={accountsWithIcons.filter(
-					(account) =>
-						!inputValue ||
-						account.label.toLowerCase().includes(inputValue.toLowerCase())
-				)}
-				predefinedOptionsOnly
-				selection={selection}
-				value={inputValue}
-				events={{
-					onChange: (_event, { value }) => setInputValue(value),
-					onSelect: (_event, { selection: newSelection }) => {
-						setSelection(newSelection);
-						setInputValue('');
-					},
-					onRequestRemoveSelectedOption: (
-						_event,
-						{ selection: newSelection }
-					) => {
-						setSelection(newSelection);
-					},
-				}}
-			/>
-		);
-	},
+export const DocSiteBase: RecipeStory = {
+	tags: ['!controls', 'recipe'],
+	render: () => <DocSiteBaseExample />,
+	parameters: recipeParameters(docSiteBaseSource),
+};
+
+export const DocSiteBaseMenuSubheader: RecipeStory = {
+	tags: ['!controls', 'recipe'],
+	render: () => <DocSiteBaseMenuSubheaderExample />,
+	parameters: recipeParameters(docSiteBaseMenuSubheaderSource),
+};
+
+export const DocSiteBaseInheritMenuWidth: RecipeStory = {
+	tags: ['!controls', 'recipe'],
+	render: () => <DocSiteBaseInheritMenuWidthExample />,
+	parameters: recipeParameters(docSiteBaseInheritMenuWidthSource),
+};
+
+export const DocSiteBasePredefinedOptionsOnly: RecipeStory = {
+	tags: ['!controls', 'recipe'],
+	render: () => <DocSiteBasePredefinedOptionsOnlyExample />,
+	parameters: recipeParameters(docSiteBasePredefinedOptionsOnlySource),
+};
+
+export const DocSiteBaseWithScroll: RecipeStory = {
+	tags: ['!controls', 'recipe'],
+	render: () => <DocSiteBaseWithScrollExample />,
+	parameters: recipeParameters(docSiteBaseWithScrollSource),
+};
+
+export const DocSiteDialog: RecipeStory = {
+	tags: ['!controls', 'recipe'],
+	render: () => <DocSiteDialogExample />,
+	parameters: recipeParameters(docSiteDialogSource),
+};
+
+export const DocSiteInlineSingle: RecipeStory = {
+	tags: ['!controls', 'recipe'],
+	render: () => <DocSiteInlineSingleExample />,
+	parameters: recipeParameters(docSiteInlineSingleSource),
+};
+
+export const DocSiteInlineSingleInvalid: RecipeStory = {
+	tags: ['!controls', 'recipe'],
+	render: () => <DocSiteInlineSingleInvalidExample />,
+	parameters: recipeParameters(docSiteInlineSingleInvalidSource),
+};
+
+export const DocSiteInlineSingleEntityCombobox: RecipeStory = {
+	tags: ['!controls', 'recipe'],
+	render: () => <DocSiteInlineSingleEntityComboboxExample />,
+	parameters: recipeParameters(docSiteInlineSingleEntityComboboxSource),
+};
+
+export const DocSiteInlineSingleSearchAddEntities: RecipeStory = {
+	tags: ['!controls', 'recipe'],
+	render: () => <DocSiteInlineSingleSearchAddEntitiesExample />,
+	parameters: recipeParameters(docSiteInlineSingleSearchAddEntitiesSource),
+};
+
+export const DocSiteInlineMultipleLoading: RecipeStory = {
+	tags: ['!controls', 'recipe'],
+	render: () => <DocSiteInlineMultipleLoadingExample />,
+	parameters: recipeParameters(docSiteInlineMultipleLoadingSource),
+};
+
+export const DocSiteReadonlySingle: RecipeStory = {
+	tags: ['!controls', 'recipe'],
+	render: () => <DocSiteReadonlySingleExample />,
+	parameters: recipeParameters(docSiteReadonlySingleSource),
+};
+
+export const DocSiteReadonlyMultiple: RecipeStory = {
+	tags: ['!controls', 'recipe'],
+	render: () => <DocSiteReadonlyMultipleExample />,
+	parameters: recipeParameters(docSiteReadonlyMultipleSource),
+};
+
+export const DocSiteRequiredInputErrorState: RecipeStory = {
+	tags: ['!controls', 'recipe'],
+	render: () => <DocSiteRequiredInputErrorStateExample />,
+	parameters: recipeParameters(docSiteRequiredInputErrorStateSource),
 };
