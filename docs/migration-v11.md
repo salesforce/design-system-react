@@ -39,24 +39,26 @@ import { Button, IconSettings } from '@salesforce/design-system-react';
 import Button from '@salesforce/design-system-react/components/button';
 ```
 
-The `exports` map allows the package root, `components/<path>` and `utilities/<path>`. Anything else no longer resolves, including `lib/…`, `module/…` and file paths with an extension. Your bundler must understand `exports` (Vite, webpack 5, Rollup, esbuild).
+The `exports` map allows the package root and `components/<path>`. Anything else no longer resolves, including `lib/…`, `module/…`, file paths with an extension, `components/*/private/*` and all of `utilities/…`. Your bundler must understand `exports` (Vite, webpack 5, Rollup, esbuild).
+
+The `utilities/` helpers were never public API, and an import of one fails with `ERR_PACKAGE_PATH_NOT_EXPORTED`. The 0.10.x imports most likely in use are `utilities/key-code` (`KEYS`), `utilities/date`, `utilities/event` and `utilities/index`. Copy the helper into your app, or use the platform API (`event.key` instead of `KEYS` key codes).
 
 These deep paths were removed. Import the canonical path instead:
 
-| 0.10.x path                                                  | v11 path                                              |
-| ------------------------------------------------------------ | ----------------------------------------------------- |
-| `components/bread-crumb`                                     | `components/breadcrumb`                               |
-| `components/navigation`                                      | `components/vertical-navigation`                      |
-| `components/popover-tooltip`                                 | `components/tooltip`                                  |
-| `components/forms/checkbox`                                  | `components/checkbox`                                 |
-| `components/forms/radio`                                     | `components/radio`                                    |
-| `components/forms/textarea`                                  | `components/textarea`                                 |
-| `components/forms/input`                                     | `components/input`                                    |
-| `components/forms/input/search`                              | `components/input/search`                             |
-| `components/tabs/pane`                                       | `components/tabs/panel`                               |
-| `components/data-table/…`                                    | `components/simple-data-table/…`                      |
-| `utilities/design-tokens/…`                                  | Removed. Use SLDS 2 styling hooks (`var(--slds-g-*)`) |
-| `FORMS_INLINE_EDIT`, `ILLUSTRATION` in `utilities/constants` | Removed with their components                         |
+| 0.10.x path                                                  | v11 path                                                     |
+| ------------------------------------------------------------ | ------------------------------------------------------------ |
+| `components/bread-crumb`                                     | `components/breadcrumb`                                      |
+| `components/navigation`                                      | `components/vertical-navigation`                             |
+| `components/popover-tooltip`                                 | `components/tooltip`                                         |
+| `components/forms/checkbox`                                  | `components/checkbox`                                        |
+| `components/forms/radio`                                     | `components/radio`                                           |
+| `components/forms/textarea`                                  | `components/textarea`                                        |
+| `components/forms/input`                                     | `components/input`                                           |
+| `components/forms/input/search`                              | `components/input/search`                                    |
+| `components/tabs/pane`                                       | `components/tabs/panel`                                      |
+| `components/data-table/…`                                    | `components/simple-data-table/…`                             |
+| `utilities/design-tokens/…`                                  | Not importable. Use SLDS 2 styling hooks (`var(--slds-g-*)`) |
+| `FORMS_INLINE_EDIT`, `ILLUSTRATION` in `utilities/constants` | Not importable; removed with their components                |
 
 The `SLDS`-prefixed aliases (`SLDSButton`, …) are still exported for every component that remains.
 
