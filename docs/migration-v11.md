@@ -15,10 +15,10 @@ Every v11 snippet below compiles, and every 0.10.x snippet marked "rejected" fai
 ### Install
 
 ```bash
-npm install @salesforce/design-system-react@alpha
+npm install @salesforce/design-system-react@rc
 ```
 
-v11 is published under the `alpha` tag until GA. A plain `npm install` still installs 0.10.x.
+v11 release candidates are published under the `rc` tag until 11.0.0. A plain `npm install` still installs 0.10.x.
 
 |                     | 0.10.x                                  | v11                                                                                                  |
 | ------------------- | --------------------------------------- | ---------------------------------------------------------------------------------------------------- |
