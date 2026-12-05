@@ -5,6 +5,7 @@
 
 import warning from 'warning';
 import { createWarnedMap } from './warned-registry';
+import { REMOVAL_VERSION } from './removal-version';
 
 // Warns once per component when its trigger is passed as `children` instead of `trigger`.
 let childrenAsTrigger: (
@@ -26,7 +27,7 @@ if (process.env.NODE_ENV !== 'production') {
 			/* eslint-disable max-len */
 			warning(
 				false,
-				`[Design System React] Passing the trigger of ${control} as \`children\` is deprecated and will be removed in the next major version. Use \`trigger\` instead: an element, whose props ${control} merges with its own, or a function that receives ${control}'s trigger props.${additionalComment}`
+				`[Design System React] Passing the trigger of ${control} as \`children\` is deprecated and will be removed in ${REMOVAL_VERSION}. Use \`trigger\` instead: an element, whose props ${control} merges with its own, or a function that receives ${control}'s trigger props.${additionalComment}`
 			);
 			/* eslint-enable max-len */
 			hasWarned[control] = true;

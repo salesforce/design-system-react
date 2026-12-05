@@ -123,10 +123,10 @@ interface RadioBaseProps {
 	onFocus?: (event: FocusEvent<HTMLInputElement>) => void;
 	/**
 	 * @deprecated Focus the radio through `refs.input` instead. Called with the `<input>`
-	 * when `requestFocus` is set. Still works, and warns.
+	 * when `requestFocus` is set. Works only in the 11.0.0 release candidates, and warns.
 	 */
 	onRequestFocus?: (input: HTMLInputElement) => void;
-	/** @deprecated Focus the radio through `refs.input` instead. Still works, and warns. */
+	/** @deprecated Focus the radio through `refs.input` instead. Works only in the 11.0.0 release candidates, and warns. */
 	requestFocus?: boolean;
 	/** Tab index */
 	tabIndex?: number;

@@ -120,7 +120,7 @@ interface ButtonStatefulBaseProps extends Omit<
 	onKeyDown?: (event: KeyboardEvent<HTMLButtonElement>) => void;
 	/**
 	 * @deprecated `keypress` is a deprecated DOM event. Use `onKeyDown` and read
-	 * `event.key` instead. Still works, and warns.
+	 * `event.key` instead. Works only in the 11.0.0 release candidates, and warns.
 	 */
 	onKeyPress?: (event: KeyboardEvent<HTMLButtonElement>) => void;
 	/** Key up handler */

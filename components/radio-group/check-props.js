@@ -13,7 +13,7 @@ if (process.env.NODE_ENV !== 'production') {
 		const createDocUrl = getComponentDocFn(jsonDoc);
 
 		// Without a group `value`, selection falls back to `checked` on each
-		// child Radio. That still works in v11 but is deprecated.
+		// child Radio. That works only in the 11.0.0 release candidates.
 		deprecatedProperty(
 			COMPONENT,
 			props.value === undefined ? true : undefined,

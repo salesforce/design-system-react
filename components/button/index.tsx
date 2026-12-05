@@ -125,7 +125,7 @@ export interface ButtonBaseProps extends Omit<
 	onKeyDown?: (event: KeyboardEvent<HTMLButtonElement>) => void;
 	/**
 	 * @deprecated `keypress` is a deprecated DOM event. Use `onKeyDown` and read
-	 * `event.key` instead. Still works, and warns.
+	 * `event.key` instead. Works only in the 11.0.0 release candidates, and warns.
 	 */
 	onKeyPress?: (event: KeyboardEvent<HTMLButtonElement>) => void;
 	/** Key up event handler */
@@ -140,11 +140,11 @@ export interface ButtonBaseProps extends Omit<
 	onMouseUp?: (event: MouseEvent<HTMLButtonElement>) => void;
 	/**
 	 * @deprecated Focus the button through `ref` or `buttonRef` instead. Called with the
-	 * `<button>` when `requestFocus` is set. Still works, and warns.
+	 * `<button>` when `requestFocus` is set. Works only in the 11.0.0 release candidates, and warns.
 	 */
 	onRequestFocus?: (element: HTMLButtonElement) => void;
 	/**
-	 * @deprecated Focus the button through `ref` or `buttonRef` instead. Still works, and warns.
+	 * @deprecated Focus the button through `ref` or `buttonRef` instead. Works only in the 11.0.0 release candidates, and warns.
 	 */
 	requestFocus?: boolean;
 	/** Stretches the button to the full width of its container (`slds-button_stretch`) */

@@ -119,7 +119,7 @@ class File extends React.Component<FileProps> {
 	/**
 	 * @deprecated The more-actions button now uses SLDS's `slds-button_last`,
 	 * so this returns `null` and `File` no longer calls it. It will be removed
-	 * in a future major.
+	 * in 11.0.0.
 	 */
 	static injectMoreActionsStyles(): ReactNode {
 		return null;

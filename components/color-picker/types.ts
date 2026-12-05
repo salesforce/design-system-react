@@ -121,11 +121,11 @@ export interface ColorPickerEvents {
 	 */
 	onRequestOpen?: () => void;
 	/**
-	 * @deprecated Use the top-level `validateColor` prop instead. Still works, and warns.
+	 * @deprecated Use the top-level `validateColor` prop instead. Works only in the 11.0.0 release candidates, and warns.
 	 */
 	onValidateColor?: (hex: string) => boolean;
 	/**
-	 * @deprecated Use the top-level `validateWorkingColor` prop instead. Still works, and warns.
+	 * @deprecated Use the top-level `validateWorkingColor` prop instead. Works only in the 11.0.0 release candidates, and warns.
 	 */
 	onValidateWorkingColor?: (hex: string) => boolean;
 	/** Triggered when working color changes (color inside the custom tab) */

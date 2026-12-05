@@ -99,7 +99,7 @@ import IconSettings from '@salesforce/design-system-react/components/icon-settin
 
 ### Catch deprecated props
 
-Deprecated props still compile in v11 rc releases. Enable [`@typescript-eslint/no-deprecated`](https://typescript-eslint.io/rules/no-deprecated/) so that using one is a lint error that names the replacement. This matters most if coding agents work in your repo, because they read lint output, not editor strikethroughs:
+Deprecated props still compile in the v11 rc releases, and 11.0.0 removes them. Enable [`@typescript-eslint/no-deprecated`](https://typescript-eslint.io/rules/no-deprecated/) so that using one is a lint error that names the replacement. This matters most if coding agents work in your repo, because they read lint output, not editor strikethroughs:
 
 ```js
 // eslint.config.mjs
