@@ -564,43 +564,43 @@ const documentationSiteLiveExamples = {
 	popover: [
 		{
 			heading: 'With Header',
-			path: require('raw-loader!@salesforce/design-system-react/components/popover/__examples__/header.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/popover/__examples__/header.tsx'),
 		},
 		{
 			heading: 'With Alternative Header',
-			path: require('raw-loader!@salesforce/design-system-react/components/popover/__examples__/alternative-header.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/popover/__examples__/alternative-header.tsx'),
 		},
 		{
 			heading: 'Controlled State with Footer',
-			path: require('raw-loader!@salesforce/design-system-react/components/popover/__examples__/controlled-with-footer.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/popover/__examples__/controlled-with-footer.tsx'),
 		},
 		{
 			heading: 'Custom Target',
-			path: require('raw-loader!@salesforce/design-system-react/components/popover/__examples__/custom-target.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/popover/__examples__/custom-target.tsx'),
 		},
 		{
 			heading: 'Error Theme',
-			path: require('raw-loader!@salesforce/design-system-react/components/popover/__examples__/error.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/popover/__examples__/error.tsx'),
 		},
 		{
 			heading: 'Feature',
-			path: require('raw-loader!@salesforce/design-system-react/components/popover/__examples__/feature.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/popover/__examples__/feature.tsx'),
 		},
 		{
 			heading: 'Walkthrough',
-			path: require('raw-loader!@salesforce/design-system-react/components/popover/__examples__/walkthrough.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/popover/__examples__/walkthrough.tsx'),
 		},
 		{
 			heading: 'Walkthrough Action',
-			path: require('raw-loader!@salesforce/design-system-react/components/popover/__examples__/walkthrough-action.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/popover/__examples__/walkthrough-action.tsx'),
 		},
 		{
 			heading: 'Warning',
-			path: require('raw-loader!@salesforce/design-system-react/components/popover/__examples__/warning.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/popover/__examples__/warning.tsx'),
 		},
 		{
 			heading: 'Edit Dialog',
-			path: require('raw-loader!@salesforce/design-system-react/components/popover/__examples__/edit-dialog.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/popover/__examples__/edit-dialog.tsx'),
 		},
 	],
 	'progress-bar': [
