@@ -1,28 +1,35 @@
-/* Copyright (c) 2015-present, salesforce.com, inc. All rights reserved */
-/* Licensed under BSD 3-Clause - see LICENSE.txt or git.io/sfdc-license */
+import type { Decorator, Meta, StoryObj } from '@storybook/react-vite';
+import { fn } from 'storybook/test';
 
-import { useState } from 'react';
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
-import MenuDropdown, {
-	type MenuDropdownOption,
-	type MenuDropdownValue,
-} from '../index';
+import MenuDropdown, { type MenuDropdownOption } from '../index';
 import IconSettings from '../../icon-settings';
 import Button from '../../button';
 import Tooltip from '../../tooltip';
 // eslint-disable-next-line camelcase
 import UNSAFE_DirectionSettings from '../../utilities/UNSAFE_direction';
-
-// Re-export nubbin positions from the component
-const DropdownNubbinPositions = [
-	'top left',
-	'top',
-	'top right',
-	'bottom left',
-	'bottom',
-	'bottom right',
-] as const;
+import { recipeParameters } from '../../../.storybook/recipe';
+import WithCheckmarkExample from '../__examples__/with-checkmark';
+import withCheckmarkSource from '../__examples__/with-checkmark?raw';
+import MultipleSelectionExample from '../__examples__/multiple-selection';
+import multipleSelectionSource from '../__examples__/multiple-selection?raw';
+import WithNubbinsExample from '../__examples__/with-nubbins';
+import withNubbinsSource from '../__examples__/with-nubbins?raw';
+import InverseIconVariantsExample from '../__examples__/inverse-icon-variants';
+import inverseIconVariantsSource from '../__examples__/inverse-icon-variants?raw';
+import IconSizesExample from '../__examples__/icon-sizes';
+import iconSizesSource from '../__examples__/icon-sizes?raw';
+import ControlledExample from '../__examples__/controlled';
+import controlledSource from '../__examples__/controlled?raw';
+import DefaultExample from '../__examples__/default';
+import defaultSource from '../__examples__/default?raw';
+import DefaultIconLabelExample from '../__examples__/default-icon-label';
+import defaultIconLabelSource from '../__examples__/default-icon-label?raw';
+import SubHeadingExample from '../__examples__/sub-heading';
+import subHeadingSource from '../__examples__/sub-heading?raw';
+import CustomTriggerExample from '../__examples__/custom-trigger';
+import customTriggerSource from '../__examples__/custom-trigger?raw';
+import CheckmarkExample from '../__examples__/checkmark';
+import checkmarkSource from '../__examples__/checkmark?raw';
 
 const options: MenuDropdownOption[] = [
 	{
@@ -61,18 +68,39 @@ const options: MenuDropdownOption[] = [
 	{ label: 'E2 Option Super Super Long', value: 'E1' },
 ];
 
-const meta: Meta<typeof MenuDropdown> = {
+// Decorators are typed constants: an inline one makes `satisfies Meta` infer
+// `never` for union props.
+const iconSettingsDecorator: Decorator = (Story) => (
+	<div className="slds-p-around_medium slds-text-align_center">
+		<IconSettings iconPath="/assets/icons">
+			<Story />
+		</IconSettings>
+	</div>
+);
+
+const darkBackgroundDecorator: Decorator = (Story) => (
+	<div className="slds-p-around_medium" style={{ backgroundColor: '#16325c' }}>
+		<IconSettings iconPath="/assets/icons">
+			<Story />
+		</IconSettings>
+	</div>
+);
+
+const rtlDecorator: Decorator = (Story) => (
+	<UNSAFE_DirectionSettings.Provider value="rtl">
+		<div dir="rtl">
+			<Story />
+		</div>
+	</UNSAFE_DirectionSettings.Provider>
+);
+
+const meta = {
 	title: 'Components/MenuDropdown',
+	// The sidebar shows a Controls icon; recipe stories swap it for a code icon.
+	tags: ['controls'],
 	component: MenuDropdown,
-	decorators: [
-		(Story) => (
-			<div className="slds-p-around_medium slds-text-align_center">
-				<IconSettings iconPath="/assets/icons">
-					<Story />
-				</IconSettings>
-			</div>
-		),
-	],
+	decorators: [iconSettingsDecorator],
+	args: { onSelect: fn() },
 	parameters: {
 		docs: {
 			description: {
@@ -116,11 +144,14 @@ const meta: Meta<typeof MenuDropdown> = {
 			control: 'select',
 			options: ['xx-small', 'x-small', 'small', 'medium', 'large'],
 		},
+		onSelect: { control: false },
 	},
-};
+} satisfies Meta<typeof MenuDropdown>;
 
 export default meta;
-type Story = StoryObj<typeof MenuDropdown>;
+type Story = StoryObj<typeof meta>;
+// Recipes render an `__examples__` file and set no args.
+type RecipeStory = StoryObj<typeof MenuDropdown>;
 
 // Base story
 export const Base: Story = {
@@ -170,59 +201,17 @@ export const HoverTrigger: Story = {
 };
 
 // With checkmark
-export const WithCheckmark: Story = {
-	render: () => {
-		const CheckmarkDropdown = () => {
-			const [value, setValue] = useState<MenuDropdownValue | undefined>('C0');
-			return (
-				<MenuDropdown
-					assistiveText={{ icon: 'More Options' }}
-					buttonVariant="icon"
-					checkmark
-					iconCategory="utility"
-					iconName="down"
-					iconVariant="border-filled"
-					id="checkmark-dropdown"
-					onSelect={(event, data) => {
-						setValue(data.value);
-					}}
-					options={options}
-					value={value}
-				/>
-			);
-		};
-		return <CheckmarkDropdown />;
-	},
+export const WithCheckmark: RecipeStory = {
+	render: () => <WithCheckmarkExample />,
+	tags: ['!controls', 'recipe'],
+	parameters: recipeParameters(withCheckmarkSource),
 };
 
 // Multiple selection
-export const MultipleSelection: Story = {
-	render: () => {
-		const MultipleDropdown = () => {
-			const [values, setValues] = useState<MenuDropdownValue | undefined>([
-				'C0',
-				'D0',
-			]);
-			return (
-				<MenuDropdown
-					assistiveText={{ icon: 'More Options' }}
-					buttonVariant="icon"
-					checkmark
-					iconCategory="utility"
-					iconName="down"
-					iconVariant="border-filled"
-					id="multiple-dropdown"
-					multiple
-					onSelect={(event, data) => {
-						setValues(data.value);
-					}}
-					options={options}
-					value={values}
-				/>
-			);
-		};
-		return <MultipleDropdown />;
-	},
+export const MultipleSelection: RecipeStory = {
+	render: () => <MultipleSelectionExample />,
+	tags: ['!controls', 'recipe'],
+	parameters: recipeParameters(multipleSelectionSource),
 };
 
 // Custom trigger
@@ -230,19 +219,15 @@ export const CustomTrigger: Story = {
 	args: {
 		id: 'custom-trigger-dropdown',
 		options,
+		trigger: (
+			<Button
+				assistiveText={{ icon: 'Custom Dropdown Trigger' }}
+				iconCategory="utility"
+				iconName="settings"
+			/>
+		),
 	},
-	render: (args) => (
-		<MenuDropdown
-			{...args}
-			trigger={
-				<Button
-					assistiveText={{ icon: 'Custom Dropdown Trigger' }}
-					iconCategory="utility"
-					iconName="settings"
-				/>
-			}
-		/>
-	),
+	argTypes: { trigger: { control: false } },
 };
 
 // Inline (relative position)
@@ -276,147 +261,50 @@ export const WithTooltips: Story = {
 		],
 		tooltipMenuItem: <Tooltip />,
 	},
+	argTypes: { tooltipMenuItem: { control: false } },
 };
 
 // With nubbins
-export const WithNubbins: Story = {
-	render: () => (
-		<div className="slds-grid slds-wrap">
-			{DropdownNubbinPositions.map((position) => (
-				<div
-					className="slds-col slds-size_1-of-3"
-					key={`nubbin-${position.replace(' ', '-')}`}
-					style={{ minHeight: '300px', padding: '20px' }}
-				>
-					<MenuDropdown
-						id={`nubbin-${position.replace(' ', '-')}`}
-						menuPosition="relative"
-						nubbinPosition={position}
-						options={options.slice(0, 5)}
-						trigger={
-							<Button
-								variant="icon"
-								iconVariant="container"
-								iconCategory="utility"
-								iconName="settings"
-								label={position}
-							/>
-						}
-					/>
-				</div>
-			))}
-		</div>
-	),
+export const WithNubbins: RecipeStory = {
+	render: () => <WithNubbinsExample />,
+	tags: ['!controls', 'recipe'],
+	parameters: recipeParameters(withNubbinsSource),
 };
 
 // Inverse icon variants, for icon buttons on dark backgrounds
-export const InverseIconVariants: Story = {
-	decorators: [
-		(Story) => (
-			<div
-				className="slds-p-around_medium"
-				style={{ backgroundColor: '#16325c' }}
-			>
-				<IconSettings iconPath="/assets/icons">
-					<Story />
-				</IconSettings>
-			</div>
-		),
-	],
-	render: () => (
-		<div className="slds-grid slds-gutters">
-			{(['bare-inverse', 'border-inverse'] as const).map((iconVariant) => (
-				<div className="slds-col slds-grow-none" key={iconVariant}>
-					<MenuDropdown
-						assistiveText={{ icon: `More Options (${iconVariant})` }}
-						buttonVariant="icon"
-						iconCategory="utility"
-						iconName="down"
-						iconVariant={iconVariant}
-						id={`icon-variant-${iconVariant}`}
-						options={options}
-					/>
-				</div>
-			))}
-		</div>
-	),
+export const InverseIconVariants: RecipeStory = {
+	decorators: [darkBackgroundDecorator],
+	render: () => <InverseIconVariantsExample />,
+	tags: ['!controls', 'recipe'],
+	parameters: recipeParameters(inverseIconVariantsSource),
 };
 
 // Icon sizes. `xx-small` sizes the button container, so it needs an `iconVariant`.
-export const IconSizes: Story = {
-	render: () => (
-		<div className="slds-grid slds-gutters slds-grid_vertical-align-center">
-			{(['xx-small', 'x-small', 'small', 'medium', 'large'] as const).map(
-				(iconSize) => (
-					<div className="slds-col slds-grow-none" key={iconSize}>
-						<MenuDropdown
-							assistiveText={{ icon: `More Options (${iconSize})` }}
-							buttonVariant="icon"
-							iconCategory="utility"
-							iconName="down"
-							iconSize={iconSize}
-							iconVariant="border-filled"
-							id={`icon-size-${iconSize}`}
-							options={options}
-						/>
-					</div>
-				)
-			)}
-		</div>
-	),
+export const IconSizes: RecipeStory = {
+	render: () => <IconSizesExample />,
+	tags: ['!controls', 'recipe'],
+	parameters: recipeParameters(iconSizesSource),
 };
 
 // Right-to-left
 export const RightToLeft: Story = {
-	render: () => (
-		<UNSAFE_DirectionSettings.Provider value="rtl">
-			<div dir="rtl">
-				<MenuDropdown
-					align="right"
-					id="rtl-dropdown"
-					label="RTL Dropdown"
-					iconCategory="utility"
-					iconName="down"
-					iconPosition="right"
-					options={options}
-				/>
-			</div>
-		</UNSAFE_DirectionSettings.Provider>
-	),
+	args: {
+		align: 'right',
+		id: 'rtl-dropdown',
+		label: 'RTL Dropdown',
+		iconCategory: 'utility',
+		iconName: 'down',
+		iconPosition: 'right',
+		options,
+	},
+	decorators: [rtlDecorator],
 };
 
 // Controlled dropdown
-export const Controlled: Story = {
-	render: () => {
-		const ControlledDropdown = () => {
-			const [isOpen, setIsOpen] = useState(false);
-
-			return (
-				<div className="slds-grid">
-					<div className="slds-col slds-m-right_medium">
-						<MenuDropdown
-							align="right"
-							id="controlled-dropdown"
-							isOpen={isOpen}
-							label="Controlled Dropdown"
-							onRequestClose={() => setIsOpen(false)}
-							onRequestOpen={() => setIsOpen(true)}
-							options={options}
-						/>
-					</div>
-					<div className="slds-col">
-						<Button
-							label="Force Open"
-							onClick={() => setIsOpen(true)}
-							className="slds-m-right_small"
-						/>
-						<Button label="Force Close" onClick={() => setIsOpen(false)} />
-					</div>
-				</div>
-			);
-		};
-		return <ControlledDropdown />;
-	},
+export const Controlled: RecipeStory = {
+	render: () => <ControlledExample />,
+	tags: ['!controls', 'recipe'],
+	parameters: recipeParameters(controlledSource),
 };
 
 // Icon button variant
@@ -437,20 +325,43 @@ export const Inverse: Story = {
 	args: {
 		id: 'inverse-dropdown',
 		inverse: true,
+		buttonInverse: true,
 		label: 'Inverse Dropdown',
 		options,
 	},
-	decorators: [
-		(Story) => (
-			<div
-				className="slds-p-around_medium"
-				style={{ backgroundColor: '#16325c' }}
-			>
-				<IconSettings iconPath="/assets/icons">
-					<Story />
-				</IconSettings>
-			</div>
-		),
-	],
-	render: (args) => <MenuDropdown {...args} buttonInverse />,
+	decorators: [darkBackgroundDecorator],
+};
+
+// ============================================
+// Doc Site Examples
+// ============================================
+
+export const DocSiteDefault: RecipeStory = {
+	render: () => <DefaultExample />,
+	tags: ['!controls', 'recipe'],
+	parameters: recipeParameters(defaultSource),
+};
+
+export const DocSiteDefaultIconLabel: RecipeStory = {
+	render: () => <DefaultIconLabelExample />,
+	tags: ['!controls', 'recipe'],
+	parameters: recipeParameters(defaultIconLabelSource),
+};
+
+export const DocSiteSubHeading: RecipeStory = {
+	render: () => <SubHeadingExample />,
+	tags: ['!controls', 'recipe'],
+	parameters: recipeParameters(subHeadingSource),
+};
+
+export const DocSiteCustomTrigger: RecipeStory = {
+	render: () => <CustomTriggerExample />,
+	tags: ['!controls', 'recipe'],
+	parameters: recipeParameters(customTriggerSource),
+};
+
+export const DocSiteCheckmark: RecipeStory = {
+	render: () => <CheckmarkExample />,
+	tags: ['!controls', 'recipe'],
+	parameters: recipeParameters(checkmarkSource),
 };
