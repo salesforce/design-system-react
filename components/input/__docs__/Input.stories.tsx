@@ -1,29 +1,53 @@
 /* Copyright (c) 2015-present, salesforce.com, inc. All rights reserved */
 /* Licensed under BSD 3-Clause - see LICENSE.txt or git.io/sfdc-license */
 
-import { useState } from 'react';
-import type { Meta, StoryObj } from '@storybook/react-vite';
-import { action } from 'storybook/actions';
+import type { Decorator, Meta, StoryObj } from '@storybook/react-vite';
+import { useArgs } from 'storybook/preview-api';
+import { fn } from 'storybook/test';
 
 import Input from '../index';
 import InputIcon from '../../icon/input-icon/index';
 import IconSettings from '../../icon-settings';
 import Tooltip from '../../tooltip';
+import { recipeParameters } from '../../../.storybook/recipe';
+import ControlledExample from '../__examples__/controlled';
+import controlledSource from '../__examples__/controlled?raw';
+import InputTypesExample from '../__examples__/input-types';
+import inputTypesSource from '../__examples__/input-types?raw';
+import DefaultExample from '../__examples__/default';
+import defaultSource from '../__examples__/default?raw';
+import IconsExample from '../__examples__/icons';
+import iconsSource from '../__examples__/icons?raw';
+import ErrorExample from '../__examples__/error';
+import errorSource from '../__examples__/error?raw';
+import InactiveInputsExample from '../__examples__/inactive-inputs';
+import inactiveInputsSource from '../__examples__/inactive-inputs?raw';
+import InlineHelpExample from '../__examples__/inline-help';
+import inlineHelpSource from '../__examples__/inline-help?raw';
+import FieldLevelHelpExample from '../__examples__/field-level-help';
+import fieldLevelHelpSource from '../__examples__/field-level-help?raw';
+import CounterInputExample from '../__examples__/counter-input';
+import counterInputSource from '../__examples__/counter-input?raw';
 
-const meta: Meta<typeof Input> = {
+// Decorators are typed constants: an inline one makes `satisfies Meta` infer
+// `never` for union props.
+const iconSettingsDecorator: Decorator = (Story) => (
+	<IconSettings iconPath="/assets/icons">
+		<div className="slds-p-around_medium">
+			<Story />
+		</div>
+	</IconSettings>
+);
+
+const meta = {
 	title: 'Components/Input',
+	// The sidebar shows a Controls icon; recipe stories swap it for a code icon.
+	tags: ['controls'],
 	component: Input,
-	tags: ['autodocs'],
-	decorators: [
-		(Story) => (
-			<IconSettings iconPath="/assets/icons">
-				<div className="slds-p-around_medium">
-					<Story />
-				</div>
-			</IconSettings>
-		),
-	],
+	decorators: [iconSettingsDecorator],
+	args: { onChange: fn() },
 	argTypes: {
+		onChange: { control: false },
 		variant: {
 			control: 'select',
 			options: ['base', 'counter'],
@@ -56,10 +80,23 @@ const meta: Meta<typeof Input> = {
 			control: 'boolean',
 		},
 	},
-};
+	// `value` is controlled: a change updates the story's `value` arg.
+	render: function Render(args) {
+		const [, updateArgs] = useArgs();
+		return (
+			<Input
+				{...args}
+				onChange={(event, data) => {
+					updateArgs({ value: data.value });
+					args.onChange?.(event, data);
+				}}
+			/>
+		);
+	},
+} satisfies Meta<typeof Input>;
 
 export default meta;
-type Story = StoryObj<typeof Input>;
+type Story = StoryObj<typeof meta>;
 
 // Base input
 export const Base: Story = {
@@ -130,7 +167,7 @@ export const WithClickableIcons: Story = {
 			<InputIcon
 				name="search"
 				category="utility"
-				onClick={action('search clicked')}
+				onClick={() => undefined}
 				assistiveText={{ icon: 'Search' }}
 			/>
 		),
@@ -138,7 +175,7 @@ export const WithClickableIcons: Story = {
 			<InputIcon
 				name="clear"
 				category="utility"
-				onClick={action('clear clicked')}
+				onClick={() => undefined}
 				assistiveText={{ icon: 'Clear' }}
 			/>
 		),
@@ -199,45 +236,27 @@ export const Static: Story = {
 
 // Counter variant
 export const Counter: Story = {
-	render: () => {
-		const CounterExample = () => {
-			const [value, setValue] = useState('5');
-			return (
-				<Input
-					id="counter-input"
-					label="Quantity"
-					variant="counter"
-					value={value}
-					onChange={(event, data) => setValue(data.value)}
-					minValue={0}
-					maxValue={10}
-					step={1}
-				/>
-			);
-		};
-		return <CounterExample />;
+	args: {
+		id: 'counter-input',
+		label: 'Quantity',
+		variant: 'counter',
+		value: '5',
+		minValue: 0,
+		maxValue: 10,
+		step: 1,
 	},
 };
 
 // Counter with decimal step
 export const CounterDecimal: Story = {
-	render: () => {
-		const CounterDecimalExample = () => {
-			const [value, setValue] = useState('1.5');
-			return (
-				<Input
-					id="counter-decimal-input"
-					label="Amount"
-					variant="counter"
-					value={value}
-					onChange={(event, data) => setValue(data.value)}
-					minValue={0}
-					maxValue={5}
-					step={0.5}
-				/>
-			);
-		};
-		return <CounterDecimalExample />;
+	args: {
+		id: 'counter-decimal-input',
+		label: 'Amount',
+		variant: 'counter',
+		value: '1.5',
+		minValue: 0,
+		maxValue: 5,
+		step: 0.5,
 	},
 };
 
@@ -287,81 +306,60 @@ export const CustomStyling: Story = {
 
 // Controlled input example
 export const Controlled: Story = {
-	render: () => {
-		const ControlledExample = () => {
-			const [value, setValue] = useState('');
-			return (
-				<div>
-					<Input
-						id="controlled-input"
-						label="Controlled Input"
-						value={value}
-						onChange={(event, data) => setValue(data.value)}
-						placeholder="Type something..."
-					/>
-					<p className="slds-m-top_small slds-text-body_small">
-						Current value: {value || '(empty)'}
-					</p>
-				</div>
-			);
-		};
-		return <ControlledExample />;
-	},
+	render: () => <ControlledExample />,
+	tags: ['!controls', 'recipe'],
+	parameters: recipeParameters(controlledSource),
 };
 
 // Multiple input types showcase
 export const InputTypes: Story = {
-	render: () => (
-		<div className="slds-grid slds-wrap slds-gutters">
-			<div className="slds-col slds-size_1-of-2 slds-p-bottom_medium">
-				<Input
-					id="text-input"
-					label="Text"
-					type="text"
-					placeholder="Text input"
-				/>
-			</div>
-			<div className="slds-col slds-size_1-of-2 slds-p-bottom_medium">
-				<Input
-					id="email-input"
-					label="Email"
-					type="email"
-					placeholder="email@example.com"
-				/>
-			</div>
-			<div className="slds-col slds-size_1-of-2 slds-p-bottom_medium">
-				<Input
-					id="password-input"
-					label="Password"
-					type="password"
-					placeholder="Enter password"
-				/>
-			</div>
-			<div className="slds-col slds-size_1-of-2 slds-p-bottom_medium">
-				<Input
-					id="tel-input"
-					label="Phone"
-					type="tel"
-					placeholder="(555) 555-5555"
-				/>
-			</div>
-			<div className="slds-col slds-size_1-of-2 slds-p-bottom_medium">
-				<Input
-					id="url-input"
-					label="URL"
-					type="url"
-					placeholder="https://example.com"
-				/>
-			</div>
-			<div className="slds-col slds-size_1-of-2 slds-p-bottom_medium">
-				<Input id="number-input" label="Number" type="number" placeholder="0" />
-			</div>
-			<div className="slds-col slds-size_1-of-2 slds-p-bottom_medium">
-				<Input id="date-input" label="Date" type="date" />
-			</div>
-			<div className="slds-col slds-size_1-of-2 slds-p-bottom_medium">
-				<Input id="time-input" label="Time" type="time" />
-			</div>
-		</div>
-	),
+	render: () => <InputTypesExample />,
+	tags: ['!controls', 'recipe'],
+	parameters: recipeParameters(inputTypesSource),
+};
+
+// ============================================
+// Doc Site Examples
+// ============================================
+
+export const DocSiteDefault: Story = {
+	render: () => <DefaultExample />,
+	tags: ['!controls', 'recipe'],
+	parameters: recipeParameters(defaultSource),
+};
+
+export const DocSiteIcons: Story = {
+	render: () => <IconsExample />,
+	tags: ['!controls', 'recipe'],
+	parameters: recipeParameters(iconsSource),
+};
+
+export const DocSiteError: Story = {
+	render: () => <ErrorExample />,
+	tags: ['!controls', 'recipe'],
+	parameters: recipeParameters(errorSource),
+};
+
+export const DocSiteInactiveInputs: Story = {
+	render: () => <InactiveInputsExample />,
+	tags: ['!controls', 'recipe'],
+	parameters: recipeParameters(inactiveInputsSource),
+};
+
+export const DocSiteInlineHelp: Story = {
+	render: () => <InlineHelpExample />,
+	tags: ['!controls', 'recipe'],
+	parameters: recipeParameters(inlineHelpSource),
+};
+
+export const DocSiteFieldLevelHelp: Story = {
+	render: () => <FieldLevelHelpExample />,
+	tags: ['!controls', 'recipe'],
+	parameters: recipeParameters(fieldLevelHelpSource),
+};
+
+export const DocSiteCounterInput: Story = {
+	render: () => <CounterInputExample />,
+	tags: ['!controls', 'recipe'],
+	parameters: recipeParameters(counterInputSource),
 };

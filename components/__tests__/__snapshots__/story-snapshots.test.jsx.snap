@@ -5504,6 +5504,247 @@ exports[`Story HTML snapshots > Input > Disabled 1`] = `
 </div>"
 `;
 
+exports[`Story HTML snapshots > Input > DocSiteCounterInput 1`] = `
+"<div class="slds-p-around_medium">
+  <div>
+    <div>
+      <h1 class="slds-text-title_caps slds-p-vertical_medium">1. Simple counter input</h1>
+      <div class="slds-form-element"><label class="slds-form-element__label" for="counter-input-1">My Label</label>
+        <div class="slds-form-element__control"><button class="slds-button slds-button_icon slds-button_icon-small slds-input__button_decrement" type="button"><svg class="slds-button__icon" aria-hidden="true">
+              <use href="/assets/icons/utility-sprite/svg/symbols.svg#ban"></use>
+            </svg><span class="slds-assistive-text">Decrement counter</span></button><input class="slds-input slds-input_counter" id="counter-input-1" type="number" value="" /><button class="slds-button slds-button_icon slds-button_icon-small slds-input__button_increment" type="button"><svg class="slds-button__icon" aria-hidden="true">
+              <use href="/assets/icons/utility-sprite/svg/symbols.svg#new"></use>
+            </svg><span class="slds-assistive-text">Increment counter</span></button></div>
+      </div>
+    </div>
+    <div>
+      <h1 class="slds-text-title_caps slds-p-vertical_medium">2. Controlled counter input</h1>
+      <div class="slds-form-element"><label class="slds-form-element__label" for="counter-input-2">My Label</label>
+        <div class="slds-form-element__control"><button class="slds-button slds-button_icon slds-button_icon-small slds-input__button_decrement" type="button"><svg class="slds-button__icon" aria-hidden="true">
+              <use href="/assets/icons/utility-sprite/svg/symbols.svg#ban"></use>
+            </svg><span class="slds-assistive-text">Decrement counter</span></button><input class="slds-input slds-input_counter" id="counter-input-2" type="number" value="10" /><button class="slds-button slds-button_icon slds-button_icon-small slds-input__button_increment" type="button"><svg class="slds-button__icon" aria-hidden="true">
+              <use href="/assets/icons/utility-sprite/svg/symbols.svg#new"></use>
+            </svg><span class="slds-assistive-text">Increment counter</span></button></div>
+      </div>
+    </div>
+    <div>
+      <h1 class="slds-text-title_caps slds-p-vertical_medium">3. Controlled counter input with min/max values and custom step size</h1>
+      <div class="slds-form-element"><label class="slds-form-element__label" for="counter-input-3">My Label</label>
+        <div class="slds-form-element__control"><button class="slds-button slds-button_icon slds-button_icon-small slds-input__button_decrement" type="button"><svg class="slds-button__icon" aria-hidden="true">
+              <use href="/assets/icons/utility-sprite/svg/symbols.svg#ban"></use>
+            </svg><span class="slds-assistive-text">Decrement counter</span></button><input class="slds-input slds-input_counter" id="counter-input-3" min="2" max="30" step="2" type="number" value="10" /><button class="slds-button slds-button_icon slds-button_icon-small slds-input__button_increment" type="button"><svg class="slds-button__icon" aria-hidden="true">
+              <use href="/assets/icons/utility-sprite/svg/symbols.svg#new"></use>
+            </svg><span class="slds-assistive-text">Increment counter</span></button></div>
+      </div>
+    </div>
+    <div>
+      <h1 class="slds-text-title_caps slds-p-vertical_medium">4. Counter input with floating step size</h1>
+      <div class="slds-form-element"><label class="slds-form-element__label" for="counter-input-4">My Label</label>
+        <div class="slds-form-element__control"><button class="slds-button slds-button_icon slds-button_icon-small slds-input__button_decrement" type="button"><svg class="slds-button__icon" aria-hidden="true">
+              <use href="/assets/icons/utility-sprite/svg/symbols.svg#ban"></use>
+            </svg><span class="slds-assistive-text">Decrement counter</span></button><input class="slds-input slds-input_counter" id="counter-input-4" step="0.1" type="number" value="10" /><button class="slds-button slds-button_icon slds-button_icon-small slds-input__button_increment" type="button"><svg class="slds-button__icon" aria-hidden="true">
+              <use href="/assets/icons/utility-sprite/svg/symbols.svg#new"></use>
+            </svg><span class="slds-assistive-text">Increment counter</span></button></div>
+      </div>
+    </div>
+    <div>
+      <h1 class="slds-text-title_caps slds-p-vertical_medium">5. Disabled counter input</h1>
+      <div class="slds-form-element"><label class="slds-form-element__label" for="counter-input-5">My Label</label>
+        <div class="slds-form-element__control"><button class="slds-button slds-button_icon slds-button_icon-small slds-input__button_decrement" disabled="" type="button"><svg class="slds-button__icon" aria-hidden="true">
+              <use href="/assets/icons/utility-sprite/svg/symbols.svg#ban"></use>
+            </svg><span class="slds-assistive-text">Decrement counter</span></button><input class="slds-input slds-input_counter" disabled="" id="counter-input-5" type="number" value="10" /><button class="slds-button slds-button_icon slds-button_icon-small slds-input__button_increment" disabled="" type="button"><svg class="slds-button__icon" aria-hidden="true">
+              <use href="/assets/icons/utility-sprite/svg/symbols.svg#new"></use>
+            </svg><span class="slds-assistive-text">Increment counter</span></button></div>
+      </div>
+    </div>
+    <div>
+      <h1 class="slds-text-title_caps slds-p-vertical_medium">6. Readonly counter input</h1>
+      <div class="slds-form-element"><label class="slds-form-element__label" for="counter-input-6">My Label</label>
+        <div class="slds-form-element__control"><input class="slds-input slds-text-align_left slds-input_counter slds-p-horizontal_none" id="counter-input-6" readOnly="" type="number" value="10" /></div>
+      </div>
+    </div>
+  </div>
+</div>"
+`;
+
+exports[`Story HTML snapshots > Input > DocSiteDefault 1`] = `
+"<div class="slds-p-around_medium">
+  <section class="slds-grid slds-grid_pull-padded slds-grid_vertical-align-center">
+    <div class="slds-col_padded">
+      <h1 class="slds-text-title_caps slds-p-vertical_medium">Base Input with visible label</h1>
+      <div class="slds-form-element"><label class="slds-form-element__label" for="base-id">My Label</label>
+        <div class="slds-form-element__control"><input class="slds-input" id="base-id" placeholder="My placeholder" type="text" /></div>
+      </div>
+    </div>
+    <div class="slds-col_padded">
+      <h1 class="slds-text-title_caps slds-p-vertical_medium">Base Input with hidden label (assistive text)</h1>
+      <div class="slds-form-element"><label class="slds-form-element__label slds-assistive-text" for="assistiveLabel-id">My label</label>
+        <div class="slds-form-element__control"><input class="slds-input" id="assistiveLabel-id" placeholder="My placeholder" type="text" /></div>
+      </div>
+    </div>
+    <div class="slds-col_padded">
+      <h1 class="slds-text-title_caps slds-p-vertical_medium">Base Input with Fixed Text</h1>
+      <div class="slds-form-element"><label class="slds-form-element__label" for="fixed-text-id">Total amount</label>
+        <div class="slds-form-element__control slds-input-has-fixed-addon"><span class="slds-form-element__addon">$</span><input class="slds-input" id="fixed-text-id" placeholder="Enter amount in USD" type="text" /></div>
+      </div>
+    </div>
+  </section>
+</div>"
+`;
+
+exports[`Story HTML snapshots > Input > DocSiteError 1`] = `
+"<div class="slds-p-around_medium">
+  <div class="slds-grid slds-grid_pull-padded slds-grid_vertical-align-center">
+    <div class="slds-col_padded">
+      <div class="slds-form-element slds-has-error"><label class="slds-form-element__label" for="unique-id-4"><abbr class="slds-required" title="required">*</abbr>Input Label</label>
+        <div class="slds-form-element__control"><input class="slds-input" id="unique-id-4" placeholder="Placeholder Text" required="" type="text" aria-describedby="error-4 _R_1H1_" /></div>
+        <div id="_R_1H1_" class="slds-form-element__help">Error Message</div>
+      </div>
+    </div>
+    <div class="slds-col_padded">
+      <div class="slds-form-element slds-has-error"><label class="slds-form-element__label" for="unique-id-5"><abbr class="slds-required" title="required">*</abbr>Input Label</label>
+        <div class="slds-form-element__control slds-input-has-icon slds-input-has-icon_left"><button class="slds-button slds-button_icon slds-input__icon slds-input__icon_left" type="button" color="error"><svg class="slds-button__icon" aria-hidden="true">
+              <use href="/assets/icons/utility-sprite/svg/symbols.svg#error"></use>
+            </svg><span class="slds-assistive-text">Search</span></button><input class="slds-input" id="unique-id-5" placeholder="Placeholder Text" required="" type="text" aria-describedby="error-5 _R_2H1_" /></div>
+        <div id="_R_2H1_" class="slds-form-element__help">Error Message</div>
+      </div>
+    </div>
+  </div>
+</div>"
+`;
+
+exports[`Story HTML snapshots > Input > DocSiteFieldLevelHelp 1`] = `
+"<div class="slds-p-around_medium">
+  <div>
+    <h1 class="slds-text-title_caps slds-p-vertical_medium">Field Level Help</h1>
+    <div class="slds-form-element"><label class="slds-form-element__label" for="field-level-help">My Label</label>
+      <div class="slds-tooltip-trigger slds-form-element__icon" style="display:inline-block;line-height:var(--slds-g-font-line-height-1, 1);position:static"><button class="slds-button slds-button_icon" type="button" aria-disabled="true"><svg class="slds-button__icon" aria-hidden="true">
+            <use href="/assets/icons/utility-sprite/svg/symbols.svg#info"></use>
+          </svg><span class="slds-assistive-text">Help</span></button><span></span></div>
+      <div class="slds-form-element__control"><input class="slds-input" id="field-level-help" type="text" /></div>
+    </div>
+  </div>
+</div>"
+`;
+
+exports[`Story HTML snapshots > Input > DocSiteIcons 1`] = `
+"<div class="slds-p-around_medium">
+  <div class="slds-grid slds-grid_pull-padded slds-grid_vertical-align-center">
+    <h1 class="slds-text-title_caps slds-p-vertical_medium">Input with Icons</h1>
+    <div class="slds-col_padded">
+      <div class="slds-form-element"><label class="slds-form-element__label" for="unique-id-1">Input Label</label>
+        <div class="slds-form-element__control slds-input-has-icon slds-input-has-icon_left"><svg class="slds-input__icon slds-icon-text-default slds-input__icon_left" style="pointer-events:none" aria-hidden="true">
+            <use href="/assets/icons/utility-sprite/svg/symbols.svg#search"></use>
+          </svg><input class="slds-input" id="unique-id-1" placeholder="Static Icon on the left" type="text" /></div>
+      </div>
+    </div>
+    <div class="slds-col_padded">
+      <div class="slds-form-element"><label class="slds-form-element__label" for="unique-id-2">Input Label</label>
+        <div class="slds-form-element__control slds-input-has-icon slds-input-has-icon_left-right"><button class="slds-button slds-button_icon slds-input__icon slds-input__icon_left" type="button"><svg class="slds-button__icon" aria-hidden="true">
+              <use href="/assets/icons/utility-sprite/svg/symbols.svg#search"></use>
+            </svg><span class="slds-assistive-text">Search</span></button><input class="slds-input" id="unique-id-2" placeholder="Clickable Icons (Left and Right)" type="text" /><button class="slds-button slds-button_icon slds-input__icon slds-input__icon_right" type="button"><svg class="slds-button__icon" aria-hidden="true">
+              <use href="/assets/icons/utility-sprite/svg/symbols.svg#clear"></use>
+            </svg><span class="slds-assistive-text">Clear</span></button></div>
+      </div>
+    </div>
+    <div class="slds-col_padded">
+      <div class="slds-form-element"><label class="slds-form-element__label" for="unique-id-3">Input Label</label>
+        <div class="slds-form-element__control slds-input-has-icon slds-input-has-icon_right"><input class="slds-input" id="unique-id-3" placeholder="Clickable Icon on the right" type="text" /><button class="slds-button slds-button_icon slds-input__icon slds-input__icon_right" type="button"><svg class="slds-button__icon" aria-hidden="true">
+              <use href="/assets/icons/utility-sprite/svg/symbols.svg#clear"></use>
+            </svg><span class="slds-assistive-text">Clear</span></button></div>
+      </div>
+    </div>
+    <div class="slds-col_padded">
+      <div class="slds-form-element"><label class="slds-form-element__label" for="unique-id-4">Input Label</label>
+        <div class="slds-form-element__control slds-input-has-icon slds-input-has-icon_right"><input class="slds-input" id="unique-id-4" placeholder="Loading Spinner Icon on the right" type="text" aria-describedby="unique-id-4-loading-status-icon" />
+          <div class="slds-input__icon-group slds-input__icon-group_right">
+            <div class="slds-spinner_container">
+              <div aria-hidden="false" class="slds-spinner slds-input__spinner slds-spinner_brand slds-spinner_x-small" id="unique-id-4-loading-status-icon" role="status"><span class="slds-assistive-text">Field data is loading</span>
+                <div class="slds-spinner__dot-a"></div>
+                <div class="slds-spinner__dot-b"></div>
+              </div>
+            </div><button class="slds-button slds-button_icon slds-input__icon slds-input__icon_right" type="button"><svg class="slds-button__icon" aria-hidden="true">
+                <use href="/assets/icons/utility-sprite/svg/symbols.svg#clear"></use>
+              </svg><span class="slds-assistive-text">Clear</span></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>"
+`;
+
+exports[`Story HTML snapshots > Input > DocSiteInactiveInputs 1`] = `
+"<div class="slds-p-around_medium">
+  <section class="slds-grid slds-grid_pull-padded slds-grid_vertical-align-center">
+    <div class="slds-col_padded">
+      <h1 class="slds-text-title_caps slds-p-vertical_medium">Disabled Input</h1>
+      <div class="slds-form-element"><label class="slds-form-element__label" for="disabled-input-id">My Label</label>
+        <div class="slds-form-element__control"><input class="slds-input" disabled="" id="disabled-input-id" type="text" value="Disabled value" /></div>
+      </div>
+    </div>
+    <div class="slds-col_padded">
+      <h1 class="slds-text-title_caps slds-p-vertical_medium">ReadOnly Input</h1>
+      <div class="slds-form-element"><label class="slds-form-element__label" for="unique-id-3">Input Label</label>
+        <div class="slds-form-element__control"><input class="slds-input" id="unique-id-3" readOnly="" type="text" value="Read Only Value" /></div>
+      </div>
+    </div>
+  </section>
+</div>"
+`;
+
+exports[`Story HTML snapshots > Input > DocSiteInlineHelp 1`] = `
+"<div class="slds-p-around_medium">
+  <section>
+    <ol>
+      <li class="slds-p-bottom_large">
+        <h1 class="slds-text-title_caps slds-p-vertical_medium">1. Inline Help</h1>
+        <div class="slds-form-element"><label class="slds-form-element__label" for="inline-help">My Label</label>
+          <div class="slds-form-element__control"><input class="slds-input" id="inline-help" type="text" aria-describedby="_R_hH2_" /></div>
+          <div id="_R_hH2_" class="slds-form-element__help">ex: (415) 111-2222</div>
+        </div>
+      </li>
+      <li class="slds-p-bottom_large">
+        <h1 class="slds-text-title_caps slds-p-vertical_medium">2. Inline Help With Left Icon</h1>
+        <div class="slds-form-element"><label class="slds-form-element__label" for="inline-help-with-left-icon">My Label</label>
+          <div class="slds-form-element__control slds-input-has-icon slds-input-has-icon_left"><svg class="slds-input__icon slds-icon-text-default slds-input__icon_left" style="pointer-events:none" aria-hidden="true">
+              <use href="/assets/icons/utility-sprite/svg/symbols.svg#search"></use>
+            </svg><input class="slds-input" id="inline-help-with-left-icon" type="text" aria-describedby="_R_iH2_" /></div>
+          <div id="_R_iH2_" class="slds-form-element__help">ex: (415) 111-2222</div>
+        </div>
+      </li>
+      <li class="slds-p-bottom_large">
+        <h1 class="slds-text-title_caps slds-p-vertical_medium">3. Inline Help With Right Icon</h1>
+        <div class="slds-form-element"><label class="slds-form-element__label" for="inline-help-with-right-icon">My Label</label>
+          <div class="slds-form-element__control slds-input-has-icon slds-input-has-icon_right"><input class="slds-input" id="inline-help-with-right-icon" type="text" aria-describedby="_R_jH2_" /><svg class="slds-input__icon slds-icon-text-default slds-input__icon_right" style="pointer-events:none" aria-hidden="true">
+              <use href="/assets/icons/utility-sprite/svg/symbols.svg#search"></use>
+            </svg></div>
+          <div id="_R_jH2_" class="slds-form-element__help">ex: (415) 111-2222</div>
+        </div>
+      </li>
+      <li class="slds-p-bottom_large">
+        <h1 class="slds-text-title_caps slds-p-vertical_medium">4. Inline Help With Error Text</h1>
+        <div class="slds-form-element slds-has-error"><label class="slds-form-element__label" for="inline-help-with-error"><abbr class="slds-required" title="required">*</abbr>My Label</label>
+          <div class="slds-form-element__control"><input class="slds-input" id="inline-help-with-error" required="" type="text" aria-describedby="inline-with-error-1 _R_kH2_ _R_kH1_" name="inline-help-with-error" /></div>
+          <div id="_R_kH2_" class="slds-form-element__help">ex: (415) 111-2222</div>
+          <div id="_R_kH1_" class="slds-form-element__help">This field is required.</div>
+        </div>
+      </li>
+      <li class="slds-p-bottom_large">
+        <h1 class="slds-text-title_caps slds-p-vertical_medium">4. Inline Help With Error Text and Icon</h1>
+        <div class="slds-form-element slds-has-error"><label class="slds-form-element__label" for="inline-help-with-error-and-icon"><abbr class="slds-required" title="required">*</abbr>My Label</label>
+          <div class="slds-form-element__control slds-input-has-icon slds-input-has-icon_left"><svg class="slds-input__icon slds-icon-text-default slds-input__icon_left" style="pointer-events:none" aria-hidden="true">
+              <use href="/assets/icons/utility-sprite/svg/symbols.svg#error"></use>
+            </svg><input class="slds-input" id="inline-help-with-error-and-icon" required="" type="text" aria-describedby="inline-with-error-2 _R_lH2_ _R_lH1_" name="inline-help-with-error-and-icon" /></div>
+          <div id="_R_lH2_" class="slds-form-element__help">ex: (415) 111-2222</div>
+          <div id="_R_lH1_" class="slds-form-element__help">This field is required.</div>
+        </div>
+      </li>
+    </ol>
+  </section>
+</div>"
+`;
+
 exports[`Story HTML snapshots > Input > ErrorState 1`] = `
 "<div class="slds-p-around_medium">
   <div class="slds-form-element slds-has-error"><label class="slds-form-element__label" for="error-input"><abbr class="slds-required" title="required">*</abbr>Email</label>
@@ -8211,6 +8452,16 @@ exports[`Story HTML snapshots > Search > Disabled 1`] = `
     <div class="slds-form-element__control slds-input-has-icon slds-input-has-icon_left"><svg class="slds-input__icon slds-icon-text-default slds-input__icon_left" style="pointer-events:none" aria-hidden="true">
         <use href="/assets/icons/utility-sprite/svg/symbols.svg#search"></use>
       </svg><input class="slds-input" disabled="" id="disabled-search" placeholder="Search disabled" type="text" /></div>
+  </div>
+</div>"
+`;
+
+exports[`Story HTML snapshots > Search > Standard 1`] = `
+"<div class="slds-p-around_medium" style="max-width:400px">
+  <div class="slds-form-element"><label class="slds-form-element__label slds-assistive-text" for="search-standard">Search</label>
+    <div class="slds-form-element__control slds-input-has-icon slds-input-has-icon_left"><button class="slds-button slds-button_icon slds-input__icon slds-input__icon_left" type="button"><svg class="slds-button__icon" aria-hidden="true">
+          <use href="/assets/icons/utility-sprite/svg/symbols.svg#search"></use>
+        </svg><span class="slds-assistive-text">Search</span></button><input class="slds-input" id="search-standard" placeholder="Search" type="text" name="search-input" /></div>
   </div>
 </div>"
 `;
