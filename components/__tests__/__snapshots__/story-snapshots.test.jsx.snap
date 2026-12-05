@@ -3273,6 +3273,331 @@ exports[`Story HTML snapshots > Combobox > ControlledOpenState 1`] = `
 </div>"
 `;
 
+exports[`Story HTML snapshots > Combobox > DocSiteBase 1`] = `
+"<div class="slds-p-around_medium">
+  <div>
+    <div class="slds-form-element"><label class="slds-form-element__label" for="combobox-base">Search</label>
+      <div class="slds-form-element__control">
+        <div class="slds-combobox_container">
+          <div class="slds-combobox slds-dropdown-trigger slds-dropdown-trigger_click ignore-react-onclickoutside">
+            <div class="slds-combobox__form-element slds-input-has-icon slds-input-has-icon_right" role="none"><input autoComplete="off" class="slds-input slds-combobox__input" id="combobox-base" placeholder="Search Salesforce" role="combobox" type="text" aria-autocomplete="list" aria-expanded="false" aria-haspopup="listbox" value="" /><svg class="slds-input__icon slds-icon-text-default" style="pointer-events:none" aria-hidden="true" title="">
+                <use href="/assets/icons/utility-sprite/svg/symbols.svg#search"></use>
+              </svg></div>
+          </div>
+        </div>
+        <div id="combobox-base-selected-listbox">
+          <ul class="slds-listbox slds-listbox_horizontal slds-p-top_xxx-small" aria-label="Selected Options:" role="listbox" aria-multiselectable="true" aria-orientation="horizontal">
+            <li role="presentation" class="slds-listbox__item"><span role="option" aria-selected="true" tabindex="0" class="slds-pill"><span class="slds-pill__icon_container"><span class="slds-icon_container slds-icon-standard-account"><svg class="slds-icon" aria-hidden="true">
+                      <use href="/assets/icons/standard-sprite/svg/symbols.svg#account"></use>
+                    </svg><span class="slds-assistive-text">Account</span></span></span><span class="slds-pill__label" title="Acme">Acme</span><span class="slds-icon_container slds-pill__remove" title="Remove" role="button"><svg class="slds-icon slds-icon_x-small slds-icon-text-default" style="cursor:pointer">
+                    <use href="/assets/icons/utility-sprite/svg/symbols.svg#close"></use>
+                  </svg><span class="slds-assistive-text">, Press delete or backspace to remove</span></span></span></li>
+            <li role="presentation" class="slds-listbox__item"><span role="option" aria-selected="true" tabindex="-1" class="slds-pill"><span class="slds-pill__icon_container"><span class="slds-icon_container slds-icon-standard-account"><svg class="slds-icon" aria-hidden="true">
+                      <use href="/assets/icons/standard-sprite/svg/symbols.svg#account"></use>
+                    </svg><span class="slds-assistive-text">Account</span></span></span><span class="slds-pill__label" title="Salesforce.com, Inc.">Salesforce.com, Inc.</span><span class="slds-icon_container slds-pill__remove" title="Remove" role="button"><svg class="slds-icon slds-icon_x-small slds-icon-text-default" style="cursor:pointer">
+                    <use href="/assets/icons/utility-sprite/svg/symbols.svg#close"></use>
+                  </svg><span class="slds-assistive-text">, Press delete or backspace to remove</span></span></span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>"
+`;
+
+exports[`Story HTML snapshots > Combobox > DocSiteBaseInheritMenuWidth 1`] = `
+"<div class="slds-p-around_medium">
+  <div>
+    <div class="slds-form-element"><label class="slds-form-element__label" for="combobox-base-inherit-menu-width">Search</label>
+      <div class="slds-form-element__control">
+        <div class="slds-combobox_container">
+          <div class="slds-combobox slds-dropdown-trigger slds-dropdown-trigger_click ignore-react-onclickoutside">
+            <div class="slds-combobox__form-element slds-input-has-icon slds-input-has-icon_right" role="none"><input autoComplete="off" class="slds-input slds-combobox__input" id="combobox-base-inherit-menu-width" placeholder="Search Salesforce" role="combobox" type="text" aria-autocomplete="list" aria-expanded="false" aria-haspopup="listbox" value="" /><svg class="slds-input__icon slds-icon-text-default" style="pointer-events:none" aria-hidden="true" title="">
+                <use href="/assets/icons/utility-sprite/svg/symbols.svg#search"></use>
+              </svg></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>"
+`;
+
+exports[`Story HTML snapshots > Combobox > DocSiteBaseMenuSubheader 1`] = `
+"<div class="slds-p-around_medium">
+  <div>
+    <div class="slds-form-element"><label class="slds-form-element__label" for="combobox-base-menu-subheader">Search</label>
+      <div class="slds-form-element__control">
+        <div class="slds-combobox_container">
+          <div class="slds-combobox slds-dropdown-trigger slds-dropdown-trigger_click ignore-react-onclickoutside">
+            <div class="slds-combobox__form-element slds-input-has-icon slds-input-has-icon_right" role="none"><input autoComplete="off" class="slds-input slds-combobox__input" id="combobox-base-menu-subheader" placeholder="Search Salesforce" role="combobox" type="text" aria-autocomplete="list" aria-expanded="false" aria-haspopup="listbox" value="" /><svg class="slds-input__icon slds-icon-text-default" style="pointer-events:none" aria-hidden="true" title="">
+                <use href="/assets/icons/utility-sprite/svg/symbols.svg#search"></use>
+              </svg></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>"
+`;
+
+exports[`Story HTML snapshots > Combobox > DocSiteBasePredefinedOptionsOnly 1`] = `
+"<div class="slds-p-around_medium">
+  <div>
+    <div class="slds-form-element"><label class="slds-form-element__label" for="combobox-base-predefined-options">Search</label>
+      <div class="slds-form-element__control">
+        <div class="slds-combobox_container">
+          <div class="slds-combobox slds-dropdown-trigger slds-dropdown-trigger_click ignore-react-onclickoutside">
+            <div class="slds-combobox__form-element slds-input-has-icon slds-input-has-icon_right" role="none"><input autoComplete="off" class="slds-input slds-combobox__input" id="combobox-base-predefined-options" placeholder="Search Salesforce" role="combobox" type="text" aria-autocomplete="list" aria-expanded="false" aria-haspopup="listbox" value="" /><svg class="slds-input__icon slds-icon-text-default" style="pointer-events:none" aria-hidden="true" title="">
+                <use href="/assets/icons/utility-sprite/svg/symbols.svg#search"></use>
+              </svg></div>
+          </div>
+        </div>
+        <div id="combobox-base-predefined-options-selected-listbox">
+          <ul class="slds-listbox slds-listbox_horizontal slds-p-top_xxx-small" aria-label="Selected Options:" role="listbox" aria-multiselectable="true" aria-orientation="horizontal">
+            <li role="presentation" class="slds-listbox__item"><span role="option" aria-selected="true" tabindex="0" class="slds-pill"><span class="slds-pill__icon_container"><span class="slds-icon_container slds-icon-standard-account"><svg class="slds-icon" aria-hidden="true">
+                      <use href="/assets/icons/standard-sprite/svg/symbols.svg#account"></use>
+                    </svg><span class="slds-assistive-text">Account</span></span></span><span class="slds-pill__label" title="Acme">Acme</span><span class="slds-icon_container slds-pill__remove" title="Remove" role="button"><svg class="slds-icon slds-icon_x-small slds-icon-text-default" style="cursor:pointer">
+                    <use href="/assets/icons/utility-sprite/svg/symbols.svg#close"></use>
+                  </svg><span class="slds-assistive-text">, Press delete or backspace to remove</span></span></span></li>
+            <li role="presentation" class="slds-listbox__item"><span role="option" aria-selected="true" tabindex="-1" class="slds-pill"><span class="slds-pill__icon_container"><span class="slds-icon_container slds-icon-standard-account"><svg class="slds-icon" aria-hidden="true">
+                      <use href="/assets/icons/standard-sprite/svg/symbols.svg#account"></use>
+                    </svg><span class="slds-assistive-text">Account</span></span></span><span class="slds-pill__label" title="Salesforce.com, Inc.">Salesforce.com, Inc.</span><span class="slds-icon_container slds-pill__remove" title="Remove" role="button"><svg class="slds-icon slds-icon_x-small slds-icon-text-default" style="cursor:pointer">
+                    <use href="/assets/icons/utility-sprite/svg/symbols.svg#close"></use>
+                  </svg><span class="slds-assistive-text">, Press delete or backspace to remove</span></span></span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>"
+`;
+
+exports[`Story HTML snapshots > Combobox > DocSiteBaseWithScroll 1`] = `
+"<div class="slds-p-around_medium">
+  <div>
+    <div class="slds-form-element"><label class="slds-form-element__label" for="combobox-base">Search</label>
+      <div class="slds-form-element__control">
+        <div class="slds-combobox_container">
+          <div class="slds-combobox slds-dropdown-trigger slds-dropdown-trigger_click ignore-react-onclickoutside">
+            <div class="slds-combobox__form-element slds-input-has-icon slds-input-has-icon_right" role="none"><input autoComplete="off" class="slds-input slds-combobox__input" id="combobox-base" placeholder="Search Salesforce" role="combobox" type="text" aria-autocomplete="list" aria-expanded="false" aria-haspopup="listbox" value="" /><svg class="slds-input__icon slds-icon-text-default" style="pointer-events:none" aria-hidden="true" title="">
+                <use href="/assets/icons/utility-sprite/svg/symbols.svg#search"></use>
+              </svg></div>
+          </div>
+        </div>
+        <div id="combobox-base-selected-listbox">
+          <ul class="slds-listbox slds-listbox_horizontal slds-p-top_xxx-small" aria-label="Selected Options:" role="listbox" aria-multiselectable="true" aria-orientation="horizontal">
+            <li role="presentation" class="slds-listbox__item"><span role="option" aria-selected="true" tabindex="0" class="slds-pill"><span class="slds-pill__icon_container"><span class="slds-icon_container slds-icon-standard-account"><svg class="slds-icon" aria-hidden="true">
+                      <use href="/assets/icons/standard-sprite/svg/symbols.svg#account"></use>
+                    </svg><span class="slds-assistive-text">Account</span></span></span><span class="slds-pill__label" title="Acme">Acme</span><span class="slds-icon_container slds-pill__remove" title="Remove" role="button"><svg class="slds-icon slds-icon_x-small slds-icon-text-default" style="cursor:pointer">
+                    <use href="/assets/icons/utility-sprite/svg/symbols.svg#close"></use>
+                  </svg><span class="slds-assistive-text">, Press delete or backspace to remove</span></span></span></li>
+            <li role="presentation" class="slds-listbox__item"><span role="option" aria-selected="true" tabindex="-1" class="slds-pill"><span class="slds-pill__icon_container"><span class="slds-icon_container slds-icon-standard-account"><svg class="slds-icon" aria-hidden="true">
+                      <use href="/assets/icons/standard-sprite/svg/symbols.svg#account"></use>
+                    </svg><span class="slds-assistive-text">Account</span></span></span><span class="slds-pill__label" title="Salesforce.com, Inc.">Salesforce.com, Inc.</span><span class="slds-icon_container slds-pill__remove" title="Remove" role="button"><svg class="slds-icon slds-icon_x-small slds-icon-text-default" style="cursor:pointer">
+                    <use href="/assets/icons/utility-sprite/svg/symbols.svg#close"></use>
+                  </svg><span class="slds-assistive-text">, Press delete or backspace to remove</span></span></span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>"
+`;
+
+exports[`Story HTML snapshots > Combobox > DocSiteDialog 1`] = `
+"<div class="slds-p-around_medium">
+  <div>
+    <div class="slds-form-element"><label class="slds-form-element__label" for="combobox-dialog">Languages</label>
+      <div class="slds-form-element__control">
+        <div class="slds-combobox_container">
+          <div class="slds-combobox slds-dropdown-trigger slds-dropdown-trigger_click ignore-react-onclickoutside">
+            <div>
+              <div class="slds-combobox__form-element slds-input-has-icon slds-input-has-icon_right" role="none"><input autoComplete="off" class="slds-input slds-combobox__input" id="combobox-dialog" placeholder="Select an option" readOnly="" role="combobox" tabindex="0" type="text" aria-expanded="false" aria-haspopup="dialog" value="Select an option" /><span class="slds-icon_container slds-input__icon slds-input__icon_right" style="pointer-events:none"><svg class="slds-icon slds-icon_x-small slds-icon-text-default" aria-hidden="true">
+                    <use href="/assets/icons/utility-sprite/svg/symbols.svg#down"></use>
+                  </svg></span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>"
+`;
+
+exports[`Story HTML snapshots > Combobox > DocSiteInlineMultipleLoading 1`] = `
+"<div class="slds-p-around_medium">
+  <div>
+    <div class="slds-form-element"><label class="slds-form-element__label" for="combobox-unique-id">Search</label>
+      <div class="slds-form-element__control">
+        <div class="slds-combobox_container">
+          <div class="slds-combobox slds-dropdown-trigger slds-dropdown-trigger_click ignore-react-onclickoutside">
+            <div class="slds-combobox__form-element slds-input-has-icon slds-input-has-icon_right" role="none"><input autoComplete="off" class="slds-input slds-combobox__input" id="combobox-unique-id" placeholder="Search Salesforce" role="combobox" type="text" aria-autocomplete="list" aria-expanded="false" aria-haspopup="listbox" value="" /><svg class="slds-input__icon slds-icon-text-default" style="pointer-events:none" aria-hidden="true" title="">
+                <use href="/assets/icons/utility-sprite/svg/symbols.svg#search"></use>
+              </svg></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>"
+`;
+
+exports[`Story HTML snapshots > Combobox > DocSiteInlineSingle 1`] = `
+"<div class="slds-p-around_medium">
+  <div>
+    <div class="slds-form-element"><label class="slds-form-element__label" for="combobox-inline-single">Search</label>
+      <div class="slds-form-element__control">
+        <div class="slds-combobox_container">
+          <div class="slds-combobox slds-dropdown-trigger slds-dropdown-trigger_click ignore-react-onclickoutside">
+            <div class="slds-combobox__form-element slds-input-has-icon slds-input-has-icon_right" role="none"><input autoComplete="off" class="slds-input slds-combobox__input" id="combobox-inline-single" placeholder="Search Salesforce" role="combobox" type="text" aria-autocomplete="list" aria-expanded="false" aria-haspopup="listbox" value="" /><svg class="slds-input__icon slds-icon-text-default" style="pointer-events:none" aria-hidden="true">
+                <use href="/assets/icons/utility-sprite/svg/symbols.svg#search"></use>
+              </svg></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>"
+`;
+
+exports[`Story HTML snapshots > Combobox > DocSiteInlineSingleEntityCombobox 1`] = `
+"<div class="slds-p-around_medium">
+  <div>
+    <div class="slds-form-element"><label class="slds-form-element__label" for="combobox-unique-id">Search</label>
+      <div class="slds-form-element__control">
+        <div class="slds-combobox-group">
+          <div class="slds-combobox_object-switcher slds-combobox-addon_start">
+            <div>
+              <div class="slds-form-element"><label class="slds-form-element__label slds-assistive-text" for="combobox-new-unique-id">Filter Search by:</label>
+                <div class="slds-form-element__control">
+                  <div class="slds-combobox_container">
+                    <div class="slds-combobox slds-dropdown-trigger slds-dropdown-trigger_click ignore-react-onclickoutside">
+                      <div class="slds-combobox__form-element slds-input-has-icon slds-input-has-icon_right" role="none"><input autoComplete="off" class="slds-input slds-combobox__input" id="combobox-new-unique-id" placeholder="Select an Option" readOnly="" role="combobox" type="text" aria-expanded="false" aria-haspopup="listbox" value="All" /><span class="slds-icon_container slds-input__icon slds-input__icon_right" style="pointer-events:none"><svg class="slds-icon slds-icon_x-small slds-icon-text-default" aria-hidden="true">
+                            <use href="/assets/icons/utility-sprite/svg/symbols.svg#down"></use>
+                          </svg></span></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="slds-combobox_container slds-combobox-addon_end">
+            <div class="slds-form-element">
+              <div class="slds-form-element__control">
+                <div class="slds-combobox_container">
+                  <div class="slds-combobox slds-dropdown-trigger slds-dropdown-trigger_click ignore-react-onclickoutside">
+                    <div class="slds-combobox__form-element slds-input-has-icon slds-input-has-icon_right" role="none"><input autoComplete="off" class="slds-input slds-combobox__input" id="combobox-unique-id" placeholder="Search Salesforce" role="combobox" type="text" aria-autocomplete="list" aria-expanded="false" aria-haspopup="listbox" value="" /><svg class="slds-input__icon slds-icon-text-default" style="pointer-events:none" aria-hidden="true" title="">
+                        <use href="/assets/icons/utility-sprite/svg/symbols.svg#search"></use>
+                      </svg></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>"
+`;
+
+exports[`Story HTML snapshots > Combobox > DocSiteInlineSingleInvalid 1`] = `
+"<div class="slds-p-around_medium">
+  <div>
+    <div class="slds-form-element"><label class="slds-form-element__label" for="combobox-inline-single-invalid"><abbr class="slds-required" title="required">*</abbr>Search</label>
+      <div class="slds-form-element__control">
+        <div class="slds-combobox_container">
+          <div class="slds-combobox slds-dropdown-trigger slds-dropdown-trigger_click ignore-react-onclickoutside slds-has-error">
+            <div class="slds-combobox__form-element slds-input-has-icon slds-input-has-icon_right" role="none"><input autoComplete="off" class="slds-input slds-combobox__input" id="combobox-inline-single-invalid" placeholder="Search Salesforce" required="" role="combobox" type="text" aria-autocomplete="list" aria-describedby="combobox-inline-single-error" aria-expanded="false" aria-haspopup="listbox" value="" /><svg class="slds-input__icon slds-icon-text-default" style="pointer-events:none" aria-hidden="true">
+                <use href="/assets/icons/utility-sprite/svg/symbols.svg#search"></use>
+              </svg></div>
+          </div>
+        </div>
+        <div class="slds-has-error">
+          <div id="combobox-inline-single-error" class="slds-form-element__help">This field is invalid</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>"
+`;
+
+exports[`Story HTML snapshots > Combobox > DocSiteInlineSingleSearchAddEntities 1`] = `
+"<div class="slds-p-around_medium">
+  <div>
+    <div class="slds-form-element"><label class="slds-form-element__label" for="combobox-unique-id">Search</label>
+      <div class="slds-form-element__control">
+        <div class="slds-combobox_container">
+          <div class="slds-combobox slds-dropdown-trigger slds-dropdown-trigger_click ignore-react-onclickoutside">
+            <div class="slds-combobox__form-element slds-input-has-icon slds-input-has-icon_right" role="none"><input autoComplete="off" class="slds-input slds-combobox__input" id="combobox-unique-id" placeholder="Search Salesforce" role="combobox" type="text" aria-autocomplete="list" aria-expanded="false" aria-haspopup="listbox" value="" /><svg class="slds-input__icon slds-icon-text-default" style="pointer-events:none" aria-hidden="true">
+                <use href="/assets/icons/utility-sprite/svg/symbols.svg#search"></use>
+              </svg></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>"
+`;
+
+exports[`Story HTML snapshots > Combobox > DocSiteReadonlyMultiple 1`] = `
+"<div class="slds-p-around_medium">
+  <div>
+    <div class="slds-form-element"><label class="slds-form-element__label" for="combobox-readonly-multiple">Search</label>
+      <div class="slds-form-element__control">
+        <div class="slds-combobox_container">
+          <div class="slds-combobox slds-dropdown-trigger slds-dropdown-trigger_click ignore-react-onclickoutside">
+            <div class="slds-combobox__form-element slds-input-has-icon slds-input-has-icon_right" role="none"><input autoComplete="off" class="slds-input slds-combobox__input" id="combobox-readonly-multiple" placeholder="Select an Option" readOnly="" role="combobox" type="text" aria-expanded="false" aria-haspopup="listbox" value="" /><span class="slds-icon_container slds-input__icon slds-input__icon_right" style="pointer-events:none"><svg class="slds-icon slds-icon_x-small slds-icon-text-default" aria-hidden="true">
+                  <use href="/assets/icons/utility-sprite/svg/symbols.svg#down"></use>
+                </svg></span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>"
+`;
+
+exports[`Story HTML snapshots > Combobox > DocSiteReadonlySingle 1`] = `
+"<div class="slds-p-around_medium">
+  <div>
+    <div class="slds-form-element"><label class="slds-form-element__label" for="combobox-readonly-single">Search</label>
+      <div class="slds-form-element__control">
+        <div class="slds-combobox_container">
+          <div class="slds-combobox slds-dropdown-trigger slds-dropdown-trigger_click ignore-react-onclickoutside">
+            <div class="slds-combobox__form-element slds-input-has-icon slds-input-has-icon_right" role="none"><input autoComplete="off" class="slds-input slds-combobox__input" id="combobox-readonly-single" placeholder="Select an Option" readOnly="" role="combobox" type="text" aria-expanded="false" aria-haspopup="listbox" value="" /><span class="slds-icon_container slds-input__icon slds-input__icon_right" style="pointer-events:none"><svg class="slds-icon slds-icon_x-small slds-icon-text-default" aria-hidden="true">
+                  <use href="/assets/icons/utility-sprite/svg/symbols.svg#down"></use>
+                </svg></span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>"
+`;
+
+exports[`Story HTML snapshots > Combobox > DocSiteRequiredInputErrorState 1`] = `
+"<div class="slds-p-around_medium">
+  <div>
+    <div class="slds-form-element"><label class="slds-form-element__label" for="combobox-required-error-state"><abbr class="slds-required" title="required">*</abbr>Search</label>
+      <div class="slds-form-element__control">
+        <div class="slds-combobox_container">
+          <div class="slds-combobox slds-dropdown-trigger slds-dropdown-trigger_click ignore-react-onclickoutside slds-has-error">
+            <div class="slds-combobox__form-element slds-input-has-icon slds-input-has-icon_right" role="none"><input autoComplete="off" class="slds-input slds-combobox__input" id="combobox-required-error-state" placeholder="Search Salesforce" required="" role="combobox" type="text" aria-autocomplete="list" aria-describedby="description-unique-id" aria-expanded="false" aria-haspopup="listbox" value="" /><svg class="slds-input__icon slds-icon-text-default" style="pointer-events:none" aria-hidden="true" title="">
+                <use href="/assets/icons/utility-sprite/svg/symbols.svg#search"></use>
+              </svg></div>
+          </div>
+        </div>
+        <div class="slds-has-error">
+          <div id="description-unique-id" class="slds-form-element__help slds-has-error">This field is required</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>"
+`;
+
 exports[`Story HTML snapshots > Combobox > InlineMultiple 1`] = `
 "<div class="slds-p-around_medium">
   <div>
