@@ -6,6 +6,7 @@
 // This function will deliver an error message to the browser console about the removal of a property.
 import warning from 'warning';
 import { createWarnedMap } from './warned-registry';
+import { REMOVAL_VERSION } from './removal-version';
 
 let deprecated = function deprecatedFunction() {};
 
@@ -27,7 +28,7 @@ if (process.env.NODE_ENV !== 'production') {
 			/* eslint-disable max-len */
 			warning(
 				propValue === undefined,
-				`[Design System React] \`${oldProp}\` will be removed in the next major version of ${control}.${newPropertySentence}${additionalComment}`
+				`[Design System React] \`${oldProp}\` will be removed from ${control} in ${REMOVAL_VERSION}.${newPropertySentence}${additionalComment}`
 			);
 			/* eslint-enable max-len */
 			hasWarned[control + oldProp] = propValue !== undefined;

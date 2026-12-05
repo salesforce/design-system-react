@@ -65,9 +65,7 @@ describe.each(cases)(
 
 			expect(onKeyPress).toHaveBeenCalledTimes(1);
 			expect(consoleError).toHaveBeenCalledWith(
-				expect.stringContaining(
-					'`onKeyPress` will be removed in the next major version'
-				)
+				expect.stringContaining('`onKeyPress` will be removed from')
 			);
 			consoleError.mockRestore();
 		});

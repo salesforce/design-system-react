@@ -1,6 +1,6 @@
 # Catch deprecated props with ESLint
 
-v11 keeps some 0.10.x and early-alpha props working under a deprecation. They still type-check, and in development they log a warning once. Every one is tagged `@deprecated` in the published `.d.ts`, with its replacement, so `@typescript-eslint/no-deprecated` can turn them into lint errors. That matters for coding agents: they read `tsc` and lint output, not the editor strikethrough or the browser console.
+The 11.0.0 release candidates keep some 0.10.x and early-alpha props working under a deprecation, and 11.0.0 removes them. In the release candidates they still type-check, and in development they log a warning once. Every one is tagged `@deprecated` in the published `.d.ts`, with its replacement, so `@typescript-eslint/no-deprecated` can turn them into lint errors. That matters for coding agents: they read `tsc` and lint output, not the editor strikethrough or the browser console.
 
 Add the rule to your flat config. `configs.base` registers the parser and plugin, and the rule needs type information, so turn on the project service:
 

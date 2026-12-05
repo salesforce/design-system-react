@@ -232,14 +232,10 @@ describe('SLDSButton', () => {
 			expect(btn).not.toHaveAttribute('requestFocus');
 			expect(btn).not.toHaveAttribute('onRequestFocus');
 			expect(consoleError).toHaveBeenCalledWith(
-				expect.stringContaining(
-					'`requestFocus` will be removed in the next major version'
-				)
+				expect.stringContaining('`requestFocus` will be removed from')
 			);
 			expect(consoleError).toHaveBeenCalledWith(
-				expect.stringContaining(
-					'`onRequestFocus` will be removed in the next major version'
-				)
+				expect.stringContaining('`onRequestFocus` will be removed from')
 			);
 			consoleError.mockRestore();
 		});

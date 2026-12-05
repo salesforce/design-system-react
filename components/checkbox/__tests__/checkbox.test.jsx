@@ -406,14 +406,10 @@ describe('Checkbox: deprecated requestFocus props', () => {
 		expect(onRequestFocus).toHaveBeenCalledWith(input);
 		expect(input).not.toHaveAttribute('requestFocus');
 		expect(consoleError).toHaveBeenCalledWith(
-			expect.stringContaining(
-				'`requestFocus` will be removed in the next major version'
-			)
+			expect.stringContaining('`requestFocus` will be removed from')
 		);
 		expect(consoleError).toHaveBeenCalledWith(
-			expect.stringContaining(
-				'`onRequestFocus` will be removed in the next major version'
-			)
+			expect.stringContaining('`onRequestFocus` will be removed from')
 		);
 		consoleError.mockRestore();
 	});

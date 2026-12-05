@@ -95,7 +95,7 @@ export interface TextareaProps extends Omit<
 	) => void;
 	/**
 	 * @deprecated `keypress` is a deprecated DOM event. Use `onKeyDown` and read
-	 * `event.key` instead. Still works, and warns.
+	 * `event.key` instead. Works only in the 11.0.0 release candidates, and warns.
 	 */
 	onKeyPress?: (event: KeyboardEvent<HTMLTextAreaElement>) => void;
 	/** The text in the textarea. Required: Textarea is controlled. */

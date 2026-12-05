@@ -1489,7 +1489,7 @@ describe('ColorPicker: required `events.onChange`', () => {
 				(name) => {
 					expect(consoleError).toHaveBeenCalledWith(
 						expect.stringContaining(
-							`\`${name}\` will be removed in the next major version of SLDSColorPicker. Use \`events.${name}\` instead.`
+							`\`${name}\` will be removed from SLDSColorPicker in 11.0.0. Use \`events.${name}\` instead.`
 						)
 					);
 				}
@@ -1523,12 +1523,12 @@ describe('ColorPicker: required `events.onChange`', () => {
 			expect(onValidateWorkingColor).toHaveBeenCalledWith('#00ff00');
 			expect(consoleError).toHaveBeenCalledWith(
 				expect.stringContaining(
-					'`events.onValidateColor` will be removed in the next major version of SLDSColorPicker. Use `validateColor` instead.'
+					'`events.onValidateColor` will be removed from SLDSColorPicker in 11.0.0. Use `validateColor` instead.'
 				)
 			);
 			expect(consoleError).toHaveBeenCalledWith(
 				expect.stringContaining(
-					'`events.onValidateWorkingColor` will be removed in the next major version of SLDSColorPicker. Use `validateWorkingColor` instead.'
+					'`events.onValidateWorkingColor` will be removed from SLDSColorPicker in 11.0.0. Use `validateWorkingColor` instead.'
 				)
 			);
 			consoleError.mockRestore();

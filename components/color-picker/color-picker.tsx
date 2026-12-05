@@ -85,13 +85,13 @@ interface ColorPickerBaseProps {
 	 * color is internal and is reset from `value` each time the popover opens.
 	 */
 	valueWorking?: string;
-	/** @deprecated Use `events.onClose` instead. Still works, and warns. */
+	/** @deprecated Use `events.onClose` instead. Works only in the 11.0.0 release candidates, and warns. */
 	onClose?: ColorPickerEvents['onClose'];
-	/** @deprecated Use `events.onOpen` instead. Still works, and warns. */
+	/** @deprecated Use `events.onOpen` instead. Works only in the 11.0.0 release candidates, and warns. */
 	onOpen?: ColorPickerEvents['onOpen'];
-	/** @deprecated Use `events.onRequestClose` instead. Still works, and warns. */
+	/** @deprecated Use `events.onRequestClose` instead. Works only in the 11.0.0 release candidates, and warns. */
 	onRequestClose?: ColorPickerEvents['onRequestClose'];
-	/** @deprecated Use `events.onRequestOpen` instead. Still works, and warns. */
+	/** @deprecated Use `events.onRequestOpen` instead. Works only in the 11.0.0 release candidates, and warns. */
 	onRequestOpen?: ColorPickerEvents['onRequestOpen'];
 	/**
 	 * Replaces the built-in hex/named-color check for the summary input. Returns whether `hex`

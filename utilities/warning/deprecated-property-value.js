@@ -7,6 +7,7 @@
 // This function will deliver an error message to the browser console about the future of a removal and moving of a property's valid value to another prop. This makes the most sense to be used with `oneOf` prop types.
 import warning from 'warning';
 import { createWarnedMap } from './warned-registry';
+import { REMOVAL_VERSION } from './removal-version';
 
 let deprecated = function deprecatedFunction() {};
 
@@ -35,7 +36,7 @@ if (process.env.NODE_ENV !== 'production') {
 				: '';
 
 		if (!hasWarned[warnOnFirstOccurrenceKey]) {
-			const message = `[Design System React] The value of \`${deprecatedPropValue}\`, for prop \`${propAsString}\` will be removed in the next major version of ${control}. Please update your props.${replacementSentence}${additionalComment}`;
+			const message = `[Design System React] The value of \`${deprecatedPropValue}\`, for prop \`${propAsString}\` will be removed from ${control} in ${REMOVAL_VERSION}. Please update your props.${replacementSentence}${additionalComment}`;
 
 			if (triggerWarning && log) {
 				log({ message });

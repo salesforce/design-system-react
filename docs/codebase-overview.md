@@ -744,9 +744,9 @@ DSR follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html) from 11.0
 | **Minor** | Additions (components, props, callback data, exported types, entry points), deprecations, and layout or visual changes, including bumps of the `@salesforce-ux/design-system-2` stylesheet DSR depends on. |
 | **Patch** | Fixes only: bugs, accessibility and security fixes that leave every documented contract in place.                                                                                                          |
 
-**Deprecation.** A deprecated prop, value, callback shape or component keeps working for at least one minor release before a major removes it. Each deprecation:
+**Deprecation.** Anything deprecated during the 11.0.0 release candidates works only in those releases: 11.0.0 removes it. After 11.0.0, a deprecated prop, value, callback shape or component keeps working for at least one minor release before a major removes it. Each deprecation:
 
-- is listed under `### Deprecated` in [CHANGELOG.md](../CHANGELOG.md), with its replacement and the major that removes it (for 11.x, 12.0.0);
+- is listed under `### Deprecated` in [CHANGELOG.md](../CHANGELOG.md), with its replacement and the release that removes it (11.0.0 for an RC deprecation, otherwise the next major);
 - logs a one-time development warning through `utilities/warning/deprecated-property.js` (see [Deprecation Warnings](#deprecation-warnings)), and nothing in production builds;
 - is marked `@deprecated` in `types.ts`, so editors flag it in the generated `.d.ts`.
 
