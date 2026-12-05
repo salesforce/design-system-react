@@ -840,7 +840,7 @@ const documentationSiteLiveExamples = {
 	tree: [
 		{
 			heading: 'Default',
-			path: require('raw-loader!@salesforce/design-system-react/components/tree/__examples__/default.jsx'),
+			path: require('raw-loader!@salesforce/design-system-react/components/tree/__examples__/default-tree.tsx'),
 		},
 	],
 	'trial-bar': [
