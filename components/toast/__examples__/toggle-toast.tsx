@@ -1,7 +1,5 @@
 import { useState } from 'react';
-import Button from '@salesforce/design-system-react/components/button';
-import Toast from '@salesforce/design-system-react/components/toast';
-import ToastContainer from '@salesforce/design-system-react/components/toast/container';
+import { Button, Toast, ToastContainer } from '@salesforce/design-system-react';
 
 export default function ToastToggle() {
 	const [isOpen, setIsOpen] = useState(true);

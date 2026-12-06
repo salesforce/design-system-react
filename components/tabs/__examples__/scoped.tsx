@@ -1,7 +1,6 @@
 import { useState } from 'react';
 
-import Tabs from '@salesforce/design-system-react/components/tabs';
-import TabsPanel from '@salesforce/design-system-react/components/tabs/panel';
+import { Tabs, TabsPanel } from '@salesforce/design-system-react';
 
 export default function TabsScoped() {
 	// Tabs is controlled: keep the selected `value` in state and update it in `onSelect`.

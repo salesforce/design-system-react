@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import PillContainer from '@salesforce/design-system-react/components/pill-container';
+import { PillContainer } from '@salesforce/design-system-react';
 
 const initialOptions = [
 	{ id: '1', label: 'Acme', title: 'Acme Corporation' },

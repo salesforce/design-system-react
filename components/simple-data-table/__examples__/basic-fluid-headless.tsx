@@ -1,10 +1,10 @@
-import type {
-	SimpleDataTableCellProps,
-	SimpleDataTableItem,
-} from '@salesforce/design-system-react/components/simple-data-table/types';
-import SimpleDataTable from '@salesforce/design-system-react/components/simple-data-table';
-import SimpleDataTableColumn from '@salesforce/design-system-react/components/simple-data-table/column';
-import SimpleDataTableCell from '@salesforce/design-system-react/components/simple-data-table/cell';
+import {
+	SimpleDataTable,
+	SimpleDataTableCell,
+	SimpleDataTableColumn,
+	type SimpleDataTableCellProps,
+	type SimpleDataTableItem,
+} from '@salesforce/design-system-react';
 
 const CustomSimpleDataTableCell = ({
 	children,

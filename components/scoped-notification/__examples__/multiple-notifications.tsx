@@ -1,4 +1,4 @@
-import ScopedNotification from '@salesforce/design-system-react/components/scoped-notification';
+import { ScopedNotification } from '@salesforce/design-system-react';
 
 const MultipleNotifications = () => (
 	<div className="slds-grid slds-grid_vertical slds-gutters">

@@ -1,4 +1,4 @@
-import ExpandableSection from '@salesforce/design-system-react/components/expandable-section';
+import { ExpandableSection } from '@salesforce/design-system-react';
 
 export default function ExpandableSectionRichContent() {
 	return (

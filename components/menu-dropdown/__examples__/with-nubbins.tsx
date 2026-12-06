@@ -1,7 +1,8 @@
-import MenuDropdown, {
+import {
+	Button,
+	MenuDropdown,
 	type MenuDropdownOption,
-} from '@salesforce/design-system-react/components/menu-dropdown';
-import Button from '@salesforce/design-system-react/components/button';
+} from '@salesforce/design-system-react';
 
 const options: MenuDropdownOption[] = [
 	{ label: 'Menu Item One', value: 'A0' },

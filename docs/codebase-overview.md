@@ -135,7 +135,7 @@ export const BaseNeutral: Story = {
 - **Make each decorator a typed `Decorator` constant.** An inline decorator in a `satisfies Meta` object makes the args of a component with a union props type infer as `never`.
 - **Use `fn()` for callbacks, and set `{ control: false }` on them** in `argTypes`. The LLM docs leave out `fn()` args.
 - **Keep a controlled prop in sync with `useArgs`** (from `storybook/preview-api`) in a meta `render` that returns `<X {...args} />`, as ColorPicker does. If the meta `render` wraps the component (Modal renders a trigger button), the LLM docs show only the recipes.
-- **A recipe imports the package paths** (`@salesforce/design-system-react/components/<name>`), not `~/components` or a relative path, so an app can copy it without changes. Storybook, Vitest and `tsconfig.examples.json` resolve those paths to the source.
+- **A recipe imports from the package root** (`import { Button, type ButtonProps } from '@salesforce/design-system-react'`), not from `~/components` or a relative path, so an app can copy it without changes. Use a subpath (`@salesforce/design-system-react/components/<name>`) only for a module that the root does not export. Storybook, Vitest and `tsconfig.examples.json` resolve those paths to the source.
 - **A recipe has no Storybook code and no app setup.** It does not use `IconSettings` (a decorator gives it) or call `Settings.setAppElement` (the app does that once; see the quick start in `docs/llms-rules.md`).
 - **List each recipe the docs site shows** in the `site-stories` of `component.json`. `components/__tests__/site-stories.test.js` fails if a path does not exist.
 - **Props that are not in the props type** (for example `data-*`) go in the JSX of a story `render`, not in `args`.

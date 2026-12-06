@@ -1,9 +1,11 @@
 import { useState } from 'react';
 
-import Button from '@salesforce/design-system-react/components/button';
-import Checkbox from '@salesforce/design-system-react/components/checkbox';
-import SetupAssistant from '@salesforce/design-system-react/components/setup-assistant';
-import SetupAssistantStep from '@salesforce/design-system-react/components/setup-assistant/step';
+import {
+	Button,
+	Checkbox,
+	SetupAssistant,
+	SetupAssistantStep,
+} from '@salesforce/design-system-react';
 
 // Checkbox is controlled, so the toggle action keeps its own state.
 const ToggleAction = ({

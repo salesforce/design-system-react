@@ -1,6 +1,5 @@
 import { useState } from 'react';
-import VisualPicker from '@salesforce/design-system-react/components/visual-picker';
-import Checkbox from '@salesforce/design-system-react/components/checkbox';
+import { Checkbox, VisualPicker } from '@salesforce/design-system-react';
 
 // Price-tile content rendered inside each option.
 const priceTile = (price: string) => (

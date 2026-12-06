@@ -3,8 +3,7 @@ import customSprite from '@salesforce-ux/design-system/assets/icons/custom-sprit
 import utilitySprite from '@salesforce-ux/design-system/assets/icons/utility-sprite/svg/symbols.svg';
 import standardSprite from '@salesforce-ux/design-system/assets/icons/standard-sprite/svg/symbols.svg';
 import doctypeSprite from '@salesforce-ux/design-system/assets/icons/doctype-sprite/svg/symbols.svg';
-import Icon from '@salesforce/design-system-react/components/icon';
-import IconSettings from '@salesforce/design-system-react/components/icon-settings';
+import { Icon, IconSettings } from '@salesforce/design-system-react';
 
 // A sprite prop per category points at an imported sprite file.
 const Sprite = () => (

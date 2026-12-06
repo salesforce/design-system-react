@@ -1,5 +1,4 @@
-import MenuDropdown from '@salesforce/design-system-react/components/menu-dropdown';
-import Button from '@salesforce/design-system-react/components/button';
+import { Button, MenuDropdown } from '@salesforce/design-system-react';
 
 export default function MenuDropdownCustomTrigger() {
 	return (

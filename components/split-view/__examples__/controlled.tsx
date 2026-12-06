@@ -1,6 +1,5 @@
 import { useState } from 'react';
-import Card from '@salesforce/design-system-react/components/card';
-import SplitView from '@salesforce/design-system-react/components/split-view';
+import { Card, SplitView } from '@salesforce/design-system-react';
 
 const master = (
 	<div className="slds-p-around_medium">

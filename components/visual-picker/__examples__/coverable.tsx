@@ -1,8 +1,10 @@
 import { useState } from 'react';
-import VisualPicker from '@salesforce/design-system-react/components/visual-picker';
-import Radio from '@salesforce/design-system-react/components/radio';
-import Checkbox from '@salesforce/design-system-react/components/checkbox';
-import Icon from '@salesforce/design-system-react/components/icon';
+import {
+	Checkbox,
+	Icon,
+	Radio,
+	VisualPicker,
+} from '@salesforce/design-system-react';
 
 export default function VisualPickerCoverable() {
 	const [radio, setRadio] = useState<string | null>(null);

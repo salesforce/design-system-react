@@ -1,9 +1,11 @@
-import Button from '@salesforce/design-system-react/components/button';
-import Card from '@salesforce/design-system-react/components/card';
-import Icon from '@salesforce/design-system-react/components/icon';
-import SimpleDataTable from '@salesforce/design-system-react/components/simple-data-table';
-import SimpleDataTableColumn from '@salesforce/design-system-react/components/simple-data-table/column';
-import SimpleDataTableHighlightCell from '@salesforce/design-system-react/components/simple-data-table/highlight-cell';
+import {
+	Button,
+	Card,
+	Icon,
+	SimpleDataTable,
+	SimpleDataTableColumn,
+	SimpleDataTableHighlightCell,
+} from '@salesforce/design-system-react';
 
 const sampleItems = [
 	{ id: '0', name: 'Cloudhub' },

@@ -1,5 +1,4 @@
-import Breadcrumb from '@salesforce/design-system-react/components/breadcrumb';
-import Dropdown from '@salesforce/design-system-react/components/menu-dropdown';
+import { Breadcrumb, Dropdown } from '@salesforce/design-system-react';
 
 const trail = [
 	<a key="entity" href="#entity">

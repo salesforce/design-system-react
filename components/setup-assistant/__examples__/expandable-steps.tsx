@@ -1,12 +1,13 @@
 import { Fragment, useState } from 'react';
-import Button from '@salesforce/design-system-react/components/button';
-import Checkbox from '@salesforce/design-system-react/components/checkbox';
-import ProgressIndicator, {
+import {
+	Button,
+	Checkbox,
+	ProgressIndicator,
+	ScopedNotification,
+	SetupAssistant,
+	SetupAssistantStep,
 	type ProgressStep,
-} from '@salesforce/design-system-react/components/progress-indicator';
-import ScopedNotification from '@salesforce/design-system-react/components/scoped-notification';
-import SetupAssistant from '@salesforce/design-system-react/components/setup-assistant';
-import SetupAssistantStep from '@salesforce/design-system-react/components/setup-assistant/step';
+} from '@salesforce/design-system-react';
 
 const description =
 	'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.';

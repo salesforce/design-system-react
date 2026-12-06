@@ -1,8 +1,10 @@
 import { useState } from 'react';
-import Button from '@salesforce/design-system-react/components/button';
-import WelcomeMat from '@salesforce/design-system-react/components/welcome-mat';
-import WelcomeMatTile from '@salesforce/design-system-react/components/welcome-mat/tile';
-import Icon from '@salesforce/design-system-react/components/icon';
+import {
+	Button,
+	Icon,
+	WelcomeMat,
+	WelcomeMatTile,
+} from '@salesforce/design-system-react';
 
 export default function WelcomeMatStepsComplete({
 	isOpen: initialOpen = false,

@@ -1,5 +1,4 @@
-import Input from '@salesforce/design-system-react/components/input';
-import InputIcon from '@salesforce/design-system-react/components/icon/input-icon';
+import { Input, InputIcon } from '@salesforce/design-system-react';
 
 const InlineHelp = () => (
 	<section>

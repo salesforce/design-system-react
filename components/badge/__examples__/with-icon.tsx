@@ -1,5 +1,4 @@
-import Badge from '@salesforce/design-system-react/components/badge';
-import Icon from '@salesforce/design-system-react/components/icon';
+import { Badge, Icon } from '@salesforce/design-system-react';
 
 // `iconAlignment` puts the icon before (the default) or after the content.
 const WithIcon = () => (

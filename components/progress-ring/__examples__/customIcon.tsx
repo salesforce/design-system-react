@@ -1,5 +1,4 @@
-import Icon from '@salesforce/design-system-react/components/icon';
-import ProgressRing from '@salesforce/design-system-react/components/progress-ring';
+import { Icon, ProgressRing } from '@salesforce/design-system-react';
 
 export default function ProgressRingCustomIconExample() {
 	return (

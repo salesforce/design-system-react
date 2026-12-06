@@ -1,4 +1,4 @@
-import ProgressBar from '@salesforce/design-system-react/components/progress-bar';
+import { ProgressBar } from '@salesforce/design-system-react';
 
 export default function ProgressBarRadius() {
 	return (

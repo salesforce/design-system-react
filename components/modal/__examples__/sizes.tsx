@@ -1,8 +1,5 @@
 import { useState } from 'react';
-import Button from '@salesforce/design-system-react/components/button';
-import Modal, {
-	type ModalSize,
-} from '@salesforce/design-system-react/components/modal';
+import { Button, Modal, type ModalSize } from '@salesforce/design-system-react';
 
 const SIZES: ModalSize[] = ['small', 'medium', 'large'];
 

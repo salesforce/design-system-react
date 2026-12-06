@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import ButtonStateful from '@salesforce/design-system-react/components/button-stateful';
+import { ButtonStateful } from '@salesforce/design-system-react';
 
 // `isActive` is controlled: the page keeps it and shows it next to the button.
 const Controlled = () => {

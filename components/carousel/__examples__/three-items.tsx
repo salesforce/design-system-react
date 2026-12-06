@@ -1,6 +1,7 @@
-import Carousel, {
+import {
+	Carousel,
 	type CarouselItemData,
-} from '@salesforce/design-system-react/components/carousel';
+} from '@salesforce/design-system-react';
 
 const items: CarouselItemData[] = [
 	{

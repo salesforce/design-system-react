@@ -1,4 +1,4 @@
-import Spinner from '@salesforce/design-system-react/components/spinner';
+import { Spinner } from '@salesforce/design-system-react';
 
 const sizes = ['xx-small', 'x-small', 'small', 'medium', 'large'] as const;
 

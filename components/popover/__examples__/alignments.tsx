@@ -1,5 +1,4 @@
-import Popover from '@salesforce/design-system-react/components/popover';
-import Button from '@salesforce/design-system-react/components/button';
+import { Button, Popover } from '@salesforce/design-system-react';
 
 export default function PopoverAlignments() {
 	return (

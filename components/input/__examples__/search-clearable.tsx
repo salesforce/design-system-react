@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import Search from '@salesforce/design-system-react/components/input/search';
+import { Search } from '@salesforce/design-system-react';
 
 // `value` is controlled: keep it in state. The clear button shows while the
 // input has text. An `onSearch` handler makes the search icon a button.

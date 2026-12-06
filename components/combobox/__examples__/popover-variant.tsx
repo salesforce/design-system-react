@@ -1,7 +1,5 @@
 import { useState } from 'react';
-import Combobox from '@salesforce/design-system-react/components/combobox';
-import Checkbox from '@salesforce/design-system-react/components/checkbox';
-import Popover from '@salesforce/design-system-react/components/popover';
+import { Checkbox, Combobox, Popover } from '@salesforce/design-system-react';
 
 const languages = ['English', 'German', 'Tobagonian Creole English', 'Spanish'];
 

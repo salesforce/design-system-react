@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import ExpandableSection from '@salesforce/design-system-react/components/expandable-section';
+import { ExpandableSection } from '@salesforce/design-system-react';
 
 export default function ExpandableSectionControlled() {
 	const [isOpen, setIsOpen] = useState(true);

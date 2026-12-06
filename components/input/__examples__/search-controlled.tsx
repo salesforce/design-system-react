@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import Search from '@salesforce/design-system-react/components/input/search';
+import { Search } from '@salesforce/design-system-react';
 
 // `value` is controlled. `onSearch` fires on Enter or a click on the search
 // icon, and this example lists three results for the value.

@@ -1,5 +1,4 @@
-import Tooltip from '@salesforce/design-system-react/components/tooltip';
-import Button from '@salesforce/design-system-react/components/button';
+import { Button, Tooltip } from '@salesforce/design-system-react';
 
 export default function TooltipButton() {
 	return (

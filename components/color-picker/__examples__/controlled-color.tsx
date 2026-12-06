@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import ColorPicker from '@salesforce/design-system-react/components/color-picker';
+import { ColorPicker } from '@salesforce/design-system-react';
 
 // `value` is controlled: keep it in state and update it from `onChange`.
 // The popover's `isOpen` is left out, so ColorPicker opens and closes itself.

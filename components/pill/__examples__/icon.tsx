@@ -1,7 +1,5 @@
 import { useState } from 'react';
-import Avatar from '@salesforce/design-system-react/components/avatar';
-import Icon from '@salesforce/design-system-react/components/icon';
-import Pill from '@salesforce/design-system-react/components/pill';
+import { Avatar, Icon, Pill } from '@salesforce/design-system-react';
 
 const labels = {
 	label: 'Pill Label',

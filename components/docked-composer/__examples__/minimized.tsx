@@ -1,6 +1,5 @@
 import { useState } from 'react';
-import Button from '@salesforce/design-system-react/components/button';
-import DockedComposer from '@salesforce/design-system-react/components/docked-composer';
+import { Button, DockedComposer } from '@salesforce/design-system-react';
 
 export default function DockedComposerMinimized() {
 	const [isExpanded, setIsExpanded] = useState(false);

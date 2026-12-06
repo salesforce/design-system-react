@@ -1,7 +1,9 @@
 import { useState } from 'react';
-import ButtonGroup from '@salesforce/design-system-react/components/button-group';
-import ButtonStateful from '@salesforce/design-system-react/components/button-stateful';
-import Dropdown from '@salesforce/design-system-react/components/menu-dropdown';
+import {
+	ButtonGroup,
+	ButtonStateful,
+	Dropdown,
+} from '@salesforce/design-system-react';
 
 const options = [
 	{ label: 'Bring left panel to front', value: 'A0' },

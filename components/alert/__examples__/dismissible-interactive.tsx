@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import Alert from '@salesforce/design-system-react/components/alert';
+import { Alert } from '@salesforce/design-system-react';
 
 export default function AlertDismissibleInteractive() {
 	const [isOpen, setIsOpen] = useState(true);

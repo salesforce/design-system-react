@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import MenuDropdown, {
+import {
+	MenuDropdown,
 	type MenuDropdownValue,
-} from '@salesforce/design-system-react/components/menu-dropdown';
+} from '@salesforce/design-system-react';
 
 const options = [
 	{

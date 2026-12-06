@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import DatePicker from '@salesforce/design-system-react/components/date-picker';
+import { DatePicker } from '@salesforce/design-system-react';
 
 // Format a date as M/D/YYYY.
 const formatDate = (date: Date | null | undefined): string =>

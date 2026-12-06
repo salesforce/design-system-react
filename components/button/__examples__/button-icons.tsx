@@ -1,4 +1,4 @@
-import Button from '@salesforce/design-system-react/components/button';
+import { Button } from '@salesforce/design-system-react';
 
 const ButtonIcons = () => (
 	<div className="slds-x-small-buttons_horizontal">

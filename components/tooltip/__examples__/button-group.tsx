@@ -1,7 +1,9 @@
-import Tooltip from '@salesforce/design-system-react/components/tooltip';
-import ButtonGroup from '@salesforce/design-system-react/components/button-group';
-import Button from '@salesforce/design-system-react/components/button';
-import Dropdown from '@salesforce/design-system-react/components/menu-dropdown';
+import {
+	Button,
+	ButtonGroup,
+	Dropdown,
+	Tooltip,
+} from '@salesforce/design-system-react';
 
 export default function TooltipButtonGroup() {
 	return (

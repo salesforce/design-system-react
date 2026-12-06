@@ -1,5 +1,5 @@
 // `~` is replaced with design-system-react at runtime
-import ExpandableSection from '@salesforce/design-system-react/components/expandable-section';
+import { ExpandableSection } from '@salesforce/design-system-react';
 
 export default function ExpandableSectionNonCollapsible() {
 	return (

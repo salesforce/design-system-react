@@ -1,6 +1,5 @@
 import { useState } from 'react';
-import Button from '@salesforce/design-system-react/components/button';
-import Modal from '@salesforce/design-system-react/components/modal';
+import { Button, Modal } from '@salesforce/design-system-react';
 
 // Without a `heading`, `assistiveText.dialogLabel` names the dialog for
 // screen readers.

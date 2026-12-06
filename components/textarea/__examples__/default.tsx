@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import Textarea from '@salesforce/design-system-react/components/textarea';
+import { Textarea } from '@salesforce/design-system-react';
 
 export default function TextareaDefault() {
 	const [value, setValue] = useState('');

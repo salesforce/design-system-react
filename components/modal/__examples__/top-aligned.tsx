@@ -1,6 +1,5 @@
 import { useState } from 'react';
-import Button from '@salesforce/design-system-react/components/button';
-import Modal from '@salesforce/design-system-react/components/modal';
+import { Button, Modal } from '@salesforce/design-system-react';
 
 const TopAligned = () => {
 	const [isOpen, setIsOpen] = useState(false);

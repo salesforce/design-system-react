@@ -1,4 +1,4 @@
-import MenuDropdown from '@salesforce/design-system-react/components/menu-dropdown';
+import { MenuDropdown } from '@salesforce/design-system-react';
 
 export default function MenuDropdownSubHeading() {
 	return (

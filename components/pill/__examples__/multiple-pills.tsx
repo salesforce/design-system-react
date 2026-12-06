@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import Pill from '@salesforce/design-system-react/components/pill';
+import { Pill } from '@salesforce/design-system-react';
 
 // Each pill is removed from the container when its remove button is clicked.
 const MultiplePills = () => {

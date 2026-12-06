@@ -1,6 +1,4 @@
-import Files from '@salesforce/design-system-react/components/files';
-import File from '@salesforce/design-system-react/components/files/file';
-import Icon from '@salesforce/design-system-react/components/icon';
+import { File, Files, Icon } from '@salesforce/design-system-react';
 
 export default function FilesCrops() {
 	return (

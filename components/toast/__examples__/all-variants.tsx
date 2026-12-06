@@ -1,4 +1,4 @@
-import Toast from '@salesforce/design-system-react/components/toast';
+import { Toast } from '@salesforce/design-system-react';
 
 export default function ToastAllVariants() {
 	return (

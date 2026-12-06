@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import Checkbox from '@salesforce/design-system-react/components/checkbox';
+import { Checkbox } from '@salesforce/design-system-react';
 
 type Condiment = 'mayonnaise' | 'mustard' | 'oil' | 'vinegar';
 type CondimentState = Record<Condiment, boolean>;

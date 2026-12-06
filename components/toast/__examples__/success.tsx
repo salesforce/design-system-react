@@ -1,5 +1,4 @@
-import Toast from '@salesforce/design-system-react/components/toast';
-import ToastContainer from '@salesforce/design-system-react/components/toast/container';
+import { Toast, ToastContainer } from '@salesforce/design-system-react';
 
 export default function ToastSuccess() {
 	return (

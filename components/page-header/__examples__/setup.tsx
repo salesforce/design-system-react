@@ -1,9 +1,11 @@
-import Button from '@salesforce/design-system-react/components/button';
-import ButtonGroup from '@salesforce/design-system-react/components/button-group';
-import Dropdown from '@salesforce/design-system-react/components/menu-dropdown';
-import Icon from '@salesforce/design-system-react/components/icon';
-import PageHeader from '@salesforce/design-system-react/components/page-header';
-import PageHeaderControl from '@salesforce/design-system-react/components/page-header/control';
+import {
+	Button,
+	ButtonGroup,
+	Dropdown,
+	Icon,
+	PageHeader,
+	PageHeaderControl,
+} from '@salesforce/design-system-react';
 
 export default function SetupPageHeader() {
 	const actions = () => (

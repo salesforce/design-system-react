@@ -1,8 +1,10 @@
 import { useState } from 'react';
-import Popover from '@salesforce/design-system-react/components/popover';
-import Button from '@salesforce/design-system-react/components/button';
-import ButtonGroup from '@salesforce/design-system-react/components/button-group';
-import Card from '@salesforce/design-system-react/components/card';
+import {
+	Button,
+	ButtonGroup,
+	Card,
+	Popover,
+} from '@salesforce/design-system-react';
 
 export default function PopoverWalkthroughOnAnchor() {
 	const [isOpen, setIsOpen] = useState(true);

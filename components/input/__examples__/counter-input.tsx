@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import Input from '@salesforce/design-system-react/components/input';
+import { Input } from '@salesforce/design-system-react';
 
 // Each counter's `value` is controlled: keep it in state and update it from
 // `onChange`.

@@ -1,7 +1,5 @@
 import { useState } from 'react';
-import VisualPicker from '@salesforce/design-system-react/components/visual-picker';
-import Radio from '@salesforce/design-system-react/components/radio';
-import Icon from '@salesforce/design-system-react/components/icon';
+import { Icon, Radio, VisualPicker } from '@salesforce/design-system-react';
 
 // Icons cover the tile, swapped for a check when selected.
 const coverableSelected = (

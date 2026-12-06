@@ -1,5 +1,4 @@
-import Icon from '@salesforce/design-system-react/components/icon';
-import ScopedNotification from '@salesforce/design-system-react/components/scoped-notification';
+import { Icon, ScopedNotification } from '@salesforce/design-system-react';
 
 // `icon` replaces the default info icon.
 const CustomIcon = () => (

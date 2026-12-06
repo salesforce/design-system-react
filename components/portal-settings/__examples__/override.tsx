@@ -1,9 +1,11 @@
 import { useState } from 'react';
-import Combobox from '@salesforce/design-system-react/components/combobox';
-import comboboxFilterAndLimit from '@salesforce/design-system-react/components/combobox/filter';
-import type { ComboboxOption } from '@salesforce/design-system-react/components/combobox/types';
-import Icon from '@salesforce/design-system-react/components/icon';
-import PortalSettings from '@salesforce/design-system-react/components/portal-settings';
+import {
+	Combobox,
+	comboboxFilterAndLimit,
+	Icon,
+	PortalSettings,
+	type ComboboxOption,
+} from '@salesforce/design-system-react';
 
 const accounts = [
 	{

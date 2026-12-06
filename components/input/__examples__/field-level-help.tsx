@@ -1,5 +1,4 @@
-import Input from '@salesforce/design-system-react/components/input';
-import Tooltip from '@salesforce/design-system-react/components/tooltip';
+import { Input, Tooltip } from '@salesforce/design-system-react';
 
 const FieldLevelHelp = () => (
 	<div>

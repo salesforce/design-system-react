@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import Radio from '@salesforce/design-system-react/components/radio';
+import { Radio } from '@salesforce/design-system-react';
 
 const Disabled = () => {
 	const [checked, setChecked] = useState(false);

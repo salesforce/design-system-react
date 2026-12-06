@@ -1,6 +1,4 @@
-import Files from '@salesforce/design-system-react/components/files';
-import File from '@salesforce/design-system-react/components/files/file';
-import MenuDropdown from '@salesforce/design-system-react/components/menu-dropdown';
+import { File, Files, MenuDropdown } from '@salesforce/design-system-react';
 
 export default function FilesNoTitleWithActions() {
 	return (

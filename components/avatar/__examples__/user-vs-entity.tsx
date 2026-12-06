@@ -1,4 +1,4 @@
-import Avatar from '@salesforce/design-system-react/components/avatar';
+import { Avatar } from '@salesforce/design-system-react';
 
 // A user avatar is a circle; an entity (account, record) avatar is a square.
 const UserVsEntity = () => (

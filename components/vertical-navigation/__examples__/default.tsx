@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import VerticalNavigation, {
+import {
+	VerticalNavigation,
 	type NavigationCategory,
-} from '@salesforce/design-system-react/components/vertical-navigation';
+} from '@salesforce/design-system-react';
 
 const categories: NavigationCategory[] = [
 	{

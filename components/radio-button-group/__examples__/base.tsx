@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import RadioButtonGroup from '@salesforce/design-system-react/components/radio-button-group';
+import { RadioButtonGroup } from '@salesforce/design-system-react';
 import Radio from '@salesforce/design-system-react/components/radio-button-group/radio';
 
 const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'];

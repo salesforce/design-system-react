@@ -1,4 +1,4 @@
-import Input from '@salesforce/design-system-react/components/input';
+import { Input } from '@salesforce/design-system-react';
 
 const InputTypes = () => (
 	<div className="slds-grid slds-wrap slds-gutters">

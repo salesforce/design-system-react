@@ -1,5 +1,4 @@
-import Icon from '@salesforce/design-system-react/components/icon';
-import IconSettings from '@salesforce/design-system-react/components/icon-settings';
+import { Icon, IconSettings } from '@salesforce/design-system-react';
 
 // `iconPath` is the folder that holds the SLDS icon sprites.
 const IconPath = () => (
