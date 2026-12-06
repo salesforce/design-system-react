@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import RadioGroup from '@salesforce/design-system-react/components/radio-group';
+import { RadioGroup } from '@salesforce/design-system-react';
 import Radio from '@salesforce/design-system-react/components/radio-group/radio';
 
 const values = ['Radio Label One', 'Radio Label Two'];

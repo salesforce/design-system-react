@@ -1,7 +1,5 @@
 import { useState } from 'react';
-import Combobox, {
-	type ComboboxOption,
-} from '@salesforce/design-system-react/components/combobox';
+import { Combobox, type ComboboxOption } from '@salesforce/design-system-react';
 
 // Limits the number of visible menu items before the menu scrolls, via
 // `menuItemVisibleLength`.

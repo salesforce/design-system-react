@@ -1,10 +1,11 @@
 import { useState } from 'react';
-import Combobox, {
+import {
+	Combobox,
+	comboboxAddSubheadings,
+	comboboxFilterAndLimit,
+	Icon,
 	type ComboboxOption,
-} from '@salesforce/design-system-react/components/combobox';
-import Icon from '@salesforce/design-system-react/components/icon';
-import comboboxFilterAndLimit from '@salesforce/design-system-react/components/combobox/filter';
-import comboboxAddSubheadings from '@salesforce/design-system-react/components/combobox/add-subheadings';
+} from '@salesforce/design-system-react';
 
 const subheadings = [
 	{

@@ -1,6 +1,5 @@
 import { useState } from 'react';
-import ButtonStateful from '@salesforce/design-system-react/components/button-stateful';
-import ButtonIcon from '@salesforce/design-system-react/components/icon/button-icon';
+import { ButtonIcon, ButtonStateful } from '@salesforce/design-system-react';
 
 // `isActive` is controlled: `onClick` reports the requested next value.
 const IconText = () => {

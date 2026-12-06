@@ -1,6 +1,5 @@
 import { useState } from 'react';
-import Icon from '@salesforce/design-system-react/components/icon';
-import PillContainer from '@salesforce/design-system-react/components/pill-container';
+import { Icon, PillContainer } from '@salesforce/design-system-react';
 
 const initialOptions = [
 	{

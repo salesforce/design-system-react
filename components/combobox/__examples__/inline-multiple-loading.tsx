@@ -2,11 +2,12 @@ import { useState } from 'react';
 
 // Deprecated: `variant="inline-listbox"` with `multiple`. Use `variant="base"`
 // with `multiple` (see base.tsx), which lists the selections after the input.
-import Combobox, {
+import {
+	Combobox,
+	comboboxFilterAndLimit,
+	Icon,
 	type ComboboxOption,
-} from '@salesforce/design-system-react/components/combobox';
-import Icon from '@salesforce/design-system-react/components/icon';
-import comboboxFilterAndLimit from '@salesforce/design-system-react/components/combobox/filter';
+} from '@salesforce/design-system-react';
 
 const accounts = [
 	{

@@ -1,6 +1,5 @@
 import { useState } from 'react';
-import Button from '@salesforce/design-system-react/components/button';
-import Modal from '@salesforce/design-system-react/components/modal';
+import { Button, Modal } from '@salesforce/design-system-react';
 
 // `disableClose` removes the close button, and Escape and outside clicks do
 // not close the modal. The footer button is the only way out.

@@ -1,5 +1,4 @@
-import Files from '@salesforce/design-system-react/components/files';
-import File from '@salesforce/design-system-react/components/files/file';
+import { File, Files } from '@salesforce/design-system-react';
 
 export default function FilesNoTitle() {
 	return (

@@ -1,6 +1,5 @@
 import { useState } from 'react';
-import Accordion from '@salesforce/design-system-react/components/accordion';
-import AccordionPanel from '@salesforce/design-system-react/components/accordion/panel';
+import { Accordion, AccordionPanel } from '@salesforce/design-system-react';
 
 // A panel can hold any markup, here an SLDS description list.
 const RichContent = () => {

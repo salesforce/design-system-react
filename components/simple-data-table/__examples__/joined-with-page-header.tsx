@@ -4,22 +4,22 @@ import {
 	type MouseEvent,
 	type SyntheticEvent,
 } from 'react';
-import type {
-	SimpleDataTableCellProps,
-	SimpleDataTableItem,
-	SimpleDataTableSortData,
-} from '@salesforce/design-system-react/components/simple-data-table/types';
-import Button from '@salesforce/design-system-react/components/button';
-import ButtonGroup from '@salesforce/design-system-react/components/button-group';
-import SimpleDataTable from '@salesforce/design-system-react/components/simple-data-table';
-import SimpleDataTableColumn from '@salesforce/design-system-react/components/simple-data-table/column';
-import SimpleDataTableCell from '@salesforce/design-system-react/components/simple-data-table/cell';
-import SimpleDataTableRowActions from '@salesforce/design-system-react/components/simple-data-table/row-actions';
-import Dropdown from '@salesforce/design-system-react/components/menu-dropdown';
-import Icon from '@salesforce/design-system-react/components/icon';
-import PageHeader from '@salesforce/design-system-react/components/page-header';
-import PageHeaderControl from '@salesforce/design-system-react/components/page-header/control';
-import SimpleDataTableInteractiveLink from '@salesforce/design-system-react/components/simple-data-table/interactive-link';
+import {
+	Button,
+	ButtonGroup,
+	Dropdown,
+	Icon,
+	PageHeader,
+	PageHeaderControl,
+	SimpleDataTable,
+	SimpleDataTableCell,
+	SimpleDataTableColumn,
+	SimpleDataTableInteractiveLink,
+	SimpleDataTableRowActions,
+	type SimpleDataTableCellProps,
+	type SimpleDataTableItem,
+	type SimpleDataTableSortData,
+} from '@salesforce/design-system-react';
 
 const CustomSimpleDataTableCell = ({
 	children,

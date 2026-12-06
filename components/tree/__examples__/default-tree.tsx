@@ -1,8 +1,5 @@
 import { useState } from 'react';
-import Tree, {
-	type TreeNode,
-} from '@salesforce/design-system-react/components/tree';
-import Search from '@salesforce/design-system-react/components/input/search';
+import { Search, Tree, type TreeNode } from '@salesforce/design-system-react';
 
 type TreeNodeId = TreeNode['id'];
 

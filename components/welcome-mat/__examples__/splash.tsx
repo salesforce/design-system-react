@@ -1,7 +1,5 @@
 import { useState } from 'react';
-import WelcomeMat from '@salesforce/design-system-react/components/welcome-mat';
-import Button from '@salesforce/design-system-react/components/button';
-import Checkbox from '@salesforce/design-system-react/components/checkbox';
+import { Button, Checkbox, WelcomeMat } from '@salesforce/design-system-react';
 
 export default function WelcomeMatSplash({
 	isOpen: initialOpen = false,

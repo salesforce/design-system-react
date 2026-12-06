@@ -1,7 +1,5 @@
 import { useState } from 'react';
-import Alert from '@salesforce/design-system-react/components/alert';
-import AlertContainer from '@salesforce/design-system-react/components/alert/container';
-import Icon from '@salesforce/design-system-react/components/icon';
+import { Alert, AlertContainer, Icon } from '@salesforce/design-system-react';
 
 export default function AlertDismissable() {
 	const [isOpen, setIsOpen] = useState(true);

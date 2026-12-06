@@ -1,4 +1,4 @@
-import Avatar from '@salesforce/design-system-react/components/avatar';
+import { Avatar } from '@salesforce/design-system-react';
 
 // With no image, label or initials, the avatar shows the entity icon.
 const EntityIcon = () => (

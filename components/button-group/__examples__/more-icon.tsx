@@ -1,6 +1,4 @@
-import Button from '@salesforce/design-system-react/components/button';
-import ButtonGroup from '@salesforce/design-system-react/components/button-group';
-import Dropdown from '@salesforce/design-system-react/components/menu-dropdown';
+import { Button, ButtonGroup, Dropdown } from '@salesforce/design-system-react';
 
 // A MenuDropdown as the last child holds the less common actions.
 const MoreIcon = () => (

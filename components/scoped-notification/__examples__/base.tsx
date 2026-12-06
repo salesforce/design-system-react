@@ -1,4 +1,4 @@
-import ScopedNotification from '@salesforce/design-system-react/components/scoped-notification';
+import { ScopedNotification } from '@salesforce/design-system-react';
 
 const Base = () => (
 	<ScopedNotification>

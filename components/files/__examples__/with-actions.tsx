@@ -1,7 +1,9 @@
-import Files from '@salesforce/design-system-react/components/files';
-import File from '@salesforce/design-system-react/components/files/file';
-import Icon from '@salesforce/design-system-react/components/icon';
-import MenuDropdown from '@salesforce/design-system-react/components/menu-dropdown';
+import {
+	File,
+	Files,
+	Icon,
+	MenuDropdown,
+} from '@salesforce/design-system-react';
 
 export default function FilesWithActions() {
 	return (

@@ -1,4 +1,4 @@
-import Input from '@salesforce/design-system-react/components/input';
+import { Input } from '@salesforce/design-system-react';
 
 const Default = () => (
 	<section className="slds-grid slds-grid_pull-padded slds-grid_vertical-align-center">

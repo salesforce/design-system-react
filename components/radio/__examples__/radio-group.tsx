@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import Radio from '@salesforce/design-system-react/components/radio';
+import { Radio } from '@salesforce/design-system-react';
 
 // Radios that share a `name` form a group; the page keeps the selected value.
 const RadioGroup = () => {

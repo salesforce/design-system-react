@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import ProgressIndicator, {
+import {
+	ProgressIndicator,
 	type StepEventData,
-} from '@salesforce/design-system-react/components/progress-indicator';
+} from '@salesforce/design-system-react';
 
 const steps = [
 	{ id: 0, label: 'Step 1: Introduction' },

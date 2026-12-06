@@ -1,7 +1,9 @@
 import { useState } from 'react';
-import Accordion from '@salesforce/design-system-react/components/accordion';
-import AccordionPanel from '@salesforce/design-system-react/components/accordion/panel';
-import MenuDropdown from '@salesforce/design-system-react/components/menu-dropdown';
+import {
+	Accordion,
+	AccordionPanel,
+	MenuDropdown,
+} from '@salesforce/design-system-react';
 
 const initialItems = [
 	{ id: '1', summary: 'Accordion Summary', details: 'Accordion details - A' },

@@ -1,7 +1,5 @@
 import { useState } from 'react';
-import Slider, {
-	type SliderProps,
-} from '@salesforce/design-system-react/components/slider';
+import { Slider, type SliderProps } from '@salesforce/design-system-react';
 
 // Slider is controlled, so each demo keeps its own value in state.
 const DemoSlider = (props: Omit<SliderProps, 'onChange'>) => {

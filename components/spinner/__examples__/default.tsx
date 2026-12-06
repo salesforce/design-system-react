@@ -1,4 +1,4 @@
-import Spinner from '@salesforce/design-system-react/components/spinner';
+import { Spinner } from '@salesforce/design-system-react';
 
 // The spinner covers its nearest positioned parent.
 const Default = () => (

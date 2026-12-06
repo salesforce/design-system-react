@@ -1,5 +1,4 @@
-import Alert from '@salesforce/design-system-react/components/alert';
-import AlertContainer from '@salesforce/design-system-react/components/alert/container';
+import { Alert, AlertContainer } from '@salesforce/design-system-react';
 
 export default function AlertWarning() {
 	return (

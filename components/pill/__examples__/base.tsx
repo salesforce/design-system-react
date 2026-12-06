@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import Pill from '@salesforce/design-system-react/components/pill';
+import { Pill } from '@salesforce/design-system-react';
 
 const labels = {
 	label: 'Pill Label',

@@ -1,6 +1,5 @@
 import { useState } from 'react';
-import Button from '@salesforce/design-system-react/components/button';
-import Modal from '@salesforce/design-system-react/components/modal';
+import { Button, Modal } from '@salesforce/design-system-react';
 
 // `isOpen` is controlled: open the modal from state, and close it in
 // `onRequestClose` (the close button and Escape call it).

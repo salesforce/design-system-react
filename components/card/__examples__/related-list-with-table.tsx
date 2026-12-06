@@ -1,11 +1,13 @@
 import { useState } from 'react';
-import Button from '@salesforce/design-system-react/components/button';
-import Card from '@salesforce/design-system-react/components/card';
-import CardEmpty from '@salesforce/design-system-react/components/card/empty';
-import CardFilter from '@salesforce/design-system-react/components/card/filter';
-import Icon from '@salesforce/design-system-react/components/icon';
-import SimpleDataTable from '@salesforce/design-system-react/components/simple-data-table';
-import SimpleDataTableColumn from '@salesforce/design-system-react/components/simple-data-table/column';
+import {
+	Button,
+	Card,
+	CardEmpty,
+	CardFilter,
+	Icon,
+	SimpleDataTable,
+	SimpleDataTableColumn,
+} from '@salesforce/design-system-react';
 
 const sampleItems = [
 	{ id: '1', name: 'Cloudhub' },

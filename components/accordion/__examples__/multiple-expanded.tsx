@@ -1,6 +1,5 @@
 import { useState } from 'react';
-import Accordion from '@salesforce/design-system-react/components/accordion';
-import AccordionPanel from '@salesforce/design-system-react/components/accordion/panel';
+import { Accordion, AccordionPanel } from '@salesforce/design-system-react';
 
 const panels = [
 	{

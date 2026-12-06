@@ -1,13 +1,14 @@
 import { Fragment, useState } from 'react';
 
-import Button from '@salesforce/design-system-react/components/button';
-import Checkbox from '@salesforce/design-system-react/components/checkbox';
-import ScopedNotification from '@salesforce/design-system-react/components/scoped-notification';
-import SetupAssistant from '@salesforce/design-system-react/components/setup-assistant';
-import SetupAssistantStep from '@salesforce/design-system-react/components/setup-assistant/step';
-import ProgressIndicator, {
+import {
+	Button,
+	Checkbox,
+	ProgressIndicator,
+	ScopedNotification,
+	SetupAssistant,
+	SetupAssistantStep,
 	type ProgressStep,
-} from '@salesforce/design-system-react/components/progress-indicator';
+} from '@salesforce/design-system-react';
 
 // Checkbox is controlled, so the toggle action keeps its own state.
 const ToggleAction = ({

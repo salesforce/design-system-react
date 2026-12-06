@@ -1,5 +1,4 @@
-import Badge from '@salesforce/design-system-react/components/badge';
-import Icon from '@salesforce/design-system-react/components/icon';
+import { Badge, Icon } from '@salesforce/design-system-react';
 
 // On a dark badge (inverse, info, success, error), give the icon
 // `colorVariant="base"` so it stays visible.

@@ -1,8 +1,9 @@
 import { useState } from 'react';
 // `~` is replaced with design-system-react at runtime
-import Checkbox, {
+import {
+	Checkbox,
 	type CheckboxChangeHandler,
-} from '@salesforce/design-system-react/components/checkbox';
+} from '@salesforce/design-system-react';
 
 export default function CheckboxDefault() {
 	const [checked, setChecked] = useState<Record<string, boolean>>({

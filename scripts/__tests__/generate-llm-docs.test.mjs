@@ -218,14 +218,12 @@ describe('generate-llm-docs', () => {
 		expect(md).toContain(
 			"import Checkbox from '@salesforce/design-system-react/components/checkbox';"
 		);
-		// The __examples__ file is shown as it is, with package imports.
+		// The __examples__ file is shown as it is, with the package root import.
 		const example = readFileSync(
 			join(root, 'components/checkbox/__examples__/default.tsx'),
 			'utf8'
 		);
-		expect(example).toContain(
-			"from '@salesforce/design-system-react/components/checkbox'"
-		);
+		expect(example).toContain("from '@salesforce/design-system-react'");
 		const block = md.slice(
 			md.indexOf(
 				'`default.tsx` (from `components/checkbox/__examples__/default.tsx`):'
@@ -233,7 +231,7 @@ describe('generate-llm-docs', () => {
 		);
 		expect(block).toMatch(/^[^\n]+\n\n```tsx\n/);
 		expect(block.split('```')[1]).toContain(
-			"import Checkbox, {\n\ttype CheckboxChangeHandler,\n} from '@salesforce/design-system-react/components/checkbox';"
+			"import {\n\tCheckbox,\n\ttype CheckboxChangeHandler,\n} from '@salesforce/design-system-react';"
 		);
 	});
 
@@ -248,10 +246,10 @@ describe('generate-llm-docs', () => {
 				'### Default\n\n`default.tsx` (from `components/modal/__examples__/default.tsx`):'
 			)
 		);
-		// The file is shown as it is: it already imports the package paths.
+		// The file is shown as it is: it already imports the package root.
 		expect(block.split('```')[1]).toBe(`tsx\n${source.trimEnd()}\n`);
 		expect(source).toContain(
-			"import Modal from '@salesforce/design-system-react/components/modal';"
+			"import { Button, Modal } from '@salesforce/design-system-react';"
 		);
 		// Storybook's recipe code (`?raw`, `recipeParameters`, `useArgs`) and
 		// the args stories that only open the meta's wrapper are left out.

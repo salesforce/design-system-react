@@ -1,4 +1,4 @@
-import Tooltip from '@salesforce/design-system-react/components/tooltip';
+import { Tooltip } from '@salesforce/design-system-react';
 
 export default function TooltipIconVariants() {
 	return (

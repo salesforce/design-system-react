@@ -1,4 +1,4 @@
-import Alert from '@salesforce/design-system-react/components/alert';
+import { Alert } from '@salesforce/design-system-react';
 
 export default function AlertAllVariants() {
 	return (

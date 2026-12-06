@@ -1,4 +1,4 @@
-import Badge from '@salesforce/design-system-react/components/badge';
+import { Badge } from '@salesforce/design-system-react';
 
 const AllColorVariants = () => (
 	<div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap' }}>

@@ -1,7 +1,8 @@
-import Tooltip, {
+import {
+	Button,
+	Tooltip,
 	type TooltipAlign,
-} from '@salesforce/design-system-react/components/tooltip';
-import Button from '@salesforce/design-system-react/components/button';
+} from '@salesforce/design-system-react';
 
 const alignments: TooltipAlign[] = [
 	'top',

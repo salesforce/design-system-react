@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import Slider from '@salesforce/design-system-react/components/slider';
+import { Slider } from '@salesforce/design-system-react';
 
 export default function SliderDisabled() {
 	const [value, setValue] = useState(0);

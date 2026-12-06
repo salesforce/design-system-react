@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import Filter from '@salesforce/design-system-react/components/filter';
-import Combobox, {
+import {
+	Combobox,
+	Filter,
 	type ComboboxItemOption,
 	type ComboboxOption,
-} from '@salesforce/design-system-react/components/combobox';
+} from '@salesforce/design-system-react';
 
 const options: ComboboxItemOption[] = [
 	{ id: '1', label: 'All Products', value: 'all-products' },

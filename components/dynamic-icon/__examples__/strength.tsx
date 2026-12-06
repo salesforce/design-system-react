@@ -1,4 +1,4 @@
-import DynamicIcon from '@salesforce/design-system-react/components/dynamic-icon';
+import { DynamicIcon } from '@salesforce/design-system-react';
 
 export default function DynamicIconStrength() {
 	return (

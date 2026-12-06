@@ -1,25 +1,26 @@
 import { useState } from 'react';
-import type { CheckboxChangeHandler } from '@salesforce/design-system-react/components/checkbox';
-import type {
-	SimpleDataTableCellProps,
-	SimpleDataTableItem,
-} from '@salesforce/design-system-react/components/simple-data-table/types';
-
-import SimpleDataTable from '@salesforce/design-system-react/components/simple-data-table';
-import SimpleDataTableColumn from '@salesforce/design-system-react/components/simple-data-table/column';
-import SimpleDataTableCell from '@salesforce/design-system-react/components/simple-data-table/cell';
-import SimpleDataTableInteractiveElement from '@salesforce/design-system-react/components/simple-data-table/interactive-element';
-import SimpleDataTableInteractiveLink from '@salesforce/design-system-react/components/simple-data-table/interactive-link';
-import Button from '@salesforce/design-system-react/components/button';
-import Checkbox from '@salesforce/design-system-react/components/checkbox';
+import {
+	Button,
+	Checkbox,
+	SimpleDataTable,
+	SimpleDataTableCell,
+	SimpleDataTableColumn,
+	SimpleDataTableInteractiveElement,
+	SimpleDataTableInteractiveLink,
+	type CheckboxChangeHandler,
+	type SimpleDataTableCellProps,
+	type SimpleDataTableItem,
+} from '@salesforce/design-system-react';
 
 const InteractiveButton = SimpleDataTableInteractiveElement(Button);
 const InteractiveCheckBox = SimpleDataTableInteractiveElement(Checkbox);
 
+// The table passes each cell an `id`, which `SimpleDataTableCellProps` does
+// not declare.
 const CustomSimpleDataTableCell = ({
 	id,
 	...props
-}: SimpleDataTableCellProps) => {
+}: SimpleDataTableCellProps & { id?: string }) => {
 	const [checked, setChecked] = useState(false);
 	const handleChange: CheckboxChangeHandler = (event, data) =>
 		setChecked(data.checked);

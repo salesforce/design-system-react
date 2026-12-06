@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import Combobox, {
+import {
+	Combobox,
+	Icon,
 	type ComboboxItemOption,
 	type ComboboxOption,
-} from '@salesforce/design-system-react/components/combobox';
-import Icon from '@salesforce/design-system-react/components/icon';
+} from '@salesforce/design-system-react';
 
 const accounts = [
 	{

@@ -1,11 +1,13 @@
-import Button from '@salesforce/design-system-react/components/button';
-import ButtonGroup from '@salesforce/design-system-react/components/button-group';
-import Icon from '@salesforce/design-system-react/components/icon';
-import BuilderHeader from '@salesforce/design-system-react/components/builder-header';
-import BuilderHeaderNav from '@salesforce/design-system-react/components/builder-header/nav';
-import BuilderHeaderNavLink from '@salesforce/design-system-react/components/builder-header/nav-link';
-import BuilderHeaderNavDropdown from '@salesforce/design-system-react/components/builder-header/nav-dropdown';
-import BuilderHeaderToolbar from '@salesforce/design-system-react/components/builder-header/toolbar';
+import {
+	BuilderHeader,
+	BuilderHeaderNav,
+	BuilderHeaderNavDropdown,
+	BuilderHeaderNavLink,
+	BuilderHeaderToolbar,
+	Button,
+	ButtonGroup,
+	Icon,
+} from '@salesforce/design-system-react';
 
 export default function BuilderHeaderSuccessfulSave() {
 	return (

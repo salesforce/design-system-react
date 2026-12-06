@@ -1,6 +1,5 @@
 import { useState } from 'react';
-import EditDialog from '@salesforce/design-system-react/components/popover/edit-dialog';
-import Input from '@salesforce/design-system-react/components/input';
+import { EditDialog, Input } from '@salesforce/design-system-react';
 
 const DEFAULT_FIRST_NAME = 'John';
 const DEFAULT_LAST_NAME = 'Smith';

@@ -1,4 +1,4 @@
-import ProgressRing from '@salesforce/design-system-react/components/progress-ring';
+import { ProgressRing } from '@salesforce/design-system-react';
 
 export default function ProgressRingCompleteExample() {
 	return (

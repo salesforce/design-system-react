@@ -1,4 +1,4 @@
-import Breadcrumb from '@salesforce/design-system-react/components/breadcrumb';
+import { Breadcrumb } from '@salesforce/design-system-react';
 
 const trail = [
 	<a key="entity" href="#entity">

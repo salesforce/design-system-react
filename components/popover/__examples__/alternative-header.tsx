@@ -1,6 +1,4 @@
-import Popover from '@salesforce/design-system-react/components/popover';
-import Button from '@salesforce/design-system-react/components/button';
-import Icon from '@salesforce/design-system-react/components/icon';
+import { Button, Icon, Popover } from '@salesforce/design-system-react';
 
 const panelContent = (
 	<div>

@@ -1,7 +1,9 @@
-import Button from '@salesforce/design-system-react/components/button';
-import TrialBar from '@salesforce/design-system-react/components/trial-bar';
-import TrialBarButton from '@salesforce/design-system-react/components/trial-bar/button';
-import TrialBarDropdown from '@salesforce/design-system-react/components/trial-bar/dropdown';
+import {
+	Button,
+	TrialBar,
+	TrialBarButton,
+	TrialBarDropdown,
+} from '@salesforce/design-system-react';
 
 const Default = () => (
 	<div>

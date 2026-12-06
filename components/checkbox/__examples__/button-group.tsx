@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import ButtonGroup from '@salesforce/design-system-react/components/button-group';
-import Checkbox, {
+import {
+	ButtonGroup,
+	Checkbox,
 	type CheckboxChangeHandler,
-} from '@salesforce/design-system-react/components/checkbox';
+} from '@salesforce/design-system-react';
 
 const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
 

@@ -1,14 +1,14 @@
 import { useRef, useState, type SyntheticEvent } from 'react';
-import type {
-	SimpleDataTableCellProps,
-	SimpleDataTableItem,
-	SimpleDataTableSortData,
-} from '@salesforce/design-system-react/components/simple-data-table/types';
-import Dropdown from '@salesforce/design-system-react/components/menu-dropdown';
-import SimpleDataTable from '@salesforce/design-system-react/components/simple-data-table';
-import SimpleDataTableColumn from '@salesforce/design-system-react/components/simple-data-table/column';
-import SimpleDataTableCell from '@salesforce/design-system-react/components/simple-data-table/cell';
-import SimpleDataTableRowActions from '@salesforce/design-system-react/components/simple-data-table/row-actions';
+import {
+	Dropdown,
+	SimpleDataTable,
+	SimpleDataTableCell,
+	SimpleDataTableColumn,
+	SimpleDataTableRowActions,
+	type SimpleDataTableCellProps,
+	type SimpleDataTableItem,
+	type SimpleDataTableSortData,
+} from '@salesforce/design-system-react';
 
 const ITEMS: SimpleDataTableItem[] = [
 	{

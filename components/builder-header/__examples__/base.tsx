@@ -1,7 +1,9 @@
-import BuilderHeader from '@salesforce/design-system-react/components/builder-header';
-import BuilderHeaderNav from '@salesforce/design-system-react/components/builder-header/nav';
-import BuilderHeaderNavDropdown from '@salesforce/design-system-react/components/builder-header/nav-dropdown';
-import BuilderHeaderNavLink from '@salesforce/design-system-react/components/builder-header/nav-link';
+import {
+	BuilderHeader,
+	BuilderHeaderNav,
+	BuilderHeaderNavDropdown,
+	BuilderHeaderNavLink,
+} from '@salesforce/design-system-react';
 
 export default function BuilderHeaderBase() {
 	return (

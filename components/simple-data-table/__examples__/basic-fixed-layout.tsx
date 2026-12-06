@@ -1,6 +1,8 @@
-import type { SimpleDataTableItem } from '@salesforce/design-system-react/components/simple-data-table/types';
-import SimpleDataTable from '@salesforce/design-system-react/components/simple-data-table';
-import SimpleDataTableColumn from '@salesforce/design-system-react/components/simple-data-table/column';
+import {
+	SimpleDataTable,
+	SimpleDataTableColumn,
+	type SimpleDataTableItem,
+} from '@salesforce/design-system-react';
 
 const columns = [
 	<SimpleDataTableColumn

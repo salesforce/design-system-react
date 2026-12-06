@@ -1,4 +1,4 @@
-import Avatar from '@salesforce/design-system-react/components/avatar';
+import { Avatar } from '@salesforce/design-system-react';
 
 const sizes = ['x-small', 'small', 'medium', 'large'] as const;
 

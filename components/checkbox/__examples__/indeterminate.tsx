@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import Button from '@salesforce/design-system-react/components/button';
-import Checkbox, {
+import {
+	Button,
+	Checkbox,
 	type CheckboxChangeHandler,
-} from '@salesforce/design-system-react/components/checkbox';
+} from '@salesforce/design-system-react';
 
 export default function CheckboxIndeterminate() {
 	const [state, setState] = useState({

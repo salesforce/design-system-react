@@ -1,12 +1,14 @@
-import Button from '@salesforce/design-system-react/components/button';
-import ButtonGroup from '@salesforce/design-system-react/components/button-group';
-import Popover from '@salesforce/design-system-react/components/popover';
-import Tooltip from '@salesforce/design-system-react/components/tooltip';
-import BuilderHeader from '@salesforce/design-system-react/components/builder-header';
-import BuilderHeaderNav from '@salesforce/design-system-react/components/builder-header/nav';
-import BuilderHeaderNavLink from '@salesforce/design-system-react/components/builder-header/nav-link';
-import BuilderHeaderNavDropdown from '@salesforce/design-system-react/components/builder-header/nav-dropdown';
-import BuilderHeaderToolbar from '@salesforce/design-system-react/components/builder-header/toolbar';
+import {
+	BuilderHeader,
+	BuilderHeaderNav,
+	BuilderHeaderNavDropdown,
+	BuilderHeaderNavLink,
+	BuilderHeaderToolbar,
+	Button,
+	ButtonGroup,
+	Popover,
+	Tooltip,
+} from '@salesforce/design-system-react';
 
 export default function BuilderHeaderFailedSave() {
 	return (

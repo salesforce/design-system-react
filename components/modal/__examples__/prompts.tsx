@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import Button from '@salesforce/design-system-react/components/button';
-import Modal, {
+import {
+	Button,
+	Modal,
 	type ModalPrompt,
-} from '@salesforce/design-system-react/components/modal';
+} from '@salesforce/design-system-react';
 
 const PROMPTS: { prompt: ModalPrompt; heading: string; text: string }[] = [
 	{

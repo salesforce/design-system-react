@@ -1,7 +1,5 @@
 import { useState } from 'react';
-import Badge from '@salesforce/design-system-react/components/badge';
-import Button from '@salesforce/design-system-react/components/button';
-import Modal from '@salesforce/design-system-react/components/modal';
+import { Badge, Button, Modal } from '@salesforce/design-system-react';
 
 // `header` replaces the heading and tagline with your own content. Name the
 // dialog with `assistiveText.dialogLabel`.

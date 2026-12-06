@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import Combobox, {
+import {
+	Combobox,
+	UNSAFE_DirectionSettings,
 	type ComboboxOption,
-} from '@salesforce/design-system-react/components/combobox';
-import UNSAFE_DirectionSettings from '@salesforce/design-system-react/components/utilities/UNSAFE_direction';
+} from '@salesforce/design-system-react';
 
 const picklistOptions = [
 	{ id: '1', label: 'Option One' },

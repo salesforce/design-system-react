@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import Radio from '@salesforce/design-system-react/components/radio';
+import { Radio } from '@salesforce/design-system-react';
 
 // Radio is controlled: keep `checked` in state and update it from `onChange`.
 const Default = () => {

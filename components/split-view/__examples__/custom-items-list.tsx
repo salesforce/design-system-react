@@ -1,13 +1,14 @@
 import { Fragment, useState } from 'react';
-import Button from '@salesforce/design-system-react/components/button';
-import Dropdown from '@salesforce/design-system-react/components/menu-dropdown';
-import Icon from '@salesforce/design-system-react/components/icon';
-import PageHeaderControl from '@salesforce/design-system-react/components/page-header/control';
-import SplitView from '@salesforce/design-system-react/components/split-view';
-import SplitViewHeader from '@salesforce/design-system-react/components/split-view/header';
-import SplitViewListbox, {
+import {
+	Button,
+	Dropdown,
+	Icon,
+	PageHeaderControl,
+	SplitView,
+	SplitViewHeader,
+	SplitViewListbox,
 	type SplitViewListboxRenderListItemData,
-} from '@salesforce/design-system-react/components/split-view/listbox';
+} from '@salesforce/design-system-react';
 
 const SORT_OPTIONS = {
 	UP: 'up',

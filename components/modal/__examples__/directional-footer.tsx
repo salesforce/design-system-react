@@ -1,6 +1,5 @@
 import { useState } from 'react';
-import Button from '@salesforce/design-system-react/components/button';
-import Modal from '@salesforce/design-system-react/components/modal';
+import { Button, Modal } from '@salesforce/design-system-react';
 
 // `directional` puts the first footer button on the left and the rest on the
 // right, for Back and Next steps.

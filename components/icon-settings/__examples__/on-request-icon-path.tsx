@@ -4,8 +4,7 @@ import custom from '@salesforce-ux/design-system/assets/icons/custom-sprite/svg/
 import utility from '@salesforce-ux/design-system/assets/icons/utility-sprite/svg/symbols.svg';
 import standard from '@salesforce-ux/design-system/assets/icons/standard-sprite/svg/symbols.svg';
 import doctype from '@salesforce-ux/design-system/assets/icons/doctype-sprite/svg/symbols.svg';
-import Icon from '@salesforce/design-system-react/components/icon';
-import IconSettings from '@salesforce/design-system-react/components/icon-settings';
+import { Icon, IconSettings } from '@salesforce/design-system-react';
 
 const sprites = [action, custom, utility, standard, doctype];
 
