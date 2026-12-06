@@ -154,22 +154,25 @@ export const InteractivePath: Story = {
 };
 
 // ============================================
-// Doc Site Examples
+// Site examples
 // ============================================
 
-export const DocSiteDefault: Story = {
+export const DefaultLLM: Story = {
+	name: 'Default (LLM)',
 	render: () => <DefaultExample />,
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(defaultSource),
 };
 
-export const DocSiteVertical: Story = {
+export const VerticalLLM: Story = {
+	name: 'Vertical (LLM)',
 	render: () => <VerticalExample />,
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(verticalSource),
 };
 
-export const DocSitePath: Story = {
+export const PathLLM: Story = {
+	name: 'Path (LLM)',
 	render: () => <PathExample />,
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(pathSource),

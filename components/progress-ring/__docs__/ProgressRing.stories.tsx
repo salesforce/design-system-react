@@ -82,40 +82,44 @@ export const AllThemes: Story = {
 };
 
 // ============================================
-// Doc Site Examples
+// Site examples
 // ============================================
 
-export const DocSiteBase: Story = {
+export const Base: Story = {
 	render: () => <BaseExample />,
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(baseSource),
 };
 
-export const DocSiteComplete: Story = {
+export const CompleteLLM: Story = {
+	name: 'Complete (LLM)',
 	render: () => <CompleteExample />,
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(completeSource),
 };
 
-export const DocSiteWarning: Story = {
+export const WarningLLM: Story = {
+	name: 'Warning (LLM)',
 	render: () => <WarningExample />,
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(warningSource),
 };
 
-export const DocSiteExpired: Story = {
+export const ExpiredLLM: Story = {
+	name: 'Expired (LLM)',
 	render: () => <ExpiredExample />,
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(expiredSource),
 };
 
-export const DocSiteActive: Story = {
+export const ActiveLLM: Story = {
+	name: 'Active (LLM)',
 	render: () => <ActiveExample />,
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(activeSource),
 };
 
-export const DocSiteCustomIcon: Story = {
+export const CustomIcon: Story = {
 	render: () => <CustomIconExample />,
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(customIconSource),

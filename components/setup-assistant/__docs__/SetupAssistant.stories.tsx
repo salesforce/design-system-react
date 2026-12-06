@@ -96,28 +96,30 @@ export const ExpandableSteps: Story = {
 };
 
 // ============================================
-// Doc Site Examples
+// Site examples
 // ============================================
 
-export const DocSiteBase: Story = {
+export const Base: Story = {
 	render: () => <BaseExample />,
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(baseSource),
 };
 
-export const DocSiteStepProgress: Story = {
+export const StepProgress: Story = {
 	render: () => <StepProgressExample />,
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(stepProgressSource),
 };
 
-export const DocSiteExpandableSteps: Story = {
+export const ExpandableStepsLLM: Story = {
+	name: 'Expandable Steps (LLM)',
 	render: () => <HubExpandableStepsExample />,
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(hubExpandableStepsSource),
 };
 
-export const DocSiteWithCard: Story = {
+export const WithCardLLM: Story = {
+	name: 'With Card (LLM)',
 	render: () => <CardExample />,
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(cardSource),

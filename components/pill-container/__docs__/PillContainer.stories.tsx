@@ -113,28 +113,29 @@ export const Empty: Story = {
 };
 
 // ============================================
-// Doc Site Examples
+// Site examples
 // ============================================
 
-export const DocSiteBase: Story = {
+export const Base: Story = {
 	render: () => <BaseExample />,
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(baseSource),
 };
 
-export const DocSiteWithIcons: Story = {
+export const WithIconsLLM: Story = {
+	name: 'With Icons (LLM)',
 	render: () => <IconsExample />,
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(iconsSource),
 };
 
-export const DocSiteWithAvatars: Story = {
+export const WithAvatars: Story = {
 	render: () => <AvatarsExample />,
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(avatarsSource),
 };
 
-export const DocSiteBare: Story = {
+export const Bare: Story = {
 	render: () => <BareExample />,
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(bareSource),

@@ -115,22 +115,23 @@ export const MultipleCategories: Story = {
 };
 
 // ============================================
-// Doc Site Examples
+// Site examples
 // ============================================
 
-export const DocSiteDefault: Story = {
+export const DefaultLLM: Story = {
+	name: 'Default (LLM)',
 	render: () => <DefaultExample />,
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(defaultSource),
 };
 
-export const DocSiteItemsWithIcons: Story = {
+export const ItemsWithIcons: Story = {
 	render: () => <IconsExample />,
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(iconsSource),
 };
 
-export const DocSiteItemsWithNotifications: Story = {
+export const ItemsWithNotifications: Story = {
 	render: () => <NotificationsExample />,
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(notificationsSource),

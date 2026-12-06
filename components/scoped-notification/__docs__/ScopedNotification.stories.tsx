@@ -103,28 +103,31 @@ export const MultipleNotifications: Story = {
 };
 
 // ============================================
-// Doc Site Examples
+// Site examples
 // ============================================
 
-export const DocSiteBase: Story = {
+export const Base: Story = {
 	render: () => <BaseExample />,
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(baseSource),
 };
 
-export const DocSiteLight: Story = {
+export const LightLLM: Story = {
+	name: 'Light (LLM)',
 	render: () => <LightExample />,
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(lightSource),
 };
 
-export const DocSiteDark: Story = {
+export const DarkLLM: Story = {
+	name: 'Dark (LLM)',
 	render: () => <DarkExample />,
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(darkSource),
 };
 
-export const DocSiteWithCustomIcon: Story = {
+export const WithCustomIconLLM: Story = {
+	name: 'With Custom Icon (LLM)',
 	render: () => <CustomIconExample />,
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(customIconSource),

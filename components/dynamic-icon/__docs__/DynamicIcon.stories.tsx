@@ -119,46 +119,51 @@ export const Static: Story = {
 };
 
 // ============================================
-// Doc Site Examples
+// Site examples
 // ============================================
 
-export const DocSiteEllie: Story = {
+export const EllieLLM: Story = {
+	name: 'Ellie (LLM)',
 	render: () => <EllieExample />,
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(ellieSource),
 };
 
-export const DocSiteEq: Story = {
+export const Eq: Story = {
 	render: () => <EqExample />,
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(eqSource),
 };
 
-export const DocSiteScore: Story = {
+export const Score: Story = {
 	render: () => <ScoreExample />,
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(scoreSource),
 };
 
-export const DocSiteStrength: Story = {
+export const StrengthLLM: Story = {
+	name: 'Strength (LLM)',
 	render: () => <StrengthExample />,
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(strengthSource),
 };
 
-export const DocSiteTrend: Story = {
+export const TrendLLM: Story = {
+	name: 'Trend (LLM)',
 	render: () => <TrendExample />,
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(trendSource),
 };
 
-export const DocSiteTyping: Story = {
+export const TypingLLM: Story = {
+	name: 'Typing (LLM)',
 	render: () => <TypingExample />,
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(typingSource),
 };
 
-export const DocSiteWaffle: Story = {
+export const WaffleLLM: Story = {
+	name: 'Waffle (LLM)',
 	render: () => <WaffleExample />,
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(waffleSource),

@@ -49,7 +49,7 @@ export const FigureVerticalCenter: Story = {
 };
 
 // ============================================
-// Doc Site Examples
+// Site examples
 // ============================================
 
 export const DocsSiteDefault: Story = {

@@ -100,34 +100,38 @@ export const UserVsEntity: Story = {
 };
 
 // ============================================
-// Doc Site Examples
+// Site examples
 // ============================================
 
-export const DocSiteBase: Story = {
+export const Base: Story = {
 	render: () => <BaseExample />,
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(baseSource),
 };
 
-export const DocSiteUserInitials: Story = {
+export const UserInitialsLLM: Story = {
+	name: 'User Initials (LLM)',
 	render: () => <UserInitialsExample />,
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(userInitialsSource),
 };
 
-export const DocSiteUserIcon: Story = {
+export const UserIconLLM: Story = {
+	name: 'User Icon (LLM)',
 	render: () => <UserIconExample />,
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(userIconSiteSource),
 };
 
-export const DocSiteEntityInitials: Story = {
+export const EntityInitialsLLM: Story = {
+	name: 'Entity Initials (LLM)',
 	render: () => <EntityInitialsExample />,
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(entityInitialsSource),
 };
 
-export const DocSiteEntityIcon: Story = {
+export const EntityIconLLM: Story = {
+	name: 'Entity Icon (LLM)',
 	render: () => <EntityIconExample />,
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(entityIconSiteSource),

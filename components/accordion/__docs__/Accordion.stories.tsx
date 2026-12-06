@@ -54,10 +54,10 @@ export const WithRichContent: Story = {
 };
 
 // ============================================
-// Doc Site Examples
+// Site examples
 // ============================================
 
-export const DocSitePanelActions: Story = {
+export const PanelActions: Story = {
 	render: () => <PanelActionsExample />,
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(panelActionsSource),

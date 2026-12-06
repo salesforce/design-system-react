@@ -97,40 +97,43 @@ export const ProgressValues: Story = {
 };
 
 // ============================================
-// Doc Site Examples
+// Site examples
 // ============================================
 
-export const DocSiteDefault: Story = {
+export const DefaultLLM: Story = {
+	name: 'Default (LLM)',
 	render: () => <DefaultExample />,
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(defaultSource),
 };
 
-export const DocSiteDescriptive: Story = {
+export const DescriptiveLLM: Story = {
+	name: 'Descriptive (LLM)',
 	render: () => <DescriptiveExample />,
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(descriptiveSource),
 };
 
-export const DocSiteColor: Story = {
+export const Color: Story = {
 	render: () => <ColorExample />,
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(colorSource),
 };
 
-export const DocSiteRadius: Story = {
+export const Radius: Story = {
 	render: () => <RadiusExample />,
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(radiusSource),
 };
 
-export const DocSiteThickness: Story = {
+export const Thickness: Story = {
 	render: () => <ThicknessExample />,
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(thicknessSource),
 };
 
-export const DocSiteVertical: Story = {
+export const VerticalLLM: Story = {
+	name: 'Vertical (LLM)',
 	render: () => <VerticalExample />,
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(verticalSource),

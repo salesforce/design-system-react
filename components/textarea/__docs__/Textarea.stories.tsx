@@ -134,25 +134,26 @@ export const AssistiveTextOnly: Story = {
 };
 
 // ============================================
-// Doc Site Examples
+// Site examples
 // ============================================
 
 /** Default textarea example from documentation */
-export const DocSiteDefault: Story = {
+export const Default: Story = {
 	render: () => <DefaultExample />,
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(defaultSource),
 };
 
 /** Disabled textarea example from documentation */
-export const DocSiteDisabled: Story = {
+export const DisabledLLM: Story = {
+	name: 'Disabled (LLM)',
 	render: () => <DisabledExample />,
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(disabledSource),
 };
 
 /** Error state textarea from documentation */
-export const DocSiteError: Story = {
+export const Error: Story = {
 	render: () => <ErrorExample />,
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(errorSource),

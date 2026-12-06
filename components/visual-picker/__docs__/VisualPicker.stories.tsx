@@ -81,22 +81,23 @@ export const Coverable: Story = {
 };
 
 // ============================================
-// Doc Site Examples
+// Site examples
 // ============================================
 
-export const DocSiteCoverable: Story = {
+export const CoverableLLM: Story = {
+	name: 'Coverable (LLM)',
 	render: () => <CoverableDocExample />,
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(coverableDocSource),
 };
 
-export const DocSiteNonCoverable: Story = {
+export const NonCoverable: Story = {
 	render: () => <NonCoverableDocExample />,
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(nonCoverableDocSource),
 };
 
-export const DocSiteVertical: Story = {
+export const Vertical: Story = {
 	render: () => <VerticalDocExample />,
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(verticalDocSource),

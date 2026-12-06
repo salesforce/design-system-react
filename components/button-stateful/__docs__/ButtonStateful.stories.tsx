@@ -123,16 +123,16 @@ export const Disabled: Story = {
 };
 
 // ============================================
-// Doc Site Examples
+// Site examples
 // ============================================
 
-export const DocSiteIconOnly: Story = {
+export const IconOnly: Story = {
 	render: () => <IconExample />,
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(iconSource),
 };
 
-export const DocSiteIconAndText: Story = {
+export const IconAndText: Story = {
 	render: () => <IconTextExample />,
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(iconTextSource),

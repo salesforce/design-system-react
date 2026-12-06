@@ -147,16 +147,16 @@ export const MultiplePills: Story = {
 };
 
 // ============================================
-// Doc Site Examples
+// Site examples
 // ============================================
 
-export const DocSiteBase: Story = {
+export const Base: Story = {
 	render: () => <BaseExample />,
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(baseSource),
 };
 
-export const DocSiteWithIcons: Story = {
+export const WithIcons: Story = {
 	render: () => <IconExample />,
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(iconSource),

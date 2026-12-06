@@ -100,22 +100,25 @@ export const WithRichContent: Story = {
 };
 
 // ============================================
-// Doc Site Examples
+// Site examples
 // ============================================
 
-export const DocSiteDefault: Story = {
+export const DefaultLLM: Story = {
+	name: 'Default (LLM)',
 	render: () => <DefaultExample />,
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(defaultSource),
 };
 
-export const DocSiteControlled: Story = {
+export const ControlledLLM: Story = {
+	name: 'Controlled (LLM)',
 	render: () => <ControlledExample />,
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(controlledSource),
 };
 
-export const DocSiteNonCollapsible: Story = {
+export const NonCollapsibleLLM: Story = {
+	name: 'Non Collapsible (LLM)',
 	render: () => <NonCollapsibleExample />,
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(nonCollapsibleSource),

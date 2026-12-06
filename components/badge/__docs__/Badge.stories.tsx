@@ -167,22 +167,23 @@ export const AllColorVariants: Story = {
 };
 
 // ============================================
-// Doc Site Examples
+// Site examples
 // ============================================
 
-export const DocSiteDefault: Story = {
+export const DefaultLLM: Story = {
+	name: 'Default (LLM)',
 	render: () => <DefaultExample />,
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(defaultSource),
 };
 
-export const DocSiteWithIcon: Story = {
+export const WithIcon: Story = {
 	render: () => <WithIconExample />,
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(withIconSource),
 };
 
-export const DocSiteColorVariants: Story = {
+export const ColorVariants: Story = {
 	render: () => <ColorVariantsExample />,
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(colorVariantsSource),

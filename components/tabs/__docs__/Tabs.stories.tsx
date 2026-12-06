@@ -191,16 +191,18 @@ export const InitialValue: Story = {
 };
 
 // ============================================
-// Doc Site Examples
+// Site examples
 // ============================================
 
-export const DocSiteDefault: RecipeStory = {
+export const DefaultLLM: RecipeStory = {
+	name: 'Default (LLM)',
 	render: () => <DefaultExample />,
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(defaultSource),
 };
 
-export const DocSiteScoped: RecipeStory = {
+export const ScopedLLM: RecipeStory = {
+	name: 'Scoped (LLM)',
 	render: () => <ScopedExample />,
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(scopedSource),
