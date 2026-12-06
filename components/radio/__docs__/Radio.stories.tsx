@@ -98,16 +98,18 @@ export const WithAssistiveText: Story = {
 };
 
 // ============================================
-// Doc Site Examples
+// Site examples
 // ============================================
 
-export const DocSiteDefault: Story = {
+export const DefaultLLM: Story = {
+	name: 'Default (LLM)',
 	render: () => <DefaultExample />,
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(defaultSource),
 };
 
-export const DocSiteDisabled: Story = {
+export const DisabledLLM: Story = {
+	name: 'Disabled (LLM)',
 	render: () => <DisabledExample />,
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(disabledSource),

@@ -239,7 +239,7 @@ export const MenuOpen: Story = {
 	},
 };
 
-export const DocSiteDefault: Story = {
+export const Default: Story = {
 	name: 'Doc site Default',
 	render: () => <ControlledColor />,
 	tags: ['!controls', 'recipe'],

@@ -115,22 +115,23 @@ export const CustomStyles: Story = {
 };
 
 // ============================================
-// Doc Site Examples
+// Site examples
 // ============================================
 
-export const DocSiteBase: Story = {
+export const Base: Story = {
 	render: () => <BaseExample />,
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(baseSource),
 };
 
-export const DocSiteOneItem: Story = {
+export const OneItemLLM: Story = {
+	name: 'One Item (LLM)',
 	render: () => <OneItemExample />,
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(oneItemSource),
 };
 
-export const DocSiteWithOverflowMenu: Story = {
+export const WithOverflowMenu: Story = {
 	render: () => <BaseWithOverflowMenuExample />,
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(baseWithOverflowMenuSource),

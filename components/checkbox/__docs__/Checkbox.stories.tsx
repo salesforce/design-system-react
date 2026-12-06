@@ -194,7 +194,7 @@ export const ToggleCustomLabels: Story = {
 // ============================================
 
 // ============================================
-// Doc Site Examples
+// Site examples
 // ============================================
 
 /**
@@ -208,28 +208,29 @@ export const ButtonGroup: Story = {
 };
 
 /** Default checkbox examples from documentation */
-export const DocSiteDefault: Story = {
+export const Default: Story = {
 	render: () => <DefaultExample />,
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(defaultSource),
 };
 
 /** Error state checkbox from documentation */
-export const DocSiteError: Story = {
+export const Error: Story = {
 	render: () => <ErrorExample />,
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(errorSource),
 };
 
 /** Toggle variant from documentation */
-export const DocSiteToggle: Story = {
+export const ToggleLLM: Story = {
+	name: 'Toggle (LLM)',
 	render: () => <ToggleExample />,
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(toggleSource),
 };
 
 /** Grouped checkboxes with a tri-state parent */
-export const DocSiteGroupedWithTristate: Story = {
+export const GroupedWithTristate: Story = {
 	render: () => <GroupedWithTristateExample />,
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(groupedWithTristateSource),

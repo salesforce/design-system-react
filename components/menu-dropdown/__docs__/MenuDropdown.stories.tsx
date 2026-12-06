@@ -333,34 +333,35 @@ export const Inverse: Story = {
 };
 
 // ============================================
-// Doc Site Examples
+// Site examples
 // ============================================
 
-export const DocSiteDefault: RecipeStory = {
+export const Default: RecipeStory = {
 	render: () => <DefaultExample />,
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(defaultSource),
 };
 
-export const DocSiteDefaultIconLabel: RecipeStory = {
+export const DefaultIconLabel: RecipeStory = {
 	render: () => <DefaultIconLabelExample />,
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(defaultIconLabelSource),
 };
 
-export const DocSiteSubHeading: RecipeStory = {
+export const SubHeading: RecipeStory = {
 	render: () => <SubHeadingExample />,
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(subHeadingSource),
 };
 
-export const DocSiteCustomTrigger: RecipeStory = {
+export const CustomTriggerLLM: RecipeStory = {
+	name: 'Custom Trigger (LLM)',
 	render: () => <CustomTriggerExample />,
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(customTriggerSource),
 };
 
-export const DocSiteCheckmark: RecipeStory = {
+export const Checkmark: RecipeStory = {
 	render: () => <CheckmarkExample />,
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(checkmarkSource),

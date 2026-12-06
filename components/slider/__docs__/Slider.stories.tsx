@@ -135,34 +135,37 @@ export const Sizes: Story = {
 };
 
 // ============================================
-// Doc Site Examples
+// Site examples
 // ============================================
 
-export const DocSiteBase: Story = {
+export const Base: Story = {
 	render: () => <BaseExample />,
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(baseSource),
 };
 
-export const DocSiteDisabled: Story = {
+export const DisabledLLM: Story = {
+	name: 'Disabled (LLM)',
 	render: () => <DisabledExample />,
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(disabledSource),
 };
 
-export const DocSiteError: Story = {
+export const Error: Story = {
 	render: () => <ErrorExample />,
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(errorSource),
 };
 
-export const DocSiteSizes: Story = {
+export const SizesLLM: Story = {
+	name: 'Sizes (LLM)',
 	render: () => <SizesExample />,
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(sizesSource),
 };
 
-export const DocSiteVertical: Story = {
+export const VerticalLLM: Story = {
+	name: 'Vertical (LLM)',
 	render: () => <VerticalExample />,
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(verticalSource),

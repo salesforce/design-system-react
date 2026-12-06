@@ -129,34 +129,37 @@ export const AllVariants: Story = {
 };
 
 // ============================================
-// Doc Site Examples
+// Site examples
 // ============================================
 
-export const DocSiteInfo: Story = {
+export const InfoLLM: Story = {
+	name: 'Info (LLM)',
 	render: () => <InfoExample />,
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(infoSource),
 };
 
-export const DocSiteWarning: Story = {
+export const WarningLLM: Story = {
+	name: 'Warning (LLM)',
 	render: () => <WarningExample />,
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(warningSource),
 };
 
-export const DocSiteOffline: Story = {
+export const OfflineLLM: Story = {
+	name: 'Offline (LLM)',
 	render: () => <OfflineExample />,
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(offlineSource),
 };
 
-export const DocSiteError: Story = {
+export const Error: Story = {
 	render: () => <ErrorExample />,
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(errorSource),
 };
 
-export const DocSiteDismissable: Story = {
+export const Dismissable: Story = {
 	render: () => <DismissableExample />,
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(dismissableSource),

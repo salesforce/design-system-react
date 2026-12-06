@@ -241,10 +241,11 @@ export const AllSizes: Story = {
 };
 
 // ============================================
-// Doc Site Examples
+// Site examples
 // ============================================
 
-export const DocSiteDefault: Story = {
+export const DefaultLLM: Story = {
+	name: 'Default (LLM)',
 	render: () => <DefaultExample />,
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(defaultSource),

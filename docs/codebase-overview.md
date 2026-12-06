@@ -99,7 +99,7 @@ import { fn } from 'storybook/test';
 import IconSettings from '../../icon-settings';
 import Button from '../../button';
 import { recipeParameters } from '../../../.storybook/recipe';
-import BaseNeutral from '../__examples__/base-neutral';
+import BaseNeutralExample from '../__examples__/base-neutral';
 import baseNeutralSource from '../__examples__/base-neutral?raw';
 
 const iconSettingsDecorator: Decorator = (Story) => (
@@ -123,8 +123,8 @@ type Story = StoryObj<typeof meta>;
 export const Brand: Story = { args: { label: 'Brand', variant: 'brand' } };
 
 // A recipe story
-export const DocSiteBaseNeutral: Story = {
-	render: () => <BaseNeutral />,
+export const BaseNeutral: Story = {
+	render: () => <BaseNeutralExample />,
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(baseNeutralSource),
 };

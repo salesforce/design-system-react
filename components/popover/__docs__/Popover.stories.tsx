@@ -227,64 +227,64 @@ export const NoCloseButton: Story = {
 };
 
 // ============================================
-// Doc Site Examples
+// Site examples
 // ============================================
 
-export const DocSiteHeader: RecipeStory = {
+export const Header: RecipeStory = {
 	render: () => <HeaderExample />,
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(headerSource),
 };
 
-export const DocSiteAlternativeHeader: RecipeStory = {
+export const AlternativeHeader: RecipeStory = {
 	render: () => <AlternativeHeaderExample />,
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(alternativeHeaderSource),
 };
 
-export const DocSiteControlledWithFooter: RecipeStory = {
+export const ControlledWithFooter: RecipeStory = {
 	render: () => <ControlledWithFooterExample />,
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(controlledWithFooterSource),
 };
 
-export const DocSiteCustomTarget: RecipeStory = {
+export const CustomTarget: RecipeStory = {
 	render: () => <CustomTargetExample />,
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(customTargetSource),
 };
 
-export const DocSiteError: RecipeStory = {
+export const Error: RecipeStory = {
 	render: () => <ErrorExample />,
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(errorSource),
 };
 
-export const DocSiteFeature: RecipeStory = {
+export const Feature: RecipeStory = {
 	render: () => <FeatureExample />,
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(featureSource),
 };
 
-export const DocSiteWalkthrough: RecipeStory = {
+export const Walkthrough: RecipeStory = {
 	render: () => <WalkthroughExample />,
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(walkthroughSource),
 };
 
-export const DocSiteWalkthroughAction: RecipeStory = {
+export const WalkthroughAction: RecipeStory = {
 	render: () => <WalkthroughActionExample />,
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(walkthroughActionSource),
 };
 
-export const DocSiteWarning: RecipeStory = {
+export const Warning: RecipeStory = {
 	render: () => <WarningExample />,
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(warningSource),
 };
 
-export const DocSiteEditDialog: RecipeStory = {
+export const EditDialog: RecipeStory = {
 	render: () => <EditDialogExample />,
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(editDialogSource),

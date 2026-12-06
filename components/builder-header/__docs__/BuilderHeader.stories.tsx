@@ -107,22 +107,23 @@ export const FailedSave: Story = {
 };
 
 // ============================================
-// Doc Site Examples
+// Site examples
 // ============================================
 
-export const DocSiteBase: Story = {
+export const Base: Story = {
 	render: () => <BaseExample />,
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(baseSource),
 };
 
-export const DocSiteBaseWithUtilities: Story = {
+export const BaseWithUtilities: Story = {
 	render: () => <BaseWithUtilitiesExample />,
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(baseWithUtilitiesSource),
 };
 
-export const DocSiteFailedSave: Story = {
+export const FailedSaveLLM: Story = {
+	name: 'Failed Save (LLM)',
 	render: () => <FailedSaveExample />,
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(failedSaveSource),

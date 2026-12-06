@@ -340,28 +340,30 @@ export const IconVariants: Story = {
 };
 
 // ============================================
-// Doc Site Examples
+// Site examples
 // ============================================
 
-export const DocSiteBase: Story = {
+export const Base: Story = {
 	render: () => <BaseExample />,
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(baseSource),
 };
 
-export const DocSiteButton: Story = {
+export const ButtonLLM: Story = {
+	name: 'Button (LLM)',
 	render: () => <ButtonExample />,
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(buttonSource),
 };
 
-export const DocSiteButtonGroup: Story = {
+export const ButtonGroup: Story = {
 	render: () => <ButtonGroupExample />,
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(buttonGroupSource),
 };
 
-export const DocSiteLearnMore: Story = {
+export const LearnMoreLLM: Story = {
+	name: 'Learn More (LLM)',
 	render: () => <LearnMoreExample />,
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(learnMoreSource),

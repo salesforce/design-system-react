@@ -87,46 +87,47 @@ export const NoTitleWithActions: Story = {
 };
 
 // ============================================
-// Doc Site Examples
+// Site examples
 // ============================================
 
-export const DocSiteDefault: Story = {
+export const DefaultLLM: Story = {
+	name: 'Default (LLM)',
 	render: () => <DefaultExample />,
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(defaultSource),
 };
 
-export const DocSiteCrops: Story = {
+export const Crops: Story = {
 	render: () => <CropsExample />,
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(cropsSource),
 };
 
-export const DocSiteLoading: Story = {
+export const Loading: Story = {
 	render: () => <LoadingExample />,
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(loadingSource),
 };
 
-export const DocSiteNoTitle: Story = {
+export const NoTitle: Story = {
 	render: () => <NoTitleExample />,
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(noTitleSource),
 };
 
-export const DocSiteWithExternalIcon: Story = {
+export const WithExternalIcon: Story = {
 	render: () => <WithExternalIconExample />,
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(withExternalIconSource),
 };
 
-export const DocSiteNoImage: Story = {
+export const NoImage: Story = {
 	render: () => <NoImageExample />,
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(noImageSource),
 };
 
-export const DocSiteActions: Story = {
+export const Actions: Story = {
 	render: () => <ActionsExample />,
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(actionsSource),

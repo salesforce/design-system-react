@@ -319,46 +319,48 @@ export const InputTypes: Story = {
 };
 
 // ============================================
-// Doc Site Examples
+// Site examples
 // ============================================
 
-export const DocSiteDefault: Story = {
+export const Default: Story = {
 	render: () => <DefaultExample />,
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(defaultSource),
 };
 
-export const DocSiteIcons: Story = {
+export const Icons: Story = {
 	render: () => <IconsExample />,
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(iconsSource),
 };
 
-export const DocSiteError: Story = {
+export const Error: Story = {
 	render: () => <ErrorExample />,
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(errorSource),
 };
 
-export const DocSiteInactiveInputs: Story = {
+export const InactiveInputs: Story = {
 	render: () => <InactiveInputsExample />,
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(inactiveInputsSource),
 };
 
-export const DocSiteInlineHelp: Story = {
+export const InlineHelpLLM: Story = {
+	name: 'Inline Help (LLM)',
 	render: () => <InlineHelpExample />,
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(inlineHelpSource),
 };
 
-export const DocSiteFieldLevelHelp: Story = {
+export const FieldLevelHelpLLM: Story = {
+	name: 'Field Level Help (LLM)',
 	render: () => <FieldLevelHelpExample />,
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(fieldLevelHelpSource),
 };
 
-export const DocSiteCounterInput: Story = {
+export const CounterInput: Story = {
 	render: () => <CounterInputExample />,
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(counterInputSource),

@@ -96,7 +96,7 @@ export const Error: Story = {
 };
 
 // ============================================
-// Doc Site Examples
+// Site examples
 // ============================================
 
 export const DocsSiteBase: Story = {

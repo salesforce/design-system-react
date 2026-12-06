@@ -162,38 +162,43 @@ export const Toggle: Story = {
 };
 
 // ============================================
-// Doc Site Examples
+// Site examples
 // ============================================
 
-export const DocSiteInfo: Story = {
+export const InfoLLM: Story = {
+	name: 'Info (LLM)',
 	render: () => <InfoExample />,
 	decorators: [containedDecorator],
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(infoSource),
 };
 
-export const DocSiteSuccess: Story = {
+export const SuccessLLM: Story = {
+	name: 'Success (LLM)',
 	render: () => <SuccessExample />,
 	decorators: [containedDecorator],
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(successSource),
 };
 
-export const DocSiteWarning: Story = {
+export const WarningLLM: Story = {
+	name: 'Warning (LLM)',
 	render: () => <WarningExample />,
 	decorators: [containedDecorator],
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(warningSource),
 };
 
-export const DocSiteError: Story = {
+export const ErrorLLM: Story = {
+	name: 'Error (LLM)',
 	render: () => <ErrorExample />,
 	decorators: [containedDecorator],
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(errorSource),
 };
 
-export const DocSiteErrorWithDetails: Story = {
+export const ErrorWithDetailsLLM: Story = {
+	name: 'Error With Details (LLM)',
 	render: () => <ErrorWithDetailsExample />,
 	decorators: [containedDecorator],
 	tags: ['!controls', 'recipe'],

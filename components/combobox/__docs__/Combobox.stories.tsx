@@ -62,34 +62,34 @@ import ComboboxRightToLeftExample from '../__examples__/right-to-left';
 import comboboxRightToLeftSource from '../__examples__/right-to-left?raw';
 import ComboboxPredefinedOptionsOnlyExample from '../__examples__/predefined-options-only';
 import comboboxPredefinedOptionsOnlySource from '../__examples__/predefined-options-only?raw';
-import DocSiteBaseExample from '../__examples__/base';
-import docSiteBaseSource from '../__examples__/base?raw';
-import DocSiteBaseMenuSubheaderExample from '../__examples__/base-menu-subheader';
-import docSiteBaseMenuSubheaderSource from '../__examples__/base-menu-subheader?raw';
-import DocSiteBaseInheritMenuWidthExample from '../__examples__/base-inherit-menu-width';
-import docSiteBaseInheritMenuWidthSource from '../__examples__/base-inherit-menu-width?raw';
-import DocSiteBasePredefinedOptionsOnlyExample from '../__examples__/base-predefined-options-only';
-import docSiteBasePredefinedOptionsOnlySource from '../__examples__/base-predefined-options-only?raw';
-import DocSiteBaseWithScrollExample from '../__examples__/base-with-scroll';
-import docSiteBaseWithScrollSource from '../__examples__/base-with-scroll?raw';
-import DocSiteDialogExample from '../__examples__/dialog';
-import docSiteDialogSource from '../__examples__/dialog?raw';
-import DocSiteInlineSingleExample from '../__examples__/inline-single';
-import docSiteInlineSingleSource from '../__examples__/inline-single?raw';
-import DocSiteInlineSingleInvalidExample from '../__examples__/inline-single-invalid';
-import docSiteInlineSingleInvalidSource from '../__examples__/inline-single-invalid?raw';
-import DocSiteInlineSingleEntityComboboxExample from '../__examples__/inline-single-entity-combobox';
-import docSiteInlineSingleEntityComboboxSource from '../__examples__/inline-single-entity-combobox?raw';
-import DocSiteInlineSingleSearchAddEntitiesExample from '../__examples__/inline-single-search-add-entities';
-import docSiteInlineSingleSearchAddEntitiesSource from '../__examples__/inline-single-search-add-entities?raw';
-import DocSiteInlineMultipleLoadingExample from '../__examples__/inline-multiple-loading';
-import docSiteInlineMultipleLoadingSource from '../__examples__/inline-multiple-loading?raw';
-import DocSiteReadonlySingleExample from '../__examples__/readonly-single';
-import docSiteReadonlySingleSource from '../__examples__/readonly-single?raw';
-import DocSiteReadonlyMultipleExample from '../__examples__/readonly-multiple';
-import docSiteReadonlyMultipleSource from '../__examples__/readonly-multiple?raw';
-import DocSiteRequiredInputErrorStateExample from '../__examples__/required-input-error-state';
-import docSiteRequiredInputErrorStateSource from '../__examples__/required-input-error-state?raw';
+import BaseExample from '../__examples__/base';
+import baseSource from '../__examples__/base?raw';
+import BaseMenuSubheaderExample from '../__examples__/base-menu-subheader';
+import baseMenuSubheaderSource from '../__examples__/base-menu-subheader?raw';
+import BaseInheritMenuWidthExample from '../__examples__/base-inherit-menu-width';
+import baseInheritMenuWidthSource from '../__examples__/base-inherit-menu-width?raw';
+import BasePredefinedOptionsOnlyExample from '../__examples__/base-predefined-options-only';
+import basePredefinedOptionsOnlySource from '../__examples__/base-predefined-options-only?raw';
+import BaseWithScrollExample from '../__examples__/base-with-scroll';
+import baseWithScrollSource from '../__examples__/base-with-scroll?raw';
+import DialogExample from '../__examples__/dialog';
+import dialogSource from '../__examples__/dialog?raw';
+import InlineSingleExample from '../__examples__/inline-single';
+import inlineSingleSource from '../__examples__/inline-single?raw';
+import InlineSingleInvalidExample from '../__examples__/inline-single-invalid';
+import inlineSingleInvalidSource from '../__examples__/inline-single-invalid?raw';
+import InlineSingleEntityComboboxExample from '../__examples__/inline-single-entity-combobox';
+import inlineSingleEntityComboboxSource from '../__examples__/inline-single-entity-combobox?raw';
+import InlineSingleSearchAddEntitiesExample from '../__examples__/inline-single-search-add-entities';
+import inlineSingleSearchAddEntitiesSource from '../__examples__/inline-single-search-add-entities?raw';
+import InlineMultipleLoadingExample from '../__examples__/inline-multiple-loading';
+import inlineMultipleLoadingSource from '../__examples__/inline-multiple-loading?raw';
+import ReadonlySingleExample from '../__examples__/readonly-single';
+import readonlySingleSource from '../__examples__/readonly-single?raw';
+import ReadonlyMultipleExample from '../__examples__/readonly-multiple';
+import readonlyMultipleSource from '../__examples__/readonly-multiple?raw';
+import RequiredInputErrorStateExample from '../__examples__/required-input-error-state';
+import requiredInputErrorStateSource from '../__examples__/required-input-error-state?raw';
 
 const iconSettingsDecorator: Decorator = (Story) => (
 	<IconSettings iconPath="/assets/icons">
@@ -317,88 +317,93 @@ export const PredefinedOptionsOnly: RecipeStory = {
 	parameters: recipeParameters(comboboxPredefinedOptionsOnlySource),
 };
 
-// Doc Site Examples
+// Site examples
 
-export const DocSiteBase: RecipeStory = {
+export const BaseLLM: RecipeStory = {
+	name: 'Base (LLM)',
 	tags: ['!controls', 'recipe'],
-	render: () => <DocSiteBaseExample />,
-	parameters: recipeParameters(docSiteBaseSource),
+	render: () => <BaseExample />,
+	parameters: recipeParameters(baseSource),
 };
 
-export const DocSiteBaseMenuSubheader: RecipeStory = {
+export const BaseMenuSubheader: RecipeStory = {
 	tags: ['!controls', 'recipe'],
-	render: () => <DocSiteBaseMenuSubheaderExample />,
-	parameters: recipeParameters(docSiteBaseMenuSubheaderSource),
+	render: () => <BaseMenuSubheaderExample />,
+	parameters: recipeParameters(baseMenuSubheaderSource),
 };
 
-export const DocSiteBaseInheritMenuWidth: RecipeStory = {
+export const BaseInheritMenuWidth: RecipeStory = {
 	tags: ['!controls', 'recipe'],
-	render: () => <DocSiteBaseInheritMenuWidthExample />,
-	parameters: recipeParameters(docSiteBaseInheritMenuWidthSource),
+	render: () => <BaseInheritMenuWidthExample />,
+	parameters: recipeParameters(baseInheritMenuWidthSource),
 };
 
-export const DocSiteBasePredefinedOptionsOnly: RecipeStory = {
+export const BasePredefinedOptionsOnly: RecipeStory = {
 	tags: ['!controls', 'recipe'],
-	render: () => <DocSiteBasePredefinedOptionsOnlyExample />,
-	parameters: recipeParameters(docSiteBasePredefinedOptionsOnlySource),
+	render: () => <BasePredefinedOptionsOnlyExample />,
+	parameters: recipeParameters(basePredefinedOptionsOnlySource),
 };
 
-export const DocSiteBaseWithScroll: RecipeStory = {
+export const BaseWithScroll: RecipeStory = {
 	tags: ['!controls', 'recipe'],
-	render: () => <DocSiteBaseWithScrollExample />,
-	parameters: recipeParameters(docSiteBaseWithScrollSource),
+	render: () => <BaseWithScrollExample />,
+	parameters: recipeParameters(baseWithScrollSource),
 };
 
-export const DocSiteDialog: RecipeStory = {
+export const Dialog: RecipeStory = {
 	tags: ['!controls', 'recipe'],
-	render: () => <DocSiteDialogExample />,
-	parameters: recipeParameters(docSiteDialogSource),
+	render: () => <DialogExample />,
+	parameters: recipeParameters(dialogSource),
 };
 
-export const DocSiteInlineSingle: RecipeStory = {
+export const InlineSingleLLM: RecipeStory = {
+	name: 'Inline Single (LLM)',
 	tags: ['!controls', 'recipe'],
-	render: () => <DocSiteInlineSingleExample />,
-	parameters: recipeParameters(docSiteInlineSingleSource),
+	render: () => <InlineSingleExample />,
+	parameters: recipeParameters(inlineSingleSource),
 };
 
-export const DocSiteInlineSingleInvalid: RecipeStory = {
+export const InlineSingleInvalid: RecipeStory = {
 	tags: ['!controls', 'recipe'],
-	render: () => <DocSiteInlineSingleInvalidExample />,
-	parameters: recipeParameters(docSiteInlineSingleInvalidSource),
+	render: () => <InlineSingleInvalidExample />,
+	parameters: recipeParameters(inlineSingleInvalidSource),
 };
 
-export const DocSiteInlineSingleEntityCombobox: RecipeStory = {
+export const InlineSingleEntityCombobox: RecipeStory = {
 	tags: ['!controls', 'recipe'],
-	render: () => <DocSiteInlineSingleEntityComboboxExample />,
-	parameters: recipeParameters(docSiteInlineSingleEntityComboboxSource),
+	render: () => <InlineSingleEntityComboboxExample />,
+	parameters: recipeParameters(inlineSingleEntityComboboxSource),
 };
 
-export const DocSiteInlineSingleSearchAddEntities: RecipeStory = {
+export const InlineSingleSearchAddEntities: RecipeStory = {
 	tags: ['!controls', 'recipe'],
-	render: () => <DocSiteInlineSingleSearchAddEntitiesExample />,
-	parameters: recipeParameters(docSiteInlineSingleSearchAddEntitiesSource),
+	render: () => <InlineSingleSearchAddEntitiesExample />,
+	parameters: recipeParameters(inlineSingleSearchAddEntitiesSource),
 };
 
-export const DocSiteInlineMultipleLoading: RecipeStory = {
+export const InlineMultipleLoadingLLM: RecipeStory = {
+	name: 'Inline Multiple Loading (LLM)',
 	tags: ['!controls', 'recipe'],
-	render: () => <DocSiteInlineMultipleLoadingExample />,
-	parameters: recipeParameters(docSiteInlineMultipleLoadingSource),
+	render: () => <InlineMultipleLoadingExample />,
+	parameters: recipeParameters(inlineMultipleLoadingSource),
 };
 
-export const DocSiteReadonlySingle: RecipeStory = {
+export const ReadonlySingleLLM: RecipeStory = {
+	name: 'Readonly Single (LLM)',
 	tags: ['!controls', 'recipe'],
-	render: () => <DocSiteReadonlySingleExample />,
-	parameters: recipeParameters(docSiteReadonlySingleSource),
+	render: () => <ReadonlySingleExample />,
+	parameters: recipeParameters(readonlySingleSource),
 };
 
-export const DocSiteReadonlyMultiple: RecipeStory = {
+export const ReadonlyMultipleLLM: RecipeStory = {
+	name: 'Readonly Multiple (LLM)',
 	tags: ['!controls', 'recipe'],
-	render: () => <DocSiteReadonlyMultipleExample />,
-	parameters: recipeParameters(docSiteReadonlyMultipleSource),
+	render: () => <ReadonlyMultipleExample />,
+	parameters: recipeParameters(readonlyMultipleSource),
 };
 
-export const DocSiteRequiredInputErrorState: RecipeStory = {
+export const RequiredInputErrorState: RecipeStory = {
 	tags: ['!controls', 'recipe'],
-	render: () => <DocSiteRequiredInputErrorStateExample />,
-	parameters: recipeParameters(docSiteRequiredInputErrorStateSource),
+	render: () => <RequiredInputErrorStateExample />,
+	parameters: recipeParameters(requiredInputErrorStateSource),
 };

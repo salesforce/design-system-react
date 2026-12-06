@@ -3,11 +3,11 @@ import { fn } from 'storybook/test';
 import IconSettings from '../../icon-settings';
 import Button from '../../button';
 import { recipeParameters } from '../../../.storybook/recipe';
-import BaseNeutral from '../__examples__/base-neutral';
+import BaseNeutralExample from '../__examples__/base-neutral';
 import baseNeutralSource from '../__examples__/base-neutral?raw';
-import BrandDisabled from '../__examples__/brand-disabled-destructive-inverse';
+import BrandDisabledExample from '../__examples__/brand-disabled-destructive-inverse';
 import brandDisabledSource from '../__examples__/brand-disabled-destructive-inverse?raw';
-import ButtonIcons from '../__examples__/button-icons';
+import ButtonIconsExample from '../__examples__/button-icons';
 import buttonIconsSource from '../__examples__/button-icons?raw';
 
 /**
@@ -246,23 +246,23 @@ export const WithCustomId: Story = {
 };
 
 // ============================================
-// Doc Site Examples
+// Site examples
 // ============================================
 
-export const DocSiteBaseNeutral: Story = {
-	render: () => <BaseNeutral />,
+export const BaseNeutral: Story = {
+	render: () => <BaseNeutralExample />,
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(baseNeutralSource),
 };
 
-export const DocSiteBrandDisabled: Story = {
-	render: () => <BrandDisabled />,
+export const BrandDisabled: Story = {
+	render: () => <BrandDisabledExample />,
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(brandDisabledSource),
 };
 
-export const DocSiteButtonIcons: Story = {
-	render: () => <ButtonIcons />,
+export const ButtonIcons: Story = {
+	render: () => <ButtonIconsExample />,
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(buttonIconsSource),
 };

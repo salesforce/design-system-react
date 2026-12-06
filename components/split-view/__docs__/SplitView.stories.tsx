@@ -100,28 +100,28 @@ export const CustomWidth: Story = {
 export const WithEventHandlers: Story = {};
 
 // ============================================
-// Doc Site Examples
+// Site examples
 // ============================================
 
-export const DocSiteBase: Story = {
+export const Base: Story = {
 	render: () => <BaseExample />,
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(baseSource),
 };
 
-export const DocSiteMultiple: Story = {
+export const Multiple: Story = {
 	render: () => <BaseMultipleExample />,
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(baseMultipleSource),
 };
 
-export const DocSiteExternalState: Story = {
+export const ExternalState: Story = {
 	render: () => <ExternalStateExample />,
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(externalStateSource),
 };
 
-export const DocSiteCustomItemsList: Story = {
+export const CustomItemsList: Story = {
 	render: () => <CustomItemsListExample />,
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(customItemsListSource),

@@ -131,22 +131,23 @@ export const Controlled: Story = {
 };
 
 // ============================================
-// Doc Site Examples
+// Site examples
 // ============================================
 
-export const DocSiteThreeItems: Story = {
+export const ThreeItems: Story = {
 	render: () => <ThreeItemsExample />,
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(threeItemsSource),
 };
 
-export const DocSiteDefault: Story = {
+export const DefaultLLM: Story = {
+	name: 'Default (LLM)',
 	render: () => <DefaultExample />,
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(defaultSource),
 };
 
-export const DocSiteDefaultWithNavigation: Story = {
+export const DefaultWithNavigation: Story = {
 	render: () => <DefaultWithNavigationExample />,
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(defaultWithNavigationSource),

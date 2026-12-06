@@ -135,10 +135,10 @@ export const SimpleCard: Story = {
 };
 
 // ============================================
-// Doc Site Examples
+// Site examples
 // ============================================
 
-export const DocSiteCardWithDataTable: Story = {
+export const CardWithDataTable: Story = {
 	render: () => <RelatedListWithTableExample />,
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(relatedListWithTableSource),

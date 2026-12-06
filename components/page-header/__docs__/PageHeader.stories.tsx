@@ -84,28 +84,31 @@ export const Joined: Story = {
 };
 
 // ============================================
-// Doc Site Examples
+// Site examples
 // ============================================
 
-export const DocSiteRecordHome: Story = {
+export const RecordHomeLLM: Story = {
+	name: 'Record Home (LLM)',
 	render: () => <RecordHomeExample />,
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(recordHomeSource),
 };
 
-export const DocSiteObjectHome: Story = {
+export const ObjectHomeLLM: Story = {
+	name: 'Object Home (LLM)',
 	render: () => <ObjectHomeExample />,
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(objectHomeSource),
 };
 
-export const DocSiteRelatedList: Story = {
+export const RelatedListLLM: Story = {
+	name: 'Related List (LLM)',
 	render: () => <RelatedListExample />,
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(relatedListSource),
 };
 
-export const DocSiteSetup: Story = {
+export const Setup: Story = {
 	render: () => <SetupExample />,
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(setupSource),

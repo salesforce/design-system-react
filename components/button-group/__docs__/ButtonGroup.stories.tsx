@@ -132,22 +132,24 @@ export const SingleButton: Story = {
 };
 
 // ============================================
-// Doc Site Examples
+// Site examples
 // ============================================
 
-export const DocSiteWithMoreIcon: Story = {
+export const WithMoreIcon: Story = {
 	render: () => <MoreIconExample />,
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(moreIconSource),
 };
 
-export const DocSiteIconGroup: Story = {
+export const IconGroupLLM: Story = {
+	name: 'Icon Group (LLM)',
 	render: () => <IconGroupExample />,
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(iconGroupSource),
 };
 
-export const DocSiteListVariant: Story = {
+export const ListVariantLLM: Story = {
+	name: 'List Variant (LLM)',
 	render: () => <ListVariantExample />,
 	tags: ['!controls', 'recipe'],
 	parameters: recipeParameters(listVariantSource),

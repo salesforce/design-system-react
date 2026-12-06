@@ -282,7 +282,7 @@ export const ProductThemes1: Story = {
 };
 
 // ============================================
-// Doc Site Examples
+// Site examples
 // ============================================
 
 export const DocsSiteCategories: Story = {
