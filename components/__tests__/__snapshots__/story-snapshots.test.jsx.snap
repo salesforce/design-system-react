@@ -4112,7 +4112,7 @@ exports[`Story HTML snapshots > Input > Disabled 1`] = `
 exports[`Story HTML snapshots > Input > ErrorState 1`] = `
 "<div class="slds-p-around_medium">
   <div class="slds-form-element slds-has-error"><label class="slds-form-element__label" for="error-input"><abbr class="slds-required" title="required">*</abbr>Email</label>
-    <div class="slds-form-element__control"><input class="slds-input" id="error-input" placeholder="Enter email" required="" type="text" aria-describedby="_R_0H1_" /></div>
+    <div class="slds-form-element__control"><input class="slds-input" id="error-input" placeholder="Enter email" required="" type="text" aria-describedby="_R_0H1_" aria-invalid="true" /></div>
     <div id="_R_0H1_" class="slds-form-element__help">Please enter a valid email address.</div>
   </div>
 </div>"
