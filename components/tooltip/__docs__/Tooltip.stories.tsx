@@ -207,13 +207,17 @@ export const WithIconTrigger: Story = {
 		content: 'This is a case record',
 		align: 'right',
 		isOpen: true,
+		// `Icon` takes no `tabIndex`, so wrap it to make the trigger focusable.
 		trigger: (
-			<Icon
-				assistiveText={{ label: 'Case Icon' }}
-				category="standard"
-				name="case"
-				size="small"
-			/>
+			// eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
+			<span tabIndex={0}>
+				<Icon
+					assistiveText={{ label: 'Case Icon' }}
+					category="standard"
+					name="case"
+					size="small"
+				/>
+			</span>
 		),
 	},
 };
