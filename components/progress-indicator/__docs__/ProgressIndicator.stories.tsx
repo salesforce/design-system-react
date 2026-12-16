@@ -1,7 +1,7 @@
 import type { Decorator, Meta, StoryObj } from '@storybook/react-vite';
 import IconSettings from '../../icon-settings';
 import ProgressIndicator from '../';
-import type { ProgressStep, ProgressStepStatus } from '../';
+import type { ProgressIndicatorStep, ProgressIndicatorStepStatus } from '../';
 import { recipeParameters } from '../../../.storybook/recipe';
 import InteractiveExample from '../__examples__/interactive';
 import interactiveSource from '../__examples__/interactive?raw';
@@ -14,7 +14,7 @@ import verticalSource from '../__examples__/vertical?raw';
 import PathExample from '../__examples__/path';
 import pathSource from '../__examples__/path?raw';
 
-const steps: ProgressStep[] = [
+const steps: ProgressIndicatorStep[] = [
 	{ id: 0, label: 'Step 1: Introduction' },
 	{ id: 1, label: 'Step 2: Configuration' },
 	{ id: 2, label: 'Step 3: Review' },
@@ -22,7 +22,7 @@ const steps: ProgressStep[] = [
 	{ id: 4, label: 'Step 5: Complete' },
 ];
 
-const stages: ProgressStep[] = [
+const stages: ProgressIndicatorStep[] = [
 	{ id: 0, label: 'Contacted' },
 	{ id: 1, label: 'Open' },
 	{ id: 2, label: 'Unqualified' },
@@ -32,9 +32,9 @@ const stages: ProgressStep[] = [
 
 // Returns copies of `list` with `statuses[index]` as each step's `status`
 const withStatus = (
-	list: ProgressStep[],
-	statuses: (ProgressStepStatus | undefined)[]
-): ProgressStep[] =>
+	list: ProgressIndicatorStep[],
+	statuses: (ProgressIndicatorStepStatus | undefined)[]
+): ProgressIndicatorStep[] =>
 	list.map((step, index) => ({ ...step, status: statuses[index] }));
 
 const iconSettingsDecorator: Decorator = (Story) => (

@@ -24,30 +24,36 @@ import { SETUP_ASSISTANT_STEP } from '../../utilities/constants';
 import isElementOfType from '../../utilities/is-element-of-type';
 import generateId from '../../utilities/generate-id';
 
-export interface StepAssistiveText {
+export interface SetupAssistantStepAssistiveText {
 	/** Button that examples a step */
 	expandStep?: string;
 }
 
+/** @deprecated Use `SetupAssistantStepAssistiveText`. 11.0.0 removes `StepAssistiveText`. */
+export type StepAssistiveText = SetupAssistantStepAssistiveText;
+
 /**
  * Data passed to `onToggleIsOpen`
  */
-export interface StepToggleData {
+export interface SetupAssistantStepToggleData {
 	/** Index of the step within the Setup Assistant (set by the parent `SetupAssistant`) */
 	index?: number;
 	/** Requested (next) open state: `true` to expand the step, `false` to collapse it */
 	isOpen: boolean;
 	/** Props of the step being toggled */
-	step: StepProps;
+	step: SetupAssistantStepProps;
 }
 
-export interface StepProps {
+/** @deprecated Use `SetupAssistantStepToggleData`. 11.0.0 removes `StepToggleData`. */
+export type StepToggleData = SetupAssistantStepToggleData;
+
+export interface SetupAssistantStepProps {
 	/**
 	 * **Assistive text for accessibility**
 	 * This object is merged with the default props object on every render.
 	 * * `expandStep`: Button that examples a step
 	 */
-	assistiveText?: StepAssistiveText;
+	assistiveText?: SetupAssistantStepAssistiveText;
 	/**
 	 * CSS class names to be added to the container element. `array`, `object`, or `string` are accepted.
 	 */
@@ -105,7 +111,10 @@ export interface StepProps {
 	 * requested (next) state. Set by the parent `SetupAssistant` from `onStepToggleIsOpen` unless the
 	 * step passes its own.
 	 */
-	onToggleIsOpen?: (event: SyntheticEvent, data: StepToggleData) => void;
+	onToggleIsOpen?: (
+		event: SyntheticEvent,
+		data: SetupAssistantStepToggleData
+	) => void;
 	/**
 	 * Percentage of step completed. No progress indicator will be shown for the step unless this is provided
 	 */
@@ -116,17 +125,23 @@ export interface StepProps {
 	stepNumber?: number;
 }
 
+/** @deprecated Use `SetupAssistantStepProps`. 11.0.0 removes `StepProps`. */
+export type StepProps = SetupAssistantStepProps;
+
 /** Props the parent `SetupAssistant` injects. They aren't part of the public props. */
-export interface StepInjectedProps {
+export interface SetupAssistantStepInjectedProps {
 	/** Index of the step within the Setup Assistant */
 	index?: number;
 }
+
+/** @deprecated Use `SetupAssistantStepInjectedProps`. 11.0.0 removes `StepInjectedProps`. */
+export type StepInjectedProps = SetupAssistantStepInjectedProps;
 
 interface StepState {
 	isOpen: boolean;
 }
 
-const defaultProps: Partial<StepProps> = {
+const defaultProps: Partial<SetupAssistantStepProps> = {
 	assistiveText: { expandStep: 'Expand Step' },
 };
 
@@ -134,14 +149,19 @@ const defaultProps: Partial<StepProps> = {
  * Setup Assistant Step component is used to specify individual items within the Setup Assistant
  * filled with learning and task links along with a recommended sequence that may have progress tracking
  */
-class Step extends React.Component<StepProps & StepInjectedProps, StepState> {
+class Step extends React.Component<
+	SetupAssistantStepProps & SetupAssistantStepInjectedProps,
+	StepState
+> {
 	static displayName = SETUP_ASSISTANT_STEP;
 
 	static defaultProps = defaultProps;
 
 	generatedId: string;
 
-	constructor(props: StepProps & StepInjectedProps) {
+	constructor(
+		props: SetupAssistantStepProps & SetupAssistantStepInjectedProps
+	) {
 		super(props);
 		this.generatedId = generateId();
 		this.state = {
@@ -346,4 +366,4 @@ class Step extends React.Component<StepProps & StepInjectedProps, StepState> {
 	}
 }
 
-export default Step as React.ComponentType<StepProps>;
+export default Step as React.ComponentType<SetupAssistantStepProps>;
