@@ -1,9 +1,9 @@
-import { File, Files, Icon } from '@salesforce/design-system-react';
+import { Files, FilesFile, Icon } from '@salesforce/design-system-react';
 
 export default function FilesNoImage() {
 	return (
 		<Files id="files-with-no-image-example">
-			<File
+			<FilesFile
 				id="file-with-no-image"
 				labels={{
 					title: 'Proposal.pdf',
