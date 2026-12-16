@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import {
 	ProgressIndicator,
-	type StepEventData,
+	type ProgressIndicatorStepEventData,
 } from '@salesforce/design-system-react';
 
 const stages = [
@@ -16,7 +16,10 @@ const stages = [
 export default function ProgressIndicatorInteractivePath() {
 	const [currentStage, setCurrentStage] = useState(1);
 
-	const handleStepClick = (_event: unknown, { step }: StepEventData) => {
+	const handleStepClick = (
+		_event: unknown,
+		{ step }: ProgressIndicatorStepEventData
+	) => {
 		const stageIndex = stages.findIndex((s) => s.id === step.id);
 		if (stageIndex !== -1) {
 			setCurrentStage(stageIndex);

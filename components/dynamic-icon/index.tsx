@@ -14,17 +14,26 @@ export type DynamicIconVariant =
 /**
  * Score polarity options
  */
-export type ScorePolarity = 'positive' | 'negative';
+export type DynamicIconScorePolarity = 'positive' | 'negative';
+
+/** @deprecated Use `DynamicIconScorePolarity`. 11.0.0 removes `ScorePolarity`. */
+export type ScorePolarity = DynamicIconScorePolarity;
 
 /**
  * Strength level options
  */
-export type StrengthLevel = -3 | -2 | -1 | 0 | 1 | 2 | 3;
+export type DynamicIconStrengthLevel = -3 | -2 | -1 | 0 | 1 | 2 | 3;
+
+/** @deprecated Use `DynamicIconStrengthLevel`. 11.0.0 removes `StrengthLevel`. */
+export type StrengthLevel = DynamicIconStrengthLevel;
 
 /**
  * Trend direction options
  */
-export type TrendDirection = 'down' | 'up' | 'neutral';
+export type DynamicIconTrendDirection = 'down' | 'up' | 'neutral';
+
+/** @deprecated Use `DynamicIconTrendDirection`. 11.0.0 removes `TrendDirection`. */
+export type TrendDirection = DynamicIconTrendDirection;
 
 /**
  * Assistive text for DynamicIcon
@@ -60,21 +69,21 @@ interface DynamicIconScoreProps extends DynamicIconCommonProps {
 	/** Icon variant */
 	variant: 'score';
 	/** Polarity of the score */
-	scorePolarity?: ScorePolarity;
+	scorePolarity?: DynamicIconScorePolarity;
 }
 
 interface DynamicIconStrengthProps extends DynamicIconCommonProps {
 	/** Icon variant */
 	variant: 'strength';
 	/** Strength level, from -3 to 3 */
-	strengthLevel?: StrengthLevel;
+	strengthLevel?: DynamicIconStrengthLevel;
 }
 
 interface DynamicIconTrendProps extends DynamicIconCommonProps {
 	/** Icon variant */
 	variant: 'trend';
 	/** Trend direction */
-	trendDirection?: TrendDirection;
+	trendDirection?: DynamicIconTrendDirection;
 }
 
 /**

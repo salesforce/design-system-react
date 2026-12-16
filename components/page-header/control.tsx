@@ -7,7 +7,7 @@ import classnames from 'classnames';
 // ## Constants
 import { PAGE_HEADER_CONTROL } from '../../utilities/constants';
 
-export interface ControlProps {
+export interface PageHeaderControlProps {
 	/**
 	 * Optional class name
 	 */
@@ -18,10 +18,13 @@ export interface ControlProps {
 	children?: ReactNode;
 }
 
+/** @deprecated Use `PageHeaderControlProps`. 11.0.0 removes `ControlProps`. */
+export type ControlProps = PageHeaderControlProps;
+
 /**
  * The PageHeaderControl component is used to wrap individual controls within PageHeader 'actions' and 'controls' sections.
  */
-const Control = (props: ControlProps): React.ReactElement => (
+const Control = (props: PageHeaderControlProps): React.ReactElement => (
 	<div
 		className={classnames(
 			'slds-page-header__control',

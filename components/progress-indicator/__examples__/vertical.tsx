@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import {
 	ProgressIndicator,
-	type ProgressStep,
-	type StepEventData,
+	type ProgressIndicatorStep,
+	type ProgressIndicatorStepEventData,
 } from '@salesforce/design-system-react';
 
-const steps: ProgressStep[] = [
+const steps: ProgressIndicatorStep[] = [
 	{ id: 0, label: 'label #1' },
 	{ id: 1, label: 'label #2' },
 	{ id: 2, label: 'label #3' },
@@ -17,7 +17,7 @@ const steps: ProgressStep[] = [
 const getStatus = (
 	index: number,
 	selectedId: number
-): ProgressStep['status'] => {
+): ProgressIndicatorStep['status'] => {
 	if (index < selectedId) return 'completed';
 	return index > selectedId + 1 ? 'disabled' : undefined;
 };
@@ -28,7 +28,10 @@ const getStatus = (
 export default function ProgressIndicatorVertical() {
 	const [selectedStep, setSelectedStep] = useState(0);
 
-	const handleStepEvent = (_event: unknown, data: StepEventData) => {
+	const handleStepEvent = (
+		_event: unknown,
+		data: ProgressIndicatorStepEventData
+	) => {
 		setSelectedStep(Number(data.step.id));
 	};
 

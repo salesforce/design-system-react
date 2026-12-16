@@ -2,7 +2,7 @@ import React from 'react';
 import classNames from 'classnames';
 
 import Input, { type InputChangeData } from '../../input';
-import { WorkingColor, ColorPickerLabels } from '../types';
+import { ColorPickerWorkingColor, ColorPickerLabels } from '../types';
 
 type InputChangeHandler = (
 	event:
@@ -14,7 +14,7 @@ type InputChangeHandler = (
 
 export interface CustomColorFormProps {
 	/** Current working color object */
-	color: WorkingColor;
+	color: ColorPickerWorkingColor;
 	/** Unique ID for the form elements */
 	id: string;
 	/** Error text to display for working color */
