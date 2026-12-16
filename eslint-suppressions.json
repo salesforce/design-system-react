@@ -299,11 +299,6 @@
       "count": 1
     }
   },
-  "components/radio-button-group/radio.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 2
-    }
-  },
   "components/radio-group/index.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 2
