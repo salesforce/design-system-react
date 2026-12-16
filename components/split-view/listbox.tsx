@@ -111,7 +111,7 @@ export interface SplitViewListboxProps<
 	/**
 	 * CSS classes to be added to the parent `div` tag.
 	 */
-	className?: unknown[] | Record<string, unknown> | string;
+	className?: string | string[] | Record<string, boolean>;
 	/**
 	 * Event Callbacks
 	 * * `onSelect` (required): Called with `(event, { selection, selectedItems, item })` when the selection is asked to change. `selection` is the requested selection as item ids.
@@ -522,7 +522,7 @@ class SplitViewListbox<
 				id={this.props.id}
 				className={classNames(
 					'slds-grid slds-grid_vertical slds-scrollable_none',
-					this.props.className as string
+					this.props.className
 				)}
 			>
 				{this.header()}

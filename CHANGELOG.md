@@ -28,6 +28,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **BREAKING**: `MenuDropdown` `multiple` and `value` are a union. With `multiple`, `value` is an array; without it, `value` is one option value. `onSelect` types `data.value` the same way, and `MenuDropdownSelectData` takes the value type as a parameter. A string `value` with `multiple`, or an array without it, is a compile error, and so is `multiple={someBoolean}` with a `value`: render the two cases separately. Runtime is unchanged
 - **BREAKING**: `MenuDropdown` requires `options` or `children` (or both) in its types. A menu with neither already logged a development warning
 - **BREAKING**: `Toast` `assistiveText.closeButton` is a `string`. It is the close button's `title` and assistive text, so a node rendered as `[object Object]`
+- **BREAKING**: `SplitViewListbox` `className` takes `string | string[] | Record<string, boolean>`, like `SplitView`. It took `unknown[] | Record<string, unknown> | string`
 
 ### Deprecated
 
