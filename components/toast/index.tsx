@@ -27,7 +27,7 @@ export type ToastVariant = 'error' | 'info' | 'success' | 'warning';
  */
 export interface ToastAssistiveText {
 	/** Close button assistive text */
-	closeButton?: ReactNode;
+	closeButton?: string;
 	/** Error variant label */
 	error?: string;
 	/** Info variant label */
@@ -248,14 +248,14 @@ const Toast = ({
 			</div>
 			{dismissible && (
 				<Button
-					assistiveText={{ icon: assistiveText.closeButton as string }}
+					assistiveText={{ icon: assistiveText.closeButton }}
 					className="slds-notify__close"
 					iconCategory="utility"
 					iconName="close"
 					iconSize="medium"
 					inverse
 					onClick={handleCloseButtonClick}
-					title={assistiveText.closeButton as string}
+					title={assistiveText.closeButton}
 					variant="icon"
 				/>
 			)}
