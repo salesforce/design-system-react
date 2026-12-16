@@ -36,9 +36,12 @@ const dialogOpenOnMount =
 const takesFocusOnMount = {
 	'Alert > Dismissible':
 		'A dismissible Alert focuses its close button when it mounts and returns focus when it unmounts (0.10.x did the same; #3255 kept it).',
+	'Alert > Dismissable':
+		'A dismissible Alert focuses its close button when it mounts and returns focus when it unmounts (0.10.x did the same; #3255 kept it).',
 	'Alert > DismissibleInteractive':
 		'A dismissible Alert focuses its close button when it mounts and returns focus when it unmounts (0.10.x did the same; #3255 kept it).',
 	'ColorPicker > MenuOpen': `\`isOpen\` popover. ${dialogOpenOnMount}`,
+	'DockedComposer > Base': `Mounts open. ${dialogOpenOnMount} See the focus comment in docked-composer/index.tsx (#3284).`,
 	'DockedComposer > Interactive': `Mounts open. ${dialogOpenOnMount} See the focus comment in docked-composer/index.tsx (#3284).`,
 	'DockedComposer > Open': `Mounts open. ${dialogOpenOnMount} See the focus comment in docked-composer/index.tsx (#3284).`,
 	'Modal > AlwaysOpen': `Modal. ${dialogOpenOnMount}`,
@@ -47,10 +50,16 @@ const takesFocusOnMount = {
 		[
 			'AllVariants',
 			'Error',
+			'ErrorLLM',
 			'ErrorWithDetails',
+			'ErrorWithDetailsLLM',
 			'Info',
+			'InfoLLM',
 			'Success',
+			'SuccessLLM',
+			'Toggle',
 			'Warning',
+			'WarningLLM',
 			'WithCloseCallback',
 			'WithDuration',
 			'WithHeadingLink',
@@ -79,6 +88,7 @@ const takesFocusOnMount = {
 const expectedWarnings = {
 	'Combobox > InlineMultiple': /`inline-listbox`, for prop `variant`/,
 	'Combobox > InlineMultipleLoading': /`inline-listbox`, for prop `variant`/,
+	'Combobox > InlineMultipleLoadingLLM': /`inline-listbox`, for prop `variant`/,
 };
 
 // Exported components no story renders, with a fixture for each.
