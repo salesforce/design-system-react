@@ -200,7 +200,6 @@ export default function ComboboxInlineSingleEntityCombobox() {
 			})}
 			selection={selection}
 			value={inputValue}
-			variant="inline-listbox"
 			entityCombobox={entityCombobox()}
 		/>
 	);
