@@ -163,7 +163,9 @@ export type MenuDropdownValue = number | string | (number | string)[];
 /**
  * Data passed as the second argument of `onSelect`.
  */
-export interface MenuDropdownSelectData {
+export interface MenuDropdownSelectData<
+	V extends MenuDropdownValue | undefined = MenuDropdownValue | undefined,
+> {
 	/** The selected item object from `options`. */
 	option: MenuDropdownOption;
 	/** Index of the selected item within `options`. */
@@ -174,7 +176,7 @@ export interface MenuDropdownSelectData {
 	 * option's `value` added or removed (unchanged if the option has no `value`).
 	 * Pass it back as `value` to update the selection.
 	 */
-	value: MenuDropdownValue | undefined;
+	value: V;
 }
 
 /**
@@ -457,11 +459,80 @@ type MenuDropdownIconButtonProps =
 			trigger: TriggerRender<MenuDropdownTriggerProps>;
 	  };
 
+/** A menu with one selection (or none): `value` is one option value. */
+interface MenuDropdownSingleSelectionProps {
+	/** Whether this dropdown supports multi select. With `multiple`, `value` is an array. */
+	multiple?: false;
+	/**
+	 * Triggered when an item in the menu is selected by mouse or keyboard.
+	 * Receives the triggering event and `{ option, optionIndex, value }`, where
+	 * `value` is the selected option's `value`. The selection shown in the menu
+	 * comes only from the `value` prop, so update it here. Clicking custom
+	 * (non-`List`) content does not call `onSelect`; use `onClose`.
+	 */
+	onSelect?: (
+		event: MouseEvent | KeyboardEvent | undefined,
+		data: MenuDropdownSelectData<number | string | undefined>
+	) => void;
+	/**
+	 * The selected option `value`. This is the only source of the selection
+	 * shown with `checkmark`: selecting an item does not change it, so update it
+	 * from `onSelect` (`data.value`). Leave it `undefined` for a menu without
+	 * selection state.
+	 */
+	value?: number | string;
+}
+
+/** A multi-select menu: `value` is an array of option values. */
+interface MenuDropdownMultipleSelectionProps {
+	/** Whether this dropdown supports multi select. With `multiple`, `value` is an array. */
+	multiple: true;
+	/**
+	 * Triggered when an item in the menu is selected by mouse or keyboard.
+	 * Receives the triggering event and `{ option, optionIndex, value }`, where
+	 * `value` is the current `value` array with the option's `value` added or
+	 * removed. The selection shown in the menu comes only from the `value`
+	 * prop, so update it here. Clicking custom (non-`List`) content does not
+	 * call `onSelect`; use `onClose`.
+	 */
+	onSelect?: (
+		event: MouseEvent | KeyboardEvent | undefined,
+		data: MenuDropdownSelectData<(number | string)[]>
+	) => void;
+	/**
+	 * The selected option values. This is the only source of the selection
+	 * shown in the menu: selecting an item does not change it, so update it
+	 * from `onSelect` (`data.value`).
+	 */
+	value?: (number | string)[];
+}
+
+/** The menu content: `options`, `children`, or both. */
+type MenuDropdownContentProps =
+	| {
+			/** An array of menu item objects. Required when there are no `children`. */
+			options: MenuDropdownOption[];
+	  }
+	| {
+			/** Custom content to render in the dropdown. Required when there are no `options`. */
+			children: ReactNode;
+	  };
+
 /**
- * Props for the MenuDropdown component: `buttonVariant="icon"` needs an
- * `iconName` (or a `trigger`), so an icon button with no icon does not compile.
+ * Props for the MenuDropdown component.
+ *
+ * - `buttonVariant="icon"` needs an `iconName` (or a `trigger`), so an icon
+ *   button with no icon does not compile.
+ * - `multiple` takes an array `value`, and without `multiple`, `value` is one
+ *   option value. `onSelect` reports a `value` of the same shape.
+ * - The menu needs `options` or `children` (or both).
  */
-export type MenuDropdownProps = MenuDropdownBaseProps &
+export type MenuDropdownProps = Omit<
+	MenuDropdownBaseProps,
+	'multiple' | 'onSelect' | 'value'
+> &
+	(MenuDropdownSingleSelectionProps | MenuDropdownMultipleSelectionProps) &
+	MenuDropdownContentProps &
 	(MenuDropdownTextButtonProps | MenuDropdownIconButtonProps);
 
 interface NavigableItem {
@@ -571,7 +642,8 @@ const MenuDropdown: React.FC<MenuDropdownProps> & {
 		triggerClassName,
 		value,
 		width = 'medium',
-	} = props;
+	} = props as MenuDropdownBaseProps &
+		(MenuDropdownTextButtonProps | MenuDropdownIconButtonProps);
 
 	const context = useContext(IconSettingsContext);
 

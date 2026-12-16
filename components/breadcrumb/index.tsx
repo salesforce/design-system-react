@@ -7,7 +7,7 @@ import React, {
 	type CSSProperties,
 } from 'react';
 import { BREADCRUMB } from '../../utilities/constants';
-import Dropdown from '../menu-dropdown';
+import Dropdown, { type MenuDropdownProps } from '../menu-dropdown';
 
 /**
  * Assistive text for Breadcrumb
@@ -44,7 +44,7 @@ const getBreadcrumbDropdown = (
 	overflowDropdownMenu: ReactElement,
 	props: { id?: string }
 ) => {
-	const baseProps = overflowDropdownMenu.props as Record<string, unknown>;
+	const baseProps = overflowDropdownMenu.props as MenuDropdownProps;
 	const overflowDropdownMenuProps = {
 		...baseProps,
 		id: `${props.id}-dropdown`,
