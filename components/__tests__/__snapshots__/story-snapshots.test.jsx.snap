@@ -15840,9 +15840,9 @@ exports[`Story HTML snapshots > Tooltip > WithDelay 1`] = `
 
 exports[`Story HTML snapshots > Tooltip > WithIconTrigger 1`] = `
 "<div class="slds-p-around_medium slds-m-horizontal_x-large" style="margin:150px auto;width:500px">
-  <div class="slds-tooltip-trigger" style="display:inline-block;line-height:var(--slds-g-font-line-height-1, 1)"><span class="slds-icon_container slds-icon-standard-case"><svg class="slds-icon slds-icon_small" aria-hidden="true">
-        <use href="/assets/icons/standard-sprite/svg/symbols.svg#case"></use>
-      </svg><span class="slds-assistive-text">Case Icon</span></span>
+  <div class="slds-tooltip-trigger" style="display:inline-block;line-height:var(--slds-g-font-line-height-1, 1)"><span tabindex="0" aria-describedby="_R_0_"><span class="slds-icon_container slds-icon-standard-case"><svg class="slds-icon slds-icon_small" aria-hidden="true">
+          <use href="/assets/icons/standard-sprite/svg/symbols.svg#case"></use>
+        </svg><span class="slds-assistive-text">Case Icon</span></span></span>
     <div class="absolute-positioned slds-nubbin_left slds-popover slds-popover_tooltip" style="outline:0;position:absolute;pointer-events:none" role="tooltip" id="_R_0_">
       <div class="slds-popover__body">This is a case record</div>
     </div>
