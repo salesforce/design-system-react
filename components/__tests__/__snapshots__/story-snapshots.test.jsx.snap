@@ -6079,7 +6079,7 @@ exports[`Story HTML snapshots > SetupAssistant > ExpandableSteps 1`] = `
   <ol id="_R_0_" class="slds-setup-assistant">
     <li class="slds-setup-assistant__item" id="slds-snapshot-id-1">
       <article class="slds-setup-assistant__step">
-        <div class="slds-summary-detail"><button class="slds-button slds-button_icon slds-m-right_x-small slds-m-top_x-small" type="button" aria-controls="slds-snapshot-id-1-detail-content"><svg class="slds-button__icon slds-summary-detail__action-icon" aria-hidden="true">
+        <div class="slds-summary-detail"><button class="slds-button slds-button_icon slds-m-right_x-small slds-m-top_x-small" type="button" aria-controls="slds-snapshot-id-1-detail-content" aria-expanded="false"><svg class="slds-button__icon slds-summary-detail__action-icon" aria-hidden="true">
               <use href="/assets/icons/utility-sprite/svg/symbols.svg#switch"></use>
             </svg><span class="slds-assistive-text">Expand Step</span></button>
           <div class="slds-container_fluid">
@@ -6099,7 +6099,7 @@ exports[`Story HTML snapshots > SetupAssistant > ExpandableSteps 1`] = `
                   <div class="slds-media__body slds-m-top_x-small">
                     <div class="slds-media">
                       <div class="slds-setup-assistant__step-summary-content slds-media__body">
-                        <h3 class="slds-setup-assistant__step-summary-title slds-text-heading_small"><button class="slds-button slds-button_reset" type="button" aria-controls="slds-snapshot-id-1-detail-content">Add Users to Your Org</button></h3>
+                        <h3 class="slds-setup-assistant__step-summary-title slds-text-heading_small"><button class="slds-button slds-button_reset" type="button" aria-controls="slds-snapshot-id-1-detail-content" aria-expanded="false">Add Users to Your Org</button></h3>
                         <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.</p>
                       </div>
                       <div class="slds-media__figure slds-media__figure_reverse">
@@ -6156,7 +6156,7 @@ exports[`Story HTML snapshots > SetupAssistant > ExpandableSteps 1`] = `
     </li>
     <li class="slds-setup-assistant__item" id="slds-snapshot-id-2">
       <article class="slds-setup-assistant__step">
-        <div class="slds-summary-detail slds-is-open"><button class="slds-button slds-button_icon slds-m-right_x-small slds-m-top_x-small" type="button" aria-controls="slds-snapshot-id-2-detail-content"><svg class="slds-button__icon slds-summary-detail__action-icon" aria-hidden="true">
+        <div class="slds-summary-detail slds-is-open"><button class="slds-button slds-button_icon slds-m-right_x-small slds-m-top_x-small" type="button" aria-controls="slds-snapshot-id-2-detail-content" aria-expanded="true"><svg class="slds-button__icon slds-summary-detail__action-icon" aria-hidden="true">
               <use href="/assets/icons/utility-sprite/svg/symbols.svg#switch"></use>
             </svg><span class="slds-assistive-text">Expand Step</span></button>
           <div class="slds-container_fluid">
@@ -6174,7 +6174,7 @@ exports[`Story HTML snapshots > SetupAssistant > ExpandableSteps 1`] = `
                   <div class="slds-media__body slds-m-top_x-small">
                     <div class="slds-media">
                       <div class="slds-setup-assistant__step-summary-content slds-media__body">
-                        <h3 class="slds-setup-assistant__step-summary-title slds-text-heading_small"><button class="slds-button slds-button_reset" type="button" aria-controls="slds-snapshot-id-2-detail-content">Create Profiles for Your Users</button></h3>
+                        <h3 class="slds-setup-assistant__step-summary-title slds-text-heading_small"><button class="slds-button slds-button_reset" type="button" aria-controls="slds-snapshot-id-2-detail-content" aria-expanded="true">Create Profiles for Your Users</button></h3>
                         <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.</p>
                       </div>
                       <div class="slds-media__figure slds-media__figure_reverse">
@@ -6233,7 +6233,7 @@ exports[`Story HTML snapshots > SetupAssistant > ExpandableSteps 1`] = `
     </li>
     <li class="slds-setup-assistant__item" id="slds-snapshot-id-3">
       <article class="slds-setup-assistant__step">
-        <div class="slds-summary-detail"><button class="slds-button slds-button_icon slds-m-right_x-small slds-m-top_x-small" type="button" aria-controls="slds-snapshot-id-3-detail-content"><svg class="slds-button__icon slds-summary-detail__action-icon" aria-hidden="true">
+        <div class="slds-summary-detail"><button class="slds-button slds-button_icon slds-m-right_x-small slds-m-top_x-small" type="button" aria-controls="slds-snapshot-id-3-detail-content" aria-expanded="false"><svg class="slds-button__icon slds-summary-detail__action-icon" aria-hidden="true">
               <use href="/assets/icons/utility-sprite/svg/symbols.svg#switch"></use>
             </svg><span class="slds-assistive-text">Expand Step</span></button>
           <div class="slds-container_fluid">
@@ -6251,7 +6251,7 @@ exports[`Story HTML snapshots > SetupAssistant > ExpandableSteps 1`] = `
                   <div class="slds-media__body slds-m-top_x-small">
                     <div class="slds-media">
                       <div class="slds-setup-assistant__step-summary-content slds-media__body">
-                        <h3 class="slds-setup-assistant__step-summary-title slds-text-heading_small"><button class="slds-button slds-button_reset" type="button" aria-controls="slds-snapshot-id-3-detail-content">Learn How to Control Visibility</button></h3>
+                        <h3 class="slds-setup-assistant__step-summary-title slds-text-heading_small"><button class="slds-button slds-button_reset" type="button" aria-controls="slds-snapshot-id-3-detail-content" aria-expanded="false">Learn How to Control Visibility</button></h3>
                         <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.</p>
                       </div>
                       <div class="slds-media__figure slds-media__figure_reverse">

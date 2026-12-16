@@ -244,6 +244,33 @@ describe('SLDS Setup Assistant', () => {
 
 			expect(detail(container)).toHaveClass('slds-is-open');
 		});
+
+		it('sets `aria-expanded` on both toggle buttons to the open state', () => {
+			const { container } = renderSteps();
+			const toggleButtons = () =>
+				container.querySelectorAll(
+					'#setup-assistant-open-step-1 button[aria-controls]'
+				);
+			expect(toggleButtons()).toHaveLength(2);
+			toggleButtons().forEach((button) => {
+				expect(button).toHaveAttribute('aria-expanded', 'false');
+			});
+
+			toggle(container);
+			toggleButtons().forEach((button) => {
+				expect(button).toHaveAttribute('aria-expanded', 'true');
+			});
+		});
+
+		it('follows controlled `isOpen` in `aria-expanded`', () => {
+			const { container } = renderSteps({}, { isOpen: true });
+
+			container
+				.querySelectorAll('#setup-assistant-open-step-1 button[aria-controls]')
+				.forEach((button) => {
+					expect(button).toHaveAttribute('aria-expanded', 'true');
+				});
+		});
 	});
 
 	describe('Setup Assistant Step slots', () => {

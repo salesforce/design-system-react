@@ -183,6 +183,7 @@ class Step extends React.Component<StepProps & StepInjectedProps, StepState> {
 						{this.props.isExpandable ? (
 							<Button
 								aria-controls={`${this.getId()}-detail-content`}
+								aria-expanded={this.getIsOpen()}
 								className="slds-button_reset"
 								label={this.props.heading}
 								onClick={this.toggleIsOpen}
@@ -312,6 +313,7 @@ class Step extends React.Component<StepProps & StepInjectedProps, StepState> {
 							<Button
 								assistiveText={{ icon: assistiveText.expandStep }}
 								aria-controls={`${this.getId()}-detail-content`}
+								aria-expanded={this.getIsOpen()}
 								className="slds-m-right_x-small slds-m-top_x-small"
 								iconCategory="utility"
 								iconClassName="slds-summary-detail__action-icon"
