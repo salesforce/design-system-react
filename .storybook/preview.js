@@ -26,11 +26,12 @@ if (typeof document !== 'undefined') {
 const IMPORT_NAMES = {
 	ComboboxWithClickOutside: 'Combobox',
 	DatepickerWithClickOutside: 'DatePicker',
-	SLDSFilesFile: 'File',
-	SLDSFilesMore: 'MoreFiles',
+	SLDSFilesFile: 'FilesFile',
+	SLDSFilesMore: 'FilesMoreFiles',
 	SLDSIconInput: 'InputIcon',
 	SLDSPopoverEditDialog: 'EditDialog',
 	SLDSPopoverTooltip: 'Tooltip',
+	SLDSSearch: 'InputSearch',
 	SLDSWelcomeMatBadge: 'WelcomeMatInfoBadge',
 };
 // Components that share another component's `displayName`.

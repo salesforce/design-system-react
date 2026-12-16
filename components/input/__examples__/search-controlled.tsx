@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Search } from '@salesforce/design-system-react';
+import { InputSearch } from '@salesforce/design-system-react';
 
 // `value` is controlled. `onSearch` fires on Enter or a click on the search
 // icon, and this example lists three results for the value.
@@ -24,7 +24,7 @@ const SearchControlled = () => {
 
 	return (
 		<div>
-			<Search
+			<InputSearch
 				id="controlled-search"
 				placeholder="Search and press Enter"
 				assistiveText={{ label: 'Search' }}

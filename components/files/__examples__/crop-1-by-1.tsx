@@ -1,9 +1,9 @@
-import { File, Files, Icon } from '@salesforce/design-system-react';
+import { Files, FilesFile, Icon } from '@salesforce/design-system-react';
 
 export default function FilesCrop1By1() {
 	return (
 		<Files crop="1-by-1">
-			<File
+			<FilesFile
 				id="file-1"
 				labels={{ title: 'Avatar.png' }}
 				assistiveText={{ image: 'Avatar' }}
@@ -11,7 +11,7 @@ export default function FilesCrop1By1() {
 				image="/assets/images/placeholder-img@16x9.jpg"
 				crop="1-by-1"
 			/>
-			<File
+			<FilesFile
 				id="file-2"
 				labels={{ title: 'Logo.svg' }}
 				assistiveText={{ image: 'Logo' }}
@@ -19,7 +19,7 @@ export default function FilesCrop1By1() {
 				image="/assets/images/placeholder-img@16x9.jpg"
 				crop="1-by-1"
 			/>
-			<File
+			<FilesFile
 				id="file-3"
 				labels={{ title: 'Icon.png' }}
 				assistiveText={{ image: 'Icon' }}

@@ -1,9 +1,9 @@
-import { File, Files } from '@salesforce/design-system-react';
+import { Files, FilesFile } from '@salesforce/design-system-react';
 
 export default function FilesNoTitle() {
 	return (
 		<Files id="files-with-no-title-example">
-			<File
+			<FilesFile
 				id="file-with-no-title"
 				labels={{
 					title: 'Proposal.pdf',

@@ -1,15 +1,15 @@
 import {
 	Dropdown,
-	File,
 	Files,
+	FilesFile,
+	FilesMoreFiles,
 	Icon,
-	MoreFiles,
 } from '@salesforce/design-system-react';
 
 export default function FilesActions() {
 	return (
 		<Files id="files-with-actions-example">
-			<File
+			<FilesFile
 				id="file-without-title"
 				image="/assets/images/placeholder-img@16x9.jpg"
 				hasNoVisibleTitle
@@ -32,7 +32,7 @@ export default function FilesActions() {
 					/>
 				}
 			/>
-			<File
+			<FilesFile
 				id="file-with-title"
 				href="https://example.com"
 				labels={{
@@ -56,7 +56,7 @@ export default function FilesActions() {
 					/>
 				}
 			/>
-			<MoreFiles
+			<FilesMoreFiles
 				id="more-file-card"
 				count="22+"
 				image="/assets/images/placeholder-img@16x9.jpg"

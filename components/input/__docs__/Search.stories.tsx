@@ -5,7 +5,7 @@ import type { Decorator, Meta, StoryObj } from '@storybook/react-vite';
 import { useArgs } from 'storybook/preview-api';
 import { fn } from 'storybook/test';
 
-import Search from '../search';
+import InputSearch from '../search';
 import IconSettings from '../../icon-settings';
 import { recipeParameters } from '../../../.storybook/recipe';
 import SearchClearableExample from '../__examples__/search-clearable';
@@ -27,7 +27,7 @@ const meta = {
 	title: 'Components/Search',
 	// The sidebar shows a Controls icon; recipe stories swap it for a code icon.
 	tags: ['controls'],
-	component: Search,
+	component: InputSearch,
 	decorators: [iconSettingsDecorator],
 	args: { onChange: fn(), onSearch: fn() },
 	argTypes: {
@@ -44,7 +44,7 @@ const meta = {
 	render: function Render(args) {
 		const [, updateArgs] = useArgs();
 		return (
-			<Search
+			<InputSearch
 				{...args}
 				onChange={(event, data) => {
 					updateArgs({ value: data.value });
@@ -53,7 +53,7 @@ const meta = {
 			/>
 		);
 	},
-} satisfies Meta<typeof Search>;
+} satisfies Meta<typeof InputSearch>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
