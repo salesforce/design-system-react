@@ -16,3 +16,6 @@ export const iconWithoutHasIcon = (
 	// @ts-expect-error `icon` is only honored with `hasIcon`
 	<ProgressRing value={50} icon={<b>!</b>} />
 );
+
+// @ts-expect-error `THEME_OPTIONS` is removed; use the `ProgressRingTheme` strings
+export { THEME_OPTIONS } from '../index';
