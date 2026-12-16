@@ -10,3 +10,18 @@ export const withHref = <VisualPickerLink href="#reports" title="Reports" />;
 
 // @ts-expect-error `href` is required
 export const withoutHref = <VisualPickerLink title="Reports" />;
+
+export const anchorRef = (
+	<VisualPickerLink
+		href="#reports"
+		ref={(element: HTMLAnchorElement | null) => element?.focus()}
+	/>
+);
+
+export const buttonRef = (
+	<VisualPickerLink
+		href="#reports"
+		// @ts-expect-error `ref` gets the `<a>`, not a button
+		ref={(element: HTMLButtonElement | null) => element?.focus()}
+	/>
+);
