@@ -1,8 +1,5 @@
 import { useState } from 'react';
-import {
-	MenuDropdown,
-	type MenuDropdownValue,
-} from '@salesforce/design-system-react';
+import { MenuDropdown } from '@salesforce/design-system-react';
 
 const options = [
 	{
@@ -33,7 +30,7 @@ const options = [
 
 export default function MenuDropdownCheckmark() {
 	const [selectedOptionIndex, setSelectedOptionIndex] = useState(0);
-	const [value, setValue] = useState<MenuDropdownValue | undefined>('A0');
+	const [value, setValue] = useState<number | string | undefined>('A0');
 	const selected = options[selectedOptionIndex];
 
 	return (

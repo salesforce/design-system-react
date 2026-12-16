@@ -2,7 +2,6 @@ import { useState } from 'react';
 import {
 	MenuDropdown,
 	type MenuDropdownOption,
-	type MenuDropdownValue,
 } from '@salesforce/design-system-react';
 
 const options: MenuDropdownOption[] = [
@@ -15,10 +14,7 @@ const options: MenuDropdownOption[] = [
 ];
 
 export default function MenuDropdownMultipleSelection() {
-	const [values, setValues] = useState<MenuDropdownValue | undefined>([
-		'C0',
-		'D0',
-	]);
+	const [values, setValues] = useState<(number | string)[]>(['C0', 'D0']);
 	return (
 		<MenuDropdown
 			assistiveText={{ icon: 'More Options' }}
