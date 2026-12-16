@@ -1248,8 +1248,8 @@ From the same review; none of these change existing props.
 - [ ] `radio` — `check-props.js` is never imported (wire or delete); `onKeyPress` is deprecated
       (use `onKeyDown`, Space only); no `onBlur`; forward `name`/`required`/`readOnly`; swatch
       `<label style={{ border: '1px' }}>` is invalid CSS; `assistiveText` goes to `Icon` in the
-      visual-picker variant (confirm intent); `forwardRef`; `radio-group/radio.ts` and
-      `radio-button-group/radio.ts` are one-line aliases of `radio`.
+      visual-picker variant (confirm intent); `forwardRef`; `radio-group/radio.ts` is a typed
+      alias of `radio`, and `radio-button-group/radio.ts` re-exports it.
       **Partly done:** `check-props.js` is imported, and `name` is forwarded.
 - [ ] `radio-group` — `aria-describedby` only goes to children; `required` should add
       `aria-required`; `forwardRef` (root is a `fieldset`).
