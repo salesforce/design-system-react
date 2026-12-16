@@ -1,9 +1,13 @@
-import { File, Files, MenuDropdown } from '@salesforce/design-system-react';
+import {
+	Files,
+	FilesFile,
+	MenuDropdown,
+} from '@salesforce/design-system-react';
 
 export default function FilesNoTitleWithActions() {
 	return (
 		<Files>
-			<File
+			<FilesFile
 				id="file-2"
 				labels={{ title: 'Proposal.pdf' }}
 				image="/assets/images/placeholder-img@16x9.jpg"
