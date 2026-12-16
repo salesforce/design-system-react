@@ -11,7 +11,7 @@
   },
   "components/alert/index.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 3
+      "count": 2
     }
   },
   "components/badge/index.tsx": {
@@ -81,7 +81,7 @@
   },
   "components/carousel/private/carousel-item.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 3
+      "count": 2
     }
   },
   "components/checkbox/index.tsx": {
@@ -206,7 +206,7 @@
   },
   "components/menu-dropdown/menu-dropdown.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 17
+      "count": 18
     }
   },
   "components/page-header/control.tsx": {
@@ -256,7 +256,7 @@
   },
   "components/pill-container/private/selected-listbox.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 31
+      "count": 28
     }
   },
   "components/pill/index.tsx": {
@@ -371,7 +371,7 @@
   },
   "components/simple-data-table/row-actions.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 4
+      "count": 5
     }
   },
   "components/slider/index.tsx": {
@@ -386,7 +386,7 @@
   },
   "components/split-view/listbox.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 9
+      "count": 8
     }
   },
   "components/split-view/private/list-item-with-content.tsx": {
@@ -421,7 +421,7 @@
   },
   "components/toast/index.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 3
+      "count": 1
     }
   },
   "components/tooltip/index.tsx": {
@@ -455,6 +455,11 @@
     }
   },
   "components/trial-bar/button.tsx": {
+    "@typescript-eslint/consistent-type-assertions": {
+      "count": 1
+    }
+  },
+  "components/trial-bar/dropdown.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 1
     }
@@ -511,7 +516,7 @@
   },
   "components/visual-picker/link.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 3
+      "count": 1
     }
   },
   "components/welcome-mat/index.tsx": {
