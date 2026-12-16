@@ -246,7 +246,8 @@ export type * from './button';
 export type * from './button-group';
 export type * from './icon/button-icon';
 export type * from './button-stateful';
-export type * from './card';
+// Named, so the root leaves out the `idSuffixes` value.
+export type { CardProps } from './card';
 export type * from './card/empty';
 export type * from './card/filter';
 export type * from './carousel';
@@ -255,7 +256,27 @@ export type * from './color-picker';
 export type * from './combobox';
 export type * from './date-picker';
 export type * from './docked-composer';
-export type * from './menu-dropdown';
+// Named, so the root leaves out the `DropdownNubbinPositions`, `ListItem` and
+// `ListItemLabel` values.
+export type {
+	MenuDropdownProps,
+	MenuDropdownOption,
+	MenuDropdownItemOption,
+	MenuDropdownHeaderOption,
+	MenuDropdownDividerOption,
+	MenuDropdownOptionIcon,
+	DropdownNubbinPosition,
+	MenuDropdownRenderMenuItemData,
+	MenuDropdownSelectData,
+	MenuDropdownOpenData,
+	MenuDropdownOpenEvent,
+	MenuDropdownCloseData,
+	MenuDropdownCloseEvent,
+	MenuDropdownRequestOpenData,
+	MenuDropdownRequestCloseData,
+	MenuDropdownValue,
+	MenuDropdownTriggerProps,
+} from './menu-dropdown';
 export type * from './menu-dropdown/button-trigger';
 export type * from './dynamic-icon';
 export type * from './popover/edit-dialog';
