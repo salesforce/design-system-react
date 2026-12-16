@@ -7,34 +7,40 @@ import { SETUP_ASSISTANT } from '../../utilities/constants';
 import isElementOfType from '../../utilities/is-element-of-type';
 import type { ChildrenOf } from '../../types/common';
 import SetupAssistantStep, {
-	type StepProps,
-	type StepInjectedProps,
+	type SetupAssistantStepProps,
+	type SetupAssistantStepInjectedProps,
 } from './step';
 
 /**
  * Event data for step toggle
  */
-export interface StepToggleEventData {
+export interface SetupAssistantStepToggleEventData {
 	/** Index of the toggled step within the Setup Assistant */
 	index: number;
 	/** Requested (next) open state: `true` to expand the step, `false` to collapse it */
 	isOpen: boolean;
 	/** Props of the step being toggled */
-	step: StepProps;
+	step: SetupAssistantStepProps;
 }
+
+/** @deprecated Use `SetupAssistantStepToggleEventData`. 11.0.0 removes `StepToggleEventData`. */
+export type StepToggleEventData = SetupAssistantStepToggleEventData;
 
 /**
  * Props for the SetupAssistant component
  */
 interface SetupAssistantBaseProps {
 	/** `SetupAssistantStep` elements. Other children are ignored. */
-	children?: ChildrenOf<StepProps>;
+	children?: ChildrenOf<SetupAssistantStepProps>;
 	/** CSS classes */
 	className?: string | string[] | Record<string, boolean>;
 	/** HTML id */
 	id?: string;
 	/** Called when a step requests to expand / collapse. `data.isOpen` is the requested (next) state. */
-	onStepToggleIsOpen?: (event: MouseEvent, data: StepToggleEventData) => void;
+	onStepToggleIsOpen?: (
+		event: MouseEvent,
+		data: SetupAssistantStepToggleEventData
+	) => void;
 }
 
 /** A bare list of steps. There is no header to hold a progress bar. */
@@ -80,14 +86,19 @@ const SetupAssistant = ({
 			className={classNames('slds-setup-assistant', className as string)}
 		>
 			{React.Children.map(children, (child, i) => {
-				if (!isElementOfType<StepProps>(child, SetupAssistantStep)) {
+				if (
+					!isElementOfType<SetupAssistantStepProps>(child, SetupAssistantStep)
+				) {
 					return null;
 				}
 				// The step's own `onToggleIsOpen` and `stepNumber` win
-				return React.cloneElement<StepProps & StepInjectedProps>(child, {
+				return React.cloneElement<
+					SetupAssistantStepProps & SetupAssistantStepInjectedProps
+				>(child, {
 					index: i,
 					// `data.index` is always set for steps inside a SetupAssistant
-					onToggleIsOpen: onStepToggleIsOpen as StepProps['onToggleIsOpen'],
+					onToggleIsOpen:
+						onStepToggleIsOpen as SetupAssistantStepProps['onToggleIsOpen'],
 					stepNumber: i + 1,
 					...child.props,
 				});

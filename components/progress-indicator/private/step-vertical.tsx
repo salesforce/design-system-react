@@ -12,10 +12,10 @@ import classNames from 'classnames';
 import { PROGRESS_INDICATOR_STEP_VERTICAL } from '../../../utilities/constants';
 import Icon from '../../icon';
 import {
-	type ProgressStep,
+	type ProgressIndicatorStep,
 	type ProgressIndicatorAssistiveText,
 	type ProgressIndicatorVariant,
-	type StepEventData,
+	type ProgressIndicatorStepEventData,
 } from '../index';
 
 // ### Display Name
@@ -25,7 +25,7 @@ const displayName = PROGRESS_INDICATOR_STEP_VERTICAL;
  * Setup-assistant steps carry extra optional fields (`setupAssistantAction`,
  * `setupAssistantEstimatedTime`) consumed only by the vertical layout.
  */
-export type VerticalProgressStep = ProgressStep;
+export type VerticalProgressStep = ProgressIndicatorStep;
 
 export interface StepVerticalProps {
 	/**
@@ -57,7 +57,7 @@ export interface StepVerticalProps {
 	 */
 	onClick?: (
 		event: React.MouseEvent | React.KeyboardEvent,
-		data: StepEventData
+		data: ProgressIndicatorStepEventData
 	) => void;
 	/**
 	 * Step object. This is passed into event callbacks.
@@ -83,7 +83,7 @@ class StepVertical extends React.Component<StepVerticalProps> {
 		status: string,
 		props: StepVerticalProps
 	) => {
-		const data: StepEventData = {
+		const data: ProgressIndicatorStepEventData = {
 			isSelected: !!this.props.isSelected,
 			isError: !!this.props.isError,
 			isCompleted: !!this.props.isCompleted,

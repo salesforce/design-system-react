@@ -21,7 +21,7 @@ import isFunction from 'lodash.isfunction';
 import UtilityIcon from '../../utilities/utility-icon';
 import Button from '../../button';
 import type { IconCategory } from '../../../types/common';
-import type { InlineIconData } from '../index';
+import type { IconInlineData } from '../index';
 
 // ## Constants
 import { ICON_INPUT } from '../../../utilities/constants';
@@ -78,7 +78,7 @@ export interface InputIconDecorativeProps
 	/** Passed through to the icon; not rendered. */
 	assistiveText?: Record<string, string>;
 	/** Inline SVG data to render in place of the sprite icon `name`. */
-	icon?: InlineIconData;
+	icon?: IconInlineData;
 	/** Text direction. `UNSAFE_DirectionSettings` sets it. */
 	direction?: string;
 	/** CSS class names added to the `svg`. */
