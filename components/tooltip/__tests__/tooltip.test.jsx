@@ -466,6 +466,80 @@ describe('SLDSTooltip', () => {
 				{ timeout: 200 }
 			);
 		});
+
+		it('dismisses on Escape without waiting for `hoverCloseDelay`', async () => {
+			// `onKeyDown` is documented as "Requests close on Escape", and SC
+			// 1.4.13 asks for dismissal without moving the pointer or focus
+			const onRequestClose = vi.fn();
+			renderTooltip({
+				defaultIsOpen: true,
+				hoverCloseDelay: 500,
+				onRequestClose,
+			});
+
+			fireEvent.keyDown(
+				screen.getByRole('button', { name: 'Hover me for tooltip' }),
+				{ key: 'Escape' }
+			);
+
+			expect(onRequestClose).toHaveBeenCalledTimes(1);
+			expect(onRequestClose.mock.calls[0][1]).toEqual({
+				trigger: 'cancel',
+			});
+			expect(
+				document.querySelector('.slds-popover_tooltip')
+			).not.toBeInTheDocument();
+		});
+
+		it('lets keys other than Escape reach the trigger’s ancestors', async () => {
+			// `triggerProps` land on whatever element is passed as `trigger`, so
+			// swallowing every key eats input meant for the surrounding widget
+			const onAncestorKeyDown = vi.fn();
+			render(
+				<IconSettings iconPath="/assets/icons">
+					{/* eslint-disable-next-line jsx-a11y/no-static-element-interactions */}
+					<div onKeyDown={onAncestorKeyDown}>
+						<Tooltip
+							{...defaultProps}
+							trigger={<Button label="Hover me for tooltip" />}
+						/>
+					</div>
+				</IconSettings>
+			);
+			const trigger = screen.getByRole('button', {
+				name: 'Hover me for tooltip',
+			});
+
+			fireEvent.keyDown(trigger, { key: 'ArrowDown' });
+			fireEvent.keyDown(trigger, { key: 'Enter' });
+			fireEvent.keyDown(trigger, { key: 'a' });
+
+			expect(onAncestorKeyDown).toHaveBeenCalledTimes(3);
+			expect(onAncestorKeyDown.mock.calls.map(([event]) => event.key)).toEqual([
+				'ArrowDown',
+				'Enter',
+				'a',
+			]);
+		});
+
+		it('stays closed when a key is pressed while an open is pending and focus then leaves', async () => {
+			// A keydown used to overwrite the shared timeout ref without clearing
+			// it, orphaning the pending open so blur could no longer cancel it
+			renderTooltip({ hoverOpenDelay: 60, hoverCloseDelay: 0 });
+			const trigger = screen.getByRole('button', {
+				name: 'Hover me for tooltip',
+			});
+
+			fireEvent.focus(trigger);
+			fireEvent.keyDown(trigger, { key: 'Tab' });
+			fireEvent.blur(trigger);
+
+			await new Promise((resolve) => setTimeout(resolve, 150));
+
+			expect(
+				document.querySelector('.slds-popover_tooltip')
+			).not.toBeInTheDocument();
+		});
 	});
 
 	describe('Controlled and uncontrolled open state', () => {

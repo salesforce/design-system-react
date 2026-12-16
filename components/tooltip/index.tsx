@@ -529,15 +529,17 @@ const Tooltip = ({
 
 	const handleKeyDown = useCallback(
 		(e: KeyboardEvent<HTMLElement>) => {
-			e.stopPropagation();
+			// The trigger only owns Escape; other keys belong to what it wraps
+			if (e.key !== 'Escape') {
+				return;
+			}
 
-			tooltipTimeoutRef.current = setTimeout(() => {
-				if (e.key === 'Escape') {
-					requestClose(e, 'cancel');
-				}
-			}, hoverCloseDelay);
+			e.stopPropagation();
+			// Also drops a pending open, which would otherwise reopen after this
+			clearTooltipTimeout();
+			requestClose(e, 'cancel');
 		},
-		[hoverCloseDelay, requestClose]
+		[requestClose]
 	);
 
 	// Save trigger ref and trigger re-render once mounted
