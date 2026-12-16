@@ -101,7 +101,9 @@ export { default as Modal } from './modal';
 export { default as SLDSModal } from './modal';
 export { default as MoreFiles } from './files/more-files';
 export { default as SLDSMoreFiles } from './files/more-files';
+/** @deprecated The root `Navigation` export is deprecated. Use `VerticalNavigation`. 11.0.0 removes the export. */
 export { default as Navigation } from './vertical-navigation';
+/** @deprecated The root `SLDSNavigation` export is deprecated. Use `SLDSVerticalNavigation`. 11.0.0 removes the export. */
 export { default as SLDSNavigation } from './vertical-navigation';
 export { default as PageHeader } from './page-header';
 export { default as SLDSPageHeader } from './page-header';
@@ -121,7 +123,9 @@ export { default as PillContainer } from './pill-container';
 export { default as SLDSPillContainer } from './pill-container';
 export { default as Popover } from './popover';
 export { default as SLDSPopover } from './popover';
+/** @deprecated The root `PopoverTooltip` export is deprecated. Use `Tooltip`. 11.0.0 removes the export. */
 export { default as PopoverTooltip } from './tooltip';
+/** @deprecated The root `SLDSPopoverTooltip` export is deprecated. Use `SLDSTooltip`. 11.0.0 removes the export. */
 export { default as SLDSPopoverTooltip } from './tooltip';
 export { default as PortalSettings } from './portal-settings';
 export { default as SLDSPortalSettings } from './portal-settings';
