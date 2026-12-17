@@ -16,10 +16,51 @@ import {
 	SimpleDataTableColumn,
 	SimpleDataTableInteractiveLink,
 	SimpleDataTableRowActions,
+	type MenuDropdownOption,
 	type SimpleDataTableCellProps,
 	type SimpleDataTableItem,
 	type SimpleDataTableSortData,
 } from '@salesforce/design-system-react';
+
+// `dropdown` customizes the row menu. Its props override the row's, so pass
+// it the same options.
+const rowActionOptions: MenuDropdownOption[] = [
+	{
+		id: '0',
+		label: 'Add to Group',
+		value: '1',
+	},
+	{
+		id: '1',
+		label: 'Publish',
+		value: '2',
+	},
+	{
+		id: '2',
+		label: 'Third of Seven',
+		value: '3',
+	},
+	{
+		id: '3',
+		label: 'Fourth of Seven',
+		value: '4',
+	},
+	{
+		id: '4',
+		label: 'Fifth of Seven',
+		value: '5',
+	},
+	{
+		id: '5',
+		label: 'Sixth of Seven',
+		value: '6',
+	},
+	{
+		id: '6',
+		label: 'Seventh of Seven',
+		value: '7',
+	},
+];
 
 const CustomSimpleDataTableCell = ({
 	children,
@@ -394,44 +435,8 @@ export default function SimpleDataTableJoinedWithPageHeader() {
 					<CustomSimpleDataTableCell />
 				</SimpleDataTableColumn>
 				<SimpleDataTableRowActions
-					options={[
-						{
-							id: '0',
-							label: 'Add to Group',
-							value: '1',
-						},
-						{
-							id: '1',
-							label: 'Publish',
-							value: '2',
-						},
-						{
-							id: '2',
-							label: 'Third of Seven',
-							value: '3',
-						},
-						{
-							id: '3',
-							label: 'Fourth of Seven',
-							value: '4',
-						},
-						{
-							id: '4',
-							label: 'Fifth of Seven',
-							value: '5',
-						},
-						{
-							id: '5',
-							label: 'Sixth of Seven',
-							value: '6',
-						},
-						{
-							id: '6',
-							label: 'Seventh of Seven',
-							value: '7',
-						},
-					]}
-					dropdown={<Dropdown length="7" />}
+					options={rowActionOptions}
+					dropdown={<Dropdown length="7" options={rowActionOptions} />}
 				/>
 			</SimpleDataTable>
 		</div>
