@@ -108,8 +108,8 @@ class CarouselIndicators extends React.Component<CarouselIndicatorsProps> {
 					let id = '';
 
 					if (props.items && props.items.length > 0) {
-						// eslint-disable-next-line prefer-destructuring
-						id = props.items[index].id;
+						// The tab controls the first item of its panel
+						id = props.items[index * (props.itemsPerPanel ?? 1)].id;
 
 						const startItemIndex = index * (props.itemsPerPanel ?? 0);
 						let autoIndicatorText = '';
