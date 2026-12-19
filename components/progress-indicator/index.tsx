@@ -45,19 +45,22 @@ export type TooltipPosition =
 /**
  * Status of a single step. A step has at most one status.
  */
-export type ProgressStepStatus = 'completed' | 'disabled' | 'error';
+export type ProgressIndicatorStepStatus = 'completed' | 'disabled' | 'error';
+
+/** @deprecated Use `ProgressIndicatorStepStatus`. 11.0.0 removes `ProgressStepStatus`. */
+export type ProgressStepStatus = ProgressIndicatorStepStatus;
 
 /**
  * Step object structure
  */
-export interface ProgressStep {
+export interface ProgressIndicatorStep {
 	/** Unique identifier. Steps are matched by `id`. */
 	id: string | number;
 	/**
 	 * Status of the step. A step has one status, so it cannot be both `error` and `completed`.
 	 * `disabled` and `error` apply to `type="base"` only; `type="path"` shows `completed`.
 	 */
-	status?: ProgressStepStatus;
+	status?: ProgressIndicatorStepStatus;
 	/** Tooltip label */
 	label: string;
 	/** Optional assistive text override */
@@ -69,6 +72,9 @@ export interface ProgressStep {
 	/** @deprecated Use `setupAssistantAction` instead. */
 	onRenderSetupAssistantAction?: ReactNode;
 }
+
+/** @deprecated Use `ProgressIndicatorStep`. 11.0.0 removes `ProgressStep`. */
+export type ProgressStep = ProgressIndicatorStep;
 
 /**
  * Assistive text for ProgressIndicator
@@ -103,13 +109,16 @@ export interface ProgressIndicatorLabels {
 /**
  * Step event data
  */
-export interface StepEventData {
+export interface ProgressIndicatorStepEventData {
 	isCompleted: boolean;
 	isDisabled: boolean;
 	isError: boolean;
 	isSelected: boolean;
-	step: ProgressStep;
+	step: ProgressIndicatorStep;
 }
+
+/** @deprecated Use `ProgressIndicatorStepEventData`. 11.0.0 removes `StepEventData`. */
+export type StepEventData = ProgressIndicatorStepEventData;
 
 /** Props every ProgressIndicator takes. */
 interface ProgressIndicatorBaseProps {
@@ -118,7 +127,7 @@ interface ProgressIndicatorBaseProps {
 	/** CSS classes */
 	className?: string | string[] | Record<string, boolean>;
 	/** @deprecated Set `status: 'completed'` on the step. Matched by `id`. */
-	completedSteps?: ProgressStep[];
+	completedSteps?: ProgressIndicatorStep[];
 	/** HTML id attribute */
 	id?: string;
 	/** **Text labels for internationalization** */
@@ -126,28 +135,31 @@ interface ProgressIndicatorBaseProps {
 	/** Click handler for steps */
 	onStepClick?: (
 		event: React.MouseEvent | React.KeyboardEvent,
-		data: StepEventData
+		data: ProgressIndicatorStepEventData
 	) => void;
 	/** Focus handler for steps */
-	onStepFocus?: (event: React.FocusEvent, data: StepEventData) => void;
+	onStepFocus?: (
+		event: React.FocusEvent,
+		data: ProgressIndicatorStepEventData
+	) => void;
 	/**
 	 * Currently selected step: the `id` of one of the `steps` (a step object is also accepted and
 	 * matched by its `id`; one without an `id` is matched by its content, which is deprecated). The
 	 * first step is selected when nothing matches.
 	 */
-	selectedStep: ProgressStep | ProgressStep['id'];
+	selectedStep: ProgressIndicatorStep | ProgressIndicatorStep['id'];
 	/** Array of all steps */
-	steps: ProgressStep[];
+	steps: ProgressIndicatorStep[];
 }
 
 /** Props of the step markers on a progress bar: `type="base"`, any variant. */
 interface ProgressIndicatorMarkerProps {
 	/** @deprecated Set `status: 'disabled'` on the step. Matched by `id`. */
-	disabledSteps?: ProgressStep[];
+	disabledSteps?: ProgressIndicatorStep[];
 	/** @deprecated Set `status: 'error'` on the step. Matched by `id`. */
-	errorSteps?: ProgressStep[];
+	errorSteps?: ProgressIndicatorStep[];
 	/** Steps with open tooltips (for development). */
-	tooltipIsOpenSteps?: ProgressStep[];
+	tooltipIsOpenSteps?: ProgressIndicatorStep[];
 	/** Tooltip position strategy. */
 	tooltipPosition?: TooltipPosition;
 }
@@ -209,7 +221,7 @@ export type ProgressIndicatorProps =
 	| ProgressIndicatorSetupAssistantProps
 	| ProgressIndicatorPathProps;
 
-const defaultSteps: ProgressStep[] = [
+const defaultSteps: ProgressIndicatorStep[] = [
 	{ id: 0, label: 'tooltip label #1' },
 	{ id: 1, label: 'tooltip label #2' },
 	{ id: 2, label: 'tooltip label #3' },
@@ -233,7 +245,7 @@ const defaultLabels: ProgressIndicatorLabels = {
 /**
  * Check if steps prop is valid
  */
-function checkSteps(steps?: ProgressStep[]): boolean {
+function checkSteps(steps?: ProgressIndicatorStep[]): boolean {
 	if (!steps) return false;
 	return (
 		Array.isArray(steps) && steps.every((step) => step.label !== undefined)
@@ -244,8 +256,8 @@ function checkSteps(steps?: ProgressStep[]): boolean {
  * Check if a step is one of the items, matching by `id`
  */
 function findStep(
-	item: ProgressStep | undefined,
-	items: ProgressStep | ProgressStep[] | undefined
+	item: ProgressIndicatorStep | undefined,
+	items: ProgressIndicatorStep | ProgressIndicatorStep[] | undefined
 ): boolean {
 	if (!item || !items) return false;
 
@@ -291,7 +303,7 @@ const ProgressIndicator = (
 	const allSteps = hasValidSteps ? propSteps : defaultSteps;
 	const completedSteps = propCompletedSteps ?? [];
 	// A step's own `status` wins over the deprecated arrays. It is one status, so it excludes the others.
-	const getStatusFlags = (step: ProgressStep) =>
+	const getStatusFlags = (step: ProgressIndicatorStep) =>
 		step.status === undefined
 			? {
 					isCompleted: findStep(step, completedSteps),
@@ -311,7 +323,7 @@ const ProgressIndicator = (
 			? JSON.stringify(selectedStep)
 			: undefined;
 	const isSelectedStep = useCallback(
-		(step: ProgressStep) =>
+		(step: ProgressIndicatorStep) =>
 			selectedStepWithoutId === undefined
 				? step.id === selectedStepId
 				: JSON.stringify(step) === selectedStepWithoutId,

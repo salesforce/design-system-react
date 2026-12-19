@@ -10,14 +10,14 @@ import { useRovingTabIndex } from './use-roving-tab-index';
 import {
 	type ProgressIndicatorAssistiveText,
 	type ProgressIndicatorLabels,
-	type ProgressStep,
-	type StepEventData,
+	type ProgressIndicatorStep,
+	type ProgressIndicatorStepEventData,
 } from '../index';
 
 export interface PathStepState {
 	isCompleted: boolean;
 	isSelected: boolean;
-	step: ProgressStep;
+	step: ProgressIndicatorStep;
 }
 
 export interface PathProps {
@@ -42,12 +42,15 @@ export interface PathProps {
 	 */
 	onStepClick?: (
 		event: React.MouseEvent | React.KeyboardEvent,
-		data: StepEventData
+		data: ProgressIndicatorStepEventData
 	) => void;
 	/**
 	 * Triggered when a stage receives focus
 	 */
-	onStepFocus?: (event: React.FocusEvent, data: StepEventData) => void;
+	onStepFocus?: (
+		event: React.FocusEvent,
+		data: ProgressIndicatorStepEventData
+	) => void;
 	/**
 	 * Index of the selected stage, which holds the tab stop until the user moves it
 	 */
@@ -93,7 +96,7 @@ const Path = ({
 							>
 								{steps.map(({ isCompleted, isSelected, step }, index) => {
 									const isComplete = isCompleted && !isSelected;
-									const data: StepEventData = {
+									const data: ProgressIndicatorStepEventData = {
 										isCompleted,
 										isDisabled: false,
 										isError: false,
