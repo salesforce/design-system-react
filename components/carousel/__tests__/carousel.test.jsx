@@ -280,6 +280,24 @@ describe('SLDS Carousel', () => {
 			container = result.container;
 		});
 
+		it('points each indicator at the first item of its own panel', () => {
+			const indicators = container.querySelectorAll(
+				'.slds-carousel__indicator-action'
+			);
+			const controlledIds = [...indicators].map((indicator) =>
+				indicator.getAttribute('aria-controls')
+			);
+
+			expect(controlledIds).toEqual([
+				`content-id-${defaultCarouselProps.id}-1`,
+				`content-id-${defaultCarouselProps.id}-4`,
+				`content-id-${defaultCarouselProps.id}-7`,
+			]);
+			controlledIds.forEach((id) => {
+				expect(container.querySelector(`#${id}`)).not.toBeNull();
+			});
+		});
+
 		it('handles previous button presses correctly', () => {
 			const previousButton = container.querySelectorAll(
 				'.slds-is-absolute button.slds-button_icon-border-filled'
