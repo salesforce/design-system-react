@@ -7,15 +7,15 @@
 	"site-stories": [
 		{
 			"heading": "Default",
-			"path": "/__examples__/default.jsx"
+			"path": "/__examples__/default.tsx"
 		},
 		{
 			"heading": "Error",
-			"path": "/__examples__/error.jsx"
+			"path": "/__examples__/error.tsx"
 		},
 		{
 			"heading": "Disabled",
-			"path": "/__examples__/disabled.jsx"
+			"path": "/__examples__/disabled.tsx"
 		}
 	],
 	"url-slug": "textareas"

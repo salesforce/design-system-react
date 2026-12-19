@@ -195,39 +195,110 @@ describe('generate-llm-docs', () => {
 	});
 
 	it('includes every Storybook story, with the __examples__ files it renders', () => {
-		const md = read('components/button.md');
+		const md = read('components/checkbox.md');
 		const stories = readFileSync(
-			join(root, 'components/button/__docs__/Button.stories.jsx'),
+			join(root, 'components/checkbox/__docs__/Checkbox.stories.tsx'),
 			'utf8'
 		);
 		const exported = [...stories.matchAll(/^export const (\w+)/gm)];
+		const recipes = [...stories.matchAll(/tags: \['!controls', 'recipe'\]/g)];
 		const examples = md.slice(md.indexOf('\n## Examples\n'));
-		// One heading per story, plus the shared-code heading.
-		expect(examples.match(/^### /gm)).toHaveLength(exported.length + 1);
+		// One heading per recipe story, plus one for the stories that only set props.
+		expect(recipes.length).toBeGreaterThan(0);
+		expect(recipes.length).toBeLessThan(exported.length);
+		expect(examples.match(/^### /gm)).toHaveLength(recipes.length + 1);
 		// One Storybook link per component, not one per story.
-		expect(md.match(/\?path=\/docs\/components-button--docs/g)).toHaveLength(1);
-		// An args story is written out as a component with the args in place.
+		expect(md.match(/\?path=\/docs\/components-checkbox--docs/g)).toHaveLength(
+			1
+		);
+		// An args story is written out as the component with the args in place.
 		expect(md).toContain(
-			'const Disabled = () => (\n\t<Button\n\t\tlabel="Disabled"\n\t\tdisabled'
+			'// Base\n<Checkbox checked={false} id="checkbox-base"'
 		);
 		expect(md).toContain(
-			"import Button from '@salesforce/design-system-react/components/button';"
+			"import Checkbox from '@salesforce/design-system-react/components/checkbox';"
 		);
-		// The __examples__ file is shown with package imports.
+		// The __examples__ file is shown as it is, with the package root import.
 		const example = readFileSync(
-			join(root, 'components/button/__examples__/base-neutral.jsx'),
+			join(root, 'components/checkbox/__examples__/default.tsx'),
 			'utf8'
 		);
-		expect(example).toContain("from '~/components/button'");
+		expect(example).toContain("from '@salesforce/design-system-react'");
 		const block = md.slice(
 			md.indexOf(
-				'`base-neutral.jsx` (from `components/button/__examples__/base-neutral.jsx`):'
+				'`default.tsx` (from `components/checkbox/__examples__/default.tsx`):'
 			)
 		);
-		expect(block).toMatch(/^[^\n]+\n\n```jsx\n/);
+		expect(block).toMatch(/^[^\n]+\n\n```tsx\n/);
 		expect(block.split('```')[1]).toContain(
-			"import Button from '@salesforce/design-system-react/components/button';"
+			"import {\n\tCheckbox,\n\ttype CheckboxChangeHandler,\n} from '@salesforce/design-system-react';"
 		);
+	});
+
+	it('writes a recipe story as its typed __examples__ file', () => {
+		const md = read('components/modal.md');
+		const source = readFileSync(
+			join(root, 'components/modal/__examples__/default.tsx'),
+			'utf8'
+		);
+		const block = md.slice(
+			md.indexOf(
+				'### Default\n\n`default.tsx` (from `components/modal/__examples__/default.tsx`):'
+			)
+		);
+		// The file is shown as it is: it already imports the package root.
+		expect(block.split('```')[1]).toBe(`tsx\n${source.trimEnd()}\n`);
+		expect(source).toContain(
+			"import { Button, Modal } from '@salesforce/design-system-react';"
+		);
+		// Storybook's recipe code (`?raw`, `recipeParameters`, `useArgs`) and
+		// the args stories that only open the meta's wrapper are left out.
+		expect(md).not.toMatch(/\?raw|recipeParameters|useArgs|isOpen=\{false\}/);
+		expect(md).not.toContain('### Variants');
+	});
+
+	it('writes args stories without their fn() spies', () => {
+		const md = read('components/button.md');
+		expect(md).not.toContain('fn()');
+		expect(md).toContain('// Brand\n<Button label="Brand" variant="brand" />');
+		// A story with its own render is written out, with the args in place.
+		expect(md).toContain(
+			'<Button label="Track Me" variant="neutral" data-analytics-id="button-123" />'
+		);
+		// The recipe is shown once, under the story that renders it.
+		expect(
+			md.match(
+				/`base-neutral\.tsx` \(from `components\/button\/__examples__\/base-neutral\.tsx`\):/g
+			)
+		).toHaveLength(1);
+	});
+
+	it('writes the stories that only set props as one Variants block of JSX', () => {
+		const md = read('components/badge.md');
+		const block = md.slice(md.indexOf('\n### Variants\n'));
+		const code = block.split('```')[1];
+		expect(code).toMatch(
+			/^tsx\nimport Badge from '@salesforce\/design-system-react\/components\/badge';\n/
+		);
+		expect(code).toContain(
+			'// Inverse Badge\n<Badge content="Inverse Badge" color="inverse" />'
+		);
+		// The variants are not also written out as stories of their own.
+		expect(md).not.toContain('### Inverse Badge');
+		expect(md.match(/^### Variants$/gm)).toHaveLength(1);
+		// A Variants line has only literal props, and no trailing commas.
+		for (const file of componentFiles()) {
+			const variants = read(`components/${file}`).split('\n### Variants\n')[1];
+			if (!variants) continue;
+			for (const line of variants.split('```')[1].split('\n'))
+				if (line.startsWith('<')) {
+					expect(line, file).toMatch(/ \/>$/);
+					expect(line, file).not.toMatch(/,\s*[}\]]/);
+					expect(line, file).not.toMatch(
+						/=\{(?!(?:true|false|null)\})[a-z]\w*\}/i
+					);
+				}
+		}
 	});
 
 	it('writes examples an app can use: no Storybook code or repo-relative imports', () => {

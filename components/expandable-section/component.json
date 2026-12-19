@@ -7,15 +7,15 @@
 	"site-stories": [
 		{
 			"heading": "Deault",
-			"path": "/__examples__/default.jsx"
+			"path": "/__examples__/default.tsx"
 		},
 		{
 			"heading": "Controlled",
-			"path": "/__examples__/controlled.jsx"
+			"path": "/__examples__/controlled.tsx"
 		},
 		{
 			"heading": "Non-collapsible",
-			"path": "/__examples__/non-collapsible.jsx"
+			"path": "/__examples__/non-collapsible.tsx"
 		}
 	],
 	"url-slug": "expandable-section"

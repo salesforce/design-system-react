@@ -11,7 +11,7 @@
 	"site-stories": [
 		{
 			"heading": "Base",
-			"path": "/__examples__/base.jsx"
+			"path": "/__examples__/base.tsx"
 		}
 	],
 	"url-slug": "radio-groups"

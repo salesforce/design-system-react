@@ -17,23 +17,23 @@
 	"site-stories": [
 		{
 			"heading": "Informational",
-			"path": "/__examples__/info.jsx"
+			"path": "/__examples__/info.tsx"
 		},
 		{
 			"heading": "Warning",
-			"path": "/__examples__/warning.jsx"
+			"path": "/__examples__/warning.tsx"
 		},
 		{
 			"heading": "System Status",
-			"path": "/__examples__/offline.jsx"
+			"path": "/__examples__/offline.tsx"
 		},
 		{
 			"heading": "Error",
-			"path": "/__examples__/error.jsx"
+			"path": "/__examples__/error.tsx"
 		},
 		{
 			"heading": "Dismissable",
-			"path": "/__examples__/dismissable.jsx"
+			"path": "/__examples__/dismissable.tsx"
 		}
 	],
 	"url-slug": "alerts"

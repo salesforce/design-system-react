@@ -133,14 +133,17 @@ html[data-dsr-scheme='dark'] {
 	font-family: var(--dsr-chrome-font);
 }
 
-/* Hide the node-type icons (folder, component, story, docs). The expand
-   chevron has no `type` attribute, so it stays. */
-.sidebar-item svg[type] {
+/* Hide Storybook's component, docs and story icons. The docs and typed
+   story rows draw their icon in the label instead, before the name (see
+   .storybook/manager.js). The folder icons stay. */
+.sidebar-item svg[type='component'],
+.sidebar-item svg[type='document'],
+.sidebar-item svg[type='story'] {
 	display: none;
 }
 
-/* With the 12px icon gone, the 8px expand caret sat high (its wrapper is
-   top-aligned with a 2px offset sized for the icon). Center it on the text. */
+/* Center the 8px expand caret on the text (its wrapper is top-aligned with
+   a 2px offset). */
 .sidebar-item > button {
 	align-items: center;
 }
@@ -149,12 +152,21 @@ html[data-dsr-scheme='dark'] {
 	margin-top: 0;
 }
 
-/* Story and docs rows under a component: Storybook indents them 40px (+18px
-   per extra level) through a depth-computed padding. Pull the content 10px
-   left (40 -> 30) at every depth by offsetting the (now empty) icon slot, so
-   the link's own box and focus ring stay inside the row. */
+/* Story and docs rows under a component: Storybook indents the link 40px
+   (+18px per extra level) through a depth-computed padding. Indent it 25px
+   instead. The padding is on the link, so its focus ring stays inside the
+   row. CSS cannot read the depth, so a nested component's rows (Input >
+   Search, the only one) are listed here and keep the 18px step. */
+.sidebar-item[data-parent-id] > a {
+	padding-left: 25px !important;
+}
+
+.sidebar-item[data-parent-id='components-input-search'] > a {
+	padding-left: 43px !important;
+}
+
 .sidebar-item[data-parent-id] > a > div:first-child {
-	margin-left: -10px;
+	margin-left: 0;
 }
 
 .sidebar-item:hover {

@@ -11,15 +11,15 @@
 	"site-stories": [
 		{
 			"heading": "Base",
-			"path": "/__examples__/base.jsx"
+			"path": "/__examples__/base.tsx"
 		},
 		{
 			"heading": "One Item",
-			"path": "/__examples__/one-item.jsx"
+			"path": "/__examples__/one-item.tsx"
 		},
 		{
 			"heading": "With Overflow Menu",
-			"path": "/__examples__/base-with-overflow-menu.jsx"
+			"path": "/__examples__/base-with-overflow-menu.tsx"
 		}
 	],
 	"url-slug": "breadcrumbs"
