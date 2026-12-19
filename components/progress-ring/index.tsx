@@ -7,16 +7,6 @@ import { PROGRESS_RING } from '../../utilities/constants';
 import Icon from '../icon';
 import ProgressRingShape from './private/ring-shape';
 
-/**
- * Theme options for the progress ring
- */
-export const THEME_OPTIONS = Object.freeze({
-	ACTIVE: 'active',
-	WARNING: 'warning',
-	EXPIRED: 'expired',
-	COMPLETE: 'complete',
-} as const);
-
 export type ProgressRingTheme = 'active' | 'warning' | 'expired' | 'complete';
 export type ProgressRingFlowDirection = 'drain' | 'fill';
 export type ProgressRingSize = 'medium' | 'large';

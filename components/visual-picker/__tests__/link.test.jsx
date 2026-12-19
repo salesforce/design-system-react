@@ -1,3 +1,4 @@
+import { createRef } from 'react';
 import { render } from '@testing-library/react';
 import { describe, it, expect, vi } from 'vitest';
 
@@ -28,5 +29,14 @@ describe('VisualPickerLink', () => {
 		);
 		expect(warnings).toHaveLength(1);
 		consoleError.mockRestore();
+	});
+
+	it('passes `ref` to the anchor', () => {
+		const ref = createRef();
+		const { container } = render(
+			<VisualPickerLink ref={ref} href="https://example.com" title="Title" />
+		);
+
+		expect(ref.current).toBe(container.querySelector('a'));
 	});
 });
