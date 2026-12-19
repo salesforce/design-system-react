@@ -1100,5 +1100,6 @@ export type {
 	SimpleDataTableColumnProps,
 	SimpleDataTableRowActionsProps,
 	SimpleDataTableInteractiveElementProps,
+	SimpleDataTableInteractiveLinkProps,
 	SimpleDataTableInteractiveElementOptions,
 } from './types';
