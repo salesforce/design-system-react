@@ -47,3 +47,22 @@ export const stringTabIndex = (
 	// @ts-expect-error `tabIndex` is a number
 	<Input tabIndex="0" />
 );
+
+export const staticWithTrigger = (
+	<Input
+		id="static"
+		isStatic
+		inlineEditTrigger={<button type="button">Edit</button>}
+		label="Name"
+		value="Acme"
+	/>
+);
+
+export const triggerWithoutStatic = (
+	// @ts-expect-error `inlineEditTrigger` needs `isStatic`
+	<Input inlineEditTrigger={<button type="button">Edit</button>} label="Name" />
+);
+
+export const staticCounter = (
+	<Input isStatic label="Count" value="3" variant="counter" />
+);

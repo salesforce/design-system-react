@@ -1,7 +1,10 @@
 import Button from '../button';
 import Icon from '../icon';
 import Dropdown from '../menu-dropdown';
-import { type MenuDropdownBaseProps } from '../menu-dropdown/menu-dropdown';
+import {
+	type MenuDropdownBaseProps,
+	type MenuDropdownProps,
+} from '../menu-dropdown/menu-dropdown';
 import type { IconCategory } from '../../types/common';
 
 import { BUILDER_HEADER_NAV_DROPDOWN } from '../../utilities/constants';
@@ -41,7 +44,7 @@ const BuilderHeaderNavDropdown = (props: BuilderHeaderNavDropdownProps) => {
 	const { iconCategory, iconName, label, assistiveText, ...rest } = props;
 	return (
 		<Dropdown
-			{...(rest as MenuDropdownBaseProps)}
+			{...(rest as MenuDropdownProps)}
 			trigger={
 				<Button
 					className="slds-builder-header__item-action slds-media slds-media_center"

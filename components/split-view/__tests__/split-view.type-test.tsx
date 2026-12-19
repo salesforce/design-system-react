@@ -111,3 +111,31 @@ export const header = <SplitViewHeader title="Leads" variant="object-home" />;
 
 // @ts-expect-error the header has no index signature
 export const headerUnknownProp = <SplitViewHeader title="Leads" unknownProp />;
+
+export const listboxClassName = (
+	<SplitViewListbox
+		className="my-list"
+		events={{ onSelect }}
+		options={leads}
+		selection={[]}
+	/>
+);
+
+export const listboxClassNameArray = (
+	<SplitViewListbox
+		className={['my-list', 'is-active']}
+		events={{ onSelect }}
+		options={leads}
+		selection={[]}
+	/>
+);
+
+export const listboxClassNameUnknown = (
+	<SplitViewListbox
+		// @ts-expect-error `className` takes `classnames` strings, arrays or flags
+		className={[42]}
+		events={{ onSelect }}
+		options={leads}
+		selection={[]}
+	/>
+);

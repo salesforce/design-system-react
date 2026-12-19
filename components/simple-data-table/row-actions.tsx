@@ -5,7 +5,8 @@ import React, { useContext } from 'react';
 import classNames from 'classnames';
 import isFunction from 'lodash.isfunction';
 
-import Dropdown, { type MenuDropdownProps } from '../menu-dropdown';
+import Dropdown from '../menu-dropdown';
+import type { MenuDropdownBaseProps } from '../menu-dropdown/menu-dropdown';
 
 import EventUtil from '../../utilities/event';
 
@@ -67,14 +68,17 @@ const SimpleDataTableRowActions: React.FC<
 		EventUtil.trap(e);
 	};
 
-	const handleSelect: NonNullable<MenuDropdownProps['onSelect']> = (
+	const handleSelect: NonNullable<MenuDropdownBaseProps['onSelect']> = (
 		event,
 		data
 	) => {
 		if (isFunction(onAction) && item) {
 			onAction(event as React.SyntheticEvent, { item, option: data.option });
 		}
-		dropdown?.props.onSelect?.(event, data);
+		(dropdown?.props.onSelect as MenuDropdownBaseProps['onSelect'])?.(
+			event,
+			data
+		);
 	};
 
 	const defaultDropdownProps = {

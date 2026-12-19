@@ -25,6 +25,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **BREAKING**: `MenuDropdown` `onClick` types `event` as `MouseEvent | KeyboardEvent`. Enter, Space, Up or Down on the trigger opens the menu and calls `onClick` with that `keydown` event, which was typed as a `MouseEvent`. A handler annotated `(event: MouseEvent) => …` no longer type-checks
 - `ColorPicker`: under SLDS 2, the HSV picker's border and shadow and the swatch borders and no-color pattern read SLDS 2 hooks (`--slds-g-color-border-2`, `--slds-g-color-neutral-base-50`, `--slds-g-color-on-surface-3`, `--slds-g-color-surface-1`, `--slds-g-color-error-1`), so they follow the theme. The previous values are the `var()` fallbacks, so SLDS 1 looks the same. Swatch colors are unchanged
 - **BREAKING**: `VisualPickerLink` is a function component. A `ref` gets the `<a>` element, not a class instance
+- **BREAKING**: `MenuDropdown` `multiple` and `value` are a union. With `multiple`, `value` is an array; without it, `value` is one option value. `onSelect` types `data.value` the same way, and `MenuDropdownSelectData` takes the value type as a parameter. A string `value` with `multiple`, or an array without it, is a compile error, and so is `multiple={someBoolean}` with a `value`: render the two cases separately. Runtime is unchanged
+- **BREAKING**: `MenuDropdown` requires `options` or `children` (or both) in its types. A menu with neither already logged a development warning
+- **BREAKING**: `Toast` `assistiveText.closeButton` is a `string`. It is the close button's `title` and assistive text, so a node rendered as `[object Object]`
+- **BREAKING**: `SplitViewListbox` `className` takes `string | string[] | Record<string, boolean>`, like `SplitView`. It took `unknown[] | Record<string, unknown> | string`
+- **BREAKING**: `Input` accepts `inlineEditTrigger` only with `isStatic`, the only pattern that renders it. `Search` and `CardFilter` no longer accept `isStatic` or `inlineEditTrigger`: a static field has no input to search or filter
 
 ### Deprecated
 

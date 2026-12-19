@@ -129,12 +129,8 @@ export interface InputBaseProps {
 	id?: string;
 	/** Help text below the input */
 	inlineHelpText?: ReactNode;
-	/** Inline edit trigger element */
-	inlineEditTrigger?: ReactNode;
 	/** Ref callback for the input element */
 	inputRef?: (element: HTMLInputElement | null) => void;
-	/** Displays value statically (static input pattern) */
-	isStatic?: boolean;
 	/** Maximum character length */
 	maxLength?: number;
 	/** Minimum character length */
@@ -246,15 +242,30 @@ type InputFixedTextProps =
 			fixedTextRight?: ReactNode;
 	  };
 
+/** `inlineEditTrigger` only renders in the static input pattern. */
+type InputStaticProps =
+	| {
+			/** Displays value statically (static input pattern) */
+			isStatic?: false;
+			inlineEditTrigger?: never;
+	  }
+	| {
+			/** Displays value statically (static input pattern) */
+			isStatic: true;
+			/** Inline edit trigger element, rendered next to the static value */
+			inlineEditTrigger?: ReactNode;
+	  };
+
 /**
  * Props for the Input component: a union on `variant` (counter-only props),
  * with `label`/`assistiveText.label` and `fixedTextLeft`/`fixedTextRight`
- * exclusive.
+ * exclusive, and `inlineEditTrigger` only with `isStatic`.
  */
 export type InputProps = InputBaseProps &
 	(InputBaseVariantProps | InputCounterVariantProps) &
 	InputLabelProps &
-	InputFixedTextProps;
+	InputFixedTextProps &
+	InputStaticProps;
 
 /**
  * Props removed from the public API. Still destructured so they never reach

@@ -1,7 +1,10 @@
 import classNames from 'classnames';
 
 import Dropdown from '../menu-dropdown';
-import { type MenuDropdownBaseProps } from '../menu-dropdown/menu-dropdown';
+import {
+	type MenuDropdownBaseProps,
+	type MenuDropdownProps,
+} from '../menu-dropdown/menu-dropdown';
 import Button from '../button';
 
 import { TRIAL_BAR_DROPDOWN } from '../../utilities/constants';
@@ -23,7 +26,7 @@ const TrialBarDropdown = (props: TrialBarDropdownProps) => {
 	const { label, triggerClassName, ...rest } = props;
 	return (
 		<Dropdown
-			{...rest}
+			{...(rest as MenuDropdownProps)}
 			inverse
 			triggerClassName={classNames('slds-grid', triggerClassName)}
 			trigger={
