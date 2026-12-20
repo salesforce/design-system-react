@@ -169,8 +169,7 @@ const Slider = forwardRef<HTMLDivElement, SliderProps>((props, ref) => {
 	// `errorText` is deprecated: it sets both the error state and the message
 	const hasError = hasErrorProp ?? !!errorText;
 	const errorMessage = hasError ? (labels?.error ?? errorText) : undefined;
-	const errorId =
-		ariaDescribedBy || (errorMessage ? generatedErrorId : undefined);
+	const errorId = errorMessage ? generatedErrorId : undefined;
 	const assistiveText = { ...defaultAssistiveText, ...propAssistiveText };
 	// `label` is deprecated
 	const label = labels?.label ?? labelProp;
@@ -203,8 +202,9 @@ const Slider = forwardRef<HTMLDivElement, SliderProps>((props, ref) => {
 	]);
 
 	const ariaProps = getAriaProps(rest) as Record<string, unknown>;
-	if (errorId) {
-		ariaProps['aria-describedby'] = errorId;
+	const describedBy = [ariaDescribedBy, errorId].filter(Boolean).join(' ');
+	if (describedBy) {
+		ariaProps['aria-describedby'] = describedBy;
 	}
 
 	const handleChange = useCallback(
