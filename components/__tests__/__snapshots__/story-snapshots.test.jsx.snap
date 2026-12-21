@@ -10083,10 +10083,10 @@ exports[`Story HTML snapshots > Slider > Vertical 1`] = `
 
 exports[`Story HTML snapshots > Slider > WithError 1`] = `
 "<div class="slds-p-around_medium" style="max-width:400px">
-  <div class="slds-form-element slds-has-error"><label class="slds-form-element__label" for="_R_0_"><span class="slds-slider-label"><span class="slds-slider-label__label">Slider with Error</span><span class="slds-slider-label__range">0 - 100</span></span></label>
+  <div class="slds-form-element slds-has-error"><label class="slds-form-element__label" for="slider-with-error"><span class="slds-slider-label"><span class="slds-slider-label__label">Slider with Error</span><span class="slds-slider-label__range">0 - 100</span></span></label>
     <div class="slds-form-element__control">
-      <div class="slds-slider"><input type="range" id="_R_0_" class="slds-slider__range" min="0" max="100" step="1" aria-describedby="_R_0H1_" value="80" /><span class="slds-slider__value" aria-hidden="true">80</span></div>
-      <div id="_R_0H1_" class="slds-form-element__help">Value exceeds the recommended limit.</div>
+      <div class="slds-slider"><input type="range" id="slider-with-error" class="slds-slider__range" min="0" max="100" step="1" aria-describedby="slider-with-error-error-text" value="80" /><span class="slds-slider__value" aria-hidden="true">80</span></div>
+      <div id="slider-with-error-error-text" class="slds-form-element__help">Value exceeds the recommended limit.</div>
     </div>
   </div>
 </div>"
