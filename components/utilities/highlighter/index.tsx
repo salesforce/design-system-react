@@ -8,41 +8,55 @@ import escapeRegExp from 'lodash.escaperegexp';
 // ## Constants
 import { HIGHLIGHTER } from '../../../utilities/constants';
 
-// A case-insensitive matcher for a string search; a RegExp is used as given,
-// minus `g`/`y`, whose `lastIndex` state would skip matches between calls.
+// A global matcher, so `exec` resumes at `lastIndex` on the full text: a
+// string search matches literally and case-insensitively, and a RegExp keeps
+// its own flags (minus `y`, which would stop at the first gap between
+// matches).
 const toMatcher = (search: string | RegExp) =>
 	search instanceof RegExp
-		? new RegExp(search.source, search.flags.replace(/[gy]/g, ''))
-		: new RegExp(escapeRegExp(search), 'i');
+		? new RegExp(search.source, `${search.flags.replace(/[gy]/g, '')}g`)
+		: new RegExp(escapeRegExp(search), 'gi');
 
 /**
  * Split `text` into plain `<span>`s and `<mark>`ed matches of `search`. Same
  * markup as `react-highlighter-ts`, which this replaces: it hard-depends on
  * React 17, so a consumer's install nested a React 17 copy under it whose
  * elements React 19 refuses to render.
+ *
+ * The matcher runs on the full text, so anchors, `\b` and lookbehind see the
+ * text around each match. A zero-width match is not marked; the search
+ * continues one character after it.
  */
 const highlight = (text: string, search: string | RegExp) => {
 	const matcher = toMatcher(search);
 	const parts: ReactNode[] = [];
-	let remaining = text;
-	let count = 0;
-	while (remaining) {
-		const match = matcher.exec(remaining);
-		// A zero-width match would never advance, so the rest stays plain.
-		if (!match || match[0] === '') {
-			parts.push(<span key={`${remaining}-${count}`}>{remaining}</span>);
-			break;
+	// Each part's key is its start offset, which is unique in the text.
+	const pushPlain = (start: number, end: number) => {
+		if (end > start) {
+			parts.push(<span key={start}>{text.slice(start, end)}</span>);
 		}
-		const before = remaining.slice(0, match.index);
-		if (before) parts.push(<span key={`${before}-${count}`}>{before}</span>);
-		parts.push(
-			<mark key={`${match[0]}-${count}`} className="">
-				{match[0]}
-			</mark>
-		);
-		remaining = remaining.slice(match.index + match[0].length);
-		count += 1;
+	};
+	let plainStart = 0;
+	let match = matcher.exec(text);
+	while (match) {
+		const end = match.index + match[0].length;
+		if (match[0] === '') {
+			// Step past the empty match (a whole code point in `u`/`v` mode).
+			const wide =
+				/[uv]/.test(matcher.flags) && (text.codePointAt(end) ?? 0) > 0xffff;
+			matcher.lastIndex = end + (wide ? 2 : 1);
+		} else {
+			pushPlain(plainStart, match.index);
+			parts.push(
+				<mark key={match.index} className="">
+					{match[0]}
+				</mark>
+			);
+			plainStart = end;
+		}
+		match = matcher.exec(text);
 	}
+	pushPlain(plainStart, text.length);
 	return parts;
 };
 
@@ -90,12 +104,13 @@ const Highlighter = (props: HighlighterProps) => {
 			);
 		} else {
 			const findString = (nodeArr: ReactNode[]) =>
-				nodeArr.map((element) => {
+				// Key by position: two equal strings would share a key.
+				nodeArr.map((element, index) => {
 					let newElement;
 					if (typeof element === 'string') {
 						newElement = (
 							<HighlightedText
-								key={element}
+								key={index}
 								className={props.className}
 								search={search}
 								text={element}
