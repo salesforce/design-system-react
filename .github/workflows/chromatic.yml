@@ -1,14 +1,42 @@
 name: 'Chromatic'
 
-on: push
+# Snapshots are billed, so build only where a visual review is useful:
+#   - non-draft PRs from branches in this repository (fork PRs use
+#     chromatic-external.yml), and
+#   - pushes to master, which keep the TurboSnap baselines current after
+#     squash merges.
+# A push to a branch with no PR, or to a draft PR, does not build. Mark the PR
+# ready for review to get a Chromatic build.
+#
+# TurboSnap (`onlyChanged`) snapshots only the stories that a change can
+# affect. It needs the full Git history and the real branch commit, not the
+# synthetic merge commit that `pull_request` checks out by default.
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
 
 jobs:
   chromatic:
+    if: >-
+      github.event_name == 'push' ||
+      (!github.event.pull_request.draft &&
+      github.event.pull_request.head.repo.full_name == github.repository)
+    # A new push replaces an in-flight build for the same branch.
+    concurrency:
+      group: chromatic-${{ github.head_ref || github.ref }}
+      cancel-in-progress: true
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           fetch-depth: 0 # Required for Git history & baseline comparison
 
       - uses: actions/setup-node@v4
@@ -21,6 +49,13 @@ jobs:
 
       - name: Publish to Chromatic
         uses: chromaui/action@v18
+        env:
+          # Report the branch commit and name, not the PR merge commit.
+          CHROMATIC_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          CHROMATIC_BRANCH: ${{ github.head_ref || github.ref_name }}
         with:
           projectToken: ${{ secrets.CHROMATIC_PROJECT_TOKEN }}
           onlyChanged: true
+          # Release PRs only bump the version, and dependency bumps get a
+          # build on master after they merge. Skipped builds report as passed.
+          skip: '{chore/release-*,dependabot/**}'

@@ -63,3 +63,5 @@ jobs:
         with:
           projectToken: ${{ secrets.CHROMATIC_PROJECT_TOKEN }}
           onlyChanged: true
+          # Same skips as chromatic.yml.
+          skip: '{chore/release-*,dependabot/**}'
