@@ -33,7 +33,9 @@ export interface WelcomeMatInfoBadgeProps {
 	 * * `image` : Alt text for the badge `image`. Defaults to `''` (decorative).
 	 */
 	assistiveText?: {
+		/** Label of the completed icon. Defaults to `'Completed'`. */
 		completed?: string;
+		/** Alt text of the badge `image`. Defaults to `''` (decorative). */
 		image?: string;
 	};
 	/**

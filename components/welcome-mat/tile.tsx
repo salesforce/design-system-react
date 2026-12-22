@@ -23,6 +23,7 @@ export interface WelcomeMatTileProps {
 	 * * `completedIcon`: Text that is visually hidden but read aloud by screenreaders to tell the user what the complete icon means.
 	 */
 	assistiveText?: {
+		/** Label and title of the complete icon. Defaults to `'Completed'`. */
 		completedIcon?: string;
 	};
 	/**

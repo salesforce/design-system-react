@@ -32,7 +32,7 @@ Please complete for every pull request.
 
 ### REVIEWER checklist (do not remove)
 
-- [ ] **CI is green** (GitHub Actions `CI` workflow: lint, typecheck, test, build). Chromatic visual review, if configured, has been checked.
+- [ ] **CI is green** (GitHub Actions `CI` workflow: lint, typecheck, test, build). Chromatic visual review, if configured, has been checked (draft PRs do not build in Chromatic).
 - [ ] Change has adequate test coverage; bug fixes include a regression test.
 - [ ] Reviewed the affected Storybook stories and their a11y panels.
 - [ ] Rendered markup still conforms to [SLDS](https://www.lightningdesignsystem.com/) — check the story HTML snapshot diff (`components/__tests__/__snapshots__/story-snapshots.test.jsx.snap`).
