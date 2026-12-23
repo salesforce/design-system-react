@@ -1183,6 +1183,19 @@ From the same review; none of these change existing props.
       `inputMode`, `form`); widen `label` to `ReactNode` and `inputRef` to accept
       `RefObject`; dev warning for `value` without `onChange`.
       **Partly done:** `errorText` is a `ReactNode`, and a `value` without `onChange` warns.
+- [ ] `aria-invalid` follow-ups to #3402 (Input sets `aria-invalid` with `errorText`, and the
+      private `InnerInput` forwards it). Checkbox, Textarea and Slider are planned as separate
+      PRs by the #3402 author.
+  - [ ] `combobox` — renders `InnerInput` directly in each variant (`combobox.tsx:1406` and
+        five more) and has its own `errorText`, but never passes `aria-invalid`. Pass
+        `aria-invalid={errorText ? true : undefined}` in every variant.
+  - [ ] `color-picker` — the summary input (`color-picker.tsx:556`) and the custom hex/RGB
+        inputs (`private/custom-color-form.tsx`) put `slds-has-error` on `Input` through
+        `className` and link their own error through `aria-describedby`. They never pass
+        `errorText`, so they get no `aria-invalid`. Set it on each input that is in error.
+  - [ ] `input` — no public `aria-invalid` prop, so a consumer that shows the error outside
+        `Input` cannot mark the field invalid. Add an optional `aria-invalid` that overrides
+        the `errorText` default (also unblocks the `color-picker` item).
 - [ ] `media-object` — `forwardRef`/`...rest`; `figure &&` renders `0`; missing SLDS variants
       (small/large, reversed figure, responsive).
 - [ ] `menu-dropdown` — the shared module-level `overlay` span and `currentOpenDropdown`
