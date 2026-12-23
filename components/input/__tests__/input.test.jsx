@@ -167,6 +167,22 @@ describe('SLDSInput', () => {
 			const errorId = error.getAttribute('id');
 			expect(inputDescribedby).toBe(errorId);
 		});
+
+		it('sets `aria-invalid` on the input only while there is an error', () => {
+			const { container, rerender } = renderInput({
+				label: 'Input Label',
+				errorText: 'Error Message',
+			});
+			const input = container.querySelector('input');
+			expect(input).toHaveAttribute('aria-invalid', 'true');
+
+			rerender(
+				<IconSettings iconPath="/assets/icons">
+					<Input {...defaultProps} label="Input Label" />
+				</IconSettings>
+			);
+			expect(input).not.toHaveAttribute('aria-invalid');
+		});
 	});
 
 	describe('Input with Left Clickable Icon', () => {
