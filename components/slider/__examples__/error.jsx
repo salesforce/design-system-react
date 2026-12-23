@@ -20,7 +20,6 @@ class Example extends React.Component {
 					label: 'Slider Label',
 					error: 'There is a problem with this field',
 				}}
-				aria-describedby="slider-error-message"
 				onChange={this.handleChange}
 				value={this.state.value}
 			/>
