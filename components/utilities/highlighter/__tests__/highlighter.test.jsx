@@ -1,5 +1,5 @@
 import { render } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import Highlighter from '../index';
 
@@ -43,6 +43,69 @@ describe('Highlighter', () => {
 		const { container } = render(<Highlighter search={/x*/}>abc</Highlighter>);
 		expect(container.querySelector('mark')).toBeNull();
 		expect(container.textContent).toBe('abc');
+	});
+
+	// The RegExp runs on the full text, not on a slice after each match, so
+	// anchors, `\b` and lookbehind see the text around a match.
+	it('matches a RegExp anchor only at the start of the text', () => {
+		const { container } = render(
+			<Highlighter search={/^ab/}>abab</Highlighter>
+		);
+		expect(container.innerHTML).toBe(
+			'<span><span title="abab"><mark class="">ab</mark><span>ab</span></span></span>'
+		);
+	});
+
+	it('keeps word-boundary context for a RegExp `\\b`', () => {
+		const { container } = render(
+			<Highlighter search={/\bab/}>abab ab</Highlighter>
+		);
+		expect(container.innerHTML).toBe(
+			'<span><span title="abab ab">' +
+				'<mark class="">ab</mark><span>ab </span><mark class="">ab</mark>' +
+				'</span></span>'
+		);
+	});
+
+	it('keeps lookbehind context for a RegExp', () => {
+		const { container } = render(
+			<Highlighter search={/(?<=a)a/}>aaa</Highlighter>
+		);
+		expect(container.innerHTML).toBe(
+			'<span><span title="aaa">' +
+				'<span>a</span><mark class="">a</mark><mark class="">a</mark>' +
+				'</span></span>'
+		);
+	});
+
+	it('marks later matches after a zero-width match', () => {
+		const { container } = render(
+			<Highlighter search={/\d*/}>ab12c3</Highlighter>
+		);
+		expect(container.innerHTML).toBe(
+			'<span><span title="ab12c3">' +
+				'<span>ab</span><mark class="">12</mark><span>c</span><mark class="">3</mark>' +
+				'</span></span>'
+		);
+	});
+
+	it('renders duplicate string children without a duplicate-key warning', () => {
+		const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+		try {
+			const { container } = render(
+				<Highlighter search="a">
+					<span>
+						{'a'}
+						<b>-</b>
+						{'a'}
+					</span>
+				</Highlighter>
+			);
+			expect(container.querySelectorAll('mark')).toHaveLength(2);
+			expect(error).not.toHaveBeenCalled();
+		} finally {
+			error.mockRestore();
+		}
 	});
 
 	it('renders the text unmarked without a search', () => {
