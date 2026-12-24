@@ -5,10 +5,15 @@
 
 // This function will deliver an error message to the browser console when all of the props passed in are undefined (falsey).
 import warning from 'warning';
+import { createWarnedMap } from './warned-registry';
 
 let incompatibleProps = function incompatiblePropsFunction() {};
 
 if (process.env.NODE_ENV !== 'production') {
+	// Warn once per message, like the other prop warnings. Components check
+	// props in an effect, which StrictMode runs two times on mount.
+	const hasWarned = createWarnedMap();
+
 	incompatibleProps = function incompatiblePropsFunction(
 		control,
 		props,
@@ -41,11 +46,12 @@ if (process.env.NODE_ENV !== 'production') {
 				: '';
 
 			/* eslint-disable max-len */
-			warning(
-				false,
-				`[Design System React] ${control} should not be passed prop \`${propOneName}\`${incompatibleValueOne} along with prop \`${propTwoName}\`${incompatibleValueTwo} as they are incompatible.${additionalComment}`
-			);
+			const message = `[Design System React] ${control} should not be passed prop \`${propOneName}\`${incompatibleValueOne} along with prop \`${propTwoName}\`${incompatibleValueTwo} as they are incompatible.${additionalComment}`;
 			/* eslint-enable max-len */
+			if (!hasWarned[message]) {
+				warning(false, message);
+				hasWarned[message] = true;
+			}
 		}
 	};
 }

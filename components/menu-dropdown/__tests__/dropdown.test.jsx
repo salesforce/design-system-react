@@ -578,6 +578,29 @@ describe('SLDSMenuDropdown', () => {
 				).not.toBeInTheDocument();
 			});
 		});
+
+		it('returns focus to the trigger button on Escape', async () => {
+			// Regression: under StrictMode (on for every render here) the
+			// unmount cleanup left a flag set that blocked focusing the trigger.
+			const { container } = renderDropdown();
+
+			const button = container.querySelector('.slds-dropdown-trigger button');
+			fireEvent.click(button);
+			await waitFor(() => {
+				expect(container.querySelector('.slds-dropdown')).toBeInTheDocument();
+			});
+
+			const firstLink = container.querySelector('.slds-dropdown__item a');
+			firstLink.focus();
+			fireEvent.keyDown(firstLink, keyObjects.ESCAPE);
+
+			await waitFor(() => {
+				expect(
+					container.querySelector('.slds-dropdown')
+				).not.toBeInTheDocument();
+			});
+			expect(document.activeElement).toBe(button);
+		});
 	});
 
 	describe('multiple selection', () => {
