@@ -84,6 +84,7 @@ export const Disabled = {
 // Slider with error
 export const WithError = {
 	args: {
+		id: 'slider-with-error',
 		hasError: true,
 		labels: {
 			label: 'Slider with Error',

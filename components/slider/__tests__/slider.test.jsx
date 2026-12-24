@@ -334,6 +334,33 @@ describe('SLDSSlider', () => {
 		});
 	});
 
+	describe('Error state with a caller supplied aria-describedby', () => {
+		it('keeps the caller id and also associates the error message', () => {
+			const { container } = render(
+				<>
+					<p id="hint">Helper text</p>
+					<Slider
+						labels={{ label: 'Slider Label', error: 'Error Message' }}
+						hasError
+						aria-describedby="hint"
+						onChange={() => {}}
+						value={10}
+					/>
+				</>
+			);
+
+			const input = container.querySelector('input');
+			const error = container.querySelector('.slds-form-element__help');
+			const describedBy = (input.getAttribute('aria-describedby') || '')
+				.split(/\s+/)
+				.filter(Boolean);
+
+			expect(error.id).not.toBe('hint');
+			expect(describedBy).toContain('hint');
+			expect(describedBy).toContain(error.id);
+		});
+	});
+
 	describe('Slider with Assistive Text Label', () => {
 		it('renders label (assitive)', () => {
 			const { container } = render(
