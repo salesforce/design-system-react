@@ -440,8 +440,8 @@ class SimpleDataTableClass<
 
 		if (this.props.onFixedHeaderResize) {
 			this.props.onFixedHeaderResize(event, {
-				headerRefs: headerRefs.filter(
-					(headerRef): headerRef is HTMLElement => Boolean(headerRef)
+				headerRefs: headerRefs.filter((headerRef): headerRef is HTMLElement =>
+					Boolean(headerRef)
 				),
 				scrollerRef: this.scrollerRef,
 			});
@@ -528,14 +528,8 @@ class SimpleDataTableClass<
 				window[method]('resize', this.loadMoreIfNeeded);
 			}
 			if (canUseEventListeners && this.scrollerRef) {
-				this.scrollerRef[method](
-					'scroll',
-					this.resizeFixedHeaders
-				);
-				this.scrollerRef[method](
-					'scroll',
-					this.loadMoreIfNeeded
-				);
+				this.scrollerRef[method]('scroll', this.resizeFixedHeaders);
+				this.scrollerRef[method]('scroll', this.loadMoreIfNeeded);
 			}
 		}
 	};

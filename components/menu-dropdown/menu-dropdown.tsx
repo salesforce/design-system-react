@@ -991,7 +991,10 @@ const MenuDropdown: React.FC<MenuDropdownProps> & {
 			// A menu that contains this trigger is an outer menu, not this one
 			if (
 				menu &&
-				!(event.currentTarget instanceof Node && menu.contains(event.currentTarget))
+				!(
+					event.currentTarget instanceof Node &&
+					menu.contains(event.currentTarget)
+				)
 			) {
 				return;
 			}
