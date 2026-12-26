@@ -200,7 +200,7 @@ const Slider = forwardRef<HTMLDivElement, SliderProps>((props, ref) => {
 		onChange,
 	]);
 
-	const ariaProps = getAriaProps(rest) as Record<string, unknown>;
+	const ariaProps: Record<string, unknown> = getAriaProps(rest);
 	const describedBy = [ariaDescribedBy, errorId].filter(Boolean).join(' ');
 	if (describedBy) {
 		ariaProps['aria-describedby'] = describedBy;

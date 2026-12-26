@@ -47,9 +47,8 @@ const getCellContent = (
 	(item as Record<string, ReactNode>)[property || ''];
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
-const InteractiveCheckbox = InteractiveElement(
-	Checkbox as any
-) as React.ComponentType<any>;
+const InteractiveCheckbox: React.ComponentType<any> =
+	InteractiveElement(Checkbox);
 // Radio takes its `<input>` ref through `refs.input`, not `ref`. Without a `ref`,
 // InteractiveElement would focus it through Radio's deprecated `requestFocus`
 // and `onRequestFocus` props, which warn.
@@ -68,9 +67,8 @@ const RadioWithRef = forwardRef<HTMLInputElement, RadioProps>((props, ref) => (
 	/>
 ));
 RadioWithRef.displayName = 'SimpleDataTableRadio';
-const InteractiveRadio = InteractiveElement(
-	RadioWithRef as any
-) as React.ComponentType<any>;
+const InteractiveRadio: React.ComponentType<any> =
+	InteractiveElement(RadioWithRef);
 /* eslint-enable @typescript-eslint/no-explicit-any */
 
 export interface SimpleDataTableRowProps<

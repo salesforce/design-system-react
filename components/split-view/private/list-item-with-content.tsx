@@ -18,18 +18,21 @@ export interface SplitViewListItemAssistiveText {
 	unreadItem?: string;
 }
 
-export interface SplitViewListItemEventData {
-	item: unknown;
+export interface SplitViewListItemEventData<I = unknown> {
+	item: I;
 	isSelected: boolean;
 	isUnread?: boolean;
 }
 
-export interface SplitViewListItemEvents {
+export interface SplitViewListItemEvents<I = unknown> {
 	/** Called when the item is clicked. */
-	onClick: (event: React.MouseEvent, data: SplitViewListItemEventData) => void;
+	onClick: (
+		event: React.MouseEvent,
+		data: SplitViewListItemEventData<I>
+	) => void;
 }
 
-export interface ListItemWithContentProps {
+export interface ListItemWithContentProps<I = unknown> {
 	/**
 	 * **Assistive text for accessibility**
 	 * * `unreadItem`: The unread indicator.
@@ -38,7 +41,7 @@ export interface ListItemWithContentProps {
 	/**
 	 * Item to be displayed
 	 */
-	item: unknown;
+	item: I;
 	/**
 	 * Allows multiple item to be selection
 	 */
@@ -64,7 +67,7 @@ export interface ListItemWithContentProps {
 	 * * * * `isSelected`: Is the item selected.
 	 * * * * `isUnread`: Is the item unread.
 	 */
-	events?: SplitViewListItemEvents;
+	events?: SplitViewListItemEvents<I>;
 	/**
 	 * Reference to the list item component
 	 */
@@ -76,7 +79,7 @@ export interface ListItemWithContentProps {
 		isFocused: boolean;
 		isSelected: boolean;
 		isUnread: boolean;
-		item: unknown;
+		item: I;
 	}) => ReactNode;
 }
 
@@ -91,10 +94,10 @@ const defaultProps: Partial<ListItemWithContentProps> = {
  * @param ListItemContent {node} A React component
  * @returns {ListItemWithContent} A React component
  */
-const listItemWithContent = (
-	ListItemContent: ComponentType<ListItemWithContentProps>
+const listItemWithContent = <I,>(
+	ListItemContent: ComponentType<{ item: I }>
 ) => {
-	class ListItemWithContent extends Component<ListItemWithContentProps> {
+	class ListItemWithContent extends Component<ListItemWithContentProps<I>> {
 		static displayName = `${DISPLAY_NAME}(${
 			ListItemContent.displayName || ListItemContent.name || 'Component'
 		})`;

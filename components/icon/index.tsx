@@ -198,24 +198,22 @@ const Icon = ({
 			<UtilityIcon
 				aria-hidden={true}
 				category={category}
-				className={
-					classNames(className, 'slds-icon', {
-						'slds-icon_xx-small': size === 'xx-small',
-						'slds-icon_x-small': size === 'x-small',
-						'slds-icon_small': size === 'small',
-						// medium intentionally not present
-						'slds-icon_large': size === 'large',
-						// Color logic for utility vs other categories
-						'slds-icon-text-default':
-							colorVariant === 'default' && category === 'utility'
-								? !inverse
-								: inverse,
-						'slds-icon-text-success': colorVariant === 'success',
-						'slds-icon-text-warning': colorVariant === 'warning',
-						'slds-icon-text-error': colorVariant === 'error',
-						'slds-icon-text-light': colorVariant === 'light',
-					}) as string
-				}
+				className={classNames(className, 'slds-icon', {
+					'slds-icon_xx-small': size === 'xx-small',
+					'slds-icon_x-small': size === 'x-small',
+					'slds-icon_small': size === 'small',
+					// medium intentionally not present
+					'slds-icon_large': size === 'large',
+					// Color logic for utility vs other categories
+					'slds-icon-text-default':
+						colorVariant === 'default' && category === 'utility'
+							? !inverse
+							: inverse,
+					'slds-icon-text-success': colorVariant === 'success',
+					'slds-icon-text-warning': colorVariant === 'warning',
+					'slds-icon-text-error': colorVariant === 'error',
+					'slds-icon-text-light': colorVariant === 'light',
+				})}
 				icon={icon}
 				name={name}
 				path={path}

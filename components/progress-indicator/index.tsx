@@ -419,14 +419,6 @@ const ProgressIndicator = (
 		propTooltipPosition ||
 		(variant === 'modal' ? 'absolute' : 'overflowBoundaryElement');
 
-	// Select step component based on orientation
-	const StepComponent = (
-		orientation === 'vertical' ? StepVertical : Step
-	) as React.ComponentType<
-		React.ComponentProps<typeof Step> &
-			React.ComponentProps<typeof StepVertical>
-	>;
-
 	return (
 		<Progress
 			assistiveText={assistiveText}
@@ -436,24 +428,29 @@ const ProgressIndicator = (
 			variant={variant}
 			className={className}
 		>
-			{allSteps.map((step, i) => (
-				<StepComponent
-					key={`${id}-${step.id}`}
-					assistiveText={assistiveText}
-					id={id}
-					index={i}
-					isSelected={isSelectedStep(step)}
-					isDisabled={getStatusFlags(step).isDisabled}
-					isError={getStatusFlags(step).isError}
-					isCompleted={getStatusFlags(step).isCompleted}
-					onClick={onStepClick}
-					onFocus={onStepFocus}
-					step={step}
-					tooltipIsOpen={findStep(step, tooltipIsOpenSteps)}
-					tooltipPosition={tooltipPosition}
-					variant={variant}
-				/>
-			))}
+			{allSteps.map((step, i) => {
+				const stepProps = {
+					assistiveText,
+					id,
+					index: i,
+					isSelected: isSelectedStep(step),
+					isDisabled: getStatusFlags(step).isDisabled,
+					isError: getStatusFlags(step).isError,
+					isCompleted: getStatusFlags(step).isCompleted,
+					onClick: onStepClick,
+					onFocus: onStepFocus,
+					step,
+					tooltipIsOpen: findStep(step, tooltipIsOpenSteps),
+					tooltipPosition,
+					variant,
+				};
+				// Select the step component based on orientation
+				return orientation === 'vertical' ? (
+					<StepVertical key={`${id}-${step.id}`} {...stepProps} />
+				) : (
+					<Step key={`${id}-${step.id}`} {...stepProps} />
+				);
+			})}
 		</Progress>
 	);
 };

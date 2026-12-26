@@ -169,4 +169,7 @@ class Tile extends React.Component<
 	}
 }
 
-export default Tile as React.ComponentType<WelcomeMatTileProps>;
+// The public type hides the props that `WelcomeMat` injects
+const PublicTile: React.ComponentType<WelcomeMatTileProps> = Tile;
+
+export default PublicTile;

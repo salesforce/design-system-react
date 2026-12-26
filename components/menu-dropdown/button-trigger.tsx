@@ -247,6 +247,9 @@ const ButtonTrigger = forwardRef<
 
 ButtonTrigger.displayName = MENU_DROPDOWN_TRIGGER;
 
-export default ButtonTrigger as React.ForwardRefExoticComponent<
+// The public type hides the props that `MenuDropdown` injects
+const PublicButtonTrigger: React.ForwardRefExoticComponent<
 	MenuDropdownButtonTriggerProps & React.RefAttributes<HTMLDivElement>
->;
+> = ButtonTrigger;
+
+export default PublicButtonTrigger;

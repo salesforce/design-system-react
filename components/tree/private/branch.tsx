@@ -147,14 +147,15 @@ const Branch: React.FC<BranchProps> = ({
 		});
 	}
 
+	// Only the root (level 0) is not a `TreeNode`: it has no `id`
 	const branch =
-		level === 0
-			? RenderInitialBranch(children, props)
-			: RenderBranch(children, {
+		level !== 0 && 'id' in node
+			? RenderBranch(children, {
 					...props,
-					node: node as TreeNode,
+					node,
 					treeIndex,
-				});
+				})
+			: RenderInitialBranch(children, props);
 
 	return branch;
 };

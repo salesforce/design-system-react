@@ -181,7 +181,7 @@ const getColumnsAndRowActions = memoize(
 				)
 			) {
 				const { children: columnChildren, ...columnProps } = child.props;
-				const props: Record<string, unknown> = {
+				const props: SimpleDataTableColumnProps = {
 					fixedLayout,
 					search,
 					items,
@@ -193,18 +193,19 @@ const getColumnsAndRowActions = memoize(
 
 				// Any element child is the column's cell renderer, so custom cells
 				// don't need to copy `SimpleDataTableCell`'s `displayName`.
-				let Cell;
-				if (React.isValidElement(columnChildren)) {
+				// An element with a tag name (such as `<span>`) is not a cell renderer.
+				let Cell: React.ComponentType<SimpleDataTableCellProps>;
+				if (
+					React.isValidElement(columnChildren) &&
+					typeof columnChildren.type !== 'string'
+				) {
 					Cell = columnChildren.type;
 					assign(props, columnChildren.props);
 				} else {
 					Cell = SimpleDataTableCell;
 				}
 
-				columns.push({
-					Cell: Cell as React.ComponentType<SimpleDataTableCellProps>,
-					props: props as SimpleDataTableColumnProps,
-				});
+				columns.push({ Cell, props });
 			} else if (
 				isElementOfType<SimpleDataTableRowActionsProps>(
 					child,

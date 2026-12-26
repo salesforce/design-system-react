@@ -122,8 +122,12 @@ const handleKeyDownUp = (event: React.KeyboardEvent, props: ItemProps) => {
 
 const handleKeyDownLeft = (event: React.KeyboardEvent, props: ItemProps) => {
 	const nodes = props.flattenedNodes.map((flattenedNode) => flattenedNode.node);
-	const parent = props.parent as TreeNode;
-	const index = findIndex(nodes, { id: parent?.id });
+	const { parent } = props;
+	// The tree's root has no `id`, and no flattened node matches it
+	if (!parent || !('id' in parent)) {
+		return;
+	}
+	const index = findIndex(nodes, { id: parent.id });
 	if (index !== -1) {
 		// `select: true` marks a move to the parent node, not an expand/collapse request.
 		// Tree routes it to `onSelect` (or to the deprecated `onExpandClick`).

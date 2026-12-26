@@ -820,4 +820,7 @@ const Tooltip = ({
 
 Tooltip.displayName = POPOVER_TOOLTIP;
 
-export default Tooltip as React.FC<TooltipProps>;
+// The public type hides the injected props
+const PublicTooltip: React.FC<TooltipProps> = Tooltip;
+
+export default PublicTooltip;

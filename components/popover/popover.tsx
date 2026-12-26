@@ -989,7 +989,12 @@ const Popover = forwardRef<HTMLDivElement, PopoverProps>((props, ref) => {
 					onClick:
 						openOn === 'click' || openOn === 'hybrid'
 							? (event: MouseEvent) => {
-									handleClick(event, childOnClick as (e: MouseEvent) => void);
+									handleClick(
+										event,
+										typeof childOnClick === 'function'
+											? (clickEvent: MouseEvent) => childOnClick(clickEvent)
+											: undefined
+									);
 								}
 							: childOnClick,
 					onFocus: openOn === 'hover' ? handleFocus : undefined,

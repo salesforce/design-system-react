@@ -19,7 +19,8 @@ const FORWARD_REF_TYPE = Symbol.for('react.forward_ref');
 const forwardsRef = (component: unknown): boolean =>
 	typeof component === 'object' &&
 	component !== null &&
-	(component as { $$typeof?: symbol }).$$typeof === FORWARD_REF_TYPE;
+	'$$typeof' in component &&
+	component.$$typeof === FORWARD_REF_TYPE;
 
 /**
  * Wrapper for interactive elements in the table.
@@ -59,6 +60,10 @@ export default function createInteractiveElement<P extends object>(
 
 	// eslint-disable-next-line @typescript-eslint/no-explicit-any
 	class InteractiveElement extends Component<any> {
+		static displayName = `InteractiveElement${
+			WrappedElement.displayName || 'Unknown'
+		}`;
+
 		elementId: string;
 
 		usesRef = forwardsRef(WrappedElement);
@@ -169,11 +174,6 @@ export default function createInteractiveElement<P extends object>(
 			);
 		}
 	}
-
-	// eslint-disable-next-line @typescript-eslint/no-explicit-any
-	(InteractiveElement as any).displayName = `InteractiveElement${
-		WrappedElement.displayName || 'Unknown'
-	}`;
 
 	return InteractiveElement;
 }

@@ -23,9 +23,8 @@ import type {
 } from './types';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
-const InteractiveDropdown = InteractiveElement(
-	Dropdown as any
-) as React.ComponentType<any>;
+const InteractiveDropdown: React.ComponentType<any> =
+	InteractiveElement(Dropdown);
 /* eslint-enable @typescript-eslint/no-explicit-any */
 
 export type { SimpleDataTableRowActionsProps };
@@ -71,9 +70,11 @@ const SimpleDataTableRowActions = <T extends SimpleDataTableItem>({
 		event,
 		data
 	) => {
-		if (isFunction(onAction) && item) {
-			onAction(event as React.SyntheticEvent, { item, option: data.option });
+		// MenuDropdown always passes the keydown or click event
+		if (isFunction(onAction) && item && event) {
+			onAction(event, { item, option: data.option });
 		}
+		// eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- the `dropdown` element's `onSelect` is a union of the single and multiple selection handlers; MenuDropdown passes the data that matches the element's own `multiple`, which TypeScript cannot tie to this call
 		(dropdown?.props.onSelect as MenuDropdownBaseProps['onSelect'])?.(
 			event,
 			data
