@@ -44,10 +44,6 @@ interface SpinnerBaseProps {
 	className?: string | string[] | Record<string, boolean>;
 	/** CSS classes for the `.slds-spinner` div */
 	classNameSpinner?: string | string[] | Record<string, boolean>;
-	/** @deprecated Use `className`, which lands on the container when `hasContainer` is `true`. */
-	containerClassName?: string | string[] | Record<string, boolean>;
-	/** @deprecated Use `style`, which lands on the container when `hasContainer` is `true`. */
-	containerStyle?: CSSProperties;
 	/** Render inside a container div */
 	hasContainer?: boolean;
 	/** Unique identifier */
@@ -62,36 +58,24 @@ interface SpinnerBaseProps {
 	variant?: SpinnerVariant;
 }
 
-/** Where the spinner sits. Replaces `isInline` and `isInput`. */
-interface SpinnerPlacementProps {
+/**
+ * Props for the Spinner component
+ */
+export type SpinnerProps = SpinnerBaseProps & {
 	/** Where the spinner sits. Defaults to `container`. */
 	placement?: SpinnerPlacement;
-	isInline?: never;
-	isInput?: never;
-}
-
-/** @deprecated Use `placement="inline"`. */
-interface SpinnerInlineProps {
-	/** @deprecated Use `placement="inline"`. */
-	isInline?: boolean;
-	isInput?: never;
-	placement?: never;
-}
-
-/** @deprecated Use `placement="input"`. */
-interface SpinnerInputProps {
-	/** @deprecated Use `placement="input"`. */
-	isInput?: boolean;
-	isInline?: never;
-	placement?: never;
-}
+};
 
 /**
- * Props for the Spinner component. A spinner is in one place at a time, so
- * `placement` replaces the exclusive `isInline` and `isInput` flags.
+ * Props removed from the public API. Still destructured so they are ignored,
+ * and reported by `checkProps`.
  */
-export type SpinnerProps = SpinnerBaseProps &
-	(SpinnerPlacementProps | SpinnerInlineProps | SpinnerInputProps);
+interface SpinnerRemovedProps {
+	containerClassName?: unknown;
+	containerStyle?: unknown;
+	isInline?: unknown;
+	isInput?: unknown;
+}
 
 const defaultAssistiveText: SpinnerAssistiveText = { label: 'Loading...' };
 
@@ -104,47 +88,37 @@ const Spinner = forwardRef<HTMLDivElement, SpinnerProps>((props, ref) => {
 		assistiveText = defaultAssistiveText,
 		className,
 		classNameSpinner,
-		containerClassName,
-		containerStyle,
 		hasContainer = true,
 		id,
 		isDelayed = false,
-		isInline: deprecatedIsInline,
-		isInput: deprecatedIsInput,
-		placement: propPlacement,
+		placement = 'container',
 		size = 'medium',
 		style,
 		variant = 'base',
-	} = props;
+		// Removed in 11.0.0. Ignored, and reported by `checkProps`.
+		containerClassName,
+		containerStyle,
+		isInline,
+		isInput,
+	}: SpinnerProps & SpinnerRemovedProps = props;
 	useEffect(() => {
 		checkProps(
 			SPINNER,
 			{
 				containerClassName,
 				containerStyle,
-				isInline: deprecatedIsInline,
-				isInput: deprecatedIsInput,
+				isInline,
+				isInput,
 			},
 			componentDoc
 		);
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, []); // Only run on mount
 
-	// `isInline` and `isInput` are the deprecated spellings of `placement`
-	const placement =
-		propPlacement ??
-		(deprecatedIsInput ? 'input' : deprecatedIsInline ? 'inline' : 'container');
-
 	const mergedAssistiveText = {
 		...defaultAssistiveText,
 		...assistiveText,
 	}.label;
-
-	// The deprecated container props only ever applied to the container
-	const rootClassName = hasContainer
-		? classNames(containerClassName, className)
-		: className;
-	const rootStyle = hasContainer ? { ...containerStyle, ...style } : style;
 
 	const spinnerClassName = classNames(
 		'slds-spinner',
@@ -157,7 +131,7 @@ const Spinner = forwardRef<HTMLDivElement, SpinnerProps>((props, ref) => {
 			[`slds-spinner_${size}`]: size,
 		},
 		classNameSpinner,
-		hasContainer ? undefined : rootClassName
+		hasContainer ? undefined : className
 	);
 
 	const spinner = (
@@ -167,7 +141,7 @@ const Spinner = forwardRef<HTMLDivElement, SpinnerProps>((props, ref) => {
 			id={id}
 			ref={hasContainer ? undefined : ref}
 			role="status"
-			style={hasContainer ? undefined : rootStyle}
+			style={hasContainer ? undefined : style}
 		>
 			{mergedAssistiveText && (
 				<span className="slds-assistive-text">{mergedAssistiveText}</span>
@@ -180,9 +154,9 @@ const Spinner = forwardRef<HTMLDivElement, SpinnerProps>((props, ref) => {
 	if (hasContainer) {
 		return (
 			<div
-				className={classNames(rootClassName, 'slds-spinner_container')}
+				className={classNames(className, 'slds-spinner_container')}
 				ref={ref}
-				style={rootStyle}
+				style={style}
 			>
 				{spinner}
 			</div>
