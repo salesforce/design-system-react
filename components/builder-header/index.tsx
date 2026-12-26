@@ -165,10 +165,7 @@ const BuilderHeader = ({
 	return (
 		<div style={{ position: 'relative', height: '100px' }}>
 			<div
-				className={classNames(
-					'slds-builder-header_container',
-					className
-				)}
+				className={classNames('slds-builder-header_container', className)}
 				style={style}
 			>
 				<header className="slds-builder-header">

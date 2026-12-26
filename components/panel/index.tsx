@@ -54,18 +54,3 @@ const Panel = ({
 Panel.displayName = PANEL;
 
 export default Panel;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

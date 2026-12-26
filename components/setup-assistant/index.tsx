@@ -81,10 +81,7 @@ const SetupAssistant = ({
 	const id = propId || generatedId;
 
 	const steps = (
-		<ol
-			id={id}
-			className={classNames('slds-setup-assistant', className)}
-		>
+		<ol id={id} className={classNames('slds-setup-assistant', className)}>
 			{React.Children.map(children, (child, i) => {
 				if (
 					!isElementOfType<SetupAssistantStepProps>(child, SetupAssistantStep)

@@ -72,9 +72,7 @@ const Label = ({
 			</label>
 		),
 		static: (
-			<span
-				className={classNames('slds-form-element__label', className)}
-			>
+			<span className={classNames('slds-form-element__label', className)}>
 				{labelText}
 			</span>
 		),

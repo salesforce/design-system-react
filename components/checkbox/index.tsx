@@ -449,11 +449,7 @@ const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>((props, ref) => {
 	if (variant === 'button-group') {
 		return (
 			<span
-				className={classNames(
-					'slds-button',
-					'slds-checkbox_button',
-					className
-				)}
+				className={classNames('slds-button', 'slds-checkbox_button', className)}
 			>
 				<input
 					{...inputProps}

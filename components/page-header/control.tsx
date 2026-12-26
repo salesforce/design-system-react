@@ -26,12 +26,7 @@ export type ControlProps = PageHeaderControlProps;
  * The PageHeaderControl component is used to wrap individual controls within PageHeader 'actions' and 'controls' sections.
  */
 const Control = (props: PageHeaderControlProps): React.ReactElement => (
-	<div
-		className={classnames(
-			'slds-page-header__control',
-			props.className
-		)}
-	>
+	<div className={classnames('slds-page-header__control', props.className)}>
 		{props.children}
 	</div>
 );

@@ -10,10 +10,7 @@ const TrialBarButton = ({ className, style, ...props }: ButtonProps) => (
 		{...props}
 		inverse
 		style={{ border: 0, padding: 0, ...style }}
-		className={classNames(
-			'slds-m-right_small',
-			className
-		)}
+		className={classNames('slds-m-right_small', className)}
 	/>
 );
 

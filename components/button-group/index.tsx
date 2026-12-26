@@ -80,10 +80,7 @@ const ButtonGroup = ({
 				return React.cloneElement(
 					child as ReactElement<{ triggerClassName?: string }>,
 					{
-						triggerClassName: classNames(
-							triggerClassName,
-							'slds-button_last'
-						),
+						triggerClassName: classNames(triggerClassName, 'slds-button_last'),
 					}
 				);
 			}
@@ -109,10 +106,7 @@ const ButtonGroup = ({
 
 		component = (
 			<div
-				className={classNames(
-					'slds-checkbox_button-group',
-					className
-				)}
+				className={classNames('slds-checkbox_button-group', className)}
 				id={id}
 			>
 				{checkboxChildren}
@@ -121,10 +115,7 @@ const ButtonGroup = ({
 	} else if (variant === 'list') {
 		// List variant
 		component = (
-			<ul
-				className={classNames('slds-button-group-list', className)}
-				id={id}
-			>
+			<ul className={classNames('slds-button-group-list', className)} id={id}>
 				{React.Children.map(children, (child) => (
 					<li>{child}</li>
 				))}

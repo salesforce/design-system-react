@@ -237,12 +237,7 @@ const RadioGroup = ({
 				)}
 				{assistiveText.label || labels.label}
 			</legend>
-			<div
-				className={classNames(
-					'slds-form-element__control',
-					className
-				)}
-			>
+			<div className={classNames('slds-form-element__control', className)}>
 				{variant === 'button-group' ? (
 					<div style={style} className="slds-radio_button-group">
 						{enhancedChildren}
