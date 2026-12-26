@@ -216,7 +216,7 @@ const Slider = forwardRef<HTMLDivElement, SliderProps>((props, ref) => {
 	const handleInput = useCallback(
 		(event: InputEvent<HTMLInputElement>) => {
 			onInput?.(event, {
-				value: Number((event.target as HTMLInputElement).value),
+				value: Number(event.currentTarget.value),
 			});
 		},
 		[onInput]

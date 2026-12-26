@@ -890,11 +890,12 @@ const Combobox: React.FC<ComboboxProps> = (props) => {
 				});
 			} else if (
 				!predefinedOptionsOnly &&
-				(event.target as HTMLInputElement).value !== '' &&
+				event.target instanceof HTMLInputElement &&
+				event.target.value !== '' &&
 				eventsRef.current.onSubmit
 			) {
 				eventsRef.current.onSubmit(event, {
-					value: (event.target as HTMLInputElement).value,
+					value: event.target.value,
 				});
 			}
 		},

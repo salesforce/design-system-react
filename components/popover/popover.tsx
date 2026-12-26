@@ -35,10 +35,8 @@ import componentDoc from './component.json';
 const documentDefined = typeof document !== 'undefined';
 
 // Shared overlay element for click-outside detection over iframes
-const overlay = documentDefined
-	? document.createElement('span')
-	: ({ style: {} } as HTMLSpanElement);
-if (documentDefined) {
+const overlay = documentDefined ? document.createElement('span') : undefined;
+if (overlay) {
 	overlay.style.top = '0';
 	overlay.style.left = '0';
 	overlay.style.width = '100%';
@@ -682,14 +680,9 @@ const Popover = forwardRef<HTMLDivElement, PopoverProps>((props, ref) => {
 	// Render overlay for click-outside detection
 	const renderOverlay = useCallback(
 		(shouldShow: boolean) => {
-			if (typeof overlayProp === 'function' && documentDefined) {
+			if (typeof overlayProp === 'function' && overlay) {
 				overlayProp(shouldShow, overlay);
-			} else if (
-				overlayProp &&
-				shouldShow &&
-				!overlayRef.current &&
-				documentDefined
-			) {
+			} else if (overlayProp && shouldShow && !overlayRef.current && overlay) {
 				overlayRef.current = overlay;
 				document.querySelector('body')?.appendChild(overlay);
 			} else if (!shouldShow && overlayRef.current?.parentNode) {
@@ -703,8 +696,7 @@ const Popover = forwardRef<HTMLDivElement, PopoverProps>((props, ref) => {
 	// Container ref callback
 	const setContainerRef = useCallback(
 		(component: HTMLDivElement | null) => {
-			(triggerRef as React.RefObject<HTMLDivElement | null>).current =
-				component;
+			triggerRef.current = component;
 			if (typeof ref === 'function') {
 				ref(component);
 			} else if (ref) {
@@ -716,7 +708,7 @@ const Popover = forwardRef<HTMLDivElement, PopoverProps>((props, ref) => {
 
 	// Dialog ref callback
 	const setMenuRef = useCallback((component: HTMLElement | null) => {
-		(dialogRef as React.RefObject<HTMLElement | null>).current = component;
+		dialogRef.current = component;
 	}, []);
 
 	// Cleanup on unmount

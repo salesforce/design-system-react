@@ -273,30 +273,35 @@ const Tabs = (props: TabsProps): React.ReactElement => {
 
 	const handleClick = useCallback(
 		(e: MouseEvent<HTMLDivElement>) => {
-			let node = e.target as HTMLElement;
-			do {
-				if (isTabFromContainer(node)) {
+			let node: Node | null = e.target instanceof Node ? e.target : null;
+			while (node !== null) {
+				if (node instanceof HTMLElement && isTabFromContainer(node)) {
 					if (isTabNodeDisabled(node)) return;
 
-					let parentNode = node.parentNode as HTMLElement;
+					let tab: HTMLElement = node;
+					let parentNode = tab.parentElement;
 					if (parentNode?.nodeName === 'LI') {
-						node = parentNode;
-						parentNode = node.parentNode as HTMLElement;
+						tab = parentNode;
+						parentNode = tab.parentElement;
 					}
 
-					const index = Array.from(parentNode.children).indexOf(node);
-					setSelected(e, index);
+					if (parentNode) {
+						setSelected(e, Array.from(parentNode.children).indexOf(tab));
+					}
 					return;
 				}
-				node = node.parentNode as HTMLElement;
-			} while (node !== null);
+				node = node.parentNode;
+			}
 		},
 		[isTabFromContainer, setSelected]
 	);
 
 	const handleKeyDown = useCallback(
 		(event: KeyboardEvent<HTMLDivElement>) => {
-			if (isTabFromContainer(event.target as HTMLElement)) {
+			if (
+				event.target instanceof HTMLElement &&
+				isTabFromContainer(event.target)
+			) {
 				let index = selectedIndex;
 				let preventDefault = false;
 

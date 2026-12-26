@@ -69,11 +69,9 @@ const documentDefined = typeof document !== 'undefined';
 // The overlay is an optional way to allow the dropdown to close on outside
 // clicks even when those clicks are over areas that wouldn't normally fire
 // click or touch events (for example, iframes).
-const overlay = documentDefined
-	? document.createElement('span')
-	: ({ style: {} } as HTMLSpanElement);
+const overlay = documentDefined ? document.createElement('span') : undefined;
 
-if (documentDefined) {
+if (overlay) {
 	overlay.style.top = '0';
 	overlay.style.left = '0';
 	overlay.style.width = '100%';
@@ -932,7 +930,7 @@ const MenuDropdown: React.FC<MenuDropdownProps> & {
 	// Handle click outside - called via document event listener
 	const handleClickOutside = useCallback(
 		(event: Event) => {
-			const target = event.target as Node;
+			const target = event.target instanceof Node ? event.target : null;
 			const container = triggerContainerRef.current;
 
 			// Check if click is outside the trigger container
@@ -991,7 +989,10 @@ const MenuDropdown: React.FC<MenuDropdownProps> & {
 					? event.target.closest('.slds-dropdown')
 					: null;
 			// A menu that contains this trigger is an outer menu, not this one
-			if (menu && !menu.contains(event.currentTarget as Node)) {
+			if (
+				menu &&
+				!(event.currentTarget instanceof Node && menu.contains(event.currentTarget))
+			) {
 				return;
 			}
 			if (!getIsOpen()) {
@@ -1251,14 +1252,9 @@ const MenuDropdown: React.FC<MenuDropdownProps> & {
 	// Render overlay
 	const renderOverlay = useCallback(
 		(shouldShow: boolean) => {
-			if (isFunction(overlayProp) && documentDefined) {
+			if (isFunction(overlayProp) && overlay) {
 				overlayProp(shouldShow, overlay);
-			} else if (
-				overlayProp &&
-				shouldShow &&
-				!overlayRef.current &&
-				documentDefined
-			) {
+			} else if (overlayProp && shouldShow && !overlayRef.current && overlay) {
 				overlayRef.current = overlay;
 				document.querySelector('body')?.appendChild(overlay);
 			} else if (!shouldShow && overlayRef.current?.parentNode) {

@@ -81,7 +81,7 @@
   },
   "components/combobox/combobox.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 46
+      "count": 47
     }
   },
   "components/combobox/index.tsx": {
@@ -102,11 +102,6 @@
   "components/date-picker/private/calendar-wrapper.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 2
-    }
-  },
-  "components/docked-composer/index.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 1
     }
   },
   "components/dynamic-icon/index.tsx": {
@@ -161,7 +156,7 @@
   },
   "components/menu-dropdown/menu-dropdown.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 18
+      "count": 15
     }
   },
   "components/page-header/index.tsx": {
@@ -211,7 +206,7 @@
   },
   "components/popover/popover.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 7
+      "count": 4
     }
   },
   "components/progress-indicator/index.tsx": {
@@ -251,7 +246,7 @@
   },
   "components/simple-data-table/index.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 12
+      "count": 3
     }
   },
   "components/simple-data-table/interactive-element.tsx": {
@@ -286,7 +281,7 @@
   },
   "components/slider/index.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 3
+      "count": 2
     }
   },
   "components/split-view/listbox.tsx": {
@@ -301,12 +296,7 @@
   },
   "components/tabs/index.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 8
-    }
-  },
-  "components/tabs/private/tab.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 1
+      "count": 3
     }
   },
   "components/textarea/index.tsx": {
@@ -316,7 +306,7 @@
   },
   "components/tooltip/index.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 9
+      "count": 8
     }
   },
   "components/tooltip/private/field-level-help-tooltip.tsx": {
@@ -347,11 +337,6 @@
   "components/trial-bar/dropdown.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 1
-    }
-  },
-  "components/utilities/dialog/portal.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 6
     }
   },
   "components/utilities/highlighter/index.tsx": {
@@ -404,11 +389,6 @@
       "count": 1
     }
   },
-  "utilities/hooks/use-click-outside.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 1
-    }
-  },
   "utilities/hooks/use-controllable-state.ts": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 1
@@ -421,7 +401,7 @@
   },
   "utilities/merge-props.ts": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 11
+      "count": 10
     }
   }
 }

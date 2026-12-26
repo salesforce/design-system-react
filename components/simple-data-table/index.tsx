@@ -440,7 +440,9 @@ class SimpleDataTableClass<
 
 		if (this.props.onFixedHeaderResize) {
 			this.props.onFixedHeaderResize(event, {
-				headerRefs: headerRefs.filter(Boolean) as HTMLElement[],
+				headerRefs: headerRefs.filter(
+					(headerRef): headerRef is HTMLElement => Boolean(headerRef)
+				),
 				scrollerRef: this.scrollerRef,
 			});
 		} else if (headerRefs.length > 0) {
@@ -462,11 +464,9 @@ class SimpleDataTableClass<
 							documentScrollLeft;
 					}
 
-					const cellFixed = column.querySelector(
-						'.slds-cell-fixed'
-					) as HTMLElement | null;
+					const cellFixed = column.querySelector('.slds-cell-fixed');
 
-					if (cellFixed) {
+					if (cellFixed instanceof HTMLElement) {
 						cellFixed.style.left = `${columnLeft - wrapperLeft}px`;
 						cellFixed.style.width = `${column.offsetWidth}px`;
 					}
@@ -524,17 +524,17 @@ class SimpleDataTableClass<
 					}
 				}
 			} else if (canUseEventListeners) {
-				window[method]('resize', this.resizeFixedHeaders as EventListener);
-				window[method]('resize', this.loadMoreIfNeeded as EventListener);
+				window[method]('resize', this.resizeFixedHeaders);
+				window[method]('resize', this.loadMoreIfNeeded);
 			}
 			if (canUseEventListeners && this.scrollerRef) {
 				this.scrollerRef[method](
 					'scroll',
-					this.resizeFixedHeaders as EventListener
+					this.resizeFixedHeaders
 				);
 				this.scrollerRef[method](
 					'scroll',
-					this.loadMoreIfNeeded as EventListener
+					this.loadMoreIfNeeded
 				);
 			}
 		}
@@ -917,7 +917,10 @@ class SimpleDataTableClass<
 						onBlur={(event) => {
 							if (
 								this.tableRef &&
-								!this.tableRef.contains(event.relatedTarget as Node)
+								!(
+									event.relatedTarget instanceof Node &&
+									this.tableRef.contains(event.relatedTarget)
+								)
 							) {
 								this.setState({
 									tableHasFocus: false,
@@ -1051,10 +1054,11 @@ class SimpleDataTableClass<
 					className="slds-table_header-fixed_container"
 					style={styles}
 					onScroll={(e) => {
-						const containerScrollLeft = (e.target as HTMLElement).scrollLeft;
+						const container = e.currentTarget;
+						const containerScrollLeft = container.scrollLeft;
 
 						if (containerScrollLeft > 0) {
-							(e.target as HTMLElement).scrollLeft = 0;
+							container.scrollLeft = 0;
 							if (this.scrollerRef) {
 								this.scrollerRef.scrollLeft = containerScrollLeft;
 							}
