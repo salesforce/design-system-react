@@ -76,7 +76,7 @@
   },
   "components/combobox/combobox.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 47
+      "count": 20
     }
   },
   "components/combobox/index.tsx": {
@@ -167,16 +167,6 @@
   "components/panel/filtering/group.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 2
-    }
-  },
-  "components/pill-container/index.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 1
-    }
-  },
-  "components/pill-container/private/selected-listbox.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 25
     }
   },
   "components/popover/edit-dialog.tsx": {
@@ -332,11 +322,6 @@
   "components/utilities/menu-list/item.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 6
-    }
-  },
-  "components/utilities/pill/index.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 5
     }
   },
   "components/visual-picker/index.tsx": {

@@ -54,12 +54,24 @@ import checkProps from './check-props';
 
 import { COMBOBOX } from '../../utilities/constants';
 import type { SelectedListBoxOption } from '../pill-container/private/selected-listbox';
+import type { PillRef } from '../pill';
 import componentDoc from './component.json';
 import { IconSettingsContext } from '../icon-settings';
 import { useControllableState, useLatestRef } from '../../utilities/hooks';
 
 let currentOpenDropdown: { handleClose: () => void } | undefined;
 const documentDefined = typeof document !== 'undefined';
+
+/**
+ * `selection` holds item and deselect rows, whose `label` is a string. Its
+ * type also allows separator and action rows, whose `label` can be a
+ * function that `SelectedListBox` cannot render.
+ */
+const toSelectedListBoxOptions = (
+	options: ComboboxOption[]
+): SelectedListBoxOption[] =>
+	// eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- the `selection` prop type allows separator and action rows, whose `label` can be a function; selected options are item or deselect rows, whose `label` is a string
+	options as SelectedListBoxOption[];
 
 // ===== Types =====
 
@@ -499,8 +511,8 @@ const Combobox: React.FC<ComboboxProps> = (props) => {
 	// Refs
 	const inputRef = useRef<HTMLInputElement | null>(null);
 	const menuRef = useRef<HTMLUListElement | null>(null);
-	const selectedListboxRef = useRef<HTMLUListElement | null>(null);
-	const activeSelectedOptionRef = useRef<HTMLElement | null>(null);
+	const selectedListboxRef = useRef<HTMLDivElement | null>(null);
+	const activeSelectedOptionRef = useRef<PillRef | null>(null);
 	const buttonRef = useRef<HTMLButtonElement | null>(null);
 	const menuKeyBuffer = useRef(new KeyBuffer());
 
@@ -525,7 +537,6 @@ const Combobox: React.FC<ComboboxProps> = (props) => {
 	if (activeSelectedOptionIndex > maxSelectedOptionIndex) {
 		setActiveSelectedOptionIndex(maxSelectedOptionIndex);
 	}
-	const activeSelectedOption = selection[activeSelectedOptionIndex];
 	const [listboxHasFocus, setListboxHasFocus] = useState(false);
 	// `isOpen` is ephemeral UI state: controlled when the prop is set,
 	// otherwise internal and seeded by `defaultIsOpen`.
@@ -1075,10 +1086,7 @@ const Combobox: React.FC<ComboboxProps> = (props) => {
 	}, []);
 
 	const handlePillFocus = useCallback(
-		(
-			event: React.FocusEvent,
-			{ index }: { option: ComboboxOption; index: number }
-		) => {
+		(event: React.FocusEvent, { index }: { index: number }) => {
 			if (!listboxHasFocus) {
 				setActiveSelectedOptionIndex(index);
 				setListboxHasFocus(true);
@@ -1121,8 +1129,19 @@ const Combobox: React.FC<ComboboxProps> = (props) => {
 		[selection, variant, multiple, eventsRef]
 	);
 
+	const handleRequestRemovePill = useCallback(
+		(
+			event: React.MouseEvent | React.KeyboardEvent,
+			{ index }: { index: number }
+		) => {
+			// `selection[index]` is the option that the pill renders.
+			handleRemoveSelectedOption(event, { option: selection[index], index });
+		},
+		[handleRemoveSelectedOption, selection]
+	);
+
 	const handleRequestFocusSelectedListbox = useCallback(
-		(event: React.SyntheticEvent, { ref }: { ref: HTMLElement | null }) => {
+		(_event: undefined, { ref }: { ref: PillRef | null }) => {
 			if (ref) {
 				activeSelectedOptionRef.current = ref;
 				activeSelectedOptionRef.current.focus();
@@ -1147,10 +1166,13 @@ const Combobox: React.FC<ComboboxProps> = (props) => {
 	);
 
 	const setSelectedListboxRefCallback = useCallback(
-		(ref: HTMLUListElement | null) => {
+		(ref: HTMLDivElement | null) => {
 			selectedListboxRef.current = ref;
 			if (selectedListboxRefCallback) {
-				selectedListboxRefCallback(ref);
+				selectedListboxRefCallback(
+					// eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- existing bug: the public selectedListboxRef type says HTMLUListElement, but the ref is the container div; correcting the type is a breaking change
+					ref as unknown as HTMLUListElement | null
+				);
 			}
 		},
 		[selectedListboxRefCallback]
@@ -1497,43 +1519,20 @@ const Combobox: React.FC<ComboboxProps> = (props) => {
 				</div>
 			</div>
 			<SelectedListBox
-				activeOption={activeSelectedOption as SelectedListBoxOption}
 				activeOptionIndex={activeSelectedOptionIndex}
-				assistiveText={
-					assistiveText as unknown as {
-						removePill?: string;
-						selectedListboxLabel?: string;
-						[key: string]: unknown;
-					}
-				}
+				assistiveText={assistiveText}
 				events={{
 					onBlurPill: handleBlurPill,
-					onPillFocus: handlePillFocus as (
-						event: React.FocusEvent,
-						data: { index: number; option: SelectedListBoxOption }
-					) => void,
-					onRequestFocus: handleRequestFocusSelectedListbox as (
-						event: unknown,
-						data: { ref: HTMLElement | null }
-					) => void,
-					onRequestFocusOnNextPill: handleNavigateSelectedListbox as (
-						event: React.SyntheticEvent,
-						data: { direction: 'next' | 'previous' }
-					) => void,
-					onRequestFocusOnPreviousPill: handleNavigateSelectedListbox as (
-						event: React.SyntheticEvent,
-						data: { direction: 'next' | 'previous' }
-					) => void,
-					onRequestRemove: handleRemoveSelectedOption as (
-						event:
-							React.MouseEvent | React.KeyboardEvent | React.SyntheticEvent,
-						data: { index?: number; option: SelectedListBoxOption }
-					) => void,
+					onPillFocus: handlePillFocus,
+					onRequestFocus: handleRequestFocusSelectedListbox,
+					onRequestFocusOnNextPill: handleNavigateSelectedListbox,
+					onRequestFocusOnPreviousPill: handleNavigateSelectedListbox,
+					onRequestRemove: handleRequestRemovePill,
 				}}
 				id={`${getId()}-selected-listbox`}
 				labels={labels}
 				selectedListboxRef={setSelectedListboxRefCallback}
-				selection={selection as SelectedListBoxOption[]}
+				selection={toSelectedListBoxOptions(selection)}
 				listboxHasFocus={listboxHasFocus}
 				multiselectable={multiple}
 			/>
@@ -1559,47 +1558,24 @@ const Combobox: React.FC<ComboboxProps> = (props) => {
 			>
 				{selection.length ? (
 					<SelectedListBox
-						activeOption={activeSelectedOption as SelectedListBoxOption}
 						activeOptionIndex={activeSelectedOptionIndex}
-						assistiveText={
-							assistiveText as unknown as {
-								removePill?: string;
-								selectedListboxLabel?: string;
-								[key: string]: unknown;
-							}
-						}
+						assistiveText={assistiveText}
 						containerRole="listbox"
 						containerAriaOrientation="horizontal"
 						listboxRole="group"
 						listboxAriaOrientation={null}
 						events={{
 							onBlurPill: handleBlurPill,
-							onPillFocus: handlePillFocus as (
-								event: React.FocusEvent,
-								data: { index: number; option: SelectedListBoxOption }
-							) => void,
-							onRequestFocus: handleRequestFocusSelectedListbox as (
-								event: unknown,
-								data: { ref: HTMLElement | null }
-							) => void,
-							onRequestFocusOnNextPill: handleNavigateSelectedListbox as (
-								event: React.SyntheticEvent,
-								data: { direction: 'next' | 'previous' }
-							) => void,
-							onRequestFocusOnPreviousPill: handleNavigateSelectedListbox as (
-								event: React.SyntheticEvent,
-								data: { direction: 'next' | 'previous' }
-							) => void,
-							onRequestRemove: handleRemoveSelectedOption as (
-								event:
-									React.MouseEvent | React.KeyboardEvent | React.SyntheticEvent,
-								data: { index?: number; option: SelectedListBoxOption }
-							) => void,
+							onPillFocus: handlePillFocus,
+							onRequestFocus: handleRequestFocusSelectedListbox,
+							onRequestFocusOnNextPill: handleNavigateSelectedListbox,
+							onRequestFocusOnPreviousPill: handleNavigateSelectedListbox,
+							onRequestRemove: handleRequestRemovePill,
 						}}
 						id={`${getId()}-selected-listbox`}
 						labels={labels}
 						selectedListboxRef={setSelectedListboxRefCallback}
-						selection={selection as SelectedListBoxOption[]}
+						selection={toSelectedListBoxOptions(selection)}
 						listboxHasFocus={listboxHasFocus}
 						multiselectable={multiple}
 					/>
@@ -1906,43 +1882,20 @@ const Combobox: React.FC<ComboboxProps> = (props) => {
 					</div>
 				</div>
 				<SelectedListBox
-					activeOption={activeSelectedOption as SelectedListBoxOption}
 					activeOptionIndex={activeSelectedOptionIndex}
-					assistiveText={
-						assistiveText as unknown as {
-							removePill?: string;
-							selectedListboxLabel?: string;
-							[key: string]: unknown;
-						}
-					}
+					assistiveText={assistiveText}
 					events={{
 						onBlurPill: handleBlurPill,
-						onPillFocus: handlePillFocus as (
-							event: React.FocusEvent,
-							data: { index: number; option: SelectedListBoxOption }
-						) => void,
-						onRequestFocus: handleRequestFocusSelectedListbox as (
-							event: unknown,
-							data: { ref: HTMLElement | null }
-						) => void,
-						onRequestFocusOnNextPill: handleNavigateSelectedListbox as (
-							event: React.SyntheticEvent,
-							data: { direction: 'next' | 'previous' }
-						) => void,
-						onRequestFocusOnPreviousPill: handleNavigateSelectedListbox as (
-							event: React.SyntheticEvent,
-							data: { direction: 'next' | 'previous' }
-						) => void,
-						onRequestRemove: handleRemoveSelectedOption as (
-							event:
-								React.MouseEvent | React.KeyboardEvent | React.SyntheticEvent,
-							data: { index?: number; option: SelectedListBoxOption }
-						) => void,
+						onPillFocus: handlePillFocus,
+						onRequestFocus: handleRequestFocusSelectedListbox,
+						onRequestFocusOnNextPill: handleNavigateSelectedListbox,
+						onRequestFocusOnPreviousPill: handleNavigateSelectedListbox,
+						onRequestRemove: handleRequestRemovePill,
 					}}
 					id={`${getId()}-selected-listbox`}
 					labels={labels}
 					selectedListboxRef={setSelectedListboxRefCallback}
-					selection={selection as SelectedListBoxOption[]}
+					selection={toSelectedListBoxOptions(selection)}
 					listboxHasFocus={listboxHasFocus}
 					variant={variant}
 					renderAtSelectionLength={2}
