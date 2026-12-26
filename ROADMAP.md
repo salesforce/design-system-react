@@ -1,7 +1,7 @@
 # v11 Roadmap
 
 > **Status: release candidate.** v11 (React 19, TypeScript, SLDS 2) is published under the
-> `rc` npm tag; the latest release is `11.0.0-rc.2`. The stable 0.10.x line
+> `rc` npm tag; the latest release is `11.0.0-rc.3`. The stable 0.10.x line
 > stays on the `latest` tag and the [`0.10.x` branch](https://github.com/salesforce/design-system-react/tree/0.10.x).
 > See [CHANGELOG.md](CHANGELOG.md) for what each release changed.
 
@@ -79,19 +79,26 @@
       (e.g. `legacy`) instead of stripping it. Master stable releases still strip it so
       11.0.0 publishes as `latest`. Cover both in `scripts/__tests__/release.test.mjs`;
       `npm run release-pr -- next --base 0.10.x --dry-run` should show `legacy`.
-- [ ] Export `SimpleDataTableItem` (`components/simple-data-table/types.ts`) and
+- [x] Export `SimpleDataTableItem` (`components/simple-data-table/types.ts`) and
       `TreeNodeId` (`components/tree/types.ts`) from the public entry points
       (`components/simple-data-table/index.tsx`, `components/tree/index.tsx`).
-- [ ] `.github/workflows/npm-publish.yml`: remove `NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}`
+      **Done in #3350.**
+- [x] `.github/workflows/npm-publish.yml`: remove `NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}`
       and publish with OIDC trusted publishing only (0.10.66 already did), so 11.0.0 gets
       provenance.
+      **Done in #3408.** The `NPM_TOKEN` secret is deleted after GA (below).
 - [ ] `CHANGELOG.md`: a dated `[11.0.0]` section with a breaking-changes summary at the
       top that links to the migration guide. Add the three missing breaking lines
       (Combobox `events.onSelectActionItem`, Badge `style`/`styleIcon`, Combobox option
       `category`) and use `v`-prefixed compare links.
+      **Partly done in #3408:** dated rc.0 to rc.3 sections with `v`-prefixed compare links,
+      and the header names the `rc` tag. The three breaking lines were already in the
+      alpha.6 and alpha.7 sections. Left for GA: the `[11.0.0]` section and its summary.
 - [ ] `README.md`: rewrite the install section and Versions table for GA (a plain
       install gets 11.x; 0.10.x via `@salesforce/design-system-react@legacy`), and drop
       the alpha `--legacy-peer-deps` note.
+      **Partly done in #3408:** the install section, Versions table and support line use
+      `@rc`. Left for GA: the plain install, the `legacy` tag, and dropping the note.
 - [ ] Prune the `@typescript-eslint/consistent-type-assertions` suppressions in
       `eslint-suppressions.json` (404 casts across 110 files when the rule landed; the
       biggest are `combobox`, `pill-container`'s `selected-listbox`, `menu-dropdown`,
@@ -106,7 +113,7 @@
       `gh release create v11.0.0-rc.0 --target master --generate-notes --prerelease`
       (publishes under `rc`). `next` refuses prerelease → stable, so pass versions
       explicitly throughout.
-      **Done:** 11.0.0-rc.0 through rc.2 are published under `rc`.
+      **Done:** 11.0.0-rc.0 through rc.3 are published under `rc`.
 - [ ] Announce the RC: dates, requirements (React 19.2, Node 24, SLDS 2), migration guide.
 - [ ] Pilot: 2–3 internal consuming apps upgrade a real app against the RC within a set
       window. Bug fixes only; cut `rc.N` as needed. Check `npm pack` of the RC in a fresh
@@ -1196,6 +1203,8 @@ From the same review; none of these change existing props.
       `inputMode`, `form`); widen `label` to `ReactNode` and `inputRef` to accept
       `RefObject`; dev warning for `value` without `onChange`.
       **Partly done:** `errorText` is a `ReactNode`, and a `value` without `onChange` warns.
+      `errorText` sets `aria-invalid` (#3402), and the counter compares `event.key`
+      (11.0.0-rc.0).
 - [ ] `media-object` — `forwardRef`/`...rest`; `figure &&` renders `0`; missing SLDS variants
       (small/large, reversed figure, responsive).
 - [ ] `menu-dropdown` — the shared module-level `overlay` span and `currentOpenDropdown`
@@ -1204,7 +1213,7 @@ From the same review; none of these change existing props.
       `saveRefToTriggerContainer`; `checkProps` runs every render; type `List` (`any`) and the
       `@ts-ignore` imports; widen option `value`. (`listItemRenderer` → `renderMenuItem`: done.)
       **Partly done:** the hover-close timer is cleared on unmount, and `checkProps` runs in an
-      effect.
+      effect. `event.keyCode` is gone (11.0.0-rc.0).
 - [ ] `menu-list` — convert `List`/`ListItem` to function components; `ListItem` has
       `href: '#'` default and an inline `<style>` block in `List`.
 - [ ] `modal` — `returnFocusTo` is captured at mount, not when it opens, so a modal mounted
@@ -1259,6 +1268,7 @@ From the same review; none of these change existing props.
       heading and icon buttons both toggle the same state); step detail is collapsed by CSS
       only; label support for the `ol`; normalize the step `className` type; convert `Step`
       from a class (`defaultProps`, lodash `assign`, `generateId`) to a function component.
+      **Partly done:** both step toggles set `aria-expanded` (#3379).
 - [ ] `simple-data-table` — **bug:** `getAssistiveText` takes `(…, actionsHeader, columnSort,
 ascending, descending, selectAllRows, selectRow)` but the call passes `selectAllRows`
       third and `columnSort` sixth (`index.tsx:801`), so the deprecated `assistiveTextFor*`
@@ -1269,7 +1279,8 @@ ascending, descending, selectAllRows, selectRow)` but the call passes `selectAll
       writes; `role="grid"` only with `fixedLayout` while grid-style arrow navigation runs
       whenever `keyboardNavigation` is on; the loading spinner has no `aria-live`; hardcoded
       `Actions` title/`data-label`; convert to a function component with `forwardRef`.
-      **Partly done:** the `getAssistiveText` call matches its signature.
+      **Partly done:** the `getAssistiveText` call matches its signature, and
+      `UNSAFE_componentWillUpdate` is gone (#3375).
 - [ ] `slider` — type the full `aria-*` set (only `aria-describedby` today) and
       stop duplicating the consumer's describedby id on the error div; no `check-props`.
       **Partly done:** `check-props.js` exists and is wired.
@@ -1284,7 +1295,9 @@ ascending, descending, selectAllRows, selectRow)` but the call passes `selectAll
       timeout; `aria-describedby` exists only while open (should be constant); fragile string class
       checks in mouse-leave; hard-coded `#16325c` plus a raw `<style>`; `generateId()` on each
       render → `useId`; `checkProps` runs only on mount; `displayName`.
-      **Partly done:** `displayName` is set.
+      **Partly done:** `displayName` is set, and ids come from `useId`. Escape closes at once
+      and no longer stops other keys (#3378). The raw `<style>` is gone and `#16325c` is
+      only the SLDS 2 hook's fallback (11.0.0-rc.1).
 - [ ] `tree` — items remount every render (`key={generateId()}`, `branch.tsx:123`) which loses focus
       → `childNode.id`; `Item.handleFocus` omits `fromFocus: true` (`item.tsx:159`, unlike
       `render-branch.tsx:188`), risking a double callback; hard-coded 'Expand Tree Branch'
@@ -1312,6 +1325,7 @@ ascending, descending, selectAllRows, selectRow)` but the call passes `selectAll
       handlers sniff DOM classes and `aria-disabled` (`:65-84`) → per-tab handlers; `focus` state
       cleared in a ref callback; all panels mounted with `slds-hide` (optional lazy mount); no
       rest/`data-*` pass-through.
+      **Partly done:** `event.keyCode` is gone (11.0.0-rc.0).
 - [ ] `visual-picker` — no `forwardRef`/attribute pass-through on either part; `useId` is fine
       but `Radio`/`Checkbox` receive `index` and `name` as props → verify the names stay unique
       with multiple pickers; add keyboard/roving-focus guidance for the radio case; legend is
