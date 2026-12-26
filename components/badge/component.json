@@ -7,15 +7,15 @@
 	"site-stories": [
 		{
 			"heading": "Color Variants",
-			"path": "/__examples__/color-variants.jsx"
+			"path": "/__examples__/color-variants.tsx"
 		},
 		{
 			"heading": "Default",
-			"path": "/__examples__/default.jsx"
+			"path": "/__examples__/default.tsx"
 		},
 		{
 			"heading": "With Icon",
-			"path": "/__examples__/with-icon.jsx"
+			"path": "/__examples__/with-icon.tsx"
 		}
 	],
 	"url-slug": "badges"

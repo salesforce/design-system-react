@@ -1,101 +1,82 @@
-import React, { useState } from 'react';
-import type { Meta, StoryObj } from '@storybook/react-vite';
-import { action } from 'storybook/actions';
+import type { Decorator, Meta, StoryObj } from '@storybook/react-vite';
+import { useArgs } from 'storybook/preview-api';
+import { fn } from 'storybook/test';
 import IconSettings from '../../icon-settings';
-
-import ColorPicker, {
-	type ColorPickerEvents,
-	type ColorPickerProps,
-} from '../index';
-
-// eslint-disable-next-line camelcase
+import ColorPicker from '../index';
 import UNSAFE_DirectionSettings from '../../utilities/UNSAFE_direction';
-
-import Default from '../__examples__/default';
+import { recipeParameters } from '../../../.storybook/recipe';
+import ControlledColor from '../__examples__/controlled-color';
+import controlledColorSource from '../__examples__/controlled-color?raw';
 
 const HEX_REGEX_6_DIGITS = /^#([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i;
-
-const handleChange = (
-	event: React.SyntheticEvent,
-	data: { color: string; isValid?: boolean }
-) => {
-	// Storybook can't serialize a React event (it's circular), so log only the data
-	action('onChange')(data);
-};
 
 const customOuterInputValidator = (hex: string) =>
 	!hex || HEX_REGEX_6_DIGITS.test(hex);
 
-// `value` (and `valueWorking`, when a story sets it) are controlled, so stories keep them in state.
-// `isOpen` is controlled too: ColorPicker requests open and close, and this parent decides.
-/** ColorPickerProps with `events` optional: the wrapper supplies the handlers. */
-type StatefulColorPickerProps = ColorPickerProps extends infer P
-	? P extends unknown
-		? Omit<P, 'events' | 'disabled'> & {
-				disabled?: boolean;
-				events?: ColorPickerEvents;
-			}
-		: never
-	: never;
+// Decorators are typed constants: an inline one makes `satisfies Meta` infer
+// `never` for the union props.
+const iconSettingsDecorator: Decorator = (Story) => (
+	<div className="slds-p-around_medium">
+		<IconSettings iconPath="/assets/icons">
+			<Story />
+		</IconSettings>
+	</div>
+);
 
-const StatefulColorPicker = (props: StatefulColorPickerProps) => {
-	const [value, setValue] = useState(props.value ?? '');
-	const [valueWorking, setValueWorking] = useState(props.valueWorking);
-	const [isOpen, setIsOpen] = useState(
-		props.isOpen ?? props.defaultIsOpen ?? false
-	);
-	const { events = {} } = props;
+const rtlDecorator: Decorator = (Story) => (
+	<UNSAFE_DirectionSettings.Provider value="rtl">
+		<div dir="rtl">
+			<Story />
+		</div>
+	</UNSAFE_DirectionSettings.Provider>
+);
 
-	return (
-		<ColorPicker
-			{...props}
-			defaultIsOpen={undefined}
-			isOpen={isOpen}
-			events={{
-				...events,
-				onRequestOpen: () => {
-					action('onRequestOpen')();
-					setIsOpen(true);
-					events.onRequestOpen?.();
-				},
-				onRequestClose: (event, data) => {
-					action('onRequestClose')(data);
-					setIsOpen(false);
-					events.onRequestClose?.(event, data);
-				},
-				onChange: (event, data) => {
-					setValue(data.color);
-					events.onChange?.(event, data);
-				},
-				onWorkingColorChange: (event, data) => {
-					if (valueWorking !== undefined) {
-						setValueWorking(data.color.hex);
-					}
-					events.onWorkingColorChange?.(event, data);
-				},
-			}}
-			value={value}
-			valueWorking={valueWorking}
-		/>
-	);
-};
-
-const meta: Meta<typeof ColorPicker> = {
+const meta = {
 	title: 'Components/ColorPicker',
+	// The sidebar shows a Controls icon; recipe stories swap it for a code icon.
+	tags: ['controls'],
 	component: ColorPicker,
 	args: {
 		value: '',
+		events: { onChange: fn(), onRequestOpen: fn(), onRequestClose: fn() },
 	},
-	render: (args) => <StatefulColorPicker {...args} />,
-	decorators: [
-		(Story) => (
-			<div className="slds-p-around_medium">
-				<IconSettings iconPath="/assets/icons">
-					<Story />
-				</IconSettings>
-			</div>
-		),
-	],
+	argTypes: {
+		events: { control: false },
+		validateColor: { control: false },
+		validateWorkingColor: { control: false },
+	},
+	// `value` (and `valueWorking` and `isOpen`, when a story sets them) are
+	// controlled: a change updates the story's args, and Controls follows it.
+	render: function Render(args) {
+		const [, updateArgs] = useArgs();
+		return (
+			<ColorPicker
+				{...args}
+				events={{
+					...args.events,
+					// A story that sets `isOpen` controls it; the others leave it out.
+					onRequestOpen: () => {
+						if (args.isOpen !== undefined) updateArgs({ isOpen: true });
+						args.events?.onRequestOpen?.();
+					},
+					onRequestClose: (event, data) => {
+						if (args.isOpen !== undefined) updateArgs({ isOpen: false });
+						args.events?.onRequestClose?.(event, data);
+					},
+					onChange: (event, data) => {
+						updateArgs({ value: data.color });
+						args.events?.onChange?.(event, data);
+					},
+					onWorkingColorChange: (event, data) => {
+						if (args.valueWorking !== undefined)
+							updateArgs({ valueWorking: data.color.hex });
+						args.events?.onWorkingColorChange?.(event, data);
+					},
+				}}
+			/>
+		);
+	},
+	decorators: [iconSettingsDecorator],
 	parameters: {
 		docs: {
 			description: {
@@ -104,17 +85,16 @@ const meta: Meta<typeof ColorPicker> = {
 			},
 		},
 	},
-};
+} satisfies Meta<typeof ColorPicker>;
 
 export default meta;
 
-type Story = StoryObj<typeof ColorPicker>;
+type Story = StoryObj<typeof meta>;
 
 export const DefaultStory: Story = {
 	name: 'Default',
 	args: {
 		className: 'test_class_name',
-		events: { onChange: handleChange },
 		labels: { label: 'Choose Color' },
 		id: 'default-color-picker',
 	},
@@ -122,27 +102,18 @@ export const DefaultStory: Story = {
 
 export const RightToLeft: Story = {
 	name: 'Default - Right to Left (RTL)',
-	render: () => (
-		// eslint-disable-next-line
-		<UNSAFE_DirectionSettings.Provider value="rtl">
-			<div dir="rtl">
-				<StatefulColorPicker
-					className="test_class_name"
-					events={{ onChange: handleChange }}
-					labels={{ label: 'Choose Color' }}
-					id="default-color-picker"
-					value=""
-				/>
-			</div>
-		</UNSAFE_DirectionSettings.Provider>
-	),
+	args: {
+		className: 'test_class_name',
+		labels: { label: 'Choose Color' },
+		id: 'default-color-picker',
+	},
+	decorators: [rtlDecorator],
 };
 
 export const NoLabel: Story = {
 	name: 'No label',
 	args: {
 		className: 'test_class_name',
-		events: { onChange: handleChange },
 		assistiveText: { label: 'I should be read' },
 		id: 'default-color-picker',
 	},
@@ -150,7 +121,6 @@ export const NoLabel: Story = {
 
 export const CustomOnly: Story = {
 	args: {
-		events: { onChange: handleChange },
 		id: 'custom-only-color-picker',
 		labels: { label: 'Choose Color' },
 		variant: 'custom',
@@ -159,7 +129,6 @@ export const CustomOnly: Story = {
 
 export const SwatchOnly: Story = {
 	args: {
-		events: { onChange: handleChange },
 		id: 'swatch-only-color-picker',
 		labels: { label: 'Choose Color' },
 		variant: 'swatches',
@@ -168,7 +137,6 @@ export const SwatchOnly: Story = {
 
 export const PredefinedColors: Story = {
 	args: {
-		events: { onChange: handleChange },
 		id: 'predefined-color-picker',
 		labels: { label: 'Choose Color' },
 		swatchColors: [
@@ -189,7 +157,6 @@ export const PredefinedColors: Story = {
 export const PredefinedColorsOnly: Story = {
 	args: {
 		value: '#000000',
-		events: { onChange: handleChange },
 		id: 'predefined-only-color-picker',
 		labels: { label: 'Choose Color' },
 		swatchColors: [
@@ -209,7 +176,6 @@ export const PredefinedColorsOnly: Story = {
 
 export const HiddenInput: Story = {
 	args: {
-		events: { onChange: handleChange },
 		hideInput: true,
 		id: 'hidden-input-color-picker',
 		labels: { label: 'Choose Color' },
@@ -219,7 +185,6 @@ export const HiddenInput: Story = {
 export const CustomTabSelected: Story = {
 	args: {
 		defaultSelectedTab: 'custom',
-		events: { onChange: handleChange },
 		id: 'Custom-tab-default-color-picker',
 		labels: { label: 'Choose Color' },
 	},
@@ -228,7 +193,6 @@ export const CustomTabSelected: Story = {
 export const OuterInputErrorState: Story = {
 	name: 'Outer Input in Error State',
 	args: {
-		events: { onChange: handleChange },
 		errorText: 'Hex is invalid. Please correct this field.',
 		id: 'outer-input-error-state-color-picker',
 		labels: { label: 'Choose Color' },
@@ -239,7 +203,6 @@ export const OuterInputErrorState: Story = {
 export const WorkingColorErrorState: Story = {
 	name: 'Working Color Input in Error State',
 	args: {
-		events: { onChange: handleChange },
 		errorTextWorkingColor: 'Hex is invalid. Please correct this field.',
 		id: 'working-color-error-state-color-picker',
 		labels: { label: 'Choose Color' },
@@ -250,7 +213,6 @@ export const WorkingColorErrorState: Story = {
 
 export const CustomValidator: Story = {
 	args: {
-		events: { onChange: handleChange },
 		validateColor: customOuterInputValidator,
 		validateWorkingColor: customOuterInputValidator,
 		id: 'custom-validator-color-picker',
@@ -277,7 +239,9 @@ export const MenuOpen: Story = {
 	},
 };
 
-export const DocSiteDefault: Story = {
+export const Default: Story = {
 	name: 'Doc site Default',
-	render: () => <Default />,
+	render: () => <ControlledColor />,
+	tags: ['!controls', 'recipe'],
+	parameters: recipeParameters(controlledColorSource),
 };

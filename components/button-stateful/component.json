@@ -7,11 +7,11 @@
 	"site-stories": [
 		{
 			"heading": "Icon Only",
-			"path": "/__examples__/icon.jsx"
+			"path": "/__examples__/icon.tsx"
 		},
 		{
 			"heading": "Icon and Text",
-			"path": "/__examples__/icon-text.jsx"
+			"path": "/__examples__/icon-text.tsx"
 		}
 	],
 	"url-slug": "stateful-buttons"
