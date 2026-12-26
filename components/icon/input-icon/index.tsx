@@ -14,9 +14,6 @@ import React, {
 // A simple javascript utility for conditionally joining classNames together.
 import classNames from 'classnames';
 
-// ### isFunction
-import isFunction from 'lodash.isfunction';
-
 // ## Children
 import UtilityIcon from '../../utilities/utility-icon';
 import Button from '../../button';
@@ -75,7 +72,8 @@ export interface InputIconClickableProps
 export interface InputIconDecorativeProps
 	extends
 		InputIconBaseProps,
-		Omit<SVGProps<SVGSVGElement>, 'name' | 'path' | 'onClick'> {
+		// `ref` would reach the icon component, not the `svg`
+		Omit<SVGProps<SVGSVGElement>, 'name' | 'path' | 'onClick' | 'ref'> {
 	/** Passed through to the icon; not rendered. */
 	assistiveText?: Record<string, string>;
 	/** Inline SVG data to render in place of the sprite icon `name`. */
@@ -101,21 +99,46 @@ export type InputIconProps = InputIconClickableProps | InputIconDecorativeProps;
  * If `onClick` is provided, the icon renders as an icon `Button`, and the other props pass to the `button`.
  * If not, the icon is decorative: it renders as an `svg`, and the other props pass to the `svg`.
  */
-const InputIcon = ({
-	category = 'utility',
-	variant = 'base',
-	iconPosition,
-	name,
-	path,
-	onClick,
-	...restProps
-}: InputIconProps): React.ReactElement => {
-	const rest = restProps as Record<string, unknown>;
+const InputIcon = (props: InputIconProps): React.ReactElement => {
+	if (typeof props.onClick === 'function') {
+		const {
+			category = 'utility',
+			iconPosition,
+			name,
+			path,
+			onClick,
+			variant: _variant,
+			...rest
+		} = props;
+		return (
+			<Button
+				className={classNames('slds-input__icon', {
+					[`slds-input__icon_${iconPosition}`]: iconPosition,
+				})}
+				iconCategory={category}
+				iconName={name}
+				iconPath={path}
+				onClick={onClick}
+				variant="icon"
+				{...rest}
+			/>
+		);
+	}
+
+	const {
+		category = 'utility',
+		variant = 'base',
+		iconPosition,
+		name,
+		path,
+		onClick: _onClick,
+		...rest
+	} = props;
 	// SLDS 1 let clicks pass through a decorative icon to the input with
 	// `.slds-input-has-icon .slds-input__icon:not(button)`; SLDS 2 dropped it.
 	const passThroughStyle = {
 		pointerEvents: 'none' as const,
-		...(rest.style as React.CSSProperties | undefined),
+		...rest.style,
 	};
 
 	const variants: Record<'combobox' | 'base', React.ReactElement> = {
@@ -151,21 +174,7 @@ const InputIcon = ({
 		),
 	};
 
-	return isFunction(onClick) ? (
-		<Button
-			className={classNames('slds-input__icon', {
-				[`slds-input__icon_${iconPosition}`]: iconPosition,
-			})}
-			iconCategory={category}
-			iconName={name}
-			iconPath={path}
-			onClick={onClick}
-			variant="icon"
-			{...rest}
-		/>
-	) : (
-		variants[variant]
-	);
+	return variants[variant];
 };
 
 InputIcon.displayName = ICON_INPUT;

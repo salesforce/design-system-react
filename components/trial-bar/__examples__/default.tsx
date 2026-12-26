@@ -28,7 +28,6 @@ const Default = () => (
 						leftIcon: { name: 'upload', category: 'utility' },
 					},
 				]}
-				value={['item1']}
 			/>
 		</TrialBar>
 	</div>

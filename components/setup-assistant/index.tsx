@@ -95,7 +95,9 @@ const SetupAssistant = ({
 					index: i,
 					// `data.index` is always set for steps inside a SetupAssistant
 					onToggleIsOpen:
-						onStepToggleIsOpen as SetupAssistantStepProps['onToggleIsOpen'],
+						onStepToggleIsOpen &&
+						((event, data) =>
+							onStepToggleIsOpen(event, { ...data, index: data.index ?? i })),
 					stepNumber: i + 1,
 					...child.props,
 				});

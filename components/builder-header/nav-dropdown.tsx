@@ -3,16 +3,15 @@ import Icon from '../icon';
 import Dropdown from '../menu-dropdown';
 import {
 	type MenuDropdownBaseProps,
-	type MenuDropdownProps,
+	type MenuDropdownContentProps,
+	type MenuDropdownSelectionProps,
 } from '../menu-dropdown/menu-dropdown';
 import type { IconCategory } from '../../types/common';
 
 import { BUILDER_HEADER_NAV_DROPDOWN } from '../../utilities/constants';
 
-export interface BuilderHeaderNavDropdownProps extends Omit<
-	MenuDropdownBaseProps,
-	'assistiveText'
-> {
+/** The props that BuilderHeaderNavDropdown adds to the MenuDropdown props */
+export interface BuilderHeaderNavDropdownOwnProps {
 	/**
 	 * Assistive text for accessibility. `icon` labels the leading icon.
 	 */
@@ -33,8 +32,16 @@ export interface BuilderHeaderNavDropdownProps extends Omit<
 	 */
 	label?: string;
 	/** Passed to the dropdown; the trigger is built by this component. */
-	buttonVariant?: 'base' | 'neutral' | 'brand' | 'destructive' | 'icon';
+	buttonVariant?: 'base' | 'neutral' | 'brand' | 'destructive';
 }
+
+export type BuilderHeaderNavDropdownProps = Omit<
+	MenuDropdownBaseProps,
+	'assistiveText' | 'multiple' | 'onSelect' | 'value'
+> &
+	MenuDropdownSelectionProps &
+	MenuDropdownContentProps &
+	BuilderHeaderNavDropdownOwnProps;
 
 /**
  * A dropdown within the navigation section of the header.
@@ -44,7 +51,7 @@ const BuilderHeaderNavDropdown = (props: BuilderHeaderNavDropdownProps) => {
 	const { iconCategory, iconName, label, assistiveText, ...rest } = props;
 	return (
 		<Dropdown
-			{...(rest as MenuDropdownProps)}
+			{...rest}
 			trigger={
 				<Button
 					className="slds-builder-header__item-action slds-media slds-media_center"

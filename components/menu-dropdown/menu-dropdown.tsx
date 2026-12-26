@@ -507,8 +507,12 @@ interface MenuDropdownMultipleSelectionProps {
 	value?: (number | string)[];
 }
 
+/** Ties `multiple` to the types of the `onSelect` data and `value`. */
+export type MenuDropdownSelectionProps =
+	MenuDropdownSingleSelectionProps | MenuDropdownMultipleSelectionProps;
+
 /** The menu content: `options`, `children`, or both. */
-type MenuDropdownContentProps =
+export type MenuDropdownContentProps =
 	| {
 			/** An array of menu item objects. Required when there are no `children`. */
 			options: MenuDropdownOption[];
