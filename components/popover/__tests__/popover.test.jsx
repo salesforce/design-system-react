@@ -117,12 +117,12 @@ describe('SLDSPopover', () => {
 		});
 	});
 
-	describe('Deprecated class and style props', () => {
+	describe('Removed class and style props', () => {
 		afterEach(() => {
 			vi.restoreAllMocks();
 		});
 
-		it('still apply, merged with the new props, and warn', () => {
+		it('are ignored, and warn', () => {
 			const consoleError = vi
 				.spyOn(console, 'error')
 				.mockImplementation(() => {});
@@ -146,15 +146,16 @@ describe('SLDSPopover', () => {
 			);
 
 			const root = container.querySelector(defaultIds.trigger).parentElement;
-			expect(root).toHaveClass('old-root', 'new-root');
-			expect(container.querySelector(`#${defaultIds.popover}`)).toHaveClass(
-				'old-dialog',
-				'new-dialog'
-			);
+			expect(root).toHaveClass('new-root');
+			expect(root).not.toHaveClass('old-root');
+			const dialog = container.querySelector(`#${defaultIds.popover}`);
+			expect(dialog).toHaveClass('new-dialog');
+			expect(dialog).not.toHaveClass('old-dialog');
 			const footer = container.querySelector('.slds-popover__footer');
-			expect(footer).toHaveClass('old-footer', 'new-footer');
+			expect(footer).toHaveClass('new-footer');
+			expect(footer).not.toHaveClass('old-footer');
 			expect(footer.style.marginTop).toBe('4px');
-			expect(footer.style.color).toBe('red');
+			expect(footer.style.color).toBe('');
 
 			const messages = consoleError.mock.calls.map((call) => call.join(' '));
 			[
@@ -166,7 +167,7 @@ describe('SLDSPopover', () => {
 				expect(
 					messages.some(
 						(m) =>
-							m.includes(`\`${oldProp}\` will be removed`) &&
+							m.includes(`\`${oldProp}\` has reached End-of-Life`) &&
 							m.includes(`Use \`${newProp}\` instead.`)
 					)
 				).toBe(true);

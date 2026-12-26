@@ -26,7 +26,6 @@ import keyboardNavigableDialog from '../../utilities/keyboard-navigable-dialog';
 import KEYS from '../../utilities/key-code';
 import { POPOVER } from '../../utilities/constants';
 import { IconSettingsContext } from '../icon-settings';
-import deprecatedProperty from '../../utilities/warning/deprecated-property';
 import sunsetProperty from '../../utilities/warning/sunset-property';
 import mergeProps from '../../utilities/merge-props';
 import getComponentDocFn from '../../utilities/get-component-doc';
@@ -179,8 +178,6 @@ export interface PopoverBaseProps {
 	classNameBody?: string | string[] | Record<string, boolean>;
 	/** CSS classes for the `.slds-popover__footer` element */
 	classNameFooter?: string | string[] | Record<string, boolean>;
-	/** @deprecated Use `classNameFooter`. */
-	footerClassName?: string | string[] | Record<string, boolean>;
 	/**
 	 * CSS classes for the root element: the `div` that wraps the trigger. To style the
 	 * `.slds-popover` dialog (for example `slds-popover_large`), use `classNameDialog`.
@@ -188,14 +185,10 @@ export interface PopoverBaseProps {
 	className?: string | string[] | Record<string, boolean>;
 	/** CSS classes for the `.slds-popover` dialog element */
 	classNameDialog?: string | string[] | Record<string, boolean>;
-	/** @deprecated Use `classNameDialog`, which lands on the same element. */
-	contentsClassName?: string | string[] | Record<string, boolean>;
 	/** Disable the popover */
 	disabled?: boolean;
 	/** Footer content */
 	footer?: ReactNode;
-	/** @deprecated Use `styleFooter`. */
-	footerStyle?: CSSProperties;
 	/** Walkthrough footer actions */
 	footerWalkthroughActions?: ReactNode | ReactNode[];
 	/** Hide close button */
@@ -273,8 +266,6 @@ export interface PopoverBaseProps {
 	styleDialog?: CSSProperties;
 	/** Styles for the `.slds-popover__footer` element */
 	styleFooter?: CSSProperties;
-	/** @deprecated Use `className`, which lands on the same element. */
-	triggerClassName?: string | string[] | Record<string, boolean>;
 	/** Delay before closing on hover (ms) */
 	hoverCloseDelay?: number;
 }
@@ -324,7 +315,11 @@ export type PopoverProps = PopoverBaseProps &
  */
 interface PopoverRemovedProps {
 	closeButtonAssistiveText?: unknown;
+	contentsClassName?: unknown;
+	footerClassName?: unknown;
+	footerStyle?: unknown;
 	offset?: unknown;
+	triggerClassName?: unknown;
 }
 
 // Nubbin positions for export (legacy)
@@ -403,27 +398,31 @@ const Popover = forwardRef<HTMLDivElement, PopoverProps>((props, ref) => {
 			variant?: PopoverVariant;
 		};
 
-	// `check-props.js` is not wired up (its trigger and heading checks predate v11), so the
-	// renamed and removed props are checked here.
+	// The removed props are checked here.
 	useEffect(() => {
 		if (process.env.NODE_ENV !== 'production') {
 			const createDocUrl = getComponentDocFn(componentDoc);
-			const renamedProps: [string, unknown, string][] = [
-				['contentsClassName', contentsClassName, 'classNameDialog'],
-				['footerClassName', footerClassName, 'classNameFooter'],
-				['footerStyle', footerStyle, 'styleFooter'],
-				['triggerClassName', triggerClassName, 'className'],
-			];
-			renamedProps.forEach(([oldProp, value, newProp]) => {
-				deprecatedProperty(
-					POPOVER,
-					value,
-					oldProp,
-					newProp,
-					createDocUrl(newProp)
-				);
-			});
 			const removedProps: [string, unknown, string | undefined][] = [
+				[
+					'contentsClassName',
+					contentsClassName,
+					`Use \`classNameDialog\` instead. ${createDocUrl('classNameDialog')}`,
+				],
+				[
+					'footerClassName',
+					footerClassName,
+					`Use \`classNameFooter\` instead. ${createDocUrl('classNameFooter')}`,
+				],
+				[
+					'footerStyle',
+					footerStyle,
+					`Use \`styleFooter\` instead. ${createDocUrl('styleFooter')}`,
+				],
+				[
+					'triggerClassName',
+					triggerClassName,
+					`Use \`className\` instead. ${createDocUrl('className')}`,
+				],
 				[
 					'closeButtonAssistiveText',
 					closeButtonAssistiveText,
@@ -856,13 +855,9 @@ const Popover = forwardRef<HTMLDivElement, PopoverProps>((props, ref) => {
 	const renderFooter = () => {
 		const footerClassNames = classNames(
 			'slds-popover__footer',
-			footerClassName,
 			classNameFooter
 		);
-		const footerStyles =
-			footerStyle || styleFooter
-				? { ...footerStyle, ...styleFooter }
-				: undefined;
+		const footerStyles = styleFooter;
 
 		if (footer) {
 			return (
@@ -907,7 +902,6 @@ const Popover = forwardRef<HTMLDivElement, PopoverProps>((props, ref) => {
 				hasNubbin={!hasNoNubbin}
 				align={align}
 				contentsClassName={classNames(
-					contentsClassName,
 					'ignore-react-onclickoutside',
 					'slds-popover',
 					{ 'slds-popover_error': variant === 'error' },
@@ -1025,7 +1019,7 @@ const Popover = forwardRef<HTMLDivElement, PopoverProps>((props, ref) => {
 
 	return (
 		<div
-			className={classNames(triggerClassName, className) || undefined}
+			className={classNames(className) || undefined}
 			style={containerStyles}
 			ref={setContainerRef}
 		>
