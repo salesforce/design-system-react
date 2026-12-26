@@ -50,9 +50,11 @@
       intersections and `labels`/`assistiveText` members included) has JSDoc, and every
       `deprecatedProperty()` prop is tagged `@deprecated`. `scripts/check-prop-docs.ts`
       checks the emitted `dist/types` in `test:ci`.
-- [ ] Publish hosted docs for v11. `react.lightningdesignsystem.com` redirects to
+- [x] Publish hosted docs for v11. `react.lightningdesignsystem.com` redirects to
       GitHub, and there is no public v11 documentation site (Chromatic builds Storybook
-      on push, but only for review). Keep the 0.10 docs reachable at a stable URL.
+      on push, but only for review). The 0.10.x docs stay on the
+      [0.10.x documentation site](https://design-system-react-site.herokuapp.com/),
+      linked from the README; there is no 0.10 build.
   - [x] `.github/workflows/docs-site.yml` publishes Storybook and the generated LLM
         docs (`llms.txt` at the site root) to GitHub Pages on a push to `docs-latest`.
         After each release, `npm run docs-latest -- v<version>` moves that branch to
