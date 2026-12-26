@@ -638,7 +638,7 @@ const Combobox: React.FC<ComboboxProps> = (props) => {
 			selection: sel,
 			option,
 		}: {
-			selection: ComboboxOption[];
+			selection?: ComboboxOption[];
 			option: ComboboxOption;
 		}) => {
 			return !!find(sel, option);
@@ -776,11 +776,11 @@ const Combobox: React.FC<ComboboxProps> = (props) => {
 
 	const handleSelect = useCallback(
 		(
-			event: React.SyntheticEvent,
+			event: React.MouseEvent | React.KeyboardEvent,
 			{
 				selection: sel,
 				option,
-			}: { selection: ComboboxOption[]; option: ComboboxOption }
+			}: { selection?: ComboboxOption[]; option: ComboboxOption }
 		) => {
 			// A separator is a subheading, never a selectable option
 			if (option.type === 'separator') {
@@ -789,9 +789,8 @@ const Combobox: React.FC<ComboboxProps> = (props) => {
 
 			if (isActionItemRow(option)) {
 				const actionItem = option[ACTION_ITEM];
-				const actionEvent = event as React.MouseEvent | React.KeyboardEvent;
-				actionItem.onClick?.(actionEvent, { option: actionItem });
-				eventsRef.current.onSelectActionItem?.(actionEvent, {
+				actionItem.onClick?.(event, { option: actionItem });
+				eventsRef.current.onSelectActionItem?.(event, {
 					option: actionItem,
 					value: value ?? '',
 				});
@@ -1046,8 +1045,8 @@ const Combobox: React.FC<ComboboxProps> = (props) => {
 				[KEYS.DOWN]: { callback: handleKeyDownDown },
 				[KEYS.ENTER]: { callback: handleInputSubmit },
 				[KEYS.ESCAPE]: {
-					callback: (e: React.KeyboardEvent) =>
-						requestClose(e, { trigger: 'cancel' }),
+					callback: (event: React.KeyboardEvent) =>
+						requestClose(event, { trigger: 'cancel' }),
 				},
 				[KEYS.UP]: { callback: handleKeyDownUp },
 			};
@@ -1398,12 +1397,7 @@ const Combobox: React.FC<ComboboxProps> = (props) => {
 				menuRef={setMenuRefCallback}
 				maxWidth={menuMaxWidth}
 				options={getOptions()}
-				onSelect={
-					handleSelect as (
-						event: React.MouseEvent,
-						data: { option: ComboboxOption; selection?: ComboboxOption[] }
-					) => void
-				}
+				onSelect={handleSelect}
 				renderMenuItem={renderMenuItem}
 				selection={selection}
 				tooltipMenuItemDisabled={tooltipMenuItemDisabled}

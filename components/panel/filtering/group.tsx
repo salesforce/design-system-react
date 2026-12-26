@@ -239,8 +239,8 @@ const PanelFilterGroup = ({
 			{variant === 'panel' ? (
 				<PanelFilteringFooter
 					addFilterLabel={addFilterLabel}
-					onClickAdd={onClickAdd as (event: MouseEvent) => void}
-					onClickRemoveAll={onClickRemoveAll as (event: MouseEvent) => void}
+					onClickAdd={onClickAdd}
+					onClickRemoveAll={onClickRemoveAll}
 					removeAllLabel={removeAllLabel}
 				/>
 			) : (

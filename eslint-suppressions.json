@@ -76,7 +76,7 @@
   },
   "components/combobox/combobox.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 20
+      "count": 17
     }
   },
   "components/combobox/index.tsx": {
@@ -162,11 +162,6 @@
   "components/page-header/private/record-home/index.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 3
-    }
-  },
-  "components/panel/filtering/group.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 2
     }
   },
   "components/popover/edit-dialog.tsx": {
