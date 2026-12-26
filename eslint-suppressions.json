@@ -9,11 +9,6 @@
       "count": 1
     }
   },
-  "components/breadcrumb/index.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 1
-    }
-  },
   "components/builder-header/index.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 1
@@ -26,17 +21,12 @@
   },
   "components/button-stateful/index.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 9
+      "count": 1
     }
   },
   "components/button/index.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 2
-    }
-  },
-  "components/card/private/header.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 3
     }
   },
   "components/checkbox/index.tsx": {
@@ -222,11 +212,6 @@
   "components/utilities/menu-list/index.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 1
-    }
-  },
-  "components/utilities/menu-list/item.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 6
     }
   },
   "components/welcome-mat/tile.tsx": {
