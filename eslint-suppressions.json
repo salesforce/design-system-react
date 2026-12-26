@@ -206,7 +206,7 @@
   },
   "components/menu-dropdown/menu-dropdown.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 18
+      "count": 14
     }
   },
   "components/page-header/control.tsx": {

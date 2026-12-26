@@ -1549,45 +1549,25 @@ describe('SLDSMenuDropdown', () => {
 			);
 		});
 
-		it('still renders the deprecated listItemRenderer component and warns', async () => {
-			const consoleError = vi
-				.spyOn(console, 'error')
-				.mockImplementation(() => {});
-			const LegacyItem = ({ label }) => (
-				<span className="legacy-item">{label}</span>
-			);
-			const { container } = renderDropdown({ listItemRenderer: LegacyItem });
-
-			const menu = await openMenu(container);
-			expect(menu.querySelectorAll('.legacy-item')).toHaveLength(
-				menuOptions.length
-			);
-			expect(
-				consoleError.mock.calls.some((args) => {
-					const message = args.join(' ');
-					return (
-						message.includes('`listItemRenderer`') &&
-						message.includes('`renderMenuItem`')
-					);
-				})
-			).toBe(true);
-			consoleError.mockRestore();
-		});
-
-		it('prefers renderMenuItem over listItemRenderer', async () => {
+		it('ignores the removed listItemRenderer and warns once', async () => {
 			const consoleError = vi
 				.spyOn(console, 'error')
 				.mockImplementation(() => {});
 			const { container } = renderDropdown({
 				listItemRenderer: () => <span className="legacy-item" />,
-				renderMenuItem: () => <span className="custom-item" />,
 			});
 
 			const menu = await openMenu(container);
-			expect(menu.querySelectorAll('.custom-item')).toHaveLength(
-				menuOptions.length
-			);
 			expect(menu.querySelectorAll('.legacy-item')).toHaveLength(0);
+			expect(menu).toHaveTextContent(menuOptions[0].label);
+			const warnings = consoleError.mock.calls
+				.map((args) => args.join(' '))
+				.filter(
+					(message) =>
+						message.includes('`listItemRenderer` has reached End-of-Life') &&
+						message.includes('`renderMenuItem`')
+				);
+			expect(warnings).toHaveLength(1);
 			consoleError.mockRestore();
 		});
 	});

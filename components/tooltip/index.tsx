@@ -128,6 +128,12 @@ export interface TooltipTriggerProps {
 	onMouseLeave: (event: MouseEvent<HTMLElement>) => void;
 }
 
+// The removed `children` is still destructured so a stale caller is warned,
+// and read from `props` only for that warning. It is not part of `TooltipProps`.
+interface TooltipRemovedProps {
+	children?: unknown;
+}
+
 export interface TooltipProps {
 	/**
 	 * Alignment of the Tooltip relative to the element that triggers it.
@@ -138,10 +144,6 @@ export interface TooltipProps {
 	 * This object is merged with the default props object on every render.
 	 */
 	assistiveText?: TooltipAssistiveText;
-	/**
-	 * @deprecated Use `trigger`. Each child element is used as a trigger.
-	 */
-	children?: ReactNode;
 	/**
 	 * Content inside Tooltip.
 	 */
@@ -295,34 +297,37 @@ const TooltipTrigger = ({
  * This component wraps an element that triggers it to open. It must be a focusable child element
  * (either a button or an anchor), so that keyboard users can navigate to it.
  */
-const Tooltip = ({
-	align = 'top',
-	assistiveText: assistiveTextProp,
-	children,
-	content = <span>Tooltip</span>,
-	dialogClassName,
-	hasAnchoredNubbin = false,
-	hasStaticAlignment = false,
-	hoverCloseDelay = 50,
-	hoverOpenDelay = 0,
-	iconVariant = 'bare',
-	id: idProp,
-	labels: labelsProp,
-	isOpen: isOpenProp,
-	defaultIsOpen = false,
-	isDisabled = false,
-	onRequestOpen,
-	onRequestClose,
-	onRequestTargetElement,
-	onClickTrigger,
-	triggerClassName,
-	position = 'absolute',
-	triggerStyle,
-	theme = 'info',
-	trigger,
-	variant = 'base',
-	silenceTriggerTabbableWarning,
-}: TooltipProps & TooltipInjectedProps): React.ReactElement => {
+const Tooltip = (
+	props: TooltipProps & TooltipInjectedProps
+): React.ReactElement => {
+	const {
+		align = 'top',
+		assistiveText: assistiveTextProp,
+		children,
+		content = <span>Tooltip</span>,
+		dialogClassName,
+		hasAnchoredNubbin = false,
+		hasStaticAlignment = false,
+		hoverCloseDelay = 50,
+		hoverOpenDelay = 0,
+		iconVariant = 'bare',
+		id: idProp,
+		labels: labelsProp,
+		isOpen: isOpenProp,
+		defaultIsOpen = false,
+		isDisabled = false,
+		onRequestOpen,
+		onRequestClose,
+		onRequestTargetElement,
+		onClickTrigger,
+		triggerClassName,
+		position = 'absolute',
+		triggerStyle,
+		theme = 'info',
+		trigger,
+		variant = 'base',
+		silenceTriggerTabbableWarning,
+	}: TooltipProps & TooltipInjectedProps & TooltipRemovedProps = props;
 	// Merge assistive text and labels with defaults
 	const assistiveText = { ...defaultAssistiveText, ...assistiveTextProp };
 	const labels = { ...defaultLabels, ...labelsProp };
@@ -671,17 +676,6 @@ const Tooltip = ({
 
 		if (trigger !== undefined) {
 			return <TooltipTrigger render={trigger} triggerProps={triggerProps} />;
-		}
-
-		// Deprecated: each child element is a trigger
-		if (React.Children.count(children) !== 0) {
-			return React.Children.map(children, (child) =>
-				React.isValidElement(child) ? (
-					<TooltipTrigger render={child} triggerProps={triggerProps} />
-				) : (
-					child
-				)
-			);
 		}
 
 		if (onClickTrigger) {

@@ -6,7 +6,7 @@
 import React, { forwardRef, type ReactElement, type ReactNode } from 'react';
 import classnames from 'classnames';
 
-import Button, { type ButtonProps } from '../button';
+import Button, { type ButtonAssistiveText, type ButtonProps } from '../button';
 import { MENU_DROPDOWN_TRIGGER } from '../../utilities/constants';
 import isElementOfType from '../../utilities/is-element-of-type';
 import mergeProps, { renderTrigger } from '../../utilities/merge-props';
@@ -41,7 +41,7 @@ export interface ButtonTriggerInjectedProps {
 
 export interface ButtonTriggerProps {
 	/** Text that is visually hidden but read aloud by screenreaders */
-	assistiveText?: Record<string, unknown>;
+	assistiveText?: ButtonAssistiveText;
 	/** A `Button` element whose props override the ones MenuDropdown passes */
 	children?: ReactElement<ButtonProps>;
 	/** CSS classes to be added to triggering button */

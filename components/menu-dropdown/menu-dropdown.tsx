@@ -250,8 +250,7 @@ export interface MenuDropdownBaseProps {
 	checkmark?: boolean;
 	/**
 	 * Custom content to render in the dropdown. A `List` child is rendered as the menu of `options`
-	 * with its props. A `DropdownTrigger` child (or a custom trigger with its `displayName`) is used
-	 * as the trigger; this is deprecated, use `trigger`.
+	 * with its props.
 	 */
 	children?: ReactNode;
 	/**
@@ -305,10 +304,6 @@ export interface MenuDropdownBaseProps {
 	isOpen?: boolean;
 	/** Text within the trigger button */
 	label?: string | ReactNode;
-	/**
-	 * @deprecated Use `renderMenuItem` instead, which is called as a function with `{ icon, isSelected, option, optionIndex }`.
-	 */
-	listItemRenderer?: (props: Record<string, unknown>) => ReactNode;
 	/** Menu list length */
 	length?: '5' | '7' | '10' | 5 | 7 | 10;
 	/** Position strategy for the menu */
@@ -612,7 +607,6 @@ const MenuDropdown: React.FC<MenuDropdownProps> & {
 		isOpen: isOpenProp,
 		label,
 		length = '5',
-		listItemRenderer,
 		renderMenuItem,
 		menuPosition: menuPositionProp = 'absolute',
 		menuStyle,
@@ -747,9 +741,7 @@ const MenuDropdown: React.FC<MenuDropdownProps> & {
 	);
 
 	// Get list item renderer
-	const getListItemRenderer = useCallback(() => {
-		return listItemRenderer ? listItemRenderer : ListItemLabel;
-	}, [listItemRenderer]);
+	const getListItemRenderer = useCallback(() => ListItemLabel, []);
 
 	const renderItemLabel = useMemo(
 		() =>
@@ -1453,9 +1445,9 @@ const MenuDropdown: React.FC<MenuDropdownProps> & {
 		]
 	);
 
-	// Find custom trigger and content from children
-	let CurrentTrigger: React.ElementType = DefaultTrigger;
-	let CustomTriggerChildProps: Record<string, unknown> = {};
+	// Find the custom content in the children. A trigger child
+	// (`DropdownTrigger`) is no longer a trigger: it is skipped, and
+	// `checkProps` warns about it. Use `trigger`.
 	const customContent: ReactNode[] = [];
 
 	React.Children.forEach(children, (child) => {
@@ -1466,21 +1458,11 @@ const MenuDropdown: React.FC<MenuDropdownProps> & {
 			(child.type as { displayName?: string })?.displayName ===
 				MENU_DROPDOWN_TRIGGER
 		) {
-			CustomTriggerChildProps = (child as ReactElement).props as Record<
-				string,
-				unknown
-			>;
-			CurrentTrigger = (child as ReactElement).type as React.ElementType;
+			// Removed trigger child: ignored
 		} else if (child) {
 			customContent.push(child);
 		}
 	});
-
-	// `trigger` replaces a trigger passed as a child
-	if (trigger !== undefined) {
-		CurrentTrigger = DefaultTrigger;
-		CustomTriggerChildProps = {};
-	}
 
 	const outsideClickIgnoreClass = `ignore-click-${getId()}`;
 
@@ -1495,7 +1477,7 @@ const MenuDropdown: React.FC<MenuDropdownProps> & {
 				: iconVariant;
 
 	return (
-		<CurrentTrigger
+		<DefaultTrigger
 			ref={saveRefToTriggerContainer}
 			{...(trigger === undefined ? {} : { trigger })}
 			aria-haspopup
@@ -1536,7 +1518,6 @@ const MenuDropdown: React.FC<MenuDropdownProps> & {
 			triggerClassName={triggerClassName}
 			triggerRef={saveRefToTrigger}
 			variant={buttonVariant}
-			{...CustomTriggerChildProps}
 		/>
 	);
 };

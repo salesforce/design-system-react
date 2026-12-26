@@ -52,7 +52,6 @@ const KEYS = {
 };
 
 // Reasons shared by many exemptions
-const DEPRECATED = 'deprecated; covered by its own deprecation test';
 const NOT_TRIGGERED =
 	'not triggered by click, Enter, Space or Escape; covered by component tests';
 const NOT_AN_EVENT = 'not an event callback (getter, render or focus request)';
@@ -707,7 +706,6 @@ const components = [
 			onMouseEnter: NOT_TRIGGERED,
 			onMouseLeave: NOT_TRIGGERED,
 			onRequestFocus: NOT_AN_EVENT,
-			listItemRenderer: `${NOT_AN_EVENT}; ${DEPRECATED}`,
 		},
 	},
 	{
@@ -1151,7 +1149,7 @@ describe('callback contract coverage', () => {
 			checker.getPropertiesOfType(member).forEach((symbol) => {
 				if (!isOwnDeclaration(symbol)) return;
 				const name = symbol.getName();
-				if (/^on[A-Z]/.test(name) || name === 'listItemRenderer') {
+				if (/^on[A-Z]/.test(name)) {
 					names.add(`${prefix}${name}`);
 				}
 			});
