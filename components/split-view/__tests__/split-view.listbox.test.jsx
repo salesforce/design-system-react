@@ -344,35 +344,7 @@ describe('SLDSSplitView - Listbox', () => {
 			});
 		});
 
-		it('still renders the deprecated listItem component and warns', () => {
-			const consoleError = vi
-				.spyOn(console, 'error')
-				.mockImplementation(() => {});
-			const LegacyItem = ({ item }) => (
-				<span className="legacy-item">{item.label}</span>
-			);
-			const { container } = renderListbox({
-				options: listOptions,
-				events: { onSelect: vi.fn() },
-				listItem: LegacyItem,
-			});
-
-			expect(container.querySelectorAll('.legacy-item')).toHaveLength(
-				listOptions.length
-			);
-			expect(
-				consoleError.mock.calls.some((args) => {
-					const message = args.join(' ');
-					return (
-						message.includes('`listItem`') &&
-						message.includes('`renderListItem`')
-					);
-				})
-			).toBe(true);
-			consoleError.mockRestore();
-		});
-
-		it('prefers renderListItem over listItem', () => {
+		it('ignores the removed listItem component and warns', () => {
 			const consoleError = vi
 				.spyOn(console, 'error')
 				.mockImplementation(() => {});
@@ -380,13 +352,18 @@ describe('SLDSSplitView - Listbox', () => {
 				options: listOptions,
 				events: { onSelect: vi.fn() },
 				listItem: () => <span className="legacy-item" />,
-				renderListItem: () => <span className="custom-item" />,
 			});
 
-			expect(container.querySelectorAll('.custom-item')).toHaveLength(
-				listOptions.length
-			);
 			expect(container.querySelectorAll('.legacy-item')).toHaveLength(0);
+			expect(
+				consoleError.mock.calls.some((args) => {
+					const message = args.join(' ');
+					return (
+						message.includes('`listItem` has reached End-of-Life') &&
+						message.includes('`renderListItem`')
+					);
+				})
+			).toBe(true);
 			consoleError.mockRestore();
 		});
 	});
@@ -523,90 +500,53 @@ describe('SLDSSplitView - Listbox', () => {
 
 			expect(
 				consoleError.mock.calls.some((args) =>
-					args.join(' ').includes('will be removed')
+					args.join(' ').includes('has reached End-of-Life')
 				)
 			).toBe(false);
 			consoleError.mockRestore();
 		});
 
-		describe('deprecated item objects in selection and unread', () => {
-			it('matches objects by id and warns once', () => {
-				const consoleError = vi
-					.spyOn(console, 'error')
-					.mockImplementation(() => {});
-				const onSelect = vi.fn();
-				// Copies: matched by id, not identity
-				const { container, rerender } = render(
-					<SplitViewListbox
-						options={listOptions}
-						selection={[{ ...listOptions[1] }]}
-						unread={[{ ...listOptions[2] }]}
-						events={{ onSelect }}
-					/>
-				);
+		it('ignores item objects in selection and unread, and warns once', () => {
+			const consoleError = vi
+				.spyOn(console, 'error')
+				.mockImplementation(() => {});
+			const { container, rerender } = render(
+				<SplitViewListbox
+					options={listOptions}
+					selection={[listOptions[1]]}
+					unread={[listOptions[2]]}
+					events={{ onSelect: vi.fn() }}
+				/>
+			);
 
-				expectItemSelected(container, 1);
-				const listItems = container.querySelectorAll('li');
-				expect(listItems[2].className).toContain('slds-is-unread');
-				expect(listItems[1].className).not.toContain('slds-is-unread');
+			expect(container.querySelectorAll('[aria-selected="true"]')).toHaveLength(
+				0
+			);
+			expect(container.querySelectorAll('li.slds-is-unread')).toHaveLength(0);
 
-				fireEvent.click(getAnchors(container)[3]);
-				expect(onSelect.mock.lastCall[1]).toEqual({
-					selection: ['option4'],
-					selectedItems: [listOptions[3]],
-					item: listOptions[3],
-				});
+			rerender(
+				<SplitViewListbox
+					options={listOptions}
+					selection={[listOptions[3]]}
+					unread={[listOptions[2]]}
+					events={{ onSelect: vi.fn() }}
+				/>
+			);
 
-				rerender(
-					<SplitViewListbox
-						options={listOptions}
-						selection={[listOptions[3]]}
-						unread={[listOptions[2]]}
-						events={{ onSelect }}
-					/>
-				);
-				expectItemSelected(container, 3);
-
-				const messages = consoleError.mock.calls.map((args) => args.join(' '));
-				expect(
-					messages.filter((m) => m.includes('`selection={[item]}`'))
-				).toHaveLength(1);
-				expect(
-					messages.filter((m) => m.includes('`unread={[item]}`'))
-				).toHaveLength(1);
-				consoleError.mockRestore();
-			});
-
-			it('matches objects by identity when items have no id', () => {
-				const consoleError = vi
-					.spyOn(console, 'error')
-					.mockImplementation(() => {});
-				const optionsWithoutIds = listOptions.map(
-					({ id: _id, ...item }) => item
-				);
-				const onSelect = vi.fn();
-				const { container } = render(
-					<SplitViewListbox
-						multiple
-						options={optionsWithoutIds}
-						selection={[optionsWithoutIds[1]]}
-						unread={[optionsWithoutIds[0]]}
-						events={{ onSelect }}
-					/>
-				);
-
-				expectItemSelected(container, 1);
-				expect(container.querySelectorAll('li')[0].className).toContain(
-					'slds-is-unread'
-				);
-
-				fireEvent.click(getAnchors(container)[3], { metaKey: true });
-				expect(onSelect.mock.lastCall[1].selectedItems).toEqual([
-					optionsWithoutIds[3],
-					optionsWithoutIds[1],
-				]);
-				consoleError.mockRestore();
-			});
+			const messages = consoleError.mock.calls.map((args) => args.join(' '));
+			expect(
+				messages.filter(
+					(m) =>
+						m.includes('`selection={[item]}` has reached End-of-Life') &&
+						m.includes('`selection={[item.id]}`')
+				)
+			).toHaveLength(1);
+			expect(
+				messages.filter((m) =>
+					m.includes('`unread={[item]}` has reached End-of-Life')
+				)
+			).toHaveLength(1);
+			consoleError.mockRestore();
 		});
 	});
 });

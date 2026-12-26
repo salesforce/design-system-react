@@ -23,10 +23,6 @@ export interface SplitViewAssistiveText {
 	closeToggle?: string;
 	/** Text for the toggle button while the split view is closed (the button opens it) */
 	openToggle?: string;
-	/** @deprecated Use `closeToggle` instead. Despite its name, this is the text shown while open. */
-	toggleButtonOpen?: string;
-	/** @deprecated Use `openToggle` instead. Despite its name, this is the text shown while closed. */
-	toggleButtonClose?: string;
 }
 
 /**
@@ -49,16 +45,6 @@ export interface SplitViewEvents {
 		event: MouseEvent<HTMLButtonElement>,
 		data: SplitViewToggleData
 	) => void;
-	/**
-	 * Called when the split view closes. Only called when `events.onToggle` is not provided.
-	 * @deprecated use `events.onToggle`
-	 */
-	onClose?: (event: MouseEvent<HTMLButtonElement>) => void;
-	/**
-	 * Called when the split view opens. Only called when `events.onToggle` is not provided.
-	 * @deprecated use `events.onToggle`
-	 */
-	onOpen?: (event: MouseEvent<HTMLButtonElement>) => void;
 }
 
 /**
@@ -74,7 +60,6 @@ export interface SplitViewProps {
 	/**
 	 * **Event handlers**
 	 * * `onToggle`: Called with `(event, { isOpen })` when the toggle button is clicked; `isOpen` is the requested (next) state.
-	 * * `onOpen` / `onClose`: Deprecated, use `onToggle`.
 	 */
 	events?: SplitViewEvents;
 	/** HTML id */
@@ -119,13 +104,9 @@ const SplitView = ({
 	const id = propId || generatedId;
 	const assistiveText = {
 		closeToggle:
-			propAssistiveText?.closeToggle ??
-			propAssistiveText?.toggleButtonOpen ??
-			defaultAssistiveText.closeToggle,
+			propAssistiveText?.closeToggle ?? defaultAssistiveText.closeToggle,
 		openToggle:
-			propAssistiveText?.openToggle ??
-			propAssistiveText?.toggleButtonClose ??
-			defaultAssistiveText.openToggle,
+			propAssistiveText?.openToggle ?? defaultAssistiveText.openToggle,
 	};
 
 	// Check props in development
@@ -147,13 +128,7 @@ const SplitView = ({
 			// No-op when `isOpen` is controlled
 			setIsOpen(!isOpen);
 
-			if (events.onToggle) {
-				events.onToggle(event, { isOpen: !isOpen });
-			} else if (isOpen && events.onClose) {
-				events.onClose(event);
-			} else if (!isOpen && events.onOpen) {
-				events.onOpen(event);
-			}
+			events.onToggle?.(event, { isOpen: !isOpen });
 		},
 		[setIsOpen, isOpen, events]
 	);

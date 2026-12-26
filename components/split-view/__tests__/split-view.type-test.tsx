@@ -36,12 +36,13 @@ export const listbox = (
 	/>
 );
 
-// Deprecated, still accepted: item objects in `selection` and `unread`
 export const objectSelection = (
 	<SplitViewListbox
 		events={{ onSelect }}
 		options={leads}
+		// @ts-expect-error 11.0.0 removed item objects in `selection`; use item ids
 		selection={[leads[0]]}
+		// @ts-expect-error 11.0.0 removed item objects in `unread`; use item ids
 		unread={[leads[0]]}
 	/>
 );
@@ -73,24 +74,31 @@ export const mismatchedRenderItem = (
 	/>
 );
 
-export const deprecatedListItem = (
+export const removedListItem = (
 	<SplitViewListbox
 		events={{ onSelect }}
+		// @ts-expect-error 11.0.0 removed `listItem`; use `renderListItem`
 		listItem={LeadItem}
 		options={leads}
 		selection={[]}
 	/>
 );
 
-export const mismatchedItem = (
-	<SplitViewListbox
-		events={{ onSelect }}
-		// @ts-expect-error the item type flows from `options` into `listItem`
-		listItem={({ item }: { item: { ranking: number } }) => (
-			<span>{item.ranking}</span>
-		)}
-		options={leads}
-		selection={[]}
+export const removedToggleEvents = (
+	<SplitView
+		// @ts-expect-error 11.0.0 removed `events.onOpen` and `events.onClose`; use `events.onToggle`
+		events={{ onOpen: () => {}, onClose: () => {} }}
+		master={null}
+		detail={null}
+	/>
+);
+
+export const removedToggleAssistiveText = (
+	<SplitView
+		// @ts-expect-error 11.0.0 removed `toggleButtonOpen`/`toggleButtonClose`; use `closeToggle`/`openToggle`
+		assistiveText={{ toggleButtonOpen: 'Hide', toggleButtonClose: 'Show' }}
+		master={null}
+		detail={null}
 	/>
 );
 

@@ -2,7 +2,7 @@
 /* Licensed under BSD 3-Clause - see LICENSE.txt or git.io/sfdc-license */
 /* eslint-disable import/no-mutable-exports */
 
-import deprecatedProperty from '../../utilities/warning/deprecated-property';
+import sunsetProperty from '../../utilities/warning/sunset-property';
 import getComponentDocFn from '../../utilities/get-component-doc';
 
 let checkProps = function checkPropsFunction() {};
@@ -11,12 +11,11 @@ if (process.env.NODE_ENV !== 'production') {
 	checkProps = function checkPropsFunction(COMPONENT, props, jsonDoc) {
 		const createDocUrl = getComponentDocFn(jsonDoc);
 
-		deprecatedProperty(
+		sunsetProperty(
 			COMPONENT,
 			props.listItem,
 			'listItem',
-			'renderListItem',
-			`\`renderListItem\` is a function called with \`{ isFocused, isSelected, isUnread, item }\`, not a component. ${createDocUrl('renderListItem')}`
+			`Use \`renderListItem\` instead. It is a function called with \`{ isFocused, isSelected, isUnread, item }\`, not a component. ${createDocUrl('renderListItem')}`
 		);
 	};
 }
@@ -38,19 +37,17 @@ if (process.env.NODE_ENV !== 'production') {
 		const createDocUrl = getComponentDocFn(jsonDoc);
 
 		/* eslint-disable max-len */
-		deprecatedProperty(
+		sunsetProperty(
 			COMPONENT,
 			hasItemObjects(props.selection) ? true : undefined,
 			'selection={[item]}',
-			'selection={[item.id]}',
-			`\`selection\` is a list of item ids. Item objects are still matched by \`id\`, or by identity when an item has no \`id\`. \`events.onSelect\` reports the requested ids as \`data.selection\`. ${createDocUrl('selection')}`
+			`\`selection\` is a list of item ids: use \`selection={[item.id]}\`. Item objects are no longer matched. \`events.onSelect\` reports the requested ids as \`data.selection\`. ${createDocUrl('selection')}`
 		);
-		deprecatedProperty(
+		sunsetProperty(
 			COMPONENT,
 			hasItemObjects(props.unread) ? true : undefined,
 			'unread={[item]}',
-			'unread={[item.id]}',
-			`\`unread\` is a list of item ids. Item objects are still matched by \`id\`, or by identity when an item has no \`id\`. ${createDocUrl('unread')}`
+			`\`unread\` is a list of item ids: use \`unread={[item.id]}\`. Item objects are no longer matched. ${createDocUrl('unread')}`
 		);
 		/* eslint-enable max-len */
 	};
