@@ -4,7 +4,7 @@
 
 import warning from 'warning';
 
-import deprecatedProperty from '../../utilities/warning/deprecated-property';
+import sunsetProperty from '../../utilities/warning/sunset-property';
 import onlyOneOfProperties from '../../utilities/warning/only-one-of-properties';
 import requiredProperty from '../../utilities/warning/required-property';
 import getComponentDocFn from '../../utilities/get-component-doc';
@@ -44,29 +44,26 @@ if (process.env.NODE_ENV !== 'production') {
 		);
 
 		['onClose', 'onOpen', 'onRequestClose', 'onRequestOpen'].forEach((name) => {
-			deprecatedProperty(
+			sunsetProperty(
 				COMPONENT,
 				props[name],
 				name,
-				`events.${name}`,
-				createDocUrl('events')
+				`Use \`events.${name}\` instead. ${createDocUrl('events')}`
 			);
 		});
-		deprecatedProperty(
+		sunsetProperty(
 			COMPONENT,
 			props.events?.onValidateColor,
 			'events.onValidateColor',
-			'validateColor',
-			`A validator returns a value, so it is not an event. ${createDocUrl(
+			`Use the \`validateColor\` prop instead. A validator returns a value, so it is not an event. ${createDocUrl(
 				'validateColor'
 			)}`
 		);
-		deprecatedProperty(
+		sunsetProperty(
 			COMPONENT,
 			props.events?.onValidateWorkingColor,
 			'events.onValidateWorkingColor',
-			'validateWorkingColor',
-			`A validator returns a value, so it is not an event. ${createDocUrl(
+			`Use the \`validateWorkingColor\` prop instead. A validator returns a value, so it is not an event. ${createDocUrl(
 				'validateWorkingColor'
 			)}`
 		);

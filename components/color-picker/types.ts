@@ -120,14 +120,6 @@ export interface ColorPickerEvents {
 	 * `isOpen` is controlled, set it to `true` here.
 	 */
 	onRequestOpen?: () => void;
-	/**
-	 * @deprecated Use the top-level `validateColor` prop instead. Works only in the 11.0.0 release candidates, and warns.
-	 */
-	onValidateColor?: (hex: string) => boolean;
-	/**
-	 * @deprecated Use the top-level `validateWorkingColor` prop instead. Works only in the 11.0.0 release candidates, and warns.
-	 */
-	onValidateWorkingColor?: (hex: string) => boolean;
 	/** Triggered when working color changes (color inside the custom tab) */
 	onWorkingColorChange?: (
 		event: React.SyntheticEvent,

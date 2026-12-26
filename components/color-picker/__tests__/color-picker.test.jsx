@@ -1464,7 +1464,7 @@ describe('ColorPicker: required `events.onChange`', () => {
 			});
 		});
 
-		it('still calls the deprecated top-level callbacks after events, and warns', async () => {
+		it('ignores the removed top-level callbacks, and warns', async () => {
 			const consoleError = vi
 				.spyOn(console, 'error')
 				.mockImplementation(() => {});
@@ -1494,19 +1494,15 @@ describe('ColorPicker: required `events.onChange`', () => {
 
 			expect(calls).toEqual([
 				'events.onRequestOpen',
-				'onRequestOpen',
 				'events.onOpen',
-				'onOpen',
 				'events.onRequestClose',
-				'onRequestClose',
 				'events.onClose',
-				'onClose',
 			]);
 			['onClose', 'onOpen', 'onRequestClose', 'onRequestOpen'].forEach(
 				(name) => {
 					expect(consoleError).toHaveBeenCalledWith(
 						expect.stringContaining(
-							`\`${name}\` will be removed from SLDSColorPicker in 11.0.0. Use \`events.${name}\` instead.`
+							`\`${name}\` has reached End-of-Life and has been removed from the API of SLDSColorPicker. Please update your API. Use \`events.${name}\` instead.`
 						)
 					);
 				}
@@ -1514,7 +1510,7 @@ describe('ColorPicker: required `events.onChange`', () => {
 			consoleError.mockRestore();
 		});
 
-		it('still uses the deprecated events.onValidate* validators, and warns', () => {
+		it('ignores the removed events.onValidate* validators, and warns', () => {
 			const consoleError = vi
 				.spyOn(console, 'error')
 				.mockImplementation(() => {});
@@ -1536,16 +1532,16 @@ describe('ColorPicker: required `events.onChange`', () => {
 				{ target: { value: '#00ff00' } }
 			);
 
-			expect(onValidateColor).toHaveBeenCalledWith('#ffffff');
-			expect(onValidateWorkingColor).toHaveBeenCalledWith('#00ff00');
+			expect(onValidateColor).not.toHaveBeenCalled();
+			expect(onValidateWorkingColor).not.toHaveBeenCalled();
 			expect(consoleError).toHaveBeenCalledWith(
 				expect.stringContaining(
-					'`events.onValidateColor` will be removed from SLDSColorPicker in 11.0.0. Use `validateColor` instead.'
+					'`events.onValidateColor` has reached End-of-Life'
 				)
 			);
 			expect(consoleError).toHaveBeenCalledWith(
 				expect.stringContaining(
-					'`events.onValidateWorkingColor` will be removed from SLDSColorPicker in 11.0.0. Use `validateWorkingColor` instead.'
+					'`events.onValidateWorkingColor` has reached End-of-Life'
 				)
 			);
 			consoleError.mockRestore();
