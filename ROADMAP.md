@@ -39,11 +39,11 @@
     becomes `<Icon style={{ backgroundColor: '#00857d' }} />`. Deprecated for
     11.0.0-alpha.11; remove the prop, the `ProductTheme` type,
     `utilities/product-tokens/` and the `ProductThemes1` story in a later 11.0
-    prerelease, before the first rc, as `feat(icon)!:`.
+    prerelease, before the first rc, as `feat(icon)!:`. **Done** in 11.0.0.
   - Include the `UtilityIcon` root export removal: use `Icon`. Deprecated with a
     one-time warning in the 11.0 prereleases; remove `UtilityIcon` and
     `SLDSUtilityIcon` from `components/index.ts` and delete
-    `components/utilities/utility-icon/deprecated.tsx` in 11.0.0, as `feat!:`.
+    `components/utilities/utility-icon/deprecated.tsx` in 11.0.0, as `feat!:`. **Done** in 11.0.0.
     Also list the blocked `components/utilities/utility-icon` and
     `components/utilities/dialog` deep paths.
 - [x] Document every public prop. Each prop of the exported `*Props` types (unions,
@@ -151,7 +151,9 @@ stays where it is. Breaking changes by theme:
    deprecated in 0.10.x on button, date-picker, input, menu-dropdown, panel, popover, radio,
    scoped-notification and simple-data-table. Props first deprecated during the v11 alphas
    (page-header `onRenderActions`/`onRenderControls`, popover `footerClassName`) or never
-   deprecated (input `onSubmit`/`onKeyPress`, slider `onInput`, textarea `onSubmit`) stay.
+   deprecated (input `onSubmit`/`onKeyPress`, slider `onInput`, textarea `onSubmit`) stayed
+   through the release candidates. **11.0.0 removes them** (except slider `onInput` and the
+   `onSubmit` props, which were never deprecated).
 2. **Uncontrolled data and selection.** Rule of thumb: if it would reasonably live in
    Redux/app state, it is controlled. Remove `default*` twins and internal copies from
    checkbox, radio, input, combobox, slider, textarea and tabs. Selection is controlled in
@@ -191,8 +193,8 @@ stays where it is. Breaking changes by theme:
    (`utilities/is-element-of-type`). Tooltip and MenuDropdown take a `trigger`: an element,
    merged by `utilities/merge-props` (consumer props win, handlers are composed with the
    consumer's first, `className`/`aria-*` lists are joined), or a function that receives the
-   trigger props. The trigger as `children` (or a `DropdownTrigger` child) still works and
-   warns once (`utilities/warning/children-as-trigger`). Combobox `popover`/`input`/
+   trigger props. 11.0.0 removes the trigger as `children` (or a `DropdownTrigger` child): it
+   is ignored and warns once. Combobox `popover`/`input`/
    `tooltipMenuItemDisabled` are typed, consumer props win, and `onChange` is wrapped.
    **Popover is excluded by maintainer decision:** its `children` is the element the popover
    attaches to, which need not be a button (for example a first-time walkthrough step pointing
@@ -212,7 +214,7 @@ stays where it is. Breaking changes by theme:
    `events`). Still open: the plain-click `onClick*` handlers (builder-header, files,
    alert/toast heading link) and the per-component leftovers noted below.
    **Done (callbacks):** `requestFocus`/`onRequestFocus` are deprecated on button, checkbox and
-   radio (use a ref; not deprecated in 0.10.x, so not removed). Color-picker's `validateColor`/`validateWorkingColor` replace the
+   radio (use a ref). 11.0.0 removes them. Color-picker's `validateColor`/`validateWorkingColor` replace the
    `onValidate*` keys (old names deprecated). Color-picker's `events` entries are wired, and
    color-picker and combobox read `events` through `useLatestRef`. Plain clicks keep a single
    `(event)` (toast/alert heading link). **Deferred past GA (2026-11-08 scope cut, additive):**
@@ -691,7 +693,7 @@ popoverLabel` are runtime-warned only; `options` is "required unless popover" on
       with a class in `base`, `object-home` and `record-home`.
       **Partly done:** `actions`/`controls` slot props, with
       `onRenderActions`/`onRenderControls` deprecated.
-      **Kept (removals):** `onRenderActions`/`onRenderControls` were the recommended API in 0.10.x, so they stay deprecated (and still work) through v11. Still open: `PageHeaderControl` matching by `displayName` and the `icon` class injection.
+      **Done (removals):** `onRenderActions`/`onRenderControls` were the recommended API in 0.10.x, so they stayed deprecated through the release candidates. 11.0.0 removes them. Still open: `PageHeaderControl` matching by `displayName` and the `icon` class injection.
       **Done (slots):** the `icon` class merge is the documented contract.
       **Closed for GA (2026-12-16):** the slots and the `icon` class merge are the documented contract.
 - [x] `page-header` — `details` items: `flavor` is a raw SLDS size string, no `id`/`key`
@@ -743,7 +745,7 @@ popoverLabel` are runtime-warned only; `options` is "required unless popover" on
       `overlay: boolean | function` (the function receives a shared DOM element); remove
       deprecated `footerClassName`, `closeButtonAssistiveText`, `offset`; `heading` vs
       `ariaLabelledby` as a union; `icon` only for the `feature` variant (union).
-      **Done (removals):** `closeButtonAssistiveText` and `offset` are removed and warn once. `footerClassName` was not deprecated in 0.10.x, so it stays deprecated (and still works) through v11.
+      **Done (removals):** `closeButtonAssistiveText` and `offset` are removed and warn once. `footerClassName` was not deprecated in 0.10.x, so it stayed deprecated through the release candidates. 11.0.0 removes it.
       **Done (typing, #3303):** `icon` is feature-only, `heading` and `ariaLabelledby` are exclusive, and the `overlay` callback is typed. Still open: the `ariaLabelledby` rename (naming, deferred past GA).
       **Closed for GA (2026-12-16):** what is left is additive (see P2, "Freeze review follow-ups").
 - [x] `popover` — `onRequestTargetElement` is a getter like Tooltip's: rename it `getTargetElement`
@@ -1436,9 +1438,12 @@ enhancement issues, not story fill-ins:
       the RC; another component's deprecated prop, or a deprecated React or DOM API, still fails.
       The four components that forward their own deprecated `onKeyPress` to React's carry an
       inline disable.
-      **Done in #3311** (11.0.0-rc.1).
-- [ ] 11.0 GA: remove every deprecated prop and its warning, along with the `onKeyPress`
-      inline disables.
+      **Done in #3311** (11.0.0-rc.1). 11.0.0 removed those props, so the upstream
+      `@typescript-eslint/no-deprecated` replaced the custom rule.
+- [x] 11.0 GA: remove every deprecated prop and its warning, along with the `onKeyPress`
+      inline disables. Done in 11.0.0: each removed prop is ignored, kept off the DOM, and
+      warns once through `sunsetProperty`. Combobox `options[].type` and `variant="inline-listbox"`
+      with `multiple` stay deprecated.
   - Remove the root `UtilityIcon` and `SLDSUtilityIcon` exports and delete
     `components/utilities/utility-icon/deprecated.tsx` and
     `utilities/warning/export-is-deprecated.ts` (if nothing else uses it). Keep

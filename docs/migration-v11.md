@@ -322,7 +322,7 @@ Status:
 
 - **Breaking**: 0.10.x code is a type error in v11. The fix is in the v11 column.
 - **Breaking (runtime)**: 0.10.x code still compiles but behaves differently. Check these by hand.
-- **Deprecated**: the 0.10.x or early-v11 name works only in the 11.0.0 release candidates (`rc`), and logs a one-time development warning. 11.0.0 removes it, so move to the v11 name before you upgrade. Each one is tagged `@deprecated` in the types, so [`@typescript-eslint/no-deprecated`](lint-deprecated-props.md) can list them as lint errors.
+- **Deprecated**: the 0.10.x name still works in 11.0.0 and logs a one-time development warning. A later major release removes it, so move to the v11 name. The props the release candidates deprecated are removed in 11.0.0 and marked Breaking.
 
 Removed props are ignored at runtime, kept off the DOM, and log a development warning that names the replacement.
 
