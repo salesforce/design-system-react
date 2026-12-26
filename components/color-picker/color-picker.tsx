@@ -27,7 +27,7 @@ import { COLOR_PICKER } from '../../utilities/constants';
 import { useControllableState, useLatestRef } from '../../utilities/hooks';
 
 import {
-	WorkingColor,
+	ColorPickerWorkingColor,
 	ColorPickerAssistiveText,
 	ColorPickerLabels,
 	ColorPickerChangeHandler,
@@ -215,7 +215,7 @@ const NO_EVENTS: ColorPickerEvents = {};
 const getWorkingColorFromValue = (
 	color: string,
 	validator: HexValidator
-): WorkingColor => {
+): ColorPickerWorkingColor => {
 	const namedColorHex = ColorUtils.getHexFromNamedColor(color);
 	return ColorUtils.getNewColor(
 		{
@@ -223,7 +223,7 @@ const getWorkingColorFromValue = (
 			name: namedColorHex ? color.toLowerCase() : null,
 		} as { hex: string; name?: string | null },
 		validator
-	) as WorkingColor;
+	) as ColorPickerWorkingColor;
 };
 
 /** Whether `color` is valid for the summary input. */
@@ -307,11 +307,11 @@ const ColorPicker: React.FC<ColorPickerProps> = ({
 
 	// The in-popover working color is a draft of `value`. It is reset from `value` when the
 	// popover opens and when `value` changes.
-	const [draftColor, setDraftColor] = useState<WorkingColor>(() =>
+	const [draftColor, setDraftColor] = useState<ColorPickerWorkingColor>(() =>
 		getWorkingColorFromValue(value, validateWorkingColor)
 	);
 	const [previousWorkingColor, setPreviousWorkingColor] =
-		useState<WorkingColor>(draftColor);
+		useState<ColorPickerWorkingColor>(draftColor);
 	const [syncedFrom, setSyncedFrom] = useState({ value, isOpen });
 	if (syncedFrom.value !== value || syncedFrom.isOpen !== isOpen) {
 		// Adjusting state while rendering, so the popover never shows a stale draft
@@ -331,7 +331,7 @@ const ColorPicker: React.FC<ColorPickerProps> = ({
 				? (ColorUtils.getNewColor(
 						{ hex: valueWorkingProp },
 						validateWorkingColor
-					) as WorkingColor)
+					) as ColorPickerWorkingColor)
 				: draftColor,
 		[valueWorkingProp, draftColor, validateWorkingColor]
 	);
@@ -381,7 +381,7 @@ const ColorPicker: React.FC<ColorPickerProps> = ({
 
 	// Report a new working color. The draft updates, but a controlled `valueWorking` still wins.
 	const setNextWorkingColor = useCallback(
-		(event: React.SyntheticEvent, newColor: WorkingColor) => {
+		(event: React.SyntheticEvent, newColor: ColorPickerWorkingColor) => {
 			setPreviousWorkingColor(workingColor);
 			setDraftColor(newColor);
 
@@ -410,7 +410,7 @@ const ColorPicker: React.FC<ColorPickerProps> = ({
 					colorOptions,
 					validateWorkingColor,
 					workingColor
-				) as WorkingColor
+				) as ColorPickerWorkingColor
 			);
 		},
 		[setNextWorkingColor, validateWorkingColor, workingColor]
@@ -500,7 +500,7 @@ const ColorPicker: React.FC<ColorPickerProps> = ({
 						colorProperties,
 						validateWorkingColor,
 						workingColor
-					) as WorkingColor
+					) as ColorPickerWorkingColor
 				);
 			},
 		[setNextWorkingColor, validateWorkingColor, workingColor]

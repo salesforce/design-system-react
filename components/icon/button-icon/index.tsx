@@ -15,7 +15,7 @@ import checkProps from './check-props';
 
 // ### Children
 import SLDSUtilityIcon from '../../utilities/utility-icon';
-import type { InlineIconData } from '../index';
+import type { IconInlineData } from '../index';
 
 import { BUTTON_ICON } from '../../../utilities/constants';
 
@@ -31,7 +31,7 @@ export interface ButtonIconProps {
 	/**
 	 * An SVG object to use instead of name / category, look in `design-system-react/icons` for examples
 	 */
-	icon?: InlineIconData;
+	icon?: IconInlineData;
 	/**
 	 * Class names to be added to the SVG.
 	 */

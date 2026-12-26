@@ -1,9 +1,9 @@
-import { File, Files, Icon } from '@salesforce/design-system-react';
+import { Files, FilesFile, Icon } from '@salesforce/design-system-react';
 
 export default function FilesDefault() {
 	return (
 		<Files id="files-default-example">
-			<File
+			<FilesFile
 				id="file-default-example"
 				labels={{
 					title: 'Proposal.pdf',

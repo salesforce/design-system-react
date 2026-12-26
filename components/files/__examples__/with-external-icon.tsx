@@ -1,9 +1,9 @@
-import { File, Files, Icon } from '@salesforce/design-system-react';
+import { Files, FilesFile, Icon } from '@salesforce/design-system-react';
 
 export default function FilesWithExternalIcon() {
 	return (
 		<Files id="files-with-external-icon-example">
-			<File
+			<FilesFile
 				id="file-with-external-icon"
 				labels={{
 					title: 'Proposal.pdf',

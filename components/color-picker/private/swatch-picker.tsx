@@ -4,7 +4,7 @@ import findIndex from 'lodash.findindex';
 import SwatchOption from './swatch-option';
 import KEYS from '../../../utilities/key-code';
 import EventUtil from '../../../utilities/event';
-import { WorkingColor, ColorPickerLabels } from '../types';
+import { ColorPickerWorkingColor, ColorPickerLabels } from '../types';
 
 import { DIRECTIONS } from '../../utilities/UNSAFE_direction';
 import LanguageDirection from '../../utilities/UNSAFE_direction/private/language-direction';
@@ -13,7 +13,7 @@ export interface SwatchPickerProps {
 	/** Id of the element that names the swatch listbox */
 	ariaLabelledby: string;
 	/** Current working color object */
-	color: WorkingColor;
+	color: ColorPickerWorkingColor;
 	/** Labels for internationalization */
 	labels?: ColorPickerLabels;
 	/** Callback when a swatch is selected */

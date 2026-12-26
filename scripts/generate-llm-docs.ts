@@ -173,6 +173,7 @@ interface ComponentJson {
 	component: string;
 	classKey?: string;
 	'display-name'?: string;
+	dependencies?: { component: string; classKey?: string }[];
 }
 
 interface Entry {
@@ -196,11 +197,16 @@ if (!existsSync(rootIndex)) {
 	process.exit(1);
 }
 
-const EXPORT_RE = /export \{ default as (\w+) \} from '\.\/([^']+)';/g;
+// A root export with a `/** @deprecated ... */` comment is left out, so the
+// docs show only the name to use.
+const EXPORT_RE =
+	/(?:\/\*\*((?:(?!\*\/)[^])*)\*\/\s*)?export \{ default as (\w+) \} from '\.\/([^']+)';/g;
 const byModule = new Map<string, string[]>();
-for (const [, name, modulePath] of readFileSync(rootIndex, 'utf8').matchAll(
-	EXPORT_RE
-)) {
+for (const [, comment, name, modulePath] of readFileSync(
+	rootIndex,
+	'utf8'
+).matchAll(EXPORT_RE)) {
+	if (comment?.includes('@deprecated')) continue;
 	byModule.set(modulePath, [...(byModule.get(modulePath) ?? []), name]);
 }
 
@@ -218,14 +224,19 @@ for (const [modulePath, names] of byModule) {
 		});
 	}
 	const component = components.get(dir)!;
-	// `SLDS<Name>` aliases are legacy spellings; list them after the plain names.
+	// The component's `classKey` comes first, then a subcomponent's
+	// `classKey` from `dependencies` (`FilesFile`, not `File`), then the
+	// other names. `SLDS<Name>` aliases are legacy spellings; list them last.
+	const keys = [
+		component.json.classKey,
+		...(component.json.dependencies ?? []).map((dep) => dep.classKey),
+	];
+	const isKey = (name: string) => keys.includes(name);
 	const isLegacy = (name: string) => /^SLDS[A-Z]/.test(name);
 	const ordered = [
-		...names.filter((name) => name === component.json.classKey),
-		...names.filter(
-			(name) => name !== component.json.classKey && !isLegacy(name)
-		),
-		...names.filter(isLegacy),
+		...names.filter(isKey),
+		...names.filter((name) => !isKey(name) && !isLegacy(name)),
+		...names.filter((name) => !isKey(name) && isLegacy(name)),
 	];
 	component.entries.push({ modulePath, names: ordered });
 }
