@@ -126,7 +126,7 @@ const handleKeyDownLeft = (event: React.KeyboardEvent, props: ItemProps) => {
 	const index = findIndex(nodes, { id: parent?.id });
 	if (index !== -1) {
 		// `select: true` marks a move to the parent node, not an expand/collapse request.
-		// Tree routes it to `onSelect` (or to the deprecated `onExpandClick`).
+		// Tree routes it to `onSelect`.
 		props.onExpand({
 			event,
 			data: {

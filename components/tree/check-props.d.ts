@@ -4,9 +4,9 @@ declare const checkProps: (
 	jsonDoc?: Record<string, unknown>
 ) => void;
 
-export declare const checkLegacyNodeFields: (
+export declare const checkRemovedNodeFields: (
 	componentName: string,
-	fields: { hasExpandedField: boolean }
+	fields: { hasSelectedField: boolean; hasExpandedField: boolean }
 ) => void;
 
 export default checkProps;

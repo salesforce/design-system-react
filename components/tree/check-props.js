@@ -2,10 +2,10 @@
 /* Licensed under BSD 3-Clause - see LICENSE.txt or git.io/sfdc-license */
 /* eslint-disable import/no-mutable-exports */
 
-import deprecatedProperty from '../../utilities/warning/deprecated-property';
 import oneOfRequiredProperty from '../../utilities/warning/one-of-required-property';
 import onlyOneOfProperties from '../../utilities/warning/only-one-of-properties';
 import requiredProperty from '../../utilities/warning/required-property';
+import sunsetProperty from '../../utilities/warning/sunset-property';
 import getComponentDocFn from '../../utilities/get-component-doc';
 
 let checkProps = function checkPropsFunction() {};
@@ -16,88 +16,91 @@ if (process.env.NODE_ENV !== 'production') {
 		const assistiveText = props.assistiveText || {};
 
 		const headingProps = {
-			'labels.heading': props.labels?.heading ?? props.heading,
-			'assistiveText.heading': assistiveText.heading ?? assistiveText.label,
+			'labels.heading': props.labels?.heading,
+			'assistiveText.heading': assistiveText.heading,
 		};
 		oneOfRequiredProperty(COMPONENT, headingProps, createDocUrl());
 		onlyOneOfProperties(COMPONENT, headingProps, createDocUrl());
 
-		deprecatedProperty(
+		/* eslint-disable max-len */
+		// Removed props are ignored
+		sunsetProperty(
 			COMPONENT,
 			props.heading,
 			'heading',
-			'labels.heading',
-			createDocUrl('labels')
+			`Use \`labels.heading\` instead. ${createDocUrl('labels')}`
 		);
-		deprecatedProperty(
+		sunsetProperty(
 			COMPONENT,
 			assistiveText.label,
 			'assistiveText.label',
-			'assistiveText.heading',
-			createDocUrl('assistiveText')
+			`Use \`assistiveText.heading\` instead. ${createDocUrl('assistiveText')}`
 		);
-
-		/* eslint-disable max-len */
-		// Deprecated and changed to another property
-		deprecatedProperty(
+		sunsetProperty(
 			COMPONENT,
 			props.onClick,
 			'onClick',
-			'onSelect',
-			'`onSelect` receives `(event, { node, isSelected })`, where `isSelected` is the requested selection state.'
+			`Use \`onSelect\` instead. It receives \`(event, { node, isSelected, selectedIds })\`, where \`isSelected\` is the requested selection state. ${createDocUrl('onSelect')}`
 		);
-		// The deprecated `onClick` still fires, so it satisfies the requirement at runtime.
 		requiredProperty(
 			COMPONENT,
-			props.onSelect !== undefined || props.onClick !== undefined,
+			props.onSelect !== undefined,
 			'onSelect',
 			`Tree selection is controlled: without \`onSelect\`, selecting a node does nothing. Update \`selectedIds\` from \`data.selectedIds\` in \`onSelect\`. ${createDocUrl(
 				'onSelect'
 			)}`
 		);
-		deprecatedProperty(
+		sunsetProperty(
 			COMPONENT,
 			props.onExpandClick,
 			'onExpandClick',
-			'onRequestToggle',
-			'`onRequestToggle` receives `(event, { node, isExpanded })`, where `isExpanded` is the requested expansion state. Left arrow on a collapsed branch or item selects the parent through `onSelect` instead.'
+			`Use \`onRequestToggle\` instead. It receives \`(event, { node, isExpanded, expandedIds })\`, where \`isExpanded\` is the requested expansion state. Left arrow on a collapsed branch or item selects the parent through \`onSelect\`. ${createDocUrl('onRequestToggle')}`
 		);
-
-		// Selection is controlled data: without `selectedIds`, Tree falls back to `node.selected`
-		deprecatedProperty(
+		// Selection is controlled data: Tree no longer falls back to `node.selected`
+		sunsetProperty(
 			COMPONENT,
 			props.selectedIds === undefined ? true : undefined,
 			'node.selected',
-			'selectedIds',
-			'`selectedIds` is not set, so Tree reads selection from the deprecated `selected` field of each node. Tree never writes to `nodes`; pass `selectedIds` and update it from `data.selectedIds` in `onSelect`.'
+			`Pass \`selectedIds\` and update it from \`data.selectedIds\` in \`onSelect\`. Without \`selectedIds\`, nothing is selected. ${createDocUrl('selectedIds')}`
 		);
-		deprecatedProperty(
+		sunsetProperty(
 			COMPONENT,
 			props.listClassName,
 			'listClassName',
-			'classNameList'
+			`Use \`classNameList\` instead. ${createDocUrl('classNameList')}`
 		);
-		deprecatedProperty(COMPONENT, props.listStyle, 'listStyle', 'styleList');
+		sunsetProperty(
+			COMPONENT,
+			props.listStyle,
+			'listStyle',
+			`Use \`styleList\` instead. ${createDocUrl('styleList')}`
+		);
 		/* eslint-enable max-len */
 	};
 }
 
-// The deprecated `node.expanded` fallback. Called whenever the visible nodes change, because
-// consumers usually add the field later, in their expand handler.
-export let checkLegacyNodeFields = function checkLegacyNodeFieldsFunction() {};
+// The removed `node.selected` and `node.expanded` fields. Called whenever the visible nodes
+// change, because consumers usually add the fields later, in their handlers.
+export let checkRemovedNodeFields =
+	function checkRemovedNodeFieldsFunction() {};
 
 if (process.env.NODE_ENV !== 'production') {
-	checkLegacyNodeFields = function checkLegacyNodeFieldsFunction(
+	checkRemovedNodeFields = function checkRemovedNodeFieldsFunction(
 		COMPONENT,
-		{ hasExpandedField }
+		{ hasSelectedField, hasExpandedField }
 	) {
 		/* eslint-disable max-len */
-		deprecatedProperty(
+		sunsetProperty(
+			COMPONENT,
+			hasSelectedField ? true : undefined,
+			'node.selected',
+			'Tree ignores the `selected` field of each node. Pass `selectedIds` and update it from `data.selectedIds` in `onSelect`.'
+		);
+		sunsetProperty(
 			COMPONENT,
 			hasExpandedField ? true : undefined,
 			'node.expanded',
-			'expandedIds',
-			'Tree reads the deprecated `expanded` field of each node only when neither `expandedIds` nor `defaultExpandedIds` is passed, and never writes to `nodes`. Pass `expandedIds` and update it from `data.expandedIds` in `onRequestToggle`, or pass `defaultExpandedIds` and let Tree manage expansion.'
+			'Tree ignores the `expanded` field of each node. Pass `expandedIds` and update it from `data.expandedIds` in `onRequestToggle`, or pass `defaultExpandedIds` and let Tree manage expansion.'
 		);
 		/* eslint-enable max-len */
 	};

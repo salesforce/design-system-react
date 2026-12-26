@@ -10,12 +10,8 @@ export type {
 	TreeLabels,
 	TreeNodeSelectData,
 	TreeRequestToggleData,
-	TreeSelectData,
-	TreeExpandData,
 	TreeScrollData,
 	TreeNodeSelectHandler,
 	TreeRequestToggleHandler,
-	TreeSelectHandler,
-	TreeExpandHandler,
 	TreeScrollHandler,
 } from './types';

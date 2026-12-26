@@ -30,7 +30,7 @@ const handleScroll = (
 			: 0;
 
 	if (isFunction(props.onScroll)) {
-		props.onScroll(event, { ratio, percentage: ratio * 100 });
+		props.onScroll(event, { ratio });
 	}
 };
 

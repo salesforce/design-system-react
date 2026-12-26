@@ -446,7 +446,7 @@
   },
   "components/tree/tree.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 4
+      "count": 3
     }
   },
   "components/trial-bar/button.tsx": {

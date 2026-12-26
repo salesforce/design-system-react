@@ -80,6 +80,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **BREAKING**: `Button`, `ButtonStateful`, `Checkbox`, `Input` and `Textarea` `onKeyPress` (use `onKeyDown` and read `event.key`), deprecated in the 11.0.0 release candidates. `keypress` is a deprecated DOM event. It is ignored and logs a one-time development warning
 - **BREAKING**: `Button`, `Checkbox` and `Radio` `requestFocus` and `onRequestFocus` (focus through `ref`, `buttonRef` or `refs.input`), deprecated in the 11.0.0 release candidates. Each one is ignored and logs a one-time development warning
 - **BREAKING**: `ButtonStateful` `active` (use `isActive`), deprecated in the 11.0.0 release candidates. It is ignored and logs a one-time development warning
+- **BREAKING**: `Tree` `onClick` (use `onSelect`), `onExpandClick` (use `onRequestToggle`), `heading` (use `labels.heading`), `assistiveText.label` (use `assistiveText.heading`), `listClassName` (use `classNameList`), `listStyle` (use `styleList`), the `onScroll` data `percentage` (use `ratio`), the `node.selected` and `node.expanded` fields (use `selectedIds`, and `expandedIds` or `defaultExpandedIds`) and the `TreeSelectData`, `TreeExpandData`, `TreeSelectHandler` and `TreeExpandHandler` types (use `TreeNodeSelectData`, `TreeRequestToggleData`, `TreeNodeSelectHandler` and `TreeRequestToggleHandler`), deprecated in the 11.0.0 release candidates. `selectedIds` is now required. The removed props are ignored and log a one-time development warning
 
 ## [11.0.0-alpha.11] - 2026-11-13
 

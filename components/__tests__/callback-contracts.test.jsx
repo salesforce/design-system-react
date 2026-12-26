@@ -801,13 +801,9 @@ const components = [
 				callback: 'onScroll',
 				interactions: { scroll: { target: () => $('.slds-tree') } },
 				eventTypes: ['scroll'],
-				data: { ratio: expect.any(Number), percentage: expect.any(Number) },
+				data: { ratio: expect.any(Number) },
 			},
 		],
-		exempt: {
-			onClick: DEPRECATED,
-			onExpandClick: DEPRECATED,
-		},
 	},
 	{
 		name: 'DatePicker',
