@@ -442,19 +442,14 @@ class SimpleDataTable extends React.Component<
 		this.requestSelection(e, newSelection);
 	};
 
-	resizeFixedHeaders = (event?: Event) => {
+	resizeFixedHeaders = () => {
 		const headerRefs = [
 			...this.headerRefs.select,
 			...this.headerRefs.column,
 			...this.headerRefs.action,
 		];
 
-		if (this.props.onFixedHeaderResize) {
-			this.props.onFixedHeaderResize(event, {
-				headerRefs: headerRefs.filter(Boolean) as HTMLElement[],
-				scrollerRef: this.scrollerRef,
-			});
-		} else if (headerRefs.length > 0) {
+		if (headerRefs.length > 0) {
 			let documentScrollLeft = 0;
 
 			if (canUseDOM) {
@@ -506,48 +501,37 @@ class SimpleDataTable extends React.Component<
 	};
 
 	toggleFixedHeaderListeners = (attach: boolean) => {
-		if (this.props.onToggleFixedHeaderListeners) {
-			this.props.onToggleFixedHeaderListeners(
-				{},
-				{
-					attach,
-					resizeHandler: this.resizeFixedHeaders,
-					scrollerRef: this.scrollerRef,
+		const method = attach ? 'addEventListener' : 'removeEventListener';
+		if (typeof ResizeObserver !== 'undefined') {
+			// Track the scroller and table rather than the window, so headers
+			// also follow container resizes that leave the window alone.
+			this.resizeObserver?.disconnect();
+			this.resizeObserver = undefined;
+			if (attach) {
+				this.resizeObserver = new ResizeObserver(() => {
+					this.resizeFixedHeaders();
+					this.loadMoreIfNeeded(undefined, 'resize');
+				});
+				if (this.scrollerRef) {
+					this.resizeObserver.observe(this.scrollerRef);
 				}
+				if (this.tableRef) {
+					this.resizeObserver.observe(this.tableRef);
+				}
+			}
+		} else if (canUseEventListeners) {
+			window[method]('resize', this.resizeFixedHeaders as EventListener);
+			window[method]('resize', this.loadMoreIfNeeded as EventListener);
+		}
+		if (canUseEventListeners && this.scrollerRef) {
+			this.scrollerRef[method](
+				'scroll',
+				this.resizeFixedHeaders as EventListener
 			);
-		} else {
-			const method = attach ? 'addEventListener' : 'removeEventListener';
-			if (typeof ResizeObserver !== 'undefined') {
-				// Track the scroller and table rather than the window, so headers
-				// also follow container resizes that leave the window alone.
-				this.resizeObserver?.disconnect();
-				this.resizeObserver = undefined;
-				if (attach) {
-					this.resizeObserver = new ResizeObserver(() => {
-						this.resizeFixedHeaders();
-						this.loadMoreIfNeeded(undefined, 'resize');
-					});
-					if (this.scrollerRef) {
-						this.resizeObserver.observe(this.scrollerRef);
-					}
-					if (this.tableRef) {
-						this.resizeObserver.observe(this.tableRef);
-					}
-				}
-			} else if (canUseEventListeners) {
-				window[method]('resize', this.resizeFixedHeaders as EventListener);
-				window[method]('resize', this.loadMoreIfNeeded as EventListener);
-			}
-			if (canUseEventListeners && this.scrollerRef) {
-				this.scrollerRef[method](
-					'scroll',
-					this.resizeFixedHeaders as EventListener
-				);
-				this.scrollerRef[method](
-					'scroll',
-					this.loadMoreIfNeeded as EventListener
-				);
-			}
+			this.scrollerRef[method](
+				'scroll',
+				this.loadMoreIfNeeded as EventListener
+			);
 		}
 	};
 
@@ -987,12 +971,6 @@ class SimpleDataTable extends React.Component<
 														{this.props.renderSubHeadingRow(subHeadingRowData)}
 													</React.Fragment>
 												);
-											}
-											if (this.props.onRenderSubHeadingRow) {
-												return this.props.onRenderSubHeadingRow({
-													...subHeadingRowData,
-													key: rowId,
-												});
 											}
 										}
 										return (

@@ -2,7 +2,6 @@
 /* Licensed under BSD 3-Clause - see LICENSE.txt or git.io/sfdc-license */
 /* eslint-disable import/no-mutable-exports */
 
-import deprecatedProperty from '../../utilities/warning/deprecated-property';
 import getComponentDocFn from '../../utilities/get-component-doc';
 import requiredProperty from '../../utilities/warning/required-property';
 import sunsetProperty from '../../utilities/warning/sunset-property';
@@ -28,34 +27,29 @@ if (process.env.NODE_ENV !== 'production') {
 				'onRowChange'
 			)}`
 		);
-		deprecatedProperty(
+		sunsetProperty(
 			COMPONENT,
 			props.compact,
 			'compact',
-			undefined,
-			`compact has been deprecated as non-compact data tables do not exist in SLDS. ${createDocUrl()}`
+			`Non-compact data tables do not exist in SLDS, so there is nothing to replace it with. ${createDocUrl()}`
 		);
-
-		deprecatedProperty(
+		sunsetProperty(
 			COMPONENT,
 			props.collection,
 			'collection',
-			'items',
-			createDocUrl('items')
+			`Use \`items\` instead. ${createDocUrl('items')}`
 		);
-		deprecatedProperty(
+		sunsetProperty(
 			COMPONENT,
 			props.onSelect,
 			'onSelect',
-			'onRowChange',
-			createDocUrl('onRowChange')
+			`Use \`onRowChange(event, { selection })\` instead. ${createDocUrl('onRowChange')}`
 		);
-		deprecatedProperty(
+		sunsetProperty(
 			COMPONENT,
 			props.onDeselect,
 			'onDeselect',
-			'onRowChange',
-			createDocUrl('onRowChange')
+			`Use \`onRowChange(event, { selection })\` instead. ${createDocUrl('onRowChange')}`
 		);
 		sunsetProperty(
 			COMPONENT,
@@ -82,26 +76,23 @@ if (process.env.NODE_ENV !== 'production') {
 		);
 		/* eslint-enable max-len */
 
-		deprecatedProperty(
+		sunsetProperty(
 			COMPONENT,
 			props.onFixedHeaderResize,
 			'onFixedHeaderResize',
-			undefined,
-			`The table repositions its fixed headers itself when its scroller or table resizes. ${createDocUrl()}`
+			`There is no replacement: the table repositions its fixed headers itself when its scroller or table resizes. ${createDocUrl()}`
 		);
-		deprecatedProperty(
+		sunsetProperty(
 			COMPONENT,
 			props.onToggleFixedHeaderListeners,
 			'onToggleFixedHeaderListeners',
-			undefined,
-			`The table watches its own size with a ResizeObserver instead of a window resize listener. ${createDocUrl()}`
+			`There is no replacement: the table watches its own size with a ResizeObserver. ${createDocUrl()}`
 		);
-		deprecatedProperty(
+		sunsetProperty(
 			COMPONENT,
 			props.onRenderSubHeadingRow,
 			'onRenderSubHeadingRow',
-			'renderSubHeadingRow',
-			createDocUrl('renderSubHeadingRow')
+			`Use \`renderSubHeadingRow\` instead. ${createDocUrl('renderSubHeadingRow')}`
 		);
 		sunsetProperty(
 			COMPONENT,

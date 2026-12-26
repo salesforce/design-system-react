@@ -910,20 +910,12 @@ describe('SimpleDataTable', () => {
 
 	describe('w/ Fixed Headers', () => {
 		it('Renders a fixedHeader table as expected', () => {
-			const onFixedHeaderResize = vi.fn();
-			const onToggleFixedHeaderListeners = vi.fn();
-			const consoleError = vi
-				.spyOn(console, 'error')
-				.mockImplementation(() => {});
-
 			const { container } = renderTable(
 				<SimpleDataTable
 					{...defaultProps}
 					fixedHeader
 					fixedLayout
 					id="SimpleDataTable-FixedHeader-Test"
-					onFixedHeaderResize={onFixedHeaderResize}
-					onToggleFixedHeaderListeners={onToggleFixedHeaderListeners}
 					selectRows="checkbox"
 				>
 					<SimpleDataTableColumn
@@ -968,51 +960,48 @@ describe('SimpleDataTable', () => {
 			expect(container.querySelectorAll('thead .slds-cell-fixed').length).toBe(
 				4
 			);
+		});
 
-			// Check callback is called (may be called during initial render)
-			if (onFixedHeaderResize.mock.calls.length > 0) {
-				const [, data] = onFixedHeaderResize.mock.calls[0];
-				expect(Array.isArray(data.headerRefs)).toBe(true);
-				expect(data.headerRefs.length).toBe(4);
-				data.headerRefs.forEach((ref) => {
-					expect(typeof ref).toBe('object');
-				});
-				expect(typeof data.scrollerRef).toBe('object');
-				expect(
-					data.scrollerRef.className.search(
-						'slds-table_header-fixed_scroller'
-					) >= 0
-				).toBe(true);
-			}
+		it('ignores the removed onFixedHeaderResize and onToggleFixedHeaderListeners and warns once for each', () => {
+			const onFixedHeaderResize = vi.fn();
+			const onToggleFixedHeaderListeners = vi.fn();
+			const consoleError = vi
+				.spyOn(console, 'error')
+				.mockImplementation(() => {});
 
-			if (onToggleFixedHeaderListeners.mock.calls.length > 0) {
-				const [, data] = onToggleFixedHeaderListeners.mock.calls[0];
-				expect(typeof data.attach).toBe('boolean');
-				expect(typeof data.resizeHandler).toBe('function');
-				expect(typeof data.scrollerRef).toBe('object');
-				expect(
-					data.scrollerRef.className.search(
-						'slds-table_header-fixed_scroller'
-					) >= 0
-				).toBe(true);
-			}
+			const { container } = renderTable(
+				<SimpleDataTable
+					{...defaultProps}
+					fixedHeader
+					fixedLayout
+					id="SimpleDataTable-FixedHeaderRemoved-Test"
+					onFixedHeaderResize={onFixedHeaderResize}
+					onToggleFixedHeaderListeners={onToggleFixedHeaderListeners}
+				>
+					<SimpleDataTableColumn label="Name" property="name" />
+				</SimpleDataTable>
+			);
 
-			const warnings = consoleError.mock.calls.map(([message]) => message);
+			expect(onFixedHeaderResize).not.toHaveBeenCalled();
+			expect(onToggleFixedHeaderListeners).not.toHaveBeenCalled();
+			// The table still manages its fixed headers itself
 			expect(
-				warnings.some((message) =>
-					message.includes('`onFixedHeaderResize` will be removed')
-				)
-			).toBe(true);
-			expect(
-				warnings.some((message) =>
-					message.includes('`onToggleFixedHeaderListeners` will be removed')
-				)
-			).toBe(true);
+				container.querySelectorAll('thead .slds-cell-fixed').length
+			).toBeGreaterThan(0);
+			const messages = consoleError.mock.calls.map((args) => args.join(' '));
+			['onFixedHeaderResize', 'onToggleFixedHeaderListeners'].forEach(
+				(name) => {
+					expect(
+						messages.filter((message) =>
+							message.includes(`\`${name}\` has reached End-of-Life`)
+						)
+					).toHaveLength(1);
+				}
+			);
 			consoleError.mockRestore();
 		});
 
-		it('calls the deprecated onFixedHeaderResize with an undefined event after a render', () => {
-			const onFixedHeaderResize = vi.fn();
+		it('warns that the 0.10.x compact, collection, onSelect and onDeselect are End-of-Life', () => {
 			const consoleError = vi
 				.spyOn(console, 'error')
 				.mockImplementation(() => {});
@@ -1020,19 +1009,28 @@ describe('SimpleDataTable', () => {
 			renderTable(
 				<SimpleDataTable
 					{...defaultProps}
-					fixedHeader
-					fixedLayout
-					id="SimpleDataTable-FixedHeaderResize-Test"
-					onFixedHeaderResize={onFixedHeaderResize}
+					compact
+					collection={[]}
+					onSelect={() => {}}
+					onDeselect={() => {}}
 				>
 					<SimpleDataTableColumn label="Name" property="name" />
 				</SimpleDataTable>
 			);
 
-			expect(onFixedHeaderResize).toHaveBeenCalled();
-			const [event, data] = onFixedHeaderResize.mock.calls[0];
-			expect(event).toBeUndefined();
-			expect(Array.isArray(data.headerRefs)).toBe(true);
+			const messages = consoleError.mock.calls.map((args) => args.join(' '));
+			[
+				['compact', ''],
+				['collection', '`items`'],
+				['onSelect', '`onRowChange'],
+				['onDeselect', '`onRowChange'],
+			].forEach(([name, replacement]) => {
+				const warnings = messages.filter((message) =>
+					message.includes(`\`${name}\` has reached End-of-Life`)
+				);
+				expect(warnings).toHaveLength(1);
+				expect(warnings[0]).toContain(replacement);
+			});
 			consoleError.mockRestore();
 		});
 	});
@@ -1640,46 +1638,26 @@ describe('SimpleDataTable', () => {
 			});
 		});
 
-		it('still calls the deprecated onRenderSubHeadingRow with key, and warns', () => {
+		it('ignores the removed onRenderSubHeadingRow and warns once', () => {
 			const consoleError = vi
 				.spyOn(console, 'error')
 				.mockImplementation(() => {});
-			const onRenderSubHeadingRow = vi.fn(({ key, item }) => (
-				<tr className="legacy-heading-row" key={key}>
-					<th>{item.name}</th>
-				</tr>
+			const onRenderSubHeadingRow = vi.fn(() => (
+				<tr className="legacy-heading-row" />
 			));
 			const { container } = renderWithHeaderRows({ onRenderSubHeadingRow });
 
-			expect(container.querySelectorAll('.legacy-heading-row')).toHaveLength(2);
-			expect(onRenderSubHeadingRow).toHaveBeenCalledWith(
-				expect.objectContaining({
-					key: expect.stringContaining('K6R34GW73J'),
-				})
-			);
-			expect(
-				consoleError.mock.calls.some((args) => {
-					const message = args.join(' ');
-					return (
-						message.includes('`onRenderSubHeadingRow`') &&
-						message.includes('`renderSubHeadingRow`')
-					);
-				})
-			).toBe(true);
-			consoleError.mockRestore();
-		});
-
-		it('prefers renderSubHeadingRow over onRenderSubHeadingRow', () => {
-			const consoleError = vi
-				.spyOn(console, 'error')
-				.mockImplementation(() => {});
-			const { container } = renderWithHeaderRows({
-				onRenderSubHeadingRow: () => <tr className="legacy-heading-row" />,
-				renderSubHeadingRow: () => <tr className="custom-heading-row" />,
-			});
-
-			expect(container.querySelectorAll('.custom-heading-row')).toHaveLength(2);
+			expect(onRenderSubHeadingRow).not.toHaveBeenCalled();
 			expect(container.querySelectorAll('.legacy-heading-row')).toHaveLength(0);
+			const warnings = consoleError.mock.calls
+				.map((args) => args.join(' '))
+				.filter(
+					(message) =>
+						message.includes(
+							'`onRenderSubHeadingRow` has reached End-of-Life'
+						) && message.includes('`renderSubHeadingRow`')
+				);
+			expect(warnings).toHaveLength(1);
 			consoleError.mockRestore();
 		});
 	});
