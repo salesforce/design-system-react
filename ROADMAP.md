@@ -1273,6 +1273,11 @@ ascending, descending, selectAllRows, selectRow)` but the call passes `selectAll
       `props.isOpen`); `role="status"` + `tabIndex={0}` + focus-on-mount is a questionable pairing;
       pause the timer on hover/focus; close button and heading link are `<a href="#">` → buttons;
       pass through `data-*`/`aria-*`.
+- [ ] `toast` — the close button gets `title="[object Object]"` when `assistiveText.closeButton`
+      is JSX (`index.tsx:258`, `title={assistiveText.closeButton}`). The type is `string`, so only
+      JavaScript consumers see it. Use the `typeof … === 'string'` check that #3393 added to
+      `alert` (`alert/index.tsx:187`), and copy its "Alert close button title" test into
+      `toast.test.jsx`. The 11.0.0 CHANGELOG line from #3393 already says that `Toast` does this.
 - [ ] `tooltip` — Esc is handled only on the trigger with `stopPropagation` and an uncleared
       timeout; `aria-describedby` exists only while open (should be constant); fragile string class
       checks in mouse-leave; hard-coded `#16325c` plus a raw `<style>`; `generateId()` on each
