@@ -144,7 +144,7 @@ const ProgressBar = ({
 					{
 						'slds-progress-bar_vertical': orientation === 'vertical',
 					},
-					className as string
+					className
 				)}
 			>
 				<span

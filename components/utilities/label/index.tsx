@@ -59,7 +59,7 @@ const Label = ({
 					{
 						'slds-assistive-text': assistiveText && !label,
 					},
-					className as string
+					className
 				)}
 				htmlFor={htmlFor}
 			>
@@ -73,7 +73,7 @@ const Label = ({
 		),
 		static: (
 			<span
-				className={classNames('slds-form-element__label', className as string)}
+				className={classNames('slds-form-element__label', className)}
 			>
 				{labelText}
 			</span>

@@ -79,7 +79,7 @@ const ProgressRingShape = ({
 	return (
 		<div
 			id={id}
-			className={classNames('slds-progress-ring', className as string)}
+			className={classNames('slds-progress-ring', className)}
 		>
 			<div
 				aria-valuemin={0}

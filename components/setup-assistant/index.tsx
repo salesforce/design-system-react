@@ -83,7 +83,7 @@ const SetupAssistant = ({
 	const steps = (
 		<ol
 			id={id}
-			className={classNames('slds-setup-assistant', className as string)}
+			className={classNames('slds-setup-assistant', className)}
 		>
 			{React.Children.map(children, (child, i) => {
 				if (

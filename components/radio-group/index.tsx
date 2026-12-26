@@ -240,7 +240,7 @@ const RadioGroup = ({
 			<div
 				className={classNames(
 					'slds-form-element__control',
-					className as string
+					className
 				)}
 			>
 				{variant === 'button-group' ? (

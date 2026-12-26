@@ -1,20 +1,10 @@
 {
-  "components/accordion/index.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 1
-    }
-  },
   "components/accordion/panel.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 1
     }
   },
   "components/alert/index.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 2
-    }
-  },
-  "components/badge/index.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 1
     }
@@ -26,7 +16,7 @@
   },
   "components/builder-header/index.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 3
+      "count": 1
     }
   },
   "components/builder-header/nav-dropdown.tsx": {
@@ -46,7 +36,7 @@
   },
   "components/button-group/index.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 7
+      "count": 2
     }
   },
   "components/button-stateful/index.tsx": {
@@ -56,22 +46,12 @@
   },
   "components/button/index.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 4
-    }
-  },
-  "components/card/index.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 1
+      "count": 2
     }
   },
   "components/card/private/header.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 3
-    }
-  },
-  "components/carousel/index.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 1
     }
   },
   "components/carousel/private/carousel-indicators.tsx": {
@@ -86,7 +66,7 @@
   },
   "components/checkbox/index.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 5
+      "count": 1
     }
   },
   "components/color-picker/color-picker.tsx": {
@@ -121,7 +101,7 @@
   },
   "components/date-picker/private/calendar-wrapper.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 3
+      "count": 2
     }
   },
   "components/docked-composer/index.tsx": {
@@ -132,26 +112,6 @@
   "components/dynamic-icon/index.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 4
-    }
-  },
-  "components/expandable-section/index.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 1
-    }
-  },
-  "components/files/file.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 1
-    }
-  },
-  "components/files/index.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 1
-    }
-  },
-  "components/files/more-files.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 1
     }
   },
   "components/files/private/file-figure.tsx": {
@@ -166,12 +126,12 @@
   },
   "components/icon/button-icon/index.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 2
+      "count": 1
     }
   },
   "components/icon/index.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 2
+      "count": 1
     }
   },
   "components/icon/input-icon/index.tsx": {
@@ -189,14 +149,14 @@
       "count": 2
     }
   },
-  "components/media-object/index.tsx": {
+  "components/input/search.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 1
     }
   },
   "components/menu-dropdown/button-trigger.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 9
+      "count": 7
     }
   },
   "components/menu-dropdown/menu-dropdown.tsx": {
@@ -204,14 +164,9 @@
       "count": 18
     }
   },
-  "components/page-header/control.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 1
-    }
-  },
   "components/page-header/index.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 2
+      "count": 1
     }
   },
   "components/page-header/private/base/index.tsx": {
@@ -239,11 +194,6 @@
       "count": 3
     }
   },
-  "components/panel/index.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 1
-    }
-  },
   "components/pill-container/index.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 1
@@ -251,12 +201,7 @@
   },
   "components/pill-container/private/selected-listbox.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 28
-    }
-  },
-  "components/pill/index.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 1
+      "count": 27
     }
   },
   "components/popover/edit-dialog.tsx": {
@@ -266,12 +211,7 @@
   },
   "components/popover/popover.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 10
-    }
-  },
-  "components/progress-bar/index.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 1
+      "count": 7
     }
   },
   "components/progress-indicator/index.tsx": {
@@ -279,24 +219,9 @@
       "count": 2
     }
   },
-  "components/progress-indicator/private/progress.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 1
-    }
-  },
-  "components/progress-ring/index.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 1
-    }
-  },
-  "components/progress-ring/private/ring-shape.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 1
-    }
-  },
   "components/radio-group/index.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 2
+      "count": 1
     }
   },
   "components/radio-group/radio.ts": {
@@ -306,22 +231,17 @@
   },
   "components/radio/index.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 2
-    }
-  },
-  "components/scoped-notification/index.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
       "count": 1
     }
   },
   "components/setup-assistant/index.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 2
+      "count": 1
     }
   },
   "components/setup-assistant/step.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 3
+      "count": 2
     }
   },
   "components/simple-data-table/cell.tsx": {
@@ -369,11 +289,6 @@
       "count": 3
     }
   },
-  "components/split-view/index.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 1
-    }
-  },
   "components/split-view/listbox.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 7
@@ -386,7 +301,7 @@
   },
   "components/tabs/index.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 9
+      "count": 8
     }
   },
   "components/tabs/private/tab.tsx": {
@@ -394,22 +309,7 @@
       "count": 1
     }
   },
-  "components/tabs/private/tabs-list.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 1
-    }
-  },
   "components/textarea/index.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 3
-    }
-  },
-  "components/toast/container.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 1
-    }
-  },
-  "components/toast/index.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 1
     }
@@ -444,17 +344,7 @@
       "count": 4
     }
   },
-  "components/trial-bar/button.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 1
-    }
-  },
   "components/trial-bar/dropdown.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 1
-    }
-  },
-  "components/trial-bar/index.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 1
     }
@@ -471,7 +361,7 @@
   },
   "components/utilities/label/index.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 3
+      "count": 1
     }
   },
   "components/utilities/menu-list/index.tsx": {
@@ -504,24 +394,14 @@
       "count": 5
     }
   },
-  "components/visual-picker/link.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 1
-    }
-  },
   "components/welcome-mat/index.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 2
     }
   },
-  "components/welcome-mat/info-badge.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 1
-    }
-  },
   "components/welcome-mat/tile.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 2
+      "count": 1
     }
   },
   "utilities/hooks/use-click-outside.ts": {

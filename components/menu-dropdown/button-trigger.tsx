@@ -186,7 +186,7 @@ const ButtonTrigger = forwardRef<
 		renderedTrigger = renderTrigger(trigger, {
 			'aria-expanded': isOpen,
 			'aria-haspopup': true,
-			className: classnames(className as string) || undefined,
+			className: classnames(className) || undefined,
 			disabled,
 			ref: triggerRef as (element: HTMLElement | null) => void,
 			tabIndex,
@@ -227,7 +227,7 @@ const ButtonTrigger = forwardRef<
 				{
 					'slds-is-open': isOpen,
 				},
-				triggerClassName as string | string[] | Record<string, boolean>
+				triggerClassName
 			)}
 			id={id}
 			onBlur={onBlur}

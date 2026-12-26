@@ -79,7 +79,7 @@ const Badge = ({
 					'slds-theme_warning': color === 'warning',
 					'slds-theme_error': color === 'error',
 				},
-				className as string
+				className
 			)}
 			style={style}
 		>

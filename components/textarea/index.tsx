@@ -163,7 +163,7 @@ const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
 					{
 						'slds-has-error': hasError,
 					},
-					classNameContainer as string
+					classNameContainer
 				)}
 			>
 				{labelText && (
@@ -185,7 +185,7 @@ const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
 					<textarea
 						{...restProps}
 						{...ariaProps}
-						className={classNames('slds-textarea', className as string)}
+						className={classNames('slds-textarea', className)}
 						id={getId()}
 						maxLength={
 							// Strings are still accepted at runtime for untyped callers; check-props warns.

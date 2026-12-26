@@ -81,7 +81,7 @@ const ButtonGroup = ({
 					child as ReactElement<{ triggerClassName?: string }>,
 					{
 						triggerClassName: classNames(
-							triggerClassName as string,
+							triggerClassName,
 							'slds-button_last'
 						),
 					}
@@ -111,7 +111,7 @@ const ButtonGroup = ({
 			<div
 				className={classNames(
 					'slds-checkbox_button-group',
-					className as string
+					className
 				)}
 				id={id}
 			>
@@ -122,7 +122,7 @@ const ButtonGroup = ({
 		// List variant
 		component = (
 			<ul
-				className={classNames('slds-button-group-list', className as string)}
+				className={classNames('slds-button-group-list', className)}
 				id={id}
 			>
 				{React.Children.map(children, (child) => (
@@ -134,7 +134,7 @@ const ButtonGroup = ({
 		// Default button group
 		component = (
 			<div
-				className={classNames('slds-button-group', className as string)}
+				className={classNames('slds-button-group', className)}
 				id={id}
 				role="group"
 			>
@@ -150,7 +150,7 @@ const ButtonGroup = ({
 				className={classNames(
 					'slds-form-element',
 					{ 'slds-has-error': labels.error },
-					classNameContainer as string
+					classNameContainer
 				)}
 			>
 				<legend className="slds-form-element__legend slds-form-element__label">

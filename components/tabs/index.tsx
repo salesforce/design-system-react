@@ -380,7 +380,7 @@ const Tabs = (props: TabsProps): React.ReactElement => {
 					'slds-tabs_scoped': variant === 'scoped',
 					'slds-vertical-tabs': variant === 'vertical',
 				},
-				className as string
+				className
 			)}
 			onClick={handleClick}
 			onKeyDown={handleKeyDown}

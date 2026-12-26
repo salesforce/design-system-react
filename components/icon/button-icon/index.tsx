@@ -100,7 +100,7 @@ const ButtonIcon = ({
 					'slds-button__icon_hint': hint && !inverse,
 					[`slds-button__icon_${position}`]: position,
 				},
-				className as string
+				className
 			)} // iconClassName has been deprecated
 			icon={icon}
 			name={name}

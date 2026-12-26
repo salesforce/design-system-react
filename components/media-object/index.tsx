@@ -49,7 +49,7 @@ const MediaObject = ({
 					'slds-media_center': verticalCenter,
 					'slds-has-flexi-truncate': canTruncate,
 				},
-				className as string
+				className
 			)}
 		>
 			{figure ? <div className={cssClasses.figure}>{figure}</div> : null}

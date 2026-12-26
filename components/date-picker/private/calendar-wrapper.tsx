@@ -176,7 +176,7 @@ class DatepickerCalendarWrapper extends React.Component<
 					{
 						'slds-datepicker': this.props.isolated,
 					},
-					this.props.className as string
+					this.props.className
 				)}
 				aria-hidden="false"
 				data-selection="single"

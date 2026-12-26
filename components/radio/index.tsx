@@ -399,7 +399,7 @@ const Radio = (props: RadioProps): React.ReactElement => {
 					'slds-visual-picker_vertical':
 						variant === 'visual-picker' && vertical,
 				},
-				className as string
+				className
 			)}
 		>
 			<input

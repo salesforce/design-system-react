@@ -108,7 +108,7 @@ const Card = ({
 	return (
 		<article
 			id={id}
-			className={classnames('slds-card', className as string)}
+			className={classnames('slds-card', className)}
 			style={style}
 			{...ariaProps}
 			{...dataProps}

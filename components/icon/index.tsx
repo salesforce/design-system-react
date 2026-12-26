@@ -190,7 +190,7 @@ const Icon = ({
 			[`slds-icon-${category}-${kebabCaseName}`]:
 				category !== 'utility' && category !== 'doctype' && !path,
 		},
-		containerClassName as string
+		containerClassName
 	);
 
 	return (

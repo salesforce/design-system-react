@@ -41,7 +41,7 @@ const Panel = ({
 				{
 					'slds-panel_filters': variant === 'filters',
 				},
-				className as string
+				className
 			)}
 		>
 			<div className="slds-form_stacked slds-grow slds-scrollable_y slds-grid slds-grid_vertical">

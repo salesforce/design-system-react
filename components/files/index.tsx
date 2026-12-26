@@ -64,7 +64,7 @@ const Files = ({
 		<ul
 			className={classNames(
 				'slds-grid slds-grid_pull-padded',
-				className as string
+				className
 			)}
 			id={id}
 		>

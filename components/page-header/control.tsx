@@ -29,7 +29,7 @@ const Control = (props: PageHeaderControlProps): React.ReactElement => (
 	<div
 		className={classnames(
 			'slds-page-header__control',
-			props.className as string
+			props.className
 		)}
 	>
 		{props.children}

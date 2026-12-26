@@ -205,7 +205,7 @@ const PageHeader = (props: PageHeaderProps): React.ReactElement => {
 			'slds-page-header_related-list': variant === 'related-list',
 			'slds-page-header_joined': joined,
 		},
-		className as string
+		className
 	);
 
 	const variantProps = {

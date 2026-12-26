@@ -320,7 +320,7 @@ class Step extends React.Component<
 			<li
 				className={classNames(
 					'slds-setup-assistant__item',
-					this.props.className as string
+					this.props.className
 				)}
 				id={this.getId()}
 			>

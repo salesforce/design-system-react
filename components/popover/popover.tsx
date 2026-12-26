@@ -804,7 +804,7 @@ const Popover = forwardRef<HTMLDivElement, PopoverProps>((props, ref) => {
 			return (
 				<div
 					id={`${id}-dialog-body`}
-					className={classNames('slds-popover__body', classNameBody as string)}
+					className={classNames('slds-popover__body', classNameBody)}
 				>
 					{body}
 				</div>
@@ -814,7 +814,7 @@ const Popover = forwardRef<HTMLDivElement, PopoverProps>((props, ref) => {
 		if (variant === 'walkthrough-action' || variant === 'feature') {
 			return (
 				<div
-					className={classNames('slds-popover__body', classNameBody as string)}
+					className={classNames('slds-popover__body', classNameBody)}
 					id={`${id}-dialog-body`}
 				>
 					<div className="slds-media">
@@ -852,7 +852,7 @@ const Popover = forwardRef<HTMLDivElement, PopoverProps>((props, ref) => {
 		return (
 			<div
 				id={`${id}-dialog-body`}
-				className={classNames('slds-popover__body', classNameBody as string)}
+				className={classNames('slds-popover__body', classNameBody)}
 			>
 				{body}
 			</div>

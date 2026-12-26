@@ -12,7 +12,7 @@ const TrialBarButton = ({ className, style, ...props }: ButtonProps) => (
 		style={{ border: 0, padding: 0, ...style }}
 		className={classNames(
 			'slds-m-right_small',
-			className as string | string[] | Record<string, boolean>
+			className
 		)}
 	/>
 );

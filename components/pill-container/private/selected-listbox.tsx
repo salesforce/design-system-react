@@ -183,7 +183,7 @@ const SelectedListBox = ({
 					{
 						'slds-pill_container': isPillContainer,
 					},
-					className as string
+					className
 				) || undefined
 			}
 			id={id}

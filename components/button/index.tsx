@@ -334,7 +334,7 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
 			return (
 				<ButtonIcon
 					category={iconCategory || 'utility'}
-					className={iconClassName as string}
+					className={iconClassName}
 					hint={hint}
 					inverse={inverse}
 					name={name}
@@ -409,7 +409,7 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
 							category="utility"
 							name="down"
 							size="x-small"
-							className={iconClassName as string}
+							className={iconClassName}
 						/>
 					) : null}
 					{iconPosition === 'left' || !iconPosition ? renderLabel() : null}

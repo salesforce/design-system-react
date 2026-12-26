@@ -452,7 +452,7 @@ const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>((props, ref) => {
 				className={classNames(
 					'slds-button',
 					'slds-checkbox_button',
-					className as string
+					className
 				)}
 			>
 				<input
@@ -480,7 +480,7 @@ const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>((props, ref) => {
 						'is-required': required,
 						'slds-has-error': errorText,
 					},
-					className as string
+					className
 				)}
 			>
 				<label className="slds-checkbox_toggle slds-grid" htmlFor={getId()}>
@@ -529,7 +529,7 @@ const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>((props, ref) => {
 					'slds-visual-picker',
 					`slds-visual-picker_${size}`,
 					vertical && 'slds-visual-picker_vertical',
-					className as string
+					className
 				)}
 			>
 				<input
@@ -593,7 +593,7 @@ const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>((props, ref) => {
 					'is-required': required,
 					'slds-has-error': errorText,
 				},
-				className as string
+				className
 			)}
 		>
 			<div className="slds-form-element__control">

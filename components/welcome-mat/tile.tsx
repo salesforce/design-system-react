@@ -151,7 +151,7 @@ class Tile extends React.Component<
 					this.props.isComplete && this.props.variant !== 'info-only'
 						? 'slds-welcome-mat__tile_complete'
 						: null,
-					this.props.className as string
+					this.props.className
 				)}
 			>
 				{this.props.variant === 'info-only' ? (

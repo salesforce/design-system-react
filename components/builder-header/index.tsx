@@ -167,7 +167,7 @@ const BuilderHeader = ({
 			<div
 				className={classNames(
 					'slds-builder-header_container',
-					className as string
+					className
 				)}
 				style={style}
 			>
@@ -182,7 +182,7 @@ const BuilderHeader = ({
 										'slds-icon_container',
 										'slds-icon-utility-builder',
 										'slds-current-color',
-										iconClassName as string
+										iconClassName
 									)}
 									name={resolvedIconName}
 									path={resolvedIconPath}

@@ -156,7 +156,7 @@ const Alert = ({
 					'slds-alert_error': variant === 'error',
 					'slds-alert_offline': variant === 'offline',
 				},
-				className as string
+				className
 			)}
 			role="alert"
 			style={style}
