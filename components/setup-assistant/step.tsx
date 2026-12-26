@@ -94,12 +94,6 @@ export interface SetupAssistantStepProps {
 	 * Content within the media figure. Expects an Icon or ProgressRing component. An Icon is rendered at size `small`.
 	 */
 	figure?: ReactNode;
-	/** @deprecated Use `action` instead. */
-	onRenderAction?: () => ReactNode;
-	/** @deprecated Use `content` instead. */
-	onRenderContent?: () => ReactNode;
-	/** @deprecated Use `figure` instead. */
-	onRenderFigure?: () => ReactNode;
 	/**
 	 * Called when the step requests to expand / collapse, controlled or not. `data.isOpen` is the
 	 * requested (next) state. Set by the parent `SetupAssistant` from `onStepToggleIsOpen` unless the
@@ -204,16 +198,14 @@ class Step extends React.Component<
 					<p>{this.props.description}</p>
 				</div>
 				<div className="slds-media__figure slds-media__figure_reverse">
-					{this.props.action ?? this.props.onRenderAction?.() ?? null}
+					{this.props.action ?? null}
 					{this.props.estimatedTime ? (
 						<p
 							className={classNames(
 								'slds-text-align_right',
 								'slds-text-color_weak',
 								{
-									'slds-p-top_medium':
-										this.props.action !== undefined ||
-										this.props.onRenderAction !== undefined,
+									'slds-p-top_medium': this.props.action !== undefined,
 								}
 							)}
 						>
@@ -239,9 +231,8 @@ class Step extends React.Component<
 			progressRingTheme = 'complete';
 		}
 
-		if (this.props.figure !== undefined || this.props.onRenderFigure) {
-			const renderedFigure =
-				this.props.figure ?? this.props.onRenderFigure?.() ?? null;
+		if (this.props.figure !== undefined) {
+			const renderedFigure = this.props.figure ?? null;
 
 			if (isElementOfType<IconProps>(renderedFigure, Icon)) {
 				const figureProps = renderedFigure.props;
@@ -338,9 +329,7 @@ class Step extends React.Component<
 									id={`${this.getId()}-detail-content`}
 								>
 									<div className="slds-setup-assistant__step-detail">
-										{this.props.content ??
-											this.props.onRenderContent?.() ??
-											null}
+										{this.props.content ?? null}
 									</div>
 								</div>
 							</div>

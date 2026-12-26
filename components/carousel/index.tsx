@@ -173,8 +173,6 @@ export interface CarouselProps {
 	items: CarouselItemData[];
 	/** Number of items per panel: a positive integer (other values fall back to 1 and warn in development) */
 	itemsPerPanel?: number;
-	/** @deprecated Use `renderItem` instead. */
-	onRenderItem?: (data: CarouselRenderItemData) => ReactNode;
 	/**
 	 * Called when autoplay toggle is requested, controlled or not. `data.isAutoplayOn` is the requested
 	 * (next) state. `event` is `undefined` when autoplay stops itself at the last panel.
@@ -197,6 +195,13 @@ export interface CarouselProps {
 	renderItem?: (data: CarouselRenderItemData) => ReactNode;
 }
 
+/**
+ * Props removed from the public API. Ignored, and reported by `checkProps`.
+ */
+interface CarouselRemovedProps {
+	onRenderItem?: unknown;
+}
+
 const defaultAssistiveText: CarouselAssistiveText = {
 	autoplayButton: 'Start / Stop auto-play',
 	nextPanel: 'Next Panel',
@@ -206,26 +211,27 @@ const defaultAssistiveText: CarouselAssistiveText = {
 /**
  * A carousel allows multiple pieces of featured content to occupy an allocated amount of space.
  */
-const Carousel = ({
-	assistiveText: propAssistiveText,
-	autoplayInterval = 4000,
-	className,
-	currentPanel: controlledCurrentPanel,
-	defaultCurrentPanel = 0,
-	hasAutoplay = false,
-	hasPreviousNextPanelNavigation = false,
-	id: propId,
-	isAutoplayOn: controlledIsAutoplayOn,
-	defaultIsAutoplayOn,
-	isInfinite = false,
-	items,
-	itemsPerPanel: itemsPerPanelProp = 1,
-	onRenderItem,
-	onRequestAutoplayToggle,
-	onRequestPanelChange,
-	onItemClick,
-	renderItem: renderItemProp,
-}: CarouselProps): ReactElement => {
+const Carousel = (props: CarouselProps): ReactElement => {
+	const {
+		assistiveText: propAssistiveText,
+		autoplayInterval = 4000,
+		className,
+		currentPanel: controlledCurrentPanel,
+		defaultCurrentPanel = 0,
+		hasAutoplay = false,
+		hasPreviousNextPanelNavigation = false,
+		id: propId,
+		isAutoplayOn: controlledIsAutoplayOn,
+		defaultIsAutoplayOn,
+		isInfinite = false,
+		items,
+		itemsPerPanel: itemsPerPanelProp = 1,
+		onRenderItem,
+		onRequestAutoplayToggle,
+		onRequestPanelChange,
+		onItemClick,
+		renderItem,
+	}: CarouselProps & CarouselRemovedProps = props;
 	const generatedId = useId();
 	const id = propId || generatedId;
 	const isValidItemsPerPanel =
@@ -235,8 +241,6 @@ const Carousel = ({
 		isValidItemsPerPanel,
 		`[Design System React] \`itemsPerPanel\` of ${CAROUSEL} must be a positive integer; received ${itemsPerPanelProp}, using 1.`
 	);
-	// `onRenderItem` is deprecated
-	const renderItem = renderItemProp ?? onRenderItem;
 
 	// Check props in development
 	useEffect(() => {

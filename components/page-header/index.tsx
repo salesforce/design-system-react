@@ -63,8 +63,6 @@ interface PageHeaderActionsProps {
 	 * whose children are all `PageHeaderControl` elements.
 	 */
 	actions?: ReactNode;
-	/** @deprecated Use `actions` instead. */
-	onRenderActions?: () => ReactNode;
 }
 
 /** Controls shown in the lower right (upper right for the `base` variant). */
@@ -75,8 +73,16 @@ interface PageHeaderControlsProps {
 	 * `PageHeaderControl` elements.
 	 */
 	controls?: ReactNode;
-	/** @deprecated Use `controls` instead. */
-	onRenderControls?: () => ReactNode;
+}
+
+/**
+ * Props removed from the public API. Ignored, and reported by `checkProps`.
+ * The camelCase `variant` values `objectHome`, `recordHome` and `relatedList` are
+ * also reported, and no longer honored.
+ */
+interface PageHeaderRemovedProps {
+	onRenderActions?: unknown;
+	onRenderControls?: unknown;
 }
 
 /** The plain header, and the default. It has no actions, label, trail or details. */
@@ -91,7 +97,6 @@ interface PageHeaderBaseVariantProps
 	actions?: never;
 	details?: never;
 	label?: never;
-	onRenderActions?: never;
 	nameSwitcherDropdown?: never;
 	trail?: never;
 }
@@ -130,7 +135,6 @@ interface PageHeaderRecordHomeVariantProps
 	details?: PageHeaderDetail[];
 	controls?: never;
 	info?: never;
-	onRenderControls?: never;
 	nameSwitcherDropdown?: never;
 	trail?: never;
 }
@@ -170,9 +174,9 @@ export type PageHeaderProps =
  */
 const PageHeader = (props: PageHeaderProps): React.ReactElement => {
 	const {
-		actions: actionsProp,
+		actions,
 		className,
-		controls: controlsProp,
+		controls,
 		details,
 		icon,
 		info,
@@ -187,9 +191,8 @@ const PageHeader = (props: PageHeaderProps): React.ReactElement => {
 	} = props as PageHeaderVariantProps &
 		Pick<PageHeaderCommonProps, 'className' | 'joined'> &
 		PageHeaderActionsProps &
-		PageHeaderControlsProps;
-	const actions = actionsProp ?? onRenderActions?.();
-	const controls = controlsProp ?? onRenderControls?.();
+		PageHeaderControlsProps &
+		PageHeaderRemovedProps;
 	useEffect(() => {
 		checkProps(
 			PAGE_HEADER,

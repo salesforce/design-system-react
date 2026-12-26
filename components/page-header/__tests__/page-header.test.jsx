@@ -213,11 +213,11 @@ describe('PageHeader', () => {
 			).toBe('New Control');
 		});
 
-		it('still renders deprecated onRenderActions and onRenderControls, with a warning', () => {
+		it('ignores the removed onRenderActions and onRenderControls, with a warning', () => {
 			const consoleError = vi
 				.spyOn(console, 'error')
 				.mockImplementation(() => {});
-			const { container, rerender } = render(
+			const { container } = render(
 				<IconSettings iconPath="/assets/icons">
 					<PageHeader
 						{...objectHomeProps}
@@ -235,63 +235,55 @@ describe('PageHeader', () => {
 				</IconSettings>
 			);
 
-			expect(
-				container.querySelector('.slds-page-header__col-actions').textContent
-			).toBe('Old Action');
-			expect(
-				container.querySelector('.slds-page-header__col-controls').textContent
-			).toBe('Old Control');
+			expect(container).not.toHaveTextContent('Old Action');
+			expect(container).not.toHaveTextContent('Old Control');
 
 			const messages = consoleError.mock.calls.map((args) => args.join(' '));
 			expect(
 				messages.some(
 					(message) =>
-						message.includes('onRenderActions') && message.includes('`actions`')
+						message.includes('`onRenderActions` has reached End-of-Life') &&
+						message.includes('`actions`')
 				)
 			).toBe(true);
 			expect(
 				messages.some(
 					(message) =>
-						message.includes('onRenderControls') &&
+						message.includes('`onRenderControls` has reached End-of-Life') &&
 						message.includes('`controls`')
 				)
 			).toBe(true);
+		});
+	});
 
-			// The new slots win when both are passed.
-			rerender(
+	describe('removed camelCase variants', () => {
+		afterEach(() => {
+			vi.restoreAllMocks();
+		});
+
+		it('are ignored and warn', () => {
+			const consoleError = vi
+				.spyOn(console, 'error')
+				.mockImplementation(() => {});
+			const { container } = render(
 				<IconSettings iconPath="/assets/icons">
-					<PageHeader
-						{...objectHomeProps}
-						actions={
-							<PageHeaderControl>
-								<SLDSButton label="New Action" />
-							</PageHeaderControl>
-						}
-						controls={
-							<PageHeaderControl>
-								<SLDSButton label="New Control" />
-							</PageHeaderControl>
-						}
-						onRenderActions={() => (
-							<PageHeaderControl>
-								<SLDSButton label="Old Action" />
-							</PageHeaderControl>
-						)}
-						onRenderControls={() => (
-							<PageHeaderControl>
-								<SLDSButton label="Old Control" />
-							</PageHeaderControl>
-						)}
-					/>
+					<PageHeader title="Accounts" info="10 items" variant="objectHome" />
 				</IconSettings>
 			);
 
+			// Rendered as the base variant: no object-home meta text
 			expect(
-				container.querySelector('.slds-page-header__col-actions').textContent
-			).toBe('New Action');
+				container.querySelector('.slds-page-header__meta-text')
+			).toBeNull();
+			const messages = consoleError.mock.calls.map((args) => args.join(' '));
 			expect(
-				container.querySelector('.slds-page-header__col-controls').textContent
-			).toBe('New Control');
+				messages.some(
+					(message) =>
+						message.includes(
+							'`variant="objectHome"` has reached End-of-Life'
+						) && message.includes('`variant="object-home"`')
+				)
+			).toBe(true);
 		});
 	});
 });

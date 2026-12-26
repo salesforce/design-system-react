@@ -65,23 +65,30 @@ describe('SLDSBuilderHeader', () => {
 			).toContainElement(getByRole('button', { name: 'Save' }));
 		});
 
-		it('still renders the deprecated onRenderActions and warns', () => {
+		it('ignores the removed onRenderActions and warns', () => {
 			const consoleError = vi
 				.spyOn(console, 'error')
 				.mockImplementation(() => {});
 
-			const { container, getByRole } = render(
+			const { container, queryByRole } = render(
 				<BuilderHeaderToolbar
 					onRenderActions={() => <button type="button">Save</button>}
 				/>
 			);
 
+			expect(queryByRole('button', { name: 'Save' })).toBeNull();
 			expect(
 				container.querySelector('.slds-builder-toolbar__actions')
-			).toContainElement(getByRole('button', { name: 'Save' }));
+			).toBeEmptyDOMElement();
 
 			const messages = consoleError.mock.calls.map((args) => args.join(' '));
-			expect(messages.some((m) => m.includes('onRenderActions'))).toBe(true);
+			expect(
+				messages.some(
+					(m) =>
+						m.includes('`onRenderActions` has reached End-of-Life') &&
+						m.includes('`actions`')
+				)
+			).toBe(true);
 		});
 	});
 });

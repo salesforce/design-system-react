@@ -14,10 +14,7 @@ const Info = (props: PageHeaderInfoProps) => {
 		{
 			'slds-page-header__name-meta': props.variant === 'base',
 			'slds-page-header__meta-text':
-				props.variant === 'object-home' ||
-				props.variant === 'objectHome' ||
-				props.variant === 'related-list' ||
-				props.variant === 'relatedList',
+				props.variant === 'object-home' || props.variant === 'related-list',
 		},
 		props.className
 	);

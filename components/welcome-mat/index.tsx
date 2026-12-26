@@ -89,7 +89,6 @@ export type WelcomeMatVariantProps =
 			doNotShowAgainCheckbox?: never;
 			infoBadge?: never;
 			infoActions?: never;
-			onRenderInfoActions?: never;
 	  }
 	| {
 			/** Tiles with Trailhead progress and an info badge */
@@ -100,7 +99,6 @@ export type WelcomeMatVariantProps =
 			/** `WelcomeMatInfoBadge` shown above the progress. The WelcomeMat sets its `isComplete` from the tiles. */
 			infoBadge?: ReactElement<WelcomeMatInfoBadgeProps>;
 			infoActions?: never;
-			onRenderInfoActions?: never;
 	  }
 	| {
 			/** Tiles with actions instead of progress */
@@ -112,8 +110,6 @@ export type WelcomeMatVariantProps =
 			infoBadge?: never;
 			/** Actions shown below the description */
 			infoActions?: ReactNode;
-			/** @deprecated Use `infoActions` instead. */
-			onRenderInfoActions?: () => ReactNode;
 	  }
 	| {
 			/** Info panel only, with actions and no tiles */
@@ -124,14 +120,19 @@ export type WelcomeMatVariantProps =
 			infoBadge?: never;
 			/** Actions shown below the description */
 			infoActions?: ReactNode;
-			/** @deprecated Use `infoActions` instead. */
-			onRenderInfoActions?: () => ReactNode;
 	  };
 
 /**
  * Props for the WelcomeMat component
  */
 export type WelcomeMatProps = WelcomeMatBaseProps & WelcomeMatVariantProps;
+
+/**
+ * Props removed from the public API. Ignored, and reported by `checkProps`.
+ */
+interface WelcomeMatRemovedProps {
+	onRenderInfoActions?: unknown;
+}
 
 const defaultLabels: WelcomeMatLabels = {
 	unitsCompletedAfter: 'units completed',
@@ -140,157 +141,152 @@ const defaultLabels: WelcomeMatLabels = {
 /**
  * A Welcome Mat provides a series of unordered items a user can click to learn about a thematic topic.
  */
-const WelcomeMat = forwardRef<HTMLDivElement, WelcomeMatProps>(
-	(
-		{
-			children,
-			className,
-			doNotShowAgainCheckbox,
-			id: propId,
-			infoActions,
-			infoBadge,
-			isOpen = true,
-			labels: propLabels,
-			onRequestClose,
-			onRenderInfoActions,
-			variant = 'steps',
-		},
-		ref
-	) => {
-		const generatedId = useId();
-		const id = propId || generatedId;
-		const labels = { ...defaultLabels, ...propLabels };
+const WelcomeMat = forwardRef<HTMLDivElement, WelcomeMatProps>((props, ref) => {
+	const {
+		children,
+		className,
+		doNotShowAgainCheckbox,
+		id: propId,
+		infoActions,
+		infoBadge,
+		isOpen = true,
+		labels: propLabels,
+		onRequestClose,
+		onRenderInfoActions,
+		variant = 'steps',
+	}: WelcomeMatProps & WelcomeMatRemovedProps = props;
+	const generatedId = useId();
+	const id = propId || generatedId;
+	const labels = { ...defaultLabels, ...propLabels };
 
-		useEffect(() => {
-			checkProps(WELCOME_MAT, { onRenderInfoActions }, componentDoc);
-		}, [onRenderInfoActions]);
+	useEffect(() => {
+		checkProps(WELCOME_MAT, { onRenderInfoActions }, componentDoc);
+	}, [onRenderInfoActions]);
 
-		// Calculate progress from children
-		const { totalSteps, completedSteps, progress } = useMemo(() => {
-			const tiles = React.Children.toArray(children).filter((c) =>
-				React.isValidElement<WelcomeMatTileProps>(c)
-			) as ReactElement<WelcomeMatTileProps>[];
-			const total = tiles.length;
-			const completed = tiles.filter((tile) => tile.props.isComplete).length;
-			return {
-				totalSteps: total,
-				completedSteps: completed,
-				progress: total > 0 ? (completed / total) * 100 : 0,
-			};
-		}, [children]);
+	// Calculate progress from children
+	const { totalSteps, completedSteps, progress } = useMemo(() => {
+		const tiles = React.Children.toArray(children).filter((c) =>
+			React.isValidElement<WelcomeMatTileProps>(c)
+		) as ReactElement<WelcomeMatTileProps>[];
+		const total = tiles.length;
+		const completed = tiles.filter((tile) => tile.props.isComplete).length;
+		return {
+			totalSteps: total,
+			completedSteps: completed,
+			progress: total > 0 ? (completed / total) * 100 : 0,
+		};
+	}, [children]);
 
-		const splash = (
-			<div className="slds-welcome-mat__info-content" id={`${id}-content`}>
-				<h2 className="slds-welcome-mat__info-title" id={`${id}-label`}>
-					{labels.title}
-				</h2>
-				<div className="slds-welcome-mat__info-description slds-text-longform">
-					<p>{labels.description}</p>
+	const splash = (
+		<div className="slds-welcome-mat__info-content" id={`${id}-content`}>
+			<h2 className="slds-welcome-mat__info-title" id={`${id}-label`}>
+				{labels.title}
+			</h2>
+			<div className="slds-welcome-mat__info-description slds-text-longform">
+				<p>{labels.description}</p>
+			</div>
+			{(variant === 'info-only' || variant === 'splash') && (
+				<div className="slds-welcome-mat__info-actions">
+					{infoActions}
+					{doNotShowAgainCheckbox && (
+						<div className="slds-m-top_large">{doNotShowAgainCheckbox}</div>
+					)}
 				</div>
-				{(variant === 'info-only' || variant === 'splash') && (
-					<div className="slds-welcome-mat__info-actions">
-						{infoActions ?? onRenderInfoActions?.()}
-						{doNotShowAgainCheckbox && (
-							<div className="slds-m-top_large">{doNotShowAgainCheckbox}</div>
+			)}
+			{(variant === 'steps' || variant === 'trailhead-connected') &&
+				children && (
+					<div
+						className={classNames('slds-welcome-mat__info-progress', {
+							'slds-welcome-mat__info-progress_complete':
+								completedSteps === totalSteps,
+						})}
+					>
+						{variant === 'trailhead-connected' &&
+							React.isValidElement<WelcomeMatInfoBadgeProps>(infoBadge) &&
+							React.cloneElement(infoBadge, {
+								isComplete: completedSteps === totalSteps || undefined,
+							})}
+						{(completedSteps !== totalSteps ||
+							variant !== 'trailhead-connected') && (
+							<>
+								{variant === 'trailhead-connected' ? (
+									<p>
+										{completedSteps}/{totalSteps} {labels.unitsCompletedAfter}
+									</p>
+								) : (
+									<p>
+										<strong>
+											{completedSteps}/{totalSteps} {labels.unitsCompletedAfter}
+										</strong>
+									</p>
+								)}
+								<ProgressBar value={progress} radius="circular" />
+							</>
 						)}
 					</div>
 				)}
-				{(variant === 'steps' || variant === 'trailhead-connected') &&
-					children && (
-						<div
-							className={classNames('slds-welcome-mat__info-progress', {
-								'slds-welcome-mat__info-progress_complete':
-									completedSteps === totalSteps,
-							})}
-						>
-							{variant === 'trailhead-connected' &&
-								React.isValidElement<WelcomeMatInfoBadgeProps>(infoBadge) &&
-								React.cloneElement(infoBadge, {
-									isComplete: completedSteps === totalSteps || undefined,
-								})}
-							{(completedSteps !== totalSteps ||
-								variant !== 'trailhead-connected') && (
-								<>
-									{variant === 'trailhead-connected' ? (
-										<p>
-											{completedSteps}/{totalSteps} {labels.unitsCompletedAfter}
-										</p>
-									) : (
-										<p>
-											<strong>
-												{completedSteps}/{totalSteps}{' '}
-												{labels.unitsCompletedAfter}
-											</strong>
-										</p>
-									)}
-									<ProgressBar value={progress} radius="circular" />
-								</>
-							)}
-						</div>
-					)}
-			</div>
-		);
+		</div>
+	);
 
-		return (
-			<Modal
-				assistiveText={{
-					dialogLabelledBy: `${id}-label`,
-				}}
-				isOpen={isOpen}
-				onRequestClose={onRequestClose}
-				size="small"
-				id={`${id}-modal`}
+	return (
+		<Modal
+			assistiveText={{
+				dialogLabelledBy: `${id}-label`,
+			}}
+			isOpen={isOpen}
+			onRequestClose={onRequestClose}
+			size="small"
+			id={`${id}-modal`}
+		>
+			<div
+				className={classNames(
+					'slds-welcome-mat',
+					{
+						'slds-welcome-mat_info-only': variant === 'info-only',
+						'slds-welcome-mat_splash': !children,
+					},
+					className
+				)}
+				id={id}
+				ref={ref}
 			>
-				<div
-					className={classNames(
-						'slds-welcome-mat',
-						{
-							'slds-welcome-mat_info-only': variant === 'info-only',
-							'slds-welcome-mat_splash': !children,
-						},
-						className
-					)}
-					id={id}
-					ref={ref}
-				>
-					<div className="slds-welcome-mat__content slds-grid">
-						{children ? (
-							<>
-								<div className="slds-welcome-mat__info slds-size_1-of-2">
-									{splash}
-								</div>
-								<div
-									className={classNames(
-										'slds-welcome-mat__tiles',
-										'slds-size_1-of-2',
-										{
-											'slds-welcome-mat__tiles_info-only':
-												variant === 'info-only',
-										}
-									)}
-								>
-									{React.Children.map(children, (child) =>
-										React.isValidElement(child)
-											? React.cloneElement<
-													WelcomeMatTileProps & WelcomeMatTileInjectedProps
-												>(child as ReactElement<WelcomeMatTileProps>, {
-													variant,
-												})
-											: child
-									)}
-								</div>
-							</>
-						) : (
-							<div className="slds-welcome-mat__info slds-size_1-of-1">
+				<div className="slds-welcome-mat__content slds-grid">
+					{children ? (
+						<>
+							<div className="slds-welcome-mat__info slds-size_1-of-2">
 								{splash}
 							</div>
-						)}
-					</div>
+							<div
+								className={classNames(
+									'slds-welcome-mat__tiles',
+									'slds-size_1-of-2',
+									{
+										'slds-welcome-mat__tiles_info-only':
+											variant === 'info-only',
+									}
+								)}
+							>
+								{React.Children.map(children, (child) =>
+									React.isValidElement(child)
+										? React.cloneElement<
+												WelcomeMatTileProps & WelcomeMatTileInjectedProps
+											>(child as ReactElement<WelcomeMatTileProps>, {
+												variant,
+											})
+										: child
+								)}
+							</div>
+						</>
+					) : (
+						<div className="slds-welcome-mat__info slds-size_1-of-1">
+							{splash}
+						</div>
+					)}
 				</div>
-			</Modal>
-		);
-	}
-);
+			</div>
+		</Modal>
+	);
+});
 
 WelcomeMat.displayName = WELCOME_MAT;
 

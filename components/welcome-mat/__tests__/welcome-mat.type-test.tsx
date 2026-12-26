@@ -5,6 +5,7 @@
 // `@ts-expect-error` fails the build if the line below it stops erroring.
 
 import WelcomeMat from '../index';
+import WelcomeMatInfoBadge from '../info-badge';
 
 export const steps = (
 	<WelcomeMat>
@@ -24,10 +25,16 @@ export const infoOnly = (
 	</WelcomeMat>
 );
 
-export const deprecatedInfoActions = (
+export const removedOnRenderInfoActions = (
+	// @ts-expect-error 11.0.0 removed `onRenderInfoActions`; use `infoActions`
 	<WelcomeMat onRenderInfoActions={() => null} variant="info-only">
 		<div />
 	</WelcomeMat>
+);
+
+export const removedOnCompleteRenderActions = (
+	// @ts-expect-error 11.0.0 removed `onCompleteRenderActions`; use `completeActions`
+	<WelcomeMatInfoBadge onCompleteRenderActions={() => null} />
 );
 
 export const splash = (

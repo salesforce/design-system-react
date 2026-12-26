@@ -15,10 +15,6 @@ export interface TrialBarLabels {
 	timeLeft?: ReactNode;
 	/** Complete text after the amount, including any unit (e.g. `days left in trial`) */
 	timeLeftAfter?: ReactNode;
-	/** @deprecated Include the unit in `timeLeftAfter` instead. */
-	timeLeftUnit?: string;
-	/** @deprecated Use `timeLeftAfter` instead. */
-	timeLeftUnitAfter?: string;
 }
 
 /**
@@ -37,43 +33,34 @@ export interface TrialBarProps {
 	 * * `timeLeftAfter`: Complete text after the amount, including any unit. Defaults to `left in trial`.
 	 */
 	labels?: TrialBarLabels;
-	/** @deprecated Use `actions` instead. */
-	onRenderActions?: () => ReactNode;
 	/** Custom styles */
 	style?: CSSProperties;
 }
 
 const defaultTimeLeftAfter = 'left in trial';
 
-// Joins the deprecated `timeLeftUnit` and `timeLeftUnitAfter` the way they were rendered before
-const getLegacyTimeLeftAfter = ({
-	timeLeftUnit,
-	timeLeftUnitAfter,
-}: TrialBarLabels) => {
-	if (timeLeftUnit === undefined && timeLeftUnitAfter === undefined)
-		return undefined;
-	return [timeLeftUnit, timeLeftUnitAfter ?? defaultTimeLeftAfter]
-		.filter(Boolean)
-		.join(' ');
-};
+/**
+ * Props removed from the public API. Ignored, and reported by `checkProps`.
+ */
+interface TrialBarRemovedProps {
+	onRenderActions?: unknown;
+}
 
 /**
  * Trial bar components are used to provide an interactive and educational
  * prospect experience for setup.
  */
-const TrialBar = ({
-	actions,
-	children,
-	className,
-	labels: propLabels,
-	onRenderActions,
-	style,
-}: TrialBarProps): React.ReactElement => {
+const TrialBar = (props: TrialBarProps): React.ReactElement => {
+	const {
+		actions,
+		children,
+		className,
+		labels: propLabels,
+		onRenderActions,
+		style,
+	}: TrialBarProps & TrialBarRemovedProps = props;
 	const labels = propLabels ?? {};
-	const timeLeftAfter =
-		labels.timeLeftAfter ??
-		getLegacyTimeLeftAfter(labels) ??
-		defaultTimeLeftAfter;
+	const timeLeftAfter = labels.timeLeftAfter ?? defaultTimeLeftAfter;
 
 	useEffect(() => {
 		checkProps(
@@ -94,7 +81,7 @@ const TrialBar = ({
 					{labels.timeLeft}
 				</span>
 				<span className="slds-m-horizontal_x-small">{timeLeftAfter}</span>
-				{actions ?? onRenderActions?.()}
+				{actions}
 			</div>
 		</div>
 	);
