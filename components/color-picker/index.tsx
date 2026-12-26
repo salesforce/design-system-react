@@ -16,9 +16,4 @@ export type {
 	ColorPickerHSV,
 	ColorPickerRGB,
 	ColorPickerErrors,
-	// Deprecated names; 11.0.0 removes them.
-	WorkingColor,
-	HSV,
-	RGB,
-	ColorErrors,
 } from './types';

@@ -8,17 +8,11 @@ export interface ColorPickerHSV {
 	value: number | '';
 }
 
-/** @deprecated Use `ColorPickerHSV`. 11.0.0 removes `HSV`. */
-export type HSV = ColorPickerHSV;
-
 export interface ColorPickerRGB {
 	red: number | '';
 	green: number | '';
 	blue: number | '';
 }
-
-/** @deprecated Use `ColorPickerRGB`. 11.0.0 removes `RGB`. */
-export type RGB = ColorPickerRGB;
 
 export interface ColorPickerErrors {
 	hex?: boolean;
@@ -27,9 +21,6 @@ export interface ColorPickerErrors {
 	blue?: boolean;
 }
 
-/** @deprecated Use `ColorPickerErrors`. 11.0.0 removes `ColorErrors`. */
-export type ColorErrors = ColorPickerErrors;
-
 export interface ColorPickerWorkingColor {
 	hex: string;
 	hsv: ColorPickerHSV;
@@ -37,9 +28,6 @@ export interface ColorPickerWorkingColor {
 	errors?: ColorPickerErrors;
 	name?: string;
 }
-
-/** @deprecated Use `ColorPickerWorkingColor`. 11.0.0 removes `WorkingColor`. */
-export type WorkingColor = ColorPickerWorkingColor;
 
 export interface ColorPickerAssistiveText {
 	/** Visually hidden label but read out loud by screen readers */

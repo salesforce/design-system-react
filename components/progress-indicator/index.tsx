@@ -47,9 +47,6 @@ export type TooltipPosition =
  */
 export type ProgressIndicatorStepStatus = 'completed' | 'disabled' | 'error';
 
-/** @deprecated Use `ProgressIndicatorStepStatus`. 11.0.0 removes `ProgressStepStatus`. */
-export type ProgressStepStatus = ProgressIndicatorStepStatus;
-
 /**
  * Step object structure
  */
@@ -72,9 +69,6 @@ export interface ProgressIndicatorStep {
 	/** @deprecated Use `setupAssistantAction` instead. */
 	onRenderSetupAssistantAction?: ReactNode;
 }
-
-/** @deprecated Use `ProgressIndicatorStep`. 11.0.0 removes `ProgressStep`. */
-export type ProgressStep = ProgressIndicatorStep;
 
 /**
  * Assistive text for ProgressIndicator
@@ -116,9 +110,6 @@ export interface ProgressIndicatorStepEventData {
 	isSelected: boolean;
 	step: ProgressIndicatorStep;
 }
-
-/** @deprecated Use `ProgressIndicatorStepEventData`. 11.0.0 removes `StepEventData`. */
-export type StepEventData = ProgressIndicatorStepEventData;
 
 /** Props every ProgressIndicator takes. */
 interface ProgressIndicatorBaseProps {

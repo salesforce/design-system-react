@@ -68,9 +68,6 @@ export type ButtonType = 'button' | 'submit' | 'reset';
  */
 export type ButtonIconPosition = 'left' | 'right';
 
-/** @deprecated Use `ButtonIconPosition`. 11.0.0 removes `IconPosition`. */
-export type IconPosition = ButtonIconPosition;
-
 /**
  * Assistive text for button
  */

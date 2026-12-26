@@ -29,9 +29,6 @@ export interface SetupAssistantStepAssistiveText {
 	expandStep?: string;
 }
 
-/** @deprecated Use `SetupAssistantStepAssistiveText`. 11.0.0 removes `StepAssistiveText`. */
-export type StepAssistiveText = SetupAssistantStepAssistiveText;
-
 /**
  * Data passed to `onToggleIsOpen`
  */
@@ -43,9 +40,6 @@ export interface SetupAssistantStepToggleData {
 	/** Props of the step being toggled */
 	step: SetupAssistantStepProps;
 }
-
-/** @deprecated Use `SetupAssistantStepToggleData`. 11.0.0 removes `StepToggleData`. */
-export type StepToggleData = SetupAssistantStepToggleData;
 
 export interface SetupAssistantStepProps {
 	/**
@@ -125,17 +119,11 @@ export interface SetupAssistantStepProps {
 	stepNumber?: number;
 }
 
-/** @deprecated Use `SetupAssistantStepProps`. 11.0.0 removes `StepProps`. */
-export type StepProps = SetupAssistantStepProps;
-
 /** Props the parent `SetupAssistant` injects. They aren't part of the public props. */
 export interface SetupAssistantStepInjectedProps {
 	/** Index of the step within the Setup Assistant */
 	index?: number;
 }
-
-/** @deprecated Use `SetupAssistantStepInjectedProps`. 11.0.0 removes `StepInjectedProps`. */
-export type StepInjectedProps = SetupAssistantStepInjectedProps;
 
 interface StepState {
 	isOpen: boolean;

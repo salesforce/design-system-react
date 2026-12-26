@@ -31,9 +31,6 @@ import componentDoc from './component.json';
  */
 export type TabsVariant = 'default' | 'scoped' | 'vertical';
 
-/** @deprecated Use `TabsPanelProps` from `tabs/panel`. */
-export type TabChildProps = TabsPanelProps;
-
 /**
  * Data passed to the Tabs `onSelect` callback
  */

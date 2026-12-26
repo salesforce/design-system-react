@@ -26,9 +26,6 @@ export interface IconInlineData {
 	[key: string]: unknown;
 }
 
-/** @deprecated Use `IconInlineData`. 11.0.0 removes `InlineIconData`. */
-export type InlineIconData = IconInlineData;
-
 /**
  * Props of the `svg` that `Icon`, `InputIcon` and `ButtonIcon` render.
  */
@@ -50,9 +47,6 @@ export interface IconSvgProps extends Omit<SVGProps<SVGSVGElement>, 'name'> {
 	/** Inline styles */
 	style?: CSSProperties;
 }
-
-/** @deprecated Use `IconSvgProps`. 11.0.0 removes `UtilityIconProps`. */
-export type UtilityIconProps = IconSvgProps;
 
 export type IconColorVariant =
 	'base' | 'default' | 'error' | 'light' | 'warning' | 'success';

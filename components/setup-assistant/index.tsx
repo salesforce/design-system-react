@@ -23,9 +23,6 @@ export interface SetupAssistantStepToggleEventData {
 	step: SetupAssistantStepProps;
 }
 
-/** @deprecated Use `SetupAssistantStepToggleEventData`. 11.0.0 removes `StepToggleEventData`. */
-export type StepToggleEventData = SetupAssistantStepToggleEventData;
-
 /**
  * Props for the SetupAssistant component
  */
