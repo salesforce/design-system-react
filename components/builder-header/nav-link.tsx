@@ -3,7 +3,6 @@ import EventUtil from '../../utilities/event';
 
 import Icon from '../icon';
 
-
 import { BUILDER_HEADER_NAV_LINK } from '../../utilities/constants';
 
 export interface BuilderHeaderNavLinkAssistiveText {

@@ -200,9 +200,7 @@ const SelectedListBox = ({
 			aria-multiselectable={
 				multiselectable && containerRole === 'listbox' ? true : undefined
 			}
-			aria-orientation={
-				containerAriaOrientation ?? undefined
-			}
+			aria-orientation={containerAriaOrientation ?? undefined}
 		>
 			<ul
 				className={classNames('slds-listbox', {
@@ -215,9 +213,7 @@ const SelectedListBox = ({
 				aria-multiselectable={
 					multiselectable && listboxRole === 'listbox' ? true : undefined
 				}
-				aria-orientation={
-					listboxAriaOrientation ?? undefined
-				}
+				aria-orientation={listboxAriaOrientation ?? undefined}
 			>
 				{selection.map((option, renderIndex) => {
 					const hasTabIndex = renderIndex === activeOptionIndex;
