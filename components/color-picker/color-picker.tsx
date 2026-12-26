@@ -221,9 +221,9 @@ const getWorkingColorFromValue = (
 		{
 			hex: namedColorHex || color,
 			name: namedColorHex ? color.toLowerCase() : null,
-		} as { hex: string; name?: string | null },
+		},
 		validator
-	) as ColorPickerWorkingColor;
+	);
 };
 
 /** Whether `color` is valid for the summary input. */
@@ -328,10 +328,10 @@ const ColorPicker: React.FC<ColorPickerProps> = ({
 	const workingColor = useMemo(
 		() =>
 			valueWorkingProp !== undefined && draftColor.hex !== valueWorkingProp
-				? (ColorUtils.getNewColor(
+				? ColorUtils.getNewColor(
 						{ hex: valueWorkingProp },
 						validateWorkingColor
-					) as ColorPickerWorkingColor)
+					)
 				: draftColor,
 		[valueWorkingProp, draftColor, validateWorkingColor]
 	);
@@ -405,11 +405,7 @@ const ColorPicker: React.FC<ColorPickerProps> = ({
 		) => {
 			setNextWorkingColor(
 				event,
-				ColorUtils.getNewColor(
-					colorOptions,
-					validateWorkingColor,
-					workingColor
-				) as ColorPickerWorkingColor
+				ColorUtils.getNewColor(colorOptions, validateWorkingColor, workingColor)
 			);
 		},
 		[setNextWorkingColor, validateWorkingColor, workingColor]
@@ -499,7 +495,7 @@ const ColorPicker: React.FC<ColorPickerProps> = ({
 						colorProperties,
 						validateWorkingColor,
 						workingColor
-					) as ColorPickerWorkingColor
+					)
 				);
 			},
 		[setNextWorkingColor, validateWorkingColor, workingColor]

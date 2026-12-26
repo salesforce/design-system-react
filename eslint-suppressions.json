@@ -26,12 +26,7 @@
   },
   "components/color-picker/color-picker.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 11
-    }
-  },
-  "components/color-picker/private/hsv-color.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 1
+      "count": 6
     }
   },
   "components/combobox/combobox.tsx": {
