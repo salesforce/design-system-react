@@ -48,8 +48,10 @@ const Label = ({
 	htmlFor,
 	required,
 }: LabelProps) => {
+	const assistiveLabel = assistiveText?.label;
+	// One of these is required to pass accessibility tests
 	const labelText =
-		label || (assistiveText && (assistiveText as LabelAssistiveText).label); // One of these is required to pass accessibility tests
+		label || (typeof assistiveLabel === 'string' ? assistiveLabel : undefined);
 
 	const subRenders: Record<'base' | 'static', React.ReactElement> = {
 		base: (

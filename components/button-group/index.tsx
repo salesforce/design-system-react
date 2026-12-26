@@ -4,6 +4,8 @@
 import React, { useId, type ReactNode, type ReactElement } from 'react';
 import classNames from 'classnames';
 import { BUTTON_GROUP } from '../../utilities/constants';
+import cloneWithDefaults from '../../utilities/clone-with-defaults';
+import { getElementProp, toClassValue } from '../../utilities/element-prop';
 import type { ButtonProps } from '../button';
 import type { CheckboxProps } from '../checkbox';
 import type { MenuDropdownProps } from '../menu-dropdown';
@@ -74,13 +76,14 @@ const ButtonGroup = ({
 	if (childArray.length > 1 && variant === 'base') {
 		processedChildren = childArray.map((child, index) => {
 			if (index === lastElementIndex && React.isValidElement(child)) {
-				const { triggerClassName } = child.props as {
-					triggerClassName?: MenuDropdownProps['triggerClassName'];
-				};
-				return React.cloneElement(
-					child as ReactElement<{ triggerClassName?: string }>,
+				return cloneWithDefaults(
+					child,
+					{},
 					{
-						triggerClassName: classNames(triggerClassName, 'slds-button_last'),
+						triggerClassName: classNames(
+							toClassValue(getElementProp(child, 'triggerClassName')),
+							'slds-button_last'
+						),
 					}
 				);
 			}

@@ -28,7 +28,7 @@ const FieldLevelHelpTooltip = ({
 		return null;
 	}
 
-	const tooltipProps = fieldLevelHelpTooltip.props as TooltipProps;
+	const tooltipProps = fieldLevelHelpTooltip.props;
 
 	return (
 		<Tooltip

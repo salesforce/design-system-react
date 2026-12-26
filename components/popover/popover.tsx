@@ -29,6 +29,7 @@ import { IconSettingsContext } from '../icon-settings';
 import deprecatedProperty from '../../utilities/warning/deprecated-property';
 import sunsetProperty from '../../utilities/warning/sunset-property';
 import mergeProps from '../../utilities/merge-props';
+import { getElementProps } from '../../utilities/element-prop';
 import getComponentDocFn from '../../utilities/get-component-doc';
 import componentDoc from './component.json';
 
@@ -977,7 +978,7 @@ const Popover = forwardRef<HTMLDivElement, PopoverProps>((props, ref) => {
 			// An anchor only: the popover is positioned against it, nothing more
 			clonedTrigger = child;
 		} else if (index === 0 && React.isValidElement(child)) {
-			const childProps = child.props as Record<string, unknown>;
+			const childProps = getElementProps(child);
 			// The trigger's own handlers run alongside the popover's instead of being replaced.
 			// `onClick` already calls the trigger's after the popover's (see `handleClick`).
 			const childOnClick = childProps.onClick;

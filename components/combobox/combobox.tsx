@@ -53,6 +53,7 @@ import menuItemSelectScroll from '../../utilities/menu-item-select-scroll';
 import checkProps from './check-props';
 
 import { COMBOBOX } from '../../utilities/constants';
+import cloneWithDefaults from '../../utilities/clone-with-defaults';
 import type { SelectedListBoxOption } from '../pill-container/private/selected-listbox';
 import type { PillRef } from '../pill';
 import componentDoc from './component.json';
@@ -693,12 +694,10 @@ const Combobox: React.FC<ComboboxProps> = (props) => {
 				closeEventRef.current = event;
 
 				if (variant === 'popover' && trigger === 'cancel') {
-					const popoverProps = popover?.props as
-						| { onClose?: (event: unknown, data: { trigger: string }) => void }
-						| undefined;
-					if (popoverProps?.onClose) {
-						popoverProps.onClose(event, { trigger });
-					}
+					// eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- existing bug: Combobox calls the popover element's `onClose` with the cancel event and `{ trigger }`, but Popover's public `onClose` type is `(undefined, { componentWillUnmount })`; correcting either side changes a public contract
+					const onPopoverClose = popover?.props.onClose as
+						((event: unknown, data: { trigger: string }) => void) | undefined;
+					onPopoverClose?.(event, { trigger });
 				}
 
 				if (eventsRef.current.onRequestClose) {
@@ -1222,14 +1221,13 @@ const Combobox: React.FC<ComboboxProps> = (props) => {
 	// ===== Render Helpers =====
 
 	const customPopoverProps = useMemo(() => {
-		const popoverPropsFromProp = popover?.props as
-			Record<string, unknown> | undefined;
+		const popoverPropsFromProp = popover?.props;
 		const popoverBody = (
 			<div>
 				<div className="slds-assistive-text" id={`${getId()}-label`}>
 					{assistiveText.popoverLabel}
 				</div>
-				{popoverPropsFromProp?.body as ReactNode}
+				{popoverPropsFromProp?.body}
 			</div>
 		);
 
@@ -1430,8 +1428,10 @@ const Combobox: React.FC<ComboboxProps> = (props) => {
 
 	// The `input` element's props are spread last so they win, except `onChange`: `Input`'s
 	// is `(event, data)` and InnerInput's is native, so call it alongside the combobox's own.
-	const { onChange: inputOnChange, ...userDefinedInputProps } = (input?.props ??
-		{}) as Partial<InputProps> & Record<string, unknown>;
+	const {
+		onChange: inputOnChange,
+		...userDefinedInputProps
+	}: Partial<InputProps> = input?.props ?? {};
 	const handleInnerInputChange = useCallback(
 		(event: React.ChangeEvent<HTMLInputElement>) => {
 			inputOnChange?.(event, { value: event.target.value });
@@ -1643,9 +1643,11 @@ const Combobox: React.FC<ComboboxProps> = (props) => {
 		const selectedIcon = selection[0]?.icon;
 		const iconLeft =
 			selectedIcon && React.isValidElement(selectedIcon)
-				? React.cloneElement(selectedIcon, {
-						containerClassName: 'slds-combobox__input-entity-icon',
-					} as Record<string, unknown>)
+				? cloneWithDefaults(
+						selectedIcon,
+						{},
+						{ containerClassName: 'slds-combobox__input-entity-icon' }
+					)
 				: null;
 
 		const inputValue = selection[0]?.label
@@ -1749,7 +1751,7 @@ const Combobox: React.FC<ComboboxProps> = (props) => {
 		const popoverProps = customPopoverProps;
 		// Popover renders its dialog as `${id}-popover`, and `popover` props may
 		// override the id.
-		const popoverId = (popover?.props as { id?: string } | undefined)?.id;
+		const popoverId = popover?.props.id;
 		const popoverControlsId = getIsOpen()
 			? `${popoverId ?? getId()}-popover`
 			: undefined;

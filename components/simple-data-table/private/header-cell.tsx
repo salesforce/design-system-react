@@ -103,7 +103,7 @@ const SimpleDataTableHeaderCell: React.FC<SimpleDataTableHeaderCellProps> = (
 
 	const { fixedHeader, isSorted, label, sortable, width, property } = props;
 
-	const labelType = typeof label;
+	const labelTitle = typeof label === 'string' ? label : undefined;
 	const effectiveSortDirection =
 		props.sortDirection || (props.isDefaultSortDescending ? 'desc' : undefined);
 	const expandedSortDirection =
@@ -123,10 +123,7 @@ const SimpleDataTableHeaderCell: React.FC<SimpleDataTableHeaderCellProps> = (
 					<span className="slds-assistive-text">
 						{props.assistiveText?.columnSort}{' '}
 					</span>
-					<span
-						className="slds-truncate"
-						title={labelType === 'string' ? (label as string) : undefined}
-					>
+					<span className="slds-truncate" title={labelTitle}>
 						{label}
 					</span>
 					{/* Always the down arrow: SLDS turns it up with `slds-is-sorted_asc`
@@ -152,10 +149,7 @@ const SimpleDataTableHeaderCell: React.FC<SimpleDataTableHeaderCellProps> = (
 				className="slds-p-horizontal_x-small slds-th__action"
 				style={{ display: 'flex' }}
 			>
-				<span
-					className="slds-truncate"
-					title={labelType === 'string' ? (label as string) : undefined}
-				>
+				<span className="slds-truncate" title={labelTitle}>
 					{label}
 				</span>
 			</span>
@@ -166,14 +160,13 @@ const SimpleDataTableHeaderCell: React.FC<SimpleDataTableHeaderCellProps> = (
 	// span), so return it directly rather than wrapping it in a Fragment. The
 	// callers below `cloneElement` this result to inject `style`, which React only
 	// applies to real elements — a Fragment silently drops it (and warns).
-	const getHeaderCellContent = (isHidden?: boolean): React.ReactElement =>
+	const getHeaderCellContent = (
+		isHidden?: boolean
+	): React.ReactElement<{ style?: React.CSSProperties; tabIndex?: number }> =>
 		props.fixedLayout ? (
 			getFixedLayoutSubRenders(isHidden)
 		) : (
-			<div
-				className="slds-truncate"
-				title={labelType === 'string' ? (label as string) : undefined}
-			>
+			<div className="slds-truncate" title={labelTitle}>
 				{label}
 			</div>
 		);
@@ -181,7 +174,7 @@ const SimpleDataTableHeaderCell: React.FC<SimpleDataTableHeaderCellProps> = (
 	return (
 		<th
 			id={`${props.id}-${property}-th`}
-			aria-label={labelType === 'string' ? (label as string) : undefined}
+			aria-label={labelTitle}
 			aria-sort={ariaSort}
 			className={classNames({
 				'slds-is-sortable': sortable,
@@ -219,40 +212,29 @@ const SimpleDataTableHeaderCell: React.FC<SimpleDataTableHeaderCellProps> = (
 			tabIndex={tabIndex}
 		>
 			{fixedHeader
-				? React.cloneElement(
-						getHeaderCellContent(true) as React.ReactElement<{
-							style?: React.CSSProperties;
-						}>,
-						{
-							style: {
-								display: 'flex',
-								height: 0,
-								overflow: 'hidden',
-								paddingBottom: 0,
-								paddingTop: 0,
-								visibility: 'hidden' as const,
-							},
-						}
-					)
+				? React.cloneElement(getHeaderCellContent(true), {
+						style: {
+							display: 'flex',
+							height: 0,
+							overflow: 'hidden',
+							paddingBottom: 0,
+							paddingTop: 0,
+							visibility: 'hidden' as const,
+						},
+					})
 				: getHeaderCellContent()}
 			{fixedHeader ? (
 				<CellFixed>
-					{React.cloneElement(
-						getHeaderCellContent() as React.ReactElement<{
-							style?: React.CSSProperties;
-							tabIndex?: number;
-						}>,
-						{
-							style: {
-								alignItems: 'center',
-								display: 'flex',
-								flex: '1 1 auto',
-								lineHeight: 1.25,
-								width: '100%',
-							},
-							tabIndex: sortable ? 0 : undefined,
-						}
-					)}
+					{React.cloneElement(getHeaderCellContent(), {
+						style: {
+							alignItems: 'center',
+							display: 'flex',
+							flex: '1 1 auto',
+							lineHeight: 1.25,
+							width: '100%',
+						},
+						tabIndex: sortable ? 0 : undefined,
+					})}
 				</CellFixed>
 			) : null}
 		</th>

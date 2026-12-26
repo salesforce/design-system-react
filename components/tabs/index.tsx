@@ -162,8 +162,10 @@ const Tabs = (props: TabsProps): React.ReactElement => {
 		checkProps(
 			TABS,
 			{
-				defaultSelectedIndex: (props as { defaultSelectedIndex?: number })
-					.defaultSelectedIndex,
+				defaultSelectedIndex:
+					'defaultSelectedIndex' in props
+						? props.defaultSelectedIndex
+						: undefined,
 				selectedIndex: selectedIndexProp,
 				value,
 			},
@@ -177,9 +179,10 @@ const Tabs = (props: TabsProps): React.ReactElement => {
 	>([]);
 	const tabsNodeRef = useRef<HTMLDivElement>(null);
 
-	const childArray = React.Children.toArray(
-		children
-	) as React.ReactElement<TabsPanelProps>[];
+	// `children` allows only panel elements, so the filter removes no child.
+	const childArray = React.Children.toArray(children).filter((child) =>
+		React.isValidElement<TabsPanelProps>(child)
+	);
 	const tabsCount = childArray.length;
 
 	// Selection is controlled: derived from `value`, or from the deprecated

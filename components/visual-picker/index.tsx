@@ -1,9 +1,11 @@
 /* Copyright (c) 2015-present, salesforce.com, inc. All rights reserved */
 /* Licensed under BSD 3-Clause - see LICENSE.txt or git.io/sfdc-license */
 
-import React, { useId, type ReactNode, type ReactElement } from 'react';
+import React, { useId, type ReactNode } from 'react';
 import classNames from 'classnames';
 import { VISUAL_PICKER } from '../../utilities/constants';
+import cloneWithDefaults from '../../utilities/clone-with-defaults';
+import { getElementProp } from '../../utilities/element-prop';
 import type { ChildrenOf } from '../../types/common';
 import type { CheckboxProps } from '../checkbox';
 import type { RadioProps } from '../radio';
@@ -13,15 +15,6 @@ import type { VisualPickerLinkProps } from './link';
  * Visual picker size options
  */
 export type VisualPickerSize = 'medium' | 'large';
-
-/** Props the picker passes to each option when the option doesn't set them */
-interface VisualPickerOptionProps {
-	coverable?: boolean;
-	variant?: string;
-	name?: string;
-	size?: VisualPickerSize;
-	vertical?: boolean;
-}
 
 interface VisualPickerOptionsProps {
 	/**
@@ -73,22 +66,22 @@ export type VisualPickerProps =
  * Visual Picker allows users to select an option from a set of visual choices.
  */
 const VisualPicker = (props: VisualPickerProps): React.ReactElement => {
+	const generatedId = useId();
+
+	if (props.links) {
+		return <div className="slds-form-element__control">{props.children}</div>;
+	}
+
 	const {
 		children,
 		className,
 		coverable,
 		id: propId,
 		label,
-		links = false,
 		size = 'medium',
 		vertical,
-	} = props as VisualPickerOptionsProps & { links?: boolean };
-	const generatedId = useId();
+	} = props;
 	const id = propId || generatedId;
-
-	if (links) {
-		return <div className="slds-form-element__control">{children}</div>;
-	}
 
 	// Clone the picker props onto each real option element. When an option is a
 	// `React.Fragment` (e.g. children grouped with `<>...</>`), the injected props
@@ -98,27 +91,29 @@ const VisualPicker = (props: VisualPickerProps): React.ReactElement => {
 		option: ReactNode,
 		index: number | string
 	): ReactNode => {
-		if (!React.isValidElement(option)) return option;
+		if (!React.isValidElement<{ children?: ReactNode }>(option)) return option;
 
 		if (option.type === React.Fragment) {
-			const fragmentProps = option.props as { children?: ReactNode };
 			return React.cloneElement(
-				option as ReactElement<{ children?: ReactNode }>,
+				option,
 				undefined,
-				React.Children.map(fragmentProps.children, (child, childIndex) =>
+				React.Children.map(option.props.children, (child, childIndex) =>
 					decorateOption(child, `${index}-${childIndex}`)
 				)
 			);
 		}
 
-		const optionProps = option.props as VisualPickerOptionProps;
-		return React.cloneElement(option as ReactElement<VisualPickerOptionProps>, {
-			coverable: optionProps.coverable ?? coverable,
-			variant: optionProps.variant ?? 'visual-picker',
-			name: optionProps.name ?? `${id}_options`,
-			size: optionProps.size ?? size,
-			vertical: optionProps.vertical ?? vertical,
-		});
+		return cloneWithDefaults(
+			option,
+			{},
+			{
+				coverable: getElementProp(option, 'coverable') ?? coverable,
+				variant: getElementProp(option, 'variant') ?? 'visual-picker',
+				name: getElementProp(option, 'name') ?? `${id}_options`,
+				size: getElementProp(option, 'size') ?? size,
+				vertical: getElementProp(option, 'vertical') ?? vertical,
+			}
+		);
 	};
 
 	const options = React.Children.map(children, (option, index) =>

@@ -9,6 +9,7 @@ import classnames from 'classnames';
 import Button, { type ButtonAssistiveText, type ButtonProps } from '../button';
 import { MENU_DROPDOWN_TRIGGER } from '../../utilities/constants';
 import isElementOfType from '../../utilities/is-element-of-type';
+import { getElementProps } from '../../utilities/element-prop';
 import mergeProps, { renderTrigger } from '../../utilities/merge-props';
 import type { TriggerRender } from '../../types/common';
 
@@ -194,7 +195,7 @@ const ButtonTrigger = forwardRef<
 	} else {
 		// The Button's own props override MenuDropdown's
 		const childProps = isElementOfType<ButtonProps>(buttonElement, Button)
-			? (buttonElement.props as Record<string, unknown>)
+			? getElementProps(buttonElement)
 			: {};
 		// A labelled Button keeps its label. Otherwise the Dropdown's
 		// `assistiveText.icon` makes Button render icon-only.

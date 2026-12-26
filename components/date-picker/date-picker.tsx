@@ -32,6 +32,7 @@ import lowPriorityWarning from '../../utilities/warning/low-priority-warning';
 import { DATE_PICKER } from '../../utilities/constants';
 import { IconSettingsContext } from '../icon-settings';
 import { useClickOutside, useControllableState } from '../../utilities/hooks';
+import { getElementProps, isRecord } from '../../utilities/element-prop';
 
 // ===== Types =====
 
@@ -761,32 +762,29 @@ const Datepicker: React.FC<DatePickerProps> = (props) => {
 			required,
 		};
 
-		const inputRenderProps = (input?.props || {}) as Record<string, unknown>;
+		const inputRenderProps = input ? getElementProps(input) : {};
 
 		// The `input` element's props win, except `onChange` and
 		// `inputRef`: the picker needs its own to track typed text and to return focus to the input
 		// on close, so both are called.
-		const consumerProps = inputRenderProps;
-		const consumerOnChange = consumerProps.onChange as
-			((...args: unknown[]) => void) | undefined;
-		const consumerInputRef = consumerProps.inputRef as
-			React.Ref<HTMLInputElement> | undefined;
+		const consumerOnChange = inputRenderProps.onChange;
+		const consumerInputRef = inputRenderProps.inputRef;
 
 		return {
 			...defaultInputProps,
 			...topLevelDeprecatedComponentProps,
 			...inputRenderProps,
 			onChange: (event: ChangeEvent<HTMLInputElement>, ...rest: unknown[]) => {
-				consumerOnChange?.(event, ...rest);
+				if (typeof consumerOnChange === 'function') {
+					consumerOnChange(event, ...rest);
+				}
 				handleInputChange(event);
 			},
 			inputRef: (component: HTMLInputElement | null) => {
 				if (typeof consumerInputRef === 'function') {
 					consumerInputRef(component);
-				} else if (consumerInputRef) {
-					(
-						consumerInputRef as React.RefObject<HTMLInputElement | null>
-					).current = component;
+				} else if (isRecord(consumerInputRef)) {
+					consumerInputRef.current = component;
 				}
 				setInputRefCallback(component);
 			},

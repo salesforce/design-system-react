@@ -12,7 +12,6 @@ import React, {
 	useContext,
 	useMemo,
 	type ReactNode,
-	type ReactElement,
 	type MouseEvent,
 	type KeyboardEvent,
 	type FocusEvent,
@@ -58,6 +57,7 @@ import { useLatestRef } from '../../utilities/hooks/use-latest-ref';
 import { IconSettingsContext } from '../icon-settings';
 import type { IconCategory } from '../../types/common';
 import isElementOfType from '../../utilities/is-element-of-type';
+import { getDisplayName, getElementProps } from '../../utilities/element-prop';
 import type { TriggerRender } from '../../types/common';
 import type { MenuDropdownTriggerProps } from './button-trigger';
 import type { ButtonAssistiveText } from '../button';
@@ -1346,14 +1346,13 @@ const MenuDropdown: React.FC<MenuDropdownProps> & {
 							renderDefaultMenuContent(child.props)
 						);
 					} else if (React.isValidElement(child)) {
+						const customContentProps = {
+							onClick: handleClickCustomContent,
+							key: child.key ?? String(index),
+						};
 						const clonedCustomContent = React.cloneElement(
-							child as ReactElement<{
-								onClick?: (event?: React.SyntheticEvent) => void;
-							}>,
-							{
-								onClick: handleClickCustomContent,
-								key: child.key ?? String(index),
-							}
+							child,
+							customContentProps
 						);
 						customContentWithListPropInjection.push(clonedCustomContent);
 					} else if (child) {
@@ -1456,17 +1455,12 @@ const MenuDropdown: React.FC<MenuDropdownProps> & {
 
 	React.Children.forEach(children, (child) => {
 		if (
-			child &&
-			typeof child === 'object' &&
-			'type' in child &&
-			(child.type as { displayName?: string })?.displayName ===
-				MENU_DROPDOWN_TRIGGER
+			React.isValidElement(child) &&
+			typeof child.type !== 'string' &&
+			getDisplayName(child.type) === MENU_DROPDOWN_TRIGGER
 		) {
-			CustomTriggerChildProps = (child as ReactElement).props as Record<
-				string,
-				unknown
-			>;
-			CurrentTrigger = (child as ReactElement).type as React.ElementType;
+			CustomTriggerChildProps = getElementProps(child);
+			CurrentTrigger = child.type;
 		} else if (child) {
 			customContent.push(child);
 		}

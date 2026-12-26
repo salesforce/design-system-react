@@ -168,10 +168,10 @@ const getColumnsAndRowActions = memoize(
 		search: string | undefined
 	): {
 		columns: SimpleDataTableColumnConfig[];
-		RowActions: ReactElement | null;
+		RowActions: ReactElement<SimpleDataTableRowActionsProps> | null;
 	} => {
 		const columns: SimpleDataTableColumnConfig[] = [];
-		let RowActions: ReactElement | null = null;
+		let RowActions: ReactElement<SimpleDataTableRowActionsProps> | null = null;
 
 		React.Children.forEach(children, (child) => {
 			if (

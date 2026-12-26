@@ -1,7 +1,7 @@
 /* Copyright (c) 2015-present, salesforce.com, inc. All rights reserved */
 /* Licensed under BSD 3-Clause - see LICENSE.txt or git.io/sfdc-license */
 
-import { type ReactNode } from 'react';
+import { isValidElement, type ReactNode } from 'react';
 
 import type { HighlighterProps } from '../../../types/utilities';
 
@@ -111,10 +111,8 @@ const Highlighter = (props: HighlighterProps) => {
 					return newElement;
 				});
 
-			// eslint-disable-next-line @typescript-eslint/no-explicit-any
-			const childElement = props.children as any;
-			if (childElement && childElement.props) {
-				const node = childElement.props.children;
+			if (isValidElement<{ children?: ReactNode }>(props.children)) {
+				const node = props.children.props.children;
 				children = node instanceof Array ? findString(node) : node;
 			}
 		}
