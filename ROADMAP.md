@@ -1,8 +1,8 @@
 # v11 Roadmap
 
-> **Status: release candidate.** v11 (React 19, TypeScript, SLDS 2) is published under the
-> `rc` npm tag; the latest release is `11.0.0-rc.3`. The stable 0.10.x line
-> stays on the `latest` tag and the [`0.10.x` branch](https://github.com/salesforce/design-system-react/tree/0.10.x).
+> **Status: stable.** v11 (React 19, TypeScript, SLDS 2) is published under the
+> `latest` npm tag; the latest release is `11.0.0`. The 0.10.x line is published
+> under the `legacy` tag from the [`0.10.x` branch](https://github.com/salesforce/design-system-react/tree/0.10.x).
 > See [CHANGELOG.md](CHANGELOG.md) for what each release changed.
 
 ## Status Snapshot (2026-10-11)
@@ -17,7 +17,7 @@
 | Lint              | **0 errors / 0 warnings**                 | `npm run lint` fails on any error or warning (`--max-warnings=0`)                                                                         |
 | Toolchain         | Vite 8, Vitest 4, ESLint 10, Storybook 10 | Node.js 24 (`.nvmrc`)                                                                                                                     |
 | SLDS 2 CSS        | **npm peer dependency**                   | `@salesforce-ux/design-system-2` is a peer (npm 7+/pnpm 8+ install it; Yarn users add it); consumers import the CSS (see the README)      |
-| Publishing        | **GitHub Release → npm, `alpha` tag**     | `.github/workflows/npm-publish.yml`; alpha.3 and alpha.4 published from it                                                                |
+| Publishing        | **GitHub Release → npm, `latest` tag**    | `.github/workflows/npm-publish.yml`, npm trusted publishing (OIDC) with provenance; 0.10.x publishes as `legacy` from its own branch      |
 
 ## Prioritized Plan
 
