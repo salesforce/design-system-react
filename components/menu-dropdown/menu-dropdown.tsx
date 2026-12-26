@@ -30,10 +30,7 @@ import ListItem from '../utilities/menu-list/item';
 import ListItemLabel from '../utilities/menu-list/item-label';
 import type { ListItemLabelProps } from '../menu-list/types';
 
-// The menu-list `List` accepts additional legacy consumer props (`onCancel`) and
-// is passed a callback `ref` typed against the DOM element by historical callers.
-// Alias to a permissive type here rather than widen the public MenuListProps.
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
+// eslint-disable-next-line @typescript-eslint/no-explicit-any, @typescript-eslint/consistent-type-assertions -- existing mismatch: MenuDropdown passes props that the public menu-list `List` type does not take (the option union, `onCancel`, and a `ref` typed as the list element, though it gets the List instance); aligning them changes the public MenuList and MenuDropdown types
 const List = BaseList as unknown as React.ComponentType<any>;
 
 // This is the default Dropdown Trigger, which expects one button as a child.
@@ -553,9 +550,10 @@ const itemIsSelectable = (item: MenuDropdownOption): boolean =>
 	item.type !== 'header' && item.type !== 'divider' && !item.disabled;
 
 const getNavigableItems = (items?: MenuDropdownOption[]): NavigableItems => {
-	const navigableItems: NavigableItems = [] as unknown as NavigableItems;
-	navigableItems.indexes = [];
-	navigableItems.keyBuffer = new KeyBuffer();
+	const navigableItems: NavigableItems = Object.assign([], {
+		indexes: [],
+		keyBuffer: new KeyBuffer(),
+	});
 
 	if (Array.isArray(items)) {
 		items.forEach((item, index) => {
@@ -636,7 +634,6 @@ const MenuDropdown: React.FC<MenuDropdownProps> & {
 		onOpen,
 		onRequestClose,
 		onRequestOpen,
-		onSelect,
 		openOn = 'click',
 		options,
 		overlay: overlayProp,
@@ -649,8 +646,7 @@ const MenuDropdown: React.FC<MenuDropdownProps> & {
 		triggerClassName,
 		value,
 		width = 'medium',
-	} = props as MenuDropdownBaseProps &
-		(MenuDropdownTextButtonProps | MenuDropdownIconButtonProps);
+	} = props;
 
 	const context = useContext(IconSettingsContext);
 
@@ -723,13 +719,14 @@ const MenuDropdown: React.FC<MenuDropdownProps> & {
 		[multiple, selectedValues, getIndexByValue, options]
 	);
 
-	// The `value` that selecting `option` requests, reported by `onSelect`
-	const getNextValue = useCallback(
-		(option: MenuDropdownOption | undefined): MenuDropdownValue | undefined => {
+	// The `onSelect` handler for each selection mode. `multiple` sets which one the props have.
+	const onSelectSingle = props.multiple ? undefined : props.onSelect;
+	const onSelectMultiple = props.multiple ? props.onSelect : undefined;
+
+	// The `value` array that selecting `option` requests with `multiple`, reported by `onSelect`
+	const getNextValues = useCallback(
+		(option: MenuDropdownOption | undefined): (number | string)[] => {
 			const optionValue = option?.value;
-			if (!multiple) {
-				return optionValue;
-			}
 			if (optionValue === undefined) {
 				return [...selectedValues];
 			}
@@ -737,7 +734,7 @@ const MenuDropdown: React.FC<MenuDropdownProps> & {
 				? selectedValues.filter((v) => v !== optionValue)
 				: [...selectedValues, optionValue];
 		},
-		[multiple, selectedValues]
+		[selectedValues]
 	);
 
 	const menuPosition = menuPositionProp;
@@ -765,6 +762,7 @@ const MenuDropdown: React.FC<MenuDropdownProps> & {
 						renderMenuItem({
 							icon,
 							isSelected: Boolean(isSelected),
+							// eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- the menu-list passes each MenuDropdown option as the label `data`, but the public label props type `data` as a plain record; typing it by option changes the public `listItemRenderer` type
 							option: data as MenuDropdownOption,
 							optionIndex: index ?? 0,
 						})
@@ -797,10 +795,11 @@ const MenuDropdown: React.FC<MenuDropdownProps> & {
 	const notifiedOpenRef = useRef(Boolean(isOpenValue) && !disabled);
 	// With a controlled `isOpen`, the event of the last open/close request, so
 	// `onOpen`/`onClose` can report it once the parent applies the request.
-	const pendingRequestRef = useRef<{
-		isOpen: boolean;
-		event: MenuDropdownCloseEvent;
-	} | null>(null);
+	const pendingRequestRef = useRef<
+		| { isOpen: true; event: MenuDropdownOpenEvent }
+		| { isOpen: false; event: MenuDropdownCloseEvent }
+		| null
+	>(null);
 	// The event that last opened the menu, passed on when it closes another menu
 	const openEventRef = useRef<MenuDropdownOpenEvent>(undefined);
 	const onOpenRef = useRef(onOpen);
@@ -814,20 +813,26 @@ const MenuDropdown: React.FC<MenuDropdownProps> & {
 	// that has not been reported yet. Uses refs only: the Dialog calls it from
 	// its unmount with a stale callback.
 	const notifyOpenChange = useCallback(
-		(nextIsOpen: boolean, event?: MenuDropdownCloseEvent) => {
-			if (notifiedOpenRef.current === nextIsOpen) {
+		(
+			change:
+				| { isOpen: true; event?: MenuDropdownOpenEvent }
+				| { isOpen: false; event?: MenuDropdownCloseEvent }
+		) => {
+			if (notifiedOpenRef.current === change.isOpen) {
 				return;
 			}
 			const pending = pendingRequestRef.current;
-			const reportedEvent =
-				event ??
-				(pending && pending.isOpen === nextIsOpen ? pending.event : undefined);
 			pendingRequestRef.current = null;
-			notifiedOpenRef.current = nextIsOpen;
-			if (nextIsOpen) {
-				openEventRef.current = reportedEvent as MenuDropdownOpenEvent;
-				onOpenRef.current?.(reportedEvent as MenuDropdownOpenEvent, {});
+			notifiedOpenRef.current = change.isOpen;
+			if (change.isOpen) {
+				const reportedEvent =
+					change.event ?? (pending?.isOpen ? pending.event : undefined);
+				openEventRef.current = reportedEvent;
+				onOpenRef.current?.(reportedEvent, {});
 			} else {
+				const reportedEvent =
+					change.event ??
+					(pending && !pending.isOpen ? pending.event : undefined);
 				onCloseRef.current?.(reportedEvent, {});
 			}
 		},
@@ -846,7 +851,7 @@ const MenuDropdown: React.FC<MenuDropdownProps> & {
 				onRequestClose?.(event, {});
 				if (!isOpenControlled) {
 					setIsOpenValue(false);
-					notifyOpenChange(false, event);
+					notifyOpenChange({ isOpen: false, event });
 				}
 			}
 		},
@@ -872,7 +877,7 @@ const MenuDropdown: React.FC<MenuDropdownProps> & {
 			if (data?.componentWillUnmount && notifiedOpenRef.current) {
 				isHoverRef.current = false;
 				setIsOpenValue(false);
-				notifyOpenChange(false, event);
+				notifyOpenChange({ isOpen: false, event });
 			}
 		},
 		[setIsOpenValue, notifyOpenChange]
@@ -892,7 +897,7 @@ const MenuDropdown: React.FC<MenuDropdownProps> & {
 				onRequestOpen?.(event, {});
 				if (!isOpenControlled) {
 					setIsOpenValue(true);
-					notifyOpenChange(true, event);
+					notifyOpenChange({ isOpen: true, event });
 				}
 			}
 		},
@@ -910,7 +915,7 @@ const MenuDropdown: React.FC<MenuDropdownProps> & {
 	// is cleared. Closes are reported by the Dialog unmount.
 	useEffect(() => {
 		if (isOpen) {
-			notifyOpenChange(true);
+			notifyOpenChange({ isOpen: true });
 		}
 	}, [isOpen, notifyOpenChange]);
 
@@ -1065,16 +1070,32 @@ const MenuDropdown: React.FC<MenuDropdownProps> & {
 				setFocus();
 			}
 
-			if (onSelect && options) {
+			if (options) {
 				const option = options[index];
-				onSelect(event, {
-					option,
-					optionIndex: index,
-					value: getNextValue(option),
-				});
+				if (multiple) {
+					onSelectMultiple?.(event, {
+						option,
+						optionIndex: index,
+						value: getNextValues(option),
+					});
+				} else {
+					onSelectSingle?.(event, {
+						option,
+						optionIndex: index,
+						value: option?.value,
+					});
+				}
 			}
 		},
-		[multiple, handleClose, setFocus, onSelect, options, getNextValue]
+		[
+			multiple,
+			handleClose,
+			setFocus,
+			onSelectMultiple,
+			onSelectSingle,
+			options,
+			getNextValues,
+		]
 	);
 
 	// Focus menu item
