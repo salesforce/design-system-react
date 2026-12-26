@@ -3,7 +3,6 @@
 /* eslint-disable import/no-mutable-exports */
 /* eslint-disable max-len */
 
-import deprecatedProperty from '../../utilities/warning/deprecated-property';
 import onlyOneOfProperties from '../../utilities/warning/only-one-of-properties';
 import sunsetProperty from '../../utilities/warning/sunset-property';
 import getComponentDocFn from '../../utilities/get-component-doc';
@@ -17,7 +16,7 @@ if (process.env.NODE_ENV !== 'production') {
 		onlyOneOfProperties(
 			COMPONENT,
 			{
-				'labels.label': props.labels?.label ?? props.label,
+				'labels.label': props.labels?.label,
 				'assistiveText.label': props.assistiveText?.label,
 			},
 			createDocUrl()
@@ -47,19 +46,17 @@ if (process.env.NODE_ENV !== 'production') {
 			'onKeyPress',
 			`\`keypress\` is a deprecated DOM event. Use \`onKeyDown\` and read \`event.key\` instead. ${createDocUrl('onKeyDown')}`
 		);
-		deprecatedProperty(
+		sunsetProperty(
 			COMPONENT,
 			props.errorText,
 			'errorText',
-			'labels.error` and `hasError',
-			createDocUrl('labels')
+			`Use \`labels.error\` and \`hasError\` instead. ${createDocUrl('labels')}`
 		);
-		deprecatedProperty(
+		sunsetProperty(
 			COMPONENT,
 			props.label,
 			'label',
-			'labels.label',
-			createDocUrl('labels')
+			`Use \`labels.label\` instead. ${createDocUrl('labels')}`
 		);
 	};
 }

@@ -87,6 +87,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **BREAKING**: `Spinner` `containerClassName` (use `className`), `containerStyle` (use `style`), `isInline` (use `placement="inline"`) and `isInput` (use `placement="input"`), deprecated in the 11.0.0 release candidates. Each one is ignored and logs a one-time development warning
 - **BREAKING**: `ColorPicker` top-level `onClose`, `onOpen`, `onRequestClose` and `onRequestOpen` (use the `events` keys), and `events.onValidateColor` and `events.onValidateWorkingColor` (use `validateColor` and `validateWorkingColor`), deprecated in the 11.0.0 release candidates. Each one is ignored and logs a one-time development warning
 - **BREAKING**: `ProgressIndicator` `completedSteps`, `disabledSteps` and `errorSteps` (use `steps[].status`), and `steps[].onRenderSetupAssistantAction` (use `steps[].setupAssistantAction`), deprecated in the 11.0.0 release candidates. Each one is ignored and logs a one-time development warning. A `selectedStep` object without an `id` is no longer matched by its content: pass the step's `id`
+- **BREAKING**: `Slider` `classNameContainer` (use `className`), and `Slider` and `Textarea` `errorText` (use `labels.error` with `hasError`) and `label` (use `labels.label`), deprecated in the 11.0.0 release candidates. Each one is ignored and logs a one-time development warning
 
 ## [11.0.0-alpha.11] - 2026-11-13
 

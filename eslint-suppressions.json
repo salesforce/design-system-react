@@ -371,7 +371,7 @@
   },
   "components/slider/index.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 3
+      "count": 2
     }
   },
   "components/split-view/index.tsx": {
@@ -406,7 +406,7 @@
   },
   "components/textarea/index.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 3
+      "count": 2
     }
   },
   "components/toast/container.tsx": {

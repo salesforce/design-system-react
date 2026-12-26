@@ -349,7 +349,7 @@ describe('SLDS TEXTAREA', () => {
 			);
 		});
 
-		it('still accepts the deprecated label and errorText props and warns', () => {
+		it('ignores the removed label and errorText props, and warns', () => {
 			const consoleError = vi
 				.spyOn(console, 'error')
 				.mockImplementation(() => {});
@@ -358,23 +358,22 @@ describe('SLDS TEXTAREA', () => {
 				<Textarea label="Old Label" errorText="Old Error" />
 			);
 
-			expect(
-				container.querySelector('.slds-form-element__label')
-			).toHaveTextContent('Old Label');
-			expect(container.querySelector('.slds-form-element')).toHaveClass(
+			expect(container.querySelector('.slds-form-element__label')).toBeNull();
+			expect(container.querySelector('.slds-form-element')).not.toHaveClass(
 				'slds-has-error'
 			);
-			expect(
-				container.querySelector('.slds-form-element__help')
-			).toHaveTextContent('Old Error');
+			expect(container.querySelector('.slds-form-element__help')).toBeNull();
+			expect(container.textContent).not.toContain('Old Label');
+			expect(container.textContent).not.toContain('Old Error');
 
 			const messages = consoleError.mock.calls.map((args) => args.join(' '));
-			expect(messages.some((m) => m.includes('`errorText`'))).toBe(true);
-			expect(
-				messages.some(
-					(m) => m.includes('`label`') && m.includes('labels.label')
-				)
-			).toBe(true);
+			for (const prop of ['errorText', 'label']) {
+				expect(
+					messages.some((m) =>
+						m.includes(`\`${prop}\` has reached End-of-Life`)
+					)
+				).toBe(true);
+			}
 		});
 	});
 });

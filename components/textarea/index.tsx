@@ -47,6 +47,10 @@ export interface TextareaChangeData {
 interface TextareaRemovedProps {
 	/** @removed Textarea is controlled: pass `value` and update it in `onChange`. */
 	defaultValue?: unknown;
+	/** @removed Use `labels.error` and `hasError`. */
+	errorText?: unknown;
+	/** @removed Use `labels.label`. */
+	label?: unknown;
 	/** @removed `keypress` is a deprecated DOM event. Use `onKeyDown` and read `event.key`. */
 	onKeyPress?: unknown;
 }
@@ -79,12 +83,8 @@ export interface TextareaProps extends Omit<
 	className?: string | string[] | Record<string, boolean>;
 	/** CSS class for container */
 	classNameContainer?: string | string[] | Record<string, boolean>;
-	/** @deprecated Use `labels.error` and `hasError` instead. */
-	errorText?: string;
 	/** Puts the textarea in an error state and shows `labels.error` */
 	hasError?: boolean;
-	/** @deprecated Use `labels.label` instead. */
-	label?: string;
 	/**
 	 * **Text labels for internationalization**
 	 * * `error`: Error message shown below the textarea while `hasError` is true
@@ -115,8 +115,9 @@ const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
 			children,
 			className,
 			classNameContainer,
+			// Removed in v11: destructured so they don't reach the DOM. check-props warns.
 			errorText,
-			hasError: hasErrorProp,
+			hasError,
 			id: propId,
 			label: labelProp,
 			labels,
@@ -128,7 +129,7 @@ const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
 			// Removed in v11: destructured so it doesn't reach the DOM. check-props warns.
 			defaultValue: _defaultValue,
 			...restProps
-		} = props as TextareaProps & TextareaRemovedProps;
+		}: TextareaProps & TextareaRemovedProps = props;
 
 		checkProps(TEXTAREA, { ...props }, componentDoc);
 
@@ -142,13 +143,10 @@ const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
 
 		const assistiveTextLabel = assistiveText?.label;
 
-		// `label` is deprecated
-		const label = labels?.label ?? labelProp;
+		const label = labels?.label;
 		const labelText = label || assistiveTextLabel;
 
-		// `errorText` is deprecated: it sets both the error state and the message
-		const hasError = hasErrorProp ?? !!errorText;
-		const errorMessage = hasError ? (labels?.error ?? errorText) : undefined;
+		const errorMessage = hasError ? labels?.error : undefined;
 
 		useEffect(() => {
 			checkProps(
