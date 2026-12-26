@@ -465,7 +465,6 @@ const components = [
 			},
 		],
 		exempt: {
-			onRenderMenuItem: `${NOT_AN_EVENT}; ${DEPRECATED}`,
 			'events.onBlur': NOT_TRIGGERED,
 			'events.onSubmit': 'covered by the Combobox (with text) entry',
 			'events.onSelectActionItem':

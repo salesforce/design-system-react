@@ -1,7 +1,7 @@
 /* Copyright (c) 2015-present, salesforce.com, inc. All rights reserved */
 /* Licensed under BSD 3-Clause - see LICENSE.txt or git.io/sfdc-license */
 
-import type { MouseEvent, ReactElement, ReactNode } from 'react';
+import type { ReactElement, ReactNode } from 'react';
 
 import type { IconProps } from '../icon';
 
@@ -28,7 +28,6 @@ export interface ComboboxItemOption {
 	disabled?: boolean;
 	tooltipContent?: ReactNode;
 	value?: string;
-	onClick?: never;
 }
 
 /** A non-interactive group label. Without a `label` it renders as a divider. */
@@ -43,7 +42,6 @@ export interface ComboboxSeparatorOption {
 	disabled?: never;
 	tooltipContent?: never;
 	value?: never;
-	onClick?: never;
 }
 
 /** Fields shared by `header` and `footer` action rows. */
@@ -52,10 +50,6 @@ export interface ComboboxActionOptionFields {
 	label?: string | ComboboxOptionLabelRenderer;
 	icon?: ComboboxOptionIcon;
 	disabled?: boolean;
-	/** @deprecated Only called on Enter, for `type: 'header' | 'footer'` rows
-	 * passed directly in `options`. Use `optionsSearchEntity`/`optionsAddItem`
-	 * with `events.onSelectActionItem` instead. */
-	onClick?: (event: MouseEvent) => void;
 	category?: never;
 	subTitle?: never;
 	title?: never;
@@ -83,7 +77,6 @@ export interface ComboboxDeselectOption {
 	icon?: never;
 	disabled?: never;
 	tooltipContent?: never;
-	onClick?: never;
 }
 
 export type ComboboxOption =

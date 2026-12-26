@@ -20,51 +20,45 @@ if (process.env.NODE_ENV !== 'production') {
 			'defaultValue',
 			'Combobox is controlled: pass `value` and update it in `events.onChange`.'
 		);
-		deprecatedProperty(
+		sunsetProperty(
 			COMPONENT,
 			props.singleInputDisabled,
 			'singleInputDisabled',
-			'disabled',
-			createDocUrl('disabled')
+			`Use \`disabled\`, which disables the input in every variant. ${createDocUrl('disabled')}`
 		);
-		deprecatedProperty(
+		sunsetProperty(
 			COMPONENT,
 			props.isInline,
 			'isInline',
-			'menuPosition="relative"',
-			createDocUrl('menuPosition')
+			`Use \`menuPosition="relative"\` instead. ${createDocUrl('menuPosition')}`
 		);
-		deprecatedProperty(
+		sunsetProperty(
 			COMPONENT,
 			props.menuItem,
 			'menuItem',
-			'renderMenuItem',
-			createDocUrl('renderMenuItem')
+			`Use \`renderMenuItem\`, a function called with \`{ assistiveText, isSelected, option }\`, not a component. ${createDocUrl('renderMenuItem')}`
 		);
-		deprecatedProperty(
+		sunsetProperty(
 			COMPONENT,
 			props.onRenderMenuItem,
 			'onRenderMenuItem',
-			'renderMenuItem',
-			`\`renderMenuItem\` is a function called with \`{ assistiveText, isSelected, option }\`, not a component. ${createDocUrl('renderMenuItem')}`
+			`Use \`renderMenuItem\`, a function called with \`{ assistiveText, isSelected, option }\`, not a component. ${createDocUrl('renderMenuItem')}`
 		);
-		deprecatedProperty(
+		sunsetProperty(
 			COMPONENT,
 			props.readOnlyMenuItemVisibleLength,
 			'readOnlyMenuItemVisibleLength',
-			'menuItemVisibleLength',
-			createDocUrl('menuItemVisibleLength')
+			`Use \`menuItemVisibleLength\` instead. ${createDocUrl('menuItemVisibleLength')}`
 		);
 		['optionsSearchEntity', 'optionsAddItem'].forEach((propName) => {
 			const itemWithOnClick = (props[propName] || []).find(
 				(item) => item && item.onClick
 			);
-			deprecatedProperty(
+			sunsetProperty(
 				COMPONENT,
 				itemWithOnClick && itemWithOnClick.onClick,
 				`${propName}[].onClick`,
-				'events.onSelectActionItem',
-				`Until then, if both are set, both are called. ${createDocUrl('events')}`
+				`Use \`events.onSelectActionItem\` instead. ${createDocUrl('events')}`
 			);
 		});
 		// SLDS deprecated the inline listbox. It puts the selected pills before
