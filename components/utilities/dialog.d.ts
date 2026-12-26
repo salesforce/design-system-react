@@ -58,9 +58,9 @@ export interface DialogProps {
 	/** Container props passed to the wrapper element */
 	containerProps?: Record<string, unknown>;
 	/** Called when mouse enters the dialog */
-	onMouseEnter?: (event: React.MouseEvent) => void;
+	onMouseEnter?: (event: React.MouseEvent<HTMLElement>) => void;
 	/** Called when mouse leaves the dialog */
-	onMouseLeave?: (event: React.MouseEvent) => void;
+	onMouseLeave?: (event: React.MouseEvent<HTMLElement>) => void;
 	/** Variant of the dialog */
 	variant?: 'base' | 'tooltip' | 'popover' | 'modal';
 	/** Called when the dialog is opened */

@@ -479,9 +479,9 @@ const Tooltip = ({
 	});
 
 	const handleDialogMouseLeave = useCallback(
-		(event: MouseEvent) => {
+		(event: MouseEvent<HTMLElement>) => {
 			clearTooltipTimeout();
-			requestClose(event as MouseEvent<HTMLElement>, 'mouseLeave');
+			requestClose(event, 'mouseLeave');
 		},
 		[requestClose]
 	);
@@ -518,11 +518,11 @@ const Tooltip = ({
 			clearTooltipTimeout();
 
 			tooltipTimeoutRef.current = setTimeout(() => {
-				const relatedTarget = (e as MouseEvent<HTMLElement>)
-					.relatedTarget as HTMLElement | null;
+				const { relatedTarget } = e;
 				const isHoveringTooltip =
-					relatedTarget?.classList?.contains('slds-popover_tooltip') ||
-					relatedTarget?.classList?.contains('slds-popover__body');
+					relatedTarget instanceof Element &&
+					(relatedTarget.classList.contains('slds-popover_tooltip') ||
+						relatedTarget.classList.contains('slds-popover__body'));
 
 				if (!isHoveringTooltip) {
 					requestClose(e, trigger);
@@ -687,14 +687,7 @@ const Tooltip = ({
 				<TooltipTrigger
 					render={
 						// eslint-disable-next-line jsx-a11y/anchor-is-valid -- SLDS tooltip markup uses an anchor for the clickable trigger
-						<a
-							href="#"
-							onClick={
-								EventUtil.trappedHandler(
-									onClickTrigger
-								) as React.MouseEventHandler<HTMLAnchorElement>
-							}
-						>
+						<a href="#" onClick={EventUtil.trappedHandler(onClickTrigger)}>
 							<Icon
 								category="utility"
 								colorVariant={iconColorVariant}
