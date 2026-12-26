@@ -165,9 +165,6 @@ describe('generate-llm-docs', () => {
 		expect(row('page-header', 'onRenderActions')).toContain(
 			'**Deprecated.** Use `actions` instead.'
 		);
-		expect(row('progress-indicator', 'errorSteps')).toContain(
-			"**Deprecated.** Set `status: 'error'` on the step."
-		);
 	});
 
 	it('lists the callbacks of an events prop with their signatures', () => {

@@ -150,9 +150,7 @@ class StepVertical extends React.Component<StepVerticalProps> {
 	};
 
 	renderStepContent = () => {
-		const setupAssistantAction =
-			this.props.step.setupAssistantAction ??
-			this.props.step.onRenderSetupAssistantAction;
+		const { setupAssistantAction } = this.props.step;
 
 		if (setupAssistantAction || this.props.step.setupAssistantEstimatedTime) {
 			return (

@@ -281,7 +281,7 @@
   },
   "components/progress-indicator/index.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 2
+      "count": 1
     }
   },
   "components/progress-indicator/private/progress.tsx": {

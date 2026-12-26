@@ -2,7 +2,7 @@
 /* Licensed under BSD 3-Clause - see LICENSE.txt or git.io/sfdc-license */
 /* eslint-disable import/no-mutable-exports */
 
-import deprecatedProperty from '../../utilities/warning/deprecated-property';
+import sunsetProperty from '../../utilities/warning/sunset-property';
 import getComponentDocFn from '../../utilities/get-component-doc';
 import warning from 'warning';
 import incompatibleProps from '../../utilities/warning/incompatible-props';
@@ -14,8 +14,6 @@ if (process.env.NODE_ENV !== 'production') {
 		const createDocUrl = getComponentDocFn(jsonDoc);
 		const comment = 'Only `type="base"` supports this prop.';
 		const baseOnlyProps = [
-			['disabledSteps', null],
-			['errorSteps', null],
 			['orientation', ['vertical']],
 			['tooltipIsOpenSteps', null],
 			['tooltipPosition', null],
@@ -34,41 +32,33 @@ if (process.env.NODE_ENV !== 'production') {
 			);
 		});
 
-		deprecatedProperty(
-			COMPONENT,
-			props.hasDeprecatedCompletedSteps || undefined,
-			'completedSteps',
-			"steps[].status ('completed')",
-			createDocUrl('steps')
-		);
-		deprecatedProperty(
-			COMPONENT,
-			props.disabledSteps || undefined,
-			'disabledSteps',
-			"steps[].status ('disabled')",
-			createDocUrl('steps')
-		);
-		deprecatedProperty(
-			COMPONENT,
-			props.errorSteps || undefined,
-			'errorSteps',
-			"steps[].status ('error')",
-			createDocUrl('steps')
-		);
+		[
+			['completedSteps', props.hasRemovedCompletedSteps, 'completed'],
+			['disabledSteps', props.hasRemovedDisabledSteps, 'disabled'],
+			['errorSteps', props.hasRemovedErrorSteps, 'error'],
+		].forEach(([name, isPassed, status]) => {
+			sunsetProperty(
+				COMPONENT,
+				isPassed || undefined,
+				name,
+				`Use \`steps[].status\` ('${status}') instead. ${createDocUrl('steps')}`
+			);
+		});
 		warning(
 			!props.hasInvalidSteps,
 			`[Design System React] \`steps\` of ${COMPONENT} must be an array of steps that each have a \`label\`; using the default steps instead.`
 		);
-		warning(
-			!props.hasSelectedStepWithoutId,
-			`[Design System React] \`selectedStep\` of ${COMPONENT} is a step without an \`id\`, so it is matched by its whole content. This is deprecated: pass the step's \`id\` instead. ${createDocUrl('selectedStep')}`
-		);
-		deprecatedProperty(
+		sunsetProperty(
 			COMPONENT,
-			props.hasDeprecatedSetupAssistantAction || undefined,
+			props.hasSelectedStepWithoutId || undefined,
+			'selectedStep without an id',
+			`A step is no longer matched by its content. Pass the step's \`id\` instead. ${createDocUrl('selectedStep')}`
+		);
+		sunsetProperty(
+			COMPONENT,
+			props.hasRemovedSetupAssistantAction || undefined,
 			'steps[].onRenderSetupAssistantAction',
-			'steps[].setupAssistantAction',
-			createDocUrl('steps')
+			`Use \`steps[].setupAssistantAction\` instead. ${createDocUrl('steps')}`
 		);
 	};
 }
