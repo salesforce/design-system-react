@@ -12,6 +12,7 @@ export type {
 	ColorPickerChangeHandler,
 	ColorPickerEvents,
 	ColorPickerRequestCloseData,
+	ColorPickerRequestCloseEvent,
 	ColorPickerRequestCloseTrigger,
 	ColorPickerHSV,
 	ColorPickerRGB,
