@@ -2,8 +2,8 @@
 /* Licensed under BSD 3-Clause - see LICENSE.txt or git.io/sfdc-license */
 
 /**
- * Warns in development about removed (`defaultSelectedIndex`), deprecated
- * (`selectedIndex`) and missing (`value`) Tabs props.
+ * Warns in development about removed (`defaultSelectedIndex`,
+ * `selectedIndex`) and missing (`value`) Tabs props.
  */
 declare const checkProps: (
 	componentName: string,

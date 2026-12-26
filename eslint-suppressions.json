@@ -391,7 +391,7 @@
   },
   "components/tabs/index.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 9
+      "count": 7
     }
   },
   "components/tabs/private/tab.tsx": {

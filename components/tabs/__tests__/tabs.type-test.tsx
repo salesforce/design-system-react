@@ -25,14 +25,14 @@ export const byValue = (
 	</Tabs>
 );
 
-// The deprecated index prop still type-checks on its own
 export const byIndex = (
+	// @ts-expect-error 11.0.0 removed `selectedIndex`; use `value`
 	<Tabs onSelect={() => {}} selectedIndex={1}>
 		{panels}
 	</Tabs>
 );
 
-// @ts-expect-error Tabs is controlled: `value` (or `selectedIndex`) is required
+// @ts-expect-error Tabs is controlled: `value` is required
 export const uncontrolled = <Tabs onSelect={() => {}}>{panels}</Tabs>;
 
 export const defaultIndex = (
@@ -43,7 +43,7 @@ export const defaultIndex = (
 );
 
 export const both = (
-	// @ts-expect-error pass `value` or `selectedIndex`, not both
+	// @ts-expect-error 11.0.0 removed `selectedIndex`; use `value`
 	<Tabs onSelect={() => {}} selectedIndex={1} value="a">
 		{panels}
 	</Tabs>

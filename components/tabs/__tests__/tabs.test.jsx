@@ -647,12 +647,9 @@ describe('Tabs', () => {
 			vi.restoreAllMocks();
 		});
 
-		const id = 'this-is-an-id-for-testing--deprecated';
+		const id = 'this-is-an-id-for-testing--removed-props';
 		const getPanel = (container, index) =>
 			container.querySelector(`div#${id}-slds-tabs_panel-${index}`);
-		const getItems = (container) =>
-			container.querySelectorAll(`.${COMPONENT_CSS_CLASSES.item}`);
-
 		const renderIndexTabs = (props) =>
 			render(
 				<Tabs id={id} {...props}>
@@ -665,45 +662,22 @@ describe('Tabs', () => {
 				</Tabs>
 			);
 
-		it('still accepts the deprecated selectedIndex as a controlled prop and warns', () => {
+		it('ignores the removed selectedIndex and warns', () => {
 			const consoleError = vi
 				.spyOn(console, 'error')
 				.mockImplementation(() => {});
-			const onSelect = vi.fn();
-			const { container, rerender } = renderIndexTabs({
-				selectedIndex: 0,
-				onSelect,
-			});
-
-			expect(getPanel(container, 0)).toHaveClass('slds-show');
-			expect(consoleError).toHaveBeenCalledWith(
-				expect.stringContaining('`selectedIndex` will be removed')
-			);
-
-			fireEvent.click(getItems(container)[1]);
-
-			expect(onSelect.mock.calls[0][1]).toEqual({
-				value: 'b',
-				previousValue: '0',
+			const { container } = renderIndexTabs({
 				selectedIndex: 1,
-				previousIndex: 0,
+				onSelect: vi.fn(),
+				value: '0',
 			});
-			// The parent has not updated selectedIndex, so the selection stays
+
 			expect(getPanel(container, 0)).toHaveClass('slds-show');
 			expect(getPanel(container, 1)).toHaveClass('slds-hide');
-
-			rerender(
-				<Tabs id={id} selectedIndex={1} onSelect={onSelect}>
-					<Panel label="Tab A">
-						<p>This is tab A</p>
-					</Panel>
-					<Panel label="Tab B" value="b">
-						<p>This is tab B</p>
-					</Panel>
-				</Tabs>
+			expect(container.querySelector('[selectedindex]')).toBeNull();
+			expect(consoleError).toHaveBeenCalledWith(
+				expect.stringContaining('`selectedIndex` has reached End-of-Life')
 			);
-
-			expect(getPanel(container, 1)).toHaveClass('slds-show');
 		});
 
 		it('ignores the removed defaultSelectedIndex and warns', () => {
@@ -726,7 +700,7 @@ describe('Tabs', () => {
 			);
 		});
 
-		it('warns when neither value nor selectedIndex is passed, and selects no tab', () => {
+		it('warns when value is not passed, and selects no tab', () => {
 			const consoleError = vi
 				.spyOn(console, 'error')
 				.mockImplementation(() => {});

@@ -31,3 +31,13 @@ export const missingSelection = <VerticalNavigation categories={[]} />;
 export const noSelection = (
 	<VerticalNavigation categories={[]} onSelect={() => {}} selectedId={null} />
 );
+
+export const removedVariant = (
+	<VerticalNavigation
+		categories={[]}
+		onSelect={() => {}}
+		selectedId={null}
+		// @ts-expect-error 11.0.0 removed `variant`; there is no shade variant
+		variant="shade"
+	/>
+);

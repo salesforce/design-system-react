@@ -15,3 +15,6 @@ export const missingTitle = (
 	// @ts-expect-error `labels.title` is required
 	<File labels={{}} />
 );
+
+// @ts-expect-error 11.0.0 removed `File.injectMoreActionsStyles()`; remove the call
+export const injected = File.injectMoreActionsStyles();

@@ -395,4 +395,21 @@ describe('SLDSVerticalNavigation', () => {
 			expect(ref.current).toBe(root);
 		});
 	});
+
+	describe('Removed variant', () => {
+		it('is ignored and warns', () => {
+			const consoleError = vi
+				.spyOn(console, 'error')
+				.mockImplementation(() => {});
+			const { container } = render(
+				<VerticalNavigation {...defaultProps} variant="shade" />
+			);
+
+			expect(container.querySelector('nav')).not.toHaveAttribute('variant');
+			expect(consoleError).toHaveBeenCalledWith(
+				expect.stringContaining('`variant` has reached End-of-Life')
+			);
+			consoleError.mockRestore();
+		});
+	});
 });
