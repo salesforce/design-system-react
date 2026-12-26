@@ -7,7 +7,6 @@ import importX from 'eslint-plugin-import-x';
 import storybook from 'eslint-plugin-storybook';
 import prettier from 'eslint-config-prettier';
 import globals from 'globals';
-import noDeprecated from './eslint-rules/no-deprecated.mjs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 
@@ -68,8 +67,6 @@ export default tseslint.config(
 			'**/*.config.mjs',
 			'.storybook/**',
 			'eslint-plugin/**',
-			// This repo's own lint rules (plain Node modules, like the config).
-			'eslint-rules/**',
 			// Build/release tooling (Node scripts), outside the type-aware program.
 			'scripts/**',
 			// Legacy Karma/chai/sinon browser tests, excluded from the Vitest run
@@ -289,16 +286,13 @@ export default tseslint.config(
 		},
 	},
 
-	// Deprecated APIs in library source. During the 11.x RC a component still
-	// reads its own deprecated props to honor them; `local/no-deprecated` allows
-	// that (it's the upstream rule, minus symbols declared under the same
-	// `components/<name>/` or `utilities/<name>/` directory), so the exemption
-	// is by kind of use rather than a per-file count. Any other use, such as a
-	// component passing another component's deprecated prop or a deprecated
-	// React or DOM API, is an error. Tests exercise the deprecated paths on
-	// purpose. The rule needs type information, so re-enable the project for
-	// `.js`/`.jsx` source, which the JavaScript block above opts out
-	// (`tsconfig.eslint.json` includes it via `allowJs`).
+	// Deprecated APIs in library source. 11.0.0 removed the props deprecated in
+	// the release candidates, so any use of a deprecated symbol is an error:
+	// another component's deprecated prop, or a deprecated React or DOM API.
+	// Tests exercise the deprecated paths on purpose. The rule needs type
+	// information, so re-enable the project for `.js`/`.jsx` source, which the
+	// JavaScript block above opts out (`tsconfig.eslint.json` includes it via
+	// `allowJs`).
 	{
 		files: [
 			'components/**/*.{ts,tsx,js,jsx}',
@@ -316,9 +310,8 @@ export default tseslint.config(
 		languageOptions: {
 			parserOptions: { project: ['./tsconfig.eslint.json'] },
 		},
-		plugins: { local: { rules: { 'no-deprecated': noDeprecated } } },
 		rules: {
-			'local/no-deprecated': 'error',
+			'@typescript-eslint/no-deprecated': 'error',
 		},
 	},
 
