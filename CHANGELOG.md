@@ -75,6 +75,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **BREAKING**: `ProgressRing`: the `THEME_OPTIONS` constant, which nothing used. Pass the `theme` strings (`'active'`, `'warning'`, `'expired'`, `'complete'`), typed as `ProgressRingTheme`
 - **BREAKING**: `components/utilities/utility-icon` and `components/utilities/dialog` are no longer importable. They are shared child components, not SLDS components. Imports fail with `ERR_PACKAGE_PATH_NOT_EXPORTED`. Use `Icon` instead of `UtilityIcon`, and `Popover` or `Tooltip` instead of `Dialog`
 - **BREAKING**: `Icon` `productTheme`, the `ProductTheme` type and `utilities/product-tokens/icon-backgrounds`, deprecated in 11.0.0-alpha.11. Set the background color yourself with `style` or `className`: `<Icon style={{ backgroundColor: '#00857d' }} />`. `productTheme` is ignored and logs a one-time development warning
+- **BREAKING**: The root `UtilityIcon` and `SLDSUtilityIcon` exports (use `Icon`), and the root `Navigation`, `SLDSNavigation`, `PopoverTooltip` and `SLDSPopoverTooltip` exports (use `VerticalNavigation`, `SLDSVerticalNavigation`, `Tooltip` and `SLDSTooltip`), deprecated in the 11.0.0 release candidates. The names no longer exist, so imports fail to compile. The subpath imports do not change
 
 ## [11.0.0-alpha.11] - 2026-11-13
 
