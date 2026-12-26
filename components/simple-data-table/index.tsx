@@ -294,11 +294,7 @@ class SimpleDataTableClass<
 			this.registerInteractiveElement.bind(this);
 
 		// `checkProps` issues warnings to developers about properties (similar to React's built in development tools)
-		(checkProps as (name: string, props: unknown, doc?: unknown) => void)(
-			SIMPLE_DATA_TABLE,
-			props,
-			componentDoc
-		);
+		checkProps(SIMPLE_DATA_TABLE, props, componentDoc);
 	}
 
 	componentDidMount() {

@@ -66,7 +66,7 @@
   },
   "components/color-picker/color-picker.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 12
+      "count": 11
     }
   },
   "components/color-picker/private/hsv-color.tsx": {
@@ -105,11 +105,6 @@
     }
   },
   "components/filter/filter.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 1
-    }
-  },
-  "components/icon/button-icon/index.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 1
     }
@@ -171,7 +166,7 @@
   },
   "components/panel/filtering/group.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 3
+      "count": 2
     }
   },
   "components/pill-container/index.tsx": {
@@ -231,7 +226,7 @@
   },
   "components/simple-data-table/index.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 3
+      "count": 2
     }
   },
   "components/simple-data-table/interactive-element.tsx": {
@@ -246,7 +241,7 @@
   },
   "components/simple-data-table/private/header-cell.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 7
+      "count": 6
     }
   },
   "components/simple-data-table/private/link.tsx": {

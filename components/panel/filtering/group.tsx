@@ -184,29 +184,26 @@ const PanelFilterGroup = ({
 	assistiveTextCloseFilterPanel,
 }: PanelFilterGroupProps &
 	PanelFilterGroupRemovedProps): React.ReactElement => {
-	(checkProps as (name: string, props: unknown, doc?: unknown) => void)(
-		PANEL_FILTER_GROUP,
-		{
-			children,
-			errorLabel,
-			footer,
-			header,
-			variant,
-			addFilterLabel,
-			onClickAdd,
-			onClickRemoveAll,
-			removeAllLabel,
-			cancelLabel,
-			heading,
-			modified,
-			onRequestCancel,
-			onRequestClose,
-			onRequestSave,
-			saveLabel,
-			assistiveText,
-			assistiveTextCloseFilterPanel,
-		}
-	);
+	checkProps(PANEL_FILTER_GROUP, {
+		children,
+		errorLabel,
+		footer,
+		header,
+		variant,
+		addFilterLabel,
+		onClickAdd,
+		onClickRemoveAll,
+		removeAllLabel,
+		cancelLabel,
+		heading,
+		modified,
+		onRequestCancel,
+		onRequestClose,
+		onRequestSave,
+		saveLabel,
+		assistiveText,
+		assistiveTextCloseFilterPanel,
+	});
 
 	const mergedAssistiveText: PanelFilterGroupAssistiveText = {
 		...defaultProps.assistiveText,

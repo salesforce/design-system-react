@@ -347,8 +347,7 @@ const ColorPicker: React.FC<ColorPickerProps> = ({
 	// Check props on mount (development only)
 	useEffect(() => {
 		// checkProps is a no-op in production
-		// eslint-disable-next-line @typescript-eslint/no-explicit-any
-		(checkProps as any)(
+		checkProps(
 			COLOR_PICKER,
 			{
 				assistiveText: assistiveTextProp,

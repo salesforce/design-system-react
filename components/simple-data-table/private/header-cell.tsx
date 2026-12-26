@@ -64,8 +64,7 @@ const SimpleDataTableHeaderCell: React.FC<SimpleDataTableHeaderCellProps> = (
 	);
 
 	useEffect(() => {
-		// eslint-disable-next-line @typescript-eslint/no-explicit-any
-		(checkProps as any)(SIMPLE_DATA_TABLE_COLUMN, props);
+		checkProps(SIMPLE_DATA_TABLE_COLUMN, props);
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, []);
 
