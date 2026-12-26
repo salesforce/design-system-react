@@ -5,7 +5,6 @@
 
 import warning from 'warning';
 
-import deprecatedProperty from '../../utilities/warning/deprecated-property';
 import requiredProperty from '../../utilities/warning/required-property';
 import sunsetProperty from '../../utilities/warning/sunset-property';
 import getComponentDocFn from '../../utilities/get-component-doc';
@@ -71,78 +70,60 @@ if (process.env.NODE_ENV !== 'production') {
 			)}`
 		);
 
-		deprecatedProperty(
+		sunsetProperty(
 			COMPONENT,
 			props.onFocus,
 			'onFocus',
-			undefined,
-			`Please see \`input\` prop description and add your own \`Input\`. Props will be shallow merged. ${createDocUrl(
-				'input'
-			)}`
+			`Set \`onFocus\` on your own \`Input\` in the \`input\` prop instead: its props are shallow merged. ${createDocUrl('input')}`
 		);
 
-		deprecatedProperty(
+		sunsetProperty(
 			COMPONENT,
 			props.onBlur,
 			'onBlur',
-			undefined,
-			`Please see \`input\` prop description and add your own \`Input\`. Props will be shallow merged. ${createDocUrl(
-				'input'
-			)}`
+			`Set \`onBlur\` on your own \`Input\` in the \`input\` prop instead: its props are shallow merged. ${createDocUrl('input')}`
 		);
 
-		deprecatedProperty(
+		sunsetProperty(
 			COMPONENT,
 			props.abbrWeekDayLabels,
 			'abbrWeekDayLabels',
-			'abbreviatedWeekDayLabels',
-			`Prop name has changed. ${createDocUrl('labels')}`
+			`Use \`labels.abbreviatedWeekDays\` instead. ${createDocUrl('labels')}`
 		);
 
-		deprecatedProperty(
+		sunsetProperty(
 			COMPONENT,
 			props.onDateChange,
 			'onDateChange',
-			'onChange',
-			`Please see prop description for \`onChange\`. Parameters have changed. The callback receives an event and a data object of the shape: \`{date: [Date object], formattedDate: [string], timezoneOffset: [number]}\` ${createDocUrl(
-				'onChange'
-			)}`
+			`Use \`onChange\` instead: it receives an event and a data object of the shape \`{ date, formattedDate, timezoneOffset }\`. ${createDocUrl('onChange')}`
 		);
 
-		deprecatedProperty(
+		sunsetProperty(
 			COMPONENT,
 			props.onKeyDown,
 			'onKeyDown',
-			undefined,
-			`Please see \`input\` prop description and add your own \`Input\`. Props will be shallow merged. ${createDocUrl(
-				'input'
-			)}`
+			`Set \`onKeyDown\` on your own \`Input\` in the \`input\` prop instead: its props are shallow merged. ${createDocUrl('input')}`
 		);
 
-		deprecatedProperty(
+		sunsetProperty(
 			COMPONENT,
 			props.required,
 			'required',
-			undefined,
-			`Please see \`input\` prop description and add your own \`Input\`. Props will be shallow merged. ${createDocUrl(
-				'input'
-			)}`
+			`Set \`required\` on your own \`Input\` in the \`input\` prop instead: its props are shallow merged. ${createDocUrl('input')}`
 		);
 
-		deprecatedProperty(
+		sunsetProperty(
 			COMPONENT,
 			props.strValue,
 			'strValue',
-			'value',
-			createDocUrl('value')
+			`Use \`value\` (a \`Date\`, or \`null\`) instead. ${createDocUrl('value')}`
 		);
 
-		deprecatedProperty(
+		sunsetProperty(
 			COMPONENT,
 			props.isInline,
 			'isInline',
-			'menuPosition="relative"',
-			createDocUrl('menuPosition')
+			`Use \`menuPosition="relative"\` instead. ${createDocUrl('menuPosition')}`
 		);
 	};
 }

@@ -1369,27 +1369,61 @@ describe('DatePicker: required `onChange`', () => {
 	});
 });
 
-describe('DatePicker: deprecated input props', () => {
-	const deprecationWarnings = (consoleError) =>
-		consoleError.mock.calls
-			.map((call) => call.join(' '))
-			.filter((m) => m.includes('will be removed from'));
-
-	it('warns about `required` when it is passed, not when `onFocus` is', () => {
+describe('DatePicker: removed props', () => {
+	it('ignores the removed props and warns for each', () => {
 		const consoleError = vi
 			.spyOn(console, 'error')
 			.mockImplementation(() => {});
+		const onFocus = vi.fn();
+		const onBlur = vi.fn();
+		const onKeyDown = vi.fn();
+		const onDateChange = vi.fn();
 
-		render(<Datepicker value={null} onChange={() => {}} required />);
-		const requiredWarnings = deprecationWarnings(consoleError);
-		expect(requiredWarnings).toHaveLength(1);
-		expect(requiredWarnings[0]).toContain('`required`');
+		const { container } = render(
+			<Datepicker
+				value={null}
+				onChange={() => {}}
+				required
+				onFocus={onFocus}
+				onBlur={onBlur}
+				onKeyDown={onKeyDown}
+				onDateChange={onDateChange}
+				abbrWeekDayLabels={['S', 'M', 'T', 'W', 'T', 'F', 'S']}
+				strValue="01/01/2025"
+				isInline
+			/>
+		);
 
-		consoleError.mockClear();
-		render(<Datepicker value={null} onChange={() => {}} onFocus={() => {}} />);
-		const focusWarnings = deprecationWarnings(consoleError);
-		expect(focusWarnings).toHaveLength(1);
-		expect(focusWarnings[0]).toContain('`onFocus`');
+		const input = container.querySelector('input');
+		expect(input).not.toBeRequired();
+		fireEvent.focus(input);
+		fireEvent.keyDown(input, { key: 'a' });
+		fireEvent.blur(input);
+		expect(onFocus).not.toHaveBeenCalled();
+		expect(onBlur).not.toHaveBeenCalled();
+		expect(onKeyDown).not.toHaveBeenCalled();
+		expect(input.value).toBe('');
+
+		const messages = consoleError.mock.calls.map((call) => call.join(' '));
+		const replacements = {
+			required: '`Input`',
+			onFocus: '`Input`',
+			onBlur: '`Input`',
+			onKeyDown: '`Input`',
+			onDateChange: '`onChange`',
+			abbrWeekDayLabels: '`labels.abbreviatedWeekDays`',
+			strValue: '`value`',
+			isInline: '`menuPosition="relative"`',
+		};
+		Object.entries(replacements).forEach(([prop, replacement]) => {
+			expect(
+				messages.some(
+					(m) =>
+						m.includes(`\`${prop}\` has reached End-of-Life`) &&
+						m.includes(replacement)
+				)
+			).toBe(true);
+		});
 
 		consoleError.mockRestore();
 	});

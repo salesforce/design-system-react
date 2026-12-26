@@ -903,10 +903,6 @@ const components = [
 			},
 		],
 		exempt: {
-			// check-props warns for these; pass them on your own `input` instead
-			onBlur: DEPRECATED,
-			onFocus: DEPRECATED,
-			onKeyDown: DEPRECATED,
 			onCalendarFocus:
 				'triggered by arrow keys in the calendar; covered by component tests',
 		},
