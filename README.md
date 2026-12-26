@@ -264,6 +264,10 @@ Please read [CONTRIBUTING.md](CONTRIBUTING.md) before submitting pull requests.
 - **Questions**: Post on [StackOverflow](https://stackoverflow.com/questions/tagged/design-system-react) with the `design-system-react` tag
 - **Bugs**: Create a [GitHub Issue](https://github.com/salesforce/design-system-react/issues). Please include the package version (11.x or 0.10.x).
 
+## 0.10.x documentation
+
+The [0.10.x documentation site](https://design-system-react-site.herokuapp.com/) documents 0.10.x, not v11. The v11 docs are at [opensource.salesforce.com/design-system-react](https://opensource.salesforce.com/design-system-react/).
+
 ## License
 
 - Source code: [BSD 3-Clause](https://git.io/sfdc-license)
