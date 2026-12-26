@@ -2,7 +2,7 @@
 /* Licensed under BSD 3-Clause - see LICENSE.txt or git.io/sfdc-license */
 /* eslint-disable import/no-mutable-exports */
 
-import deprecatedProperty from '../../utilities/warning/deprecated-property';
+import sunsetProperty from '../../utilities/warning/sunset-property';
 import getComponentDocFn from '../../utilities/get-component-doc';
 
 const renamedProps = [
@@ -21,12 +21,11 @@ if (process.env.NODE_ENV !== 'production') {
 		const createDocUrl = getComponentDocFn(jsonDoc);
 
 		renamedProps.forEach(([oldProp, newProp]) => {
-			deprecatedProperty(
+			sunsetProperty(
 				COMPONENT,
 				props[oldProp],
 				oldProp,
-				newProp,
-				createDocUrl(newProp)
+				`Use \`${newProp}\` instead. ${createDocUrl(newProp)}`
 			);
 		});
 	};

@@ -79,12 +79,12 @@ describe('SLDSModal', () => {
 		});
 	});
 
-	describe('Deprecated class and style props', () => {
+	describe('Removed class and style props', () => {
 		afterEach(() => {
 			vi.restoreAllMocks();
 		});
 
-		it('still apply, merged with the new props, and warn', () => {
+		it('are ignored, and warn', () => {
 			const consoleError = vi
 				.spyOn(console, 'error')
 				.mockImplementation(() => {});
@@ -109,19 +109,21 @@ describe('SLDSModal', () => {
 			);
 
 			const modal = getModalNode();
-			expect(modal.querySelector('.slds-modal__container')).toHaveClass(
+			expect(modal.querySelector('.slds-modal__container')).not.toHaveClass(
 				'old-container'
 			);
 			const content = modal.querySelector('.slds-modal__content');
-			expect(content).toHaveClass('old-content', 'new-content');
-			expect(content).toHaveStyle({ height: '300px', width: '50px' });
-			expect(modal.querySelector('.slds-modal__header')).toHaveClass(
+			expect(content).toHaveClass('new-content');
+			expect(content).not.toHaveClass('old-content');
+			expect(content).toHaveStyle({ height: '300px' });
+			expect(content.style.width).toBe('');
+			expect(modal.querySelector('.slds-modal__header')).not.toHaveClass(
 				'old-header'
 			);
-			expect(modal.querySelector('.slds-modal__footer')).toHaveClass(
+			expect(modal.querySelector('.slds-modal__footer')).not.toHaveClass(
 				'old-footer'
 			);
-			expect(document.body.querySelector('.old-portal')).toBeInTheDocument();
+			expect(document.body.querySelector('.old-portal')).toBeNull();
 
 			const messages = consoleError.mock.calls.map((call) => call.join(' '));
 			[
@@ -135,7 +137,7 @@ describe('SLDSModal', () => {
 				expect(
 					messages.some(
 						(m) =>
-							m.includes(`\`${oldProp}\` will be removed`) &&
+							m.includes(`\`${oldProp}\` has reached End-of-Life`) &&
 							m.includes(`Use \`${newProp}\` instead.`)
 					)
 				).toBe(true);

@@ -87,12 +87,6 @@ export interface ModalProps {
 	classNameHeader?: string | string[] | Record<string, boolean>;
 	/** Custom CSS classes for the portal DOM node that react-modal appends to `parentSelector()`. */
 	classNamePortal?: string | string[] | Record<string, boolean>;
-	/** @deprecated Use `classNameContainer`. */
-	containerClassName?: string | string[] | Record<string, boolean>;
-	/** @deprecated Use `classNameContent`. */
-	contentClassName?: string | string[] | Record<string, boolean>;
-	/** @deprecated Use `styleContent`. */
-	contentStyle?: CSSProperties;
 	/** If true, modal footer buttons render left and right. */
 	directional?: boolean;
 	/** If true, Modals cannot be dismissed by clicking on the close icon or pressing esc key. */
@@ -110,20 +104,14 @@ export interface ModalProps {
 	) => void;
 	/** Modal footer content, typically buttons. */
 	footer?: ReactNode | ReactNode[];
-	/** @deprecated Use `classNameFooter`. */
-	footerClassName?: string | string[] | Record<string, boolean>;
 	/** Allows for a custom modal header that does not scroll with modal content. */
 	header?: ReactNode;
-	/** @deprecated Use `classNameHeader`. */
-	headerClassName?: string | string[] | Record<string, boolean>;
 	/** Unique identifier for the modal. The id is automatically generated if not provided. */
 	id?: string;
 	/** Forces the modal to be open or closed. */
 	isOpen: boolean;
 	/** Function whose return value is the mount node to insert the Modal element into. */
 	parentSelector?: () => HTMLElement;
-	/** @deprecated Use `classNamePortal`. */
-	portalClassName?: string | string[] | Record<string, boolean>;
 	/** Styles the modal as a prompt. */
 	prompt?: ModalPrompt;
 	/** Specifies the modal's width. */
@@ -144,6 +132,19 @@ const defaultAssistiveText: ModalAssistiveText = {
 };
 
 /**
+ * Props removed from the public API. Still destructured so they are ignored,
+ * and reported by `checkProps`.
+ */
+interface ModalRemovedProps {
+	containerClassName?: unknown;
+	contentClassName?: unknown;
+	contentStyle?: unknown;
+	footerClassName?: unknown;
+	headerClassName?: unknown;
+	portalClassName?: unknown;
+}
+
+/**
  * The Modal component is used for the Lightning Design System Modal and Notification > Prompt components.
  * The Modal opens from a state change outside of the component itself (pass this state to the `isOpen` prop).
  *
@@ -155,8 +156,8 @@ const defaultAssistiveText: ModalAssistiveText = {
  * ```
  */
 const Modal = forwardRef<HTMLElement, ModalProps>(
-	(
-		{
+	(props: ModalProps & ModalRemovedProps, ref) => {
+		const {
 			align = 'center',
 			ariaHideApp = true,
 			assistiveText: assistiveTextProp,
@@ -167,30 +168,30 @@ const Modal = forwardRef<HTMLElement, ModalProps>(
 			classNameFooter,
 			classNameHeader,
 			classNamePortal,
-			containerClassName,
-			contentClassName,
-			contentStyle,
 			directional,
 			disableClose,
 			dismissOnClickOutside,
 			onRequestClose,
 			footer,
-			footerClassName,
 			header,
-			headerClassName,
 			id: idProp,
 			isOpen,
 			parentSelector,
-			portalClassName,
 			prompt,
 			size,
 			styleContent,
 			tagline,
 			heading,
 			toast,
-		},
-		ref
-	) => {
+			// Removed in 11.0.0. Ignored, and reported by `checkProps`.
+			containerClassName,
+			contentClassName,
+			contentStyle,
+			footerClassName,
+			headerClassName,
+			portalClassName,
+		} = props;
+
 		useEffect(() => {
 			checkProps(
 				MODAL,
@@ -441,7 +442,6 @@ const Modal = forwardRef<HTMLElement, ModalProps>(
 							'slds-modal__header_empty': headerEmpty,
 							[`slds-theme_${prompt}`]: isPrompt,
 						},
-						headerClassName,
 						classNameHeader
 					)}
 					onClick={handleModalClick}
@@ -467,11 +467,7 @@ const Modal = forwardRef<HTMLElement, ModalProps>(
 			return (
 				// eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions -- onClick only stops propagation to the backdrop; not an interaction
 				<footer
-					className={classNames(
-						footerClasses,
-						footerClassName,
-						classNameFooter
-					)}
+					className={classNames(footerClasses, classNameFooter)}
 					onClick={handleModalClick}
 				>
 					{footer}
@@ -486,7 +482,6 @@ const Modal = forwardRef<HTMLElement, ModalProps>(
 			const borderRadius = getBorderRadius();
 			const mergedStyleContent: CSSProperties = {
 				...borderRadius,
-				...contentStyle,
 				...styleContent,
 			};
 
@@ -504,21 +499,13 @@ const Modal = forwardRef<HTMLElement, ModalProps>(
 					ref={ref}
 				>
 					<div
-						className={classNames(
-							'slds-modal__container',
-							containerClassName,
-							classNameContainer
-						)}
+						className={classNames('slds-modal__container', classNameContainer)}
 						style={modalStyle}
 					>
 						{renderHeader()}
 						{/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- onClick only stops propagation to the backdrop; not an interaction */}
 						<div
-							className={classNames(
-								'slds-modal__content',
-								contentClassName,
-								classNameContent
-							)}
+							className={classNames('slds-modal__content', classNameContent)}
 							id={`${getId()}-modal-content`}
 							style={mergedStyleContent}
 							onClick={handleModalClick}
@@ -564,11 +551,7 @@ const Modal = forwardRef<HTMLElement, ModalProps>(
 				role={disableClose ? 'alertdialog' : 'dialog'}
 				style={customStyles}
 				parentSelector={parentSelector}
-				portalClassName={classNames(
-					'ReactModalPortal',
-					portalClassName,
-					classNamePortal
-				)}
+				portalClassName={classNames('ReactModalPortal', classNamePortal)}
 			>
 				{renderModal()}
 				<div className="slds-backdrop slds-backdrop_open" />
