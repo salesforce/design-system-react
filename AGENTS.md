@@ -45,6 +45,7 @@ Run `npm run test:ci` before requesting review. A husky pre-push hook runs `test
 - **Keep lint/format-only changes in their own commit** (`style:`), separate from the `fix:`/`feat:` commit, so the functional diff is reviewable.
 - **Rebase on `master` and resolve conflicts before requesting review.**
 - Fill in [docs/PULL_REQUEST_TEMPLATE.md](docs/PULL_REQUEST_TEMPLATE.md). For bug fixes, state the root cause, not just the symptom, and add a regression test.
+- **Reviewing a contributor's bug fix:** when the author is not a maintainer, follow the [`bugfix-sweep` skill](.claude/skills/bugfix-sweep/SKILL.md). It searches the codebase for the same bug and offers a separate draft PR that adds the other places to `ROADMAP.md`.
 
 ## Releasing
 
