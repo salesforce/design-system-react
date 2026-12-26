@@ -826,6 +826,24 @@ const IntroductionPage = ({ scheme = 'light', onSchemeChange }) => {
 							<ColorSchemeMenu scheme={scheme} onChange={onSchemeChange} />
 						</div>
 					)}
+					{/* GA banner. Remove it when 11.0 is no longer news. */}
+					<div
+						className="slds-notify slds-notify_alert slds-theme_info"
+						style={{ marginBottom: 24 }}
+					>
+						<p>
+							v11 is stable: 11.0.0 is the latest release. Upgrading from
+							0.10.x? Read the{' '}
+							<a href={`${REPO}/blob/master/docs/migration-v11.md`}>
+								migration guide
+							</a>
+							. The 0.10.x docs stay on the{' '}
+							<a href="https://design-system-react-site.herokuapp.com">
+								0.10.x site
+							</a>
+							.
+						</p>
+					</div>
 					<h2 style={{ ...styles.h2, marginTop: 0 }}>
 						Create the world’s best enterprise app experiences.
 					</h2>
@@ -841,14 +859,13 @@ const IntroductionPage = ({ scheme = 'light', onSchemeChange }) => {
 
 					<h3 style={styles.h3}>1. Install</h3>
 					<Snippet label="Install command">
-						npm install @salesforce/design-system-react@rc
+						npm install @salesforce/design-system-react
 					</Snippet>
 					<p style={styles.p}>
-						v11 is in prerelease and needs the <Code>@rc</Code> tag. Without it,
-						npm installs the stable 0.10.x line (React 16.8+, SLDS 1). v11
-						requires React 19.2 and isn't a drop-in upgrade from 0.10.x. Pin the
-						exact version you tested against. For <Code>ERESOLVE</Code> errors,
-						see the{' '}
+						v11 requires React 19.2 and isn't a drop-in upgrade from 0.10.x. A{' '}
+						<Code>^0.10</Code> range stays on 0.10.x (React 16.8+, SLDS 1),
+						which is published under the <Code>@legacy</Code> tag. For{' '}
+						<Code>ERESOLVE</Code> errors, see the{' '}
 						<ExternalLink href={`${REPO}#troubleshooting-eresolve-errors`}>
 							README
 						</ExternalLink>
@@ -997,7 +1014,7 @@ export default function App() {
 						.
 					</p>
 					<p style={styles.p}>
-						Deprecated props still compile in v11 rc releases. Enable{' '}
+						Deprecated props still compile until the next major. Enable{' '}
 						<ExternalLink href="https://typescript-eslint.io/rules/no-deprecated/">
 							<Code>@typescript-eslint/no-deprecated</Code>
 						</ExternalLink>{' '}
