@@ -305,8 +305,8 @@ interface ComboboxBaseProps {
 	errorText?: string;
 	/** Event callbacks */
 	events?: ComboboxEvents;
-	/** Field level help tooltip */
-	fieldLevelHelpTooltip?: ReactNode;
+	/** A `Tooltip` element for field-level help. Its props are rendered next to the label. */
+	fieldLevelHelpTooltip?: ReactElement<TooltipProps> | null;
 	/** Whether to show deselect option */
 	hasDeselect?: boolean;
 	/** Whether to show input spinner */
@@ -2010,10 +2010,7 @@ const Combobox: React.FC<ComboboxProps> = (props) => {
 				/>
 			)}
 			{fieldLevelHelpTooltip && hasRenderedLabel ? (
-				<FieldLevelHelpTooltip
-					// eslint-disable-next-line @typescript-eslint/no-explicit-any
-					fieldLevelHelpTooltip={fieldLevelHelpTooltip as any}
-				/>
+				<FieldLevelHelpTooltip fieldLevelHelpTooltip={fieldLevelHelpTooltip} />
 			) : null}
 			{variantRenderer ? variantRenderer() : subRenders.base.multiple()}
 		</div>
