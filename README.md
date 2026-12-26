@@ -173,6 +173,10 @@ Thank you to all the contributors to this one of [many open source projects at S
 - [@tweettypography](https://github.com/tweettypography) David Brainer
 - [@ivanbogdanov](https://github.com/ivanbogdanov) Ivan Bogdanov
 
+## 0.10.x documentation
+
+The [0.10.x documentation site](https://design-system-react-site.herokuapp.com/) documents 0.10.x. The v11 docs are at [opensource.salesforce.com/design-system-react](https://opensource.salesforce.com/design-system-react/).
+
 ## Licenses
 
 - Source code is licensed under [BSD 3-Clause](https://git.io/sfdc-license)
