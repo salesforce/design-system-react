@@ -35,21 +35,19 @@ if (process.env.NODE_ENV !== 'production') {
 			`Use \`labels.label\` instead. ${createDocUrl('labels')}`
 		);
 
-		deprecatedProperty(
+		sunsetProperty(
 			COMPONENT,
 			props.requestFocus,
 			'requestFocus',
-			undefined,
 			`Focus the radio through \`refs.input\` instead: keep the \`<input>\` it receives and call \`.focus()\`. ${createDocUrl(
 				'refs'
 			)}`
 		);
 
-		deprecatedProperty(
+		sunsetProperty(
 			COMPONENT,
 			props.onRequestFocus,
 			'onRequestFocus',
-			undefined,
 			`Focus the radio through \`refs.input\` instead. ${createDocUrl('refs')}`
 		);
 

@@ -162,7 +162,6 @@ const components = [
 			onBlur: NOT_TRIGGERED,
 			onMouseEnter: NOT_TRIGGERED,
 			onMouseLeave: NOT_TRIGGERED,
-			onRequestFocus: `${NOT_AN_EVENT}; ${DEPRECATED}`,
 		},
 	},
 	{
@@ -279,7 +278,6 @@ const components = [
 		],
 		exempt: {
 			onBlur: NOT_TRIGGERED,
-			onRequestFocus: `${NOT_AN_EVENT}; ${DEPRECATED}`,
 			onRenderVisualPicker: NOT_AN_EVENT,
 			onRenderVisualPickerSelected: NOT_AN_EVENT,
 			onRenderVisualPickerNotSelected: NOT_AN_EVENT,
@@ -346,7 +344,6 @@ const components = [
 			},
 		],
 		exempt: {
-			onRequestFocus: `${NOT_AN_EVENT}; ${DEPRECATED}`,
 			onRenderVisualPicker: NOT_AN_EVENT,
 			onRenderVisualPickerSelected: NOT_AN_EVENT,
 			onRenderVisualPickerNotSelected: NOT_AN_EVENT,

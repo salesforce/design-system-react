@@ -5,7 +5,6 @@
 
 import React, {
 	useEffect,
-	useRef,
 	forwardRef,
 	type MouseEvent,
 	type FocusEvent,
@@ -140,15 +139,6 @@ export interface ButtonBaseProps extends Omit<
 	onMouseLeave?: (event: MouseEvent<HTMLButtonElement>) => void;
 	/** Mouse up event handler */
 	onMouseUp?: (event: MouseEvent<HTMLButtonElement>) => void;
-	/**
-	 * @deprecated Focus the button through `ref` or `buttonRef` instead. Called with the
-	 * `<button>` when `requestFocus` is set. Works only in the 11.0.0 release candidates, and warns.
-	 */
-	onRequestFocus?: (element: HTMLButtonElement) => void;
-	/**
-	 * @deprecated Focus the button through `ref` or `buttonRef` instead. Works only in the 11.0.0 release candidates, and warns.
-	 */
-	requestFocus?: boolean;
 	/** Stretches the button to the full width of its container (`slds-button_stretch`) */
 	responsive?: boolean;
 	/** Custom inline styles */
@@ -240,6 +230,8 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
 			onMouseEnter,
 			onMouseLeave,
 			onMouseUp,
+			// Removed in v11. Destructured so they never reach the DOM;
+			// `checkRemovedProps` warns about them.
 			onRequestFocus,
 			requestFocus,
 			responsive = false,
@@ -257,6 +249,8 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
 			...restProps
 		} = props as ButtonProps & {
 			onKeyPress?: unknown;
+			onRequestFocus?: unknown;
+			requestFocus?: unknown;
 			tooltip?: ReactNode;
 			triggerClassName?: unknown;
 		};
@@ -269,14 +263,6 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
 				componentDoc
 			);
 		}, [onKeyPress, onRequestFocus, requestFocus, tooltip]);
-
-		const internalRef = useRef<HTMLButtonElement | null>(null);
-
-		useEffect(() => {
-			if (requestFocus && onRequestFocus && internalRef.current) {
-				onRequestFocus(internalRef.current);
-			}
-		}, [requestFocus, onRequestFocus]);
 
 		const getClassName = (): string => {
 			const isIcon = variant === 'icon';
@@ -381,7 +367,6 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
 					onMouseLeave={onMouseLeave}
 					onMouseUp={onMouseUp}
 					ref={(node) => {
-						internalRef.current = node;
 						if (typeof ref === 'function') {
 							ref(node);
 						} else if (ref) {

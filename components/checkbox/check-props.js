@@ -57,19 +57,17 @@ if (process.env.NODE_ENV !== 'production') {
 			'Checkbox is controlled: pass `checked` and update it in `onChange`.'
 		);
 
-		deprecatedProperty(
+		sunsetProperty(
 			COMPONENT,
 			props.requestFocus,
 			'requestFocus',
-			undefined,
 			`Focus the checkbox through \`ref\`, which is forwarded to the \`<input>\`: \`ref.current.focus()\`. ${createDocUrl()}`
 		);
 
-		deprecatedProperty(
+		sunsetProperty(
 			COMPONENT,
 			props.onRequestFocus,
 			'onRequestFocus',
-			undefined,
 			`Focus the checkbox through \`ref\` instead. ${createDocUrl()}`
 		);
 

@@ -120,13 +120,6 @@ interface RadioBaseProps {
 	onChange: RadioChangeHandler;
 	/** Focus handler */
 	onFocus?: (event: FocusEvent<HTMLInputElement>) => void;
-	/**
-	 * @deprecated Focus the radio through `refs.input` instead. Called with the `<input>`
-	 * when `requestFocus` is set. Works only in the 11.0.0 release candidates, and warns.
-	 */
-	onRequestFocus?: (input: HTMLInputElement) => void;
-	/** @deprecated Focus the radio through `refs.input` instead. Works only in the 11.0.0 release candidates, and warns. */
-	requestFocus?: boolean;
 	/** Tab index */
 	tabIndex?: number;
 	/** Input value */
@@ -264,6 +257,8 @@ const Radio = (props: RadioProps): React.ReactElement => {
 		} & {
 			defaultChecked?: boolean;
 			label?: unknown;
+			onRequestFocus?: unknown;
+			requestFocus?: unknown;
 		};
 	const generatedId = useId();
 
@@ -308,11 +303,8 @@ const Radio = (props: RadioProps): React.ReactElement => {
 	const handleInputRef = useCallback(
 		(input: HTMLInputElement | null) => {
 			refs?.input?.(input);
-			if (input && requestFocus && onRequestFocus) {
-				onRequestFocus(input);
-			}
 		},
-		[refs, requestFocus, onRequestFocus]
+		[refs]
 	);
 
 	// Render the label based on variant

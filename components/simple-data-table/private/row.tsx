@@ -36,8 +36,8 @@ const InteractiveCheckbox = InteractiveElement(
 	Checkbox as any
 ) as React.ComponentType<any>;
 // Radio takes its `<input>` ref through `refs.input`, not `ref`. Without a `ref`,
-// InteractiveElement would focus it through Radio's deprecated `requestFocus`
-// and `onRequestFocus` props, which warn.
+// InteractiveElement would pass it the `requestFocus` and `onRequestFocus`
+// props, which Radio no longer has: it ignores them and warns.
 const RadioWithRef = forwardRef<HTMLInputElement, RadioProps>((props, ref) => (
 	<Radio
 		{...props}

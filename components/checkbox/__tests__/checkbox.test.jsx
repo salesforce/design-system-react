@@ -385,8 +385,8 @@ describe('Checkbox keyboard and readOnly', () => {
 	});
 });
 
-describe('Checkbox: deprecated requestFocus props', () => {
-	it('still calls onRequestFocus with the input, and warns', () => {
+describe('Checkbox: removed requestFocus props', () => {
+	it('ignores requestFocus and onRequestFocus, and warns', () => {
 		const consoleError = vi
 			.spyOn(console, 'error')
 			.mockImplementation(() => {});
@@ -403,13 +403,13 @@ describe('Checkbox: deprecated requestFocus props', () => {
 		);
 
 		const input = container.querySelector('input');
-		expect(onRequestFocus).toHaveBeenCalledWith(input);
+		expect(onRequestFocus).not.toHaveBeenCalled();
 		expect(input).not.toHaveAttribute('requestFocus');
 		expect(consoleError).toHaveBeenCalledWith(
-			expect.stringContaining('`requestFocus` will be removed from')
+			expect.stringContaining('`requestFocus` has reached End-of-Life')
 		);
 		expect(consoleError).toHaveBeenCalledWith(
-			expect.stringContaining('`onRequestFocus` will be removed from')
+			expect.stringContaining('`onRequestFocus` has reached End-of-Life')
 		);
 		consoleError.mockRestore();
 	});

@@ -1338,17 +1338,11 @@ describe('SimpleDataTable', () => {
 		it('focuses ref-forwarding interactive elements when entering actionable mode', () => {
 			const InteractiveButton = SimpleDataTableInteractiveElement(Button);
 			const InteractiveCheckbox = SimpleDataTableInteractiveElement(Checkbox);
-			// Checks on purpose that the deprecated `onRequestFocus` still fires
-			const consoleError = vi
-				.spyOn(console, 'error')
-				.mockImplementation(() => {});
-			const onRequestFocus = vi.fn();
 			const InteractiveCell = ({ children: _children, ...props }) => (
 				<SimpleDataTableCell {...props}>
 					<InteractiveCheckbox
 						labels={{ label: 'Option' }}
 						onChange={() => {}}
-						onRequestFocus={onRequestFocus}
 					/>
 					<InteractiveButton label="Open" />
 					<SimpleDataTableInteractiveLink>
@@ -1374,13 +1368,8 @@ describe('SimpleDataTable', () => {
 			// the wrapper focuses them through `ref`.
 			const checkbox = cell.querySelector('input[type="checkbox"]');
 			expect(document.activeElement).toBe(checkbox);
-			expect(onRequestFocus).toHaveBeenCalled();
 			expect(cell.querySelector('button')).toHaveAttribute('tabindex', '0');
 			expect(cell.querySelector('a')).toHaveAttribute('tabindex', '0');
-			expect(consoleError).toHaveBeenCalledWith(
-				expect.stringContaining('`onRequestFocus` will be removed')
-			);
-			consoleError.mockRestore();
 		});
 
 		it('focuses the new row elements after items change in StrictMode, with no console error', () => {
@@ -1435,7 +1424,7 @@ describe('SimpleDataTable', () => {
 			consoleError.mockRestore();
 		});
 
-		it('focuses a row radio without its deprecated requestFocus props', () => {
+		it('focuses a row radio without the removed requestFocus props', () => {
 			const consoleError = vi.spyOn(console, 'error');
 			const { container } = renderTable(
 				<SimpleDataTable
@@ -1456,10 +1445,10 @@ describe('SimpleDataTable', () => {
 
 			expect(document.activeElement).toBe(cell.querySelector('input'));
 			expect(consoleError).not.toHaveBeenCalledWith(
-				expect.stringContaining('`requestFocus` will be removed')
+				expect.stringContaining('`requestFocus` has reached End-of-Life')
 			);
 			expect(consoleError).not.toHaveBeenCalledWith(
-				expect.stringContaining('`onRequestFocus` will be removed')
+				expect.stringContaining('`onRequestFocus` has reached End-of-Life')
 			);
 			consoleError.mockRestore();
 		});

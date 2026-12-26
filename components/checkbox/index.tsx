@@ -135,20 +135,10 @@ interface CheckboxCommonProps {
 	/** Key up event handler */
 	onKeyUp?: (event: KeyboardEvent<HTMLInputElement>) => void;
 	/**
-	 * @deprecated Focus the checkbox through `ref`, which is forwarded to the `<input>`.
-	 * Called with the `<input>` when `requestFocus` is set. Works only in the 11.0.0 release candidates, and warns.
-	 */
-	onRequestFocus?: (element: HTMLInputElement) => void;
-	/**
 	 * Shows the checked state without letting the user change it. The checkbox stays focusable
 	 * and is announced as read-only; clicks and Space do not toggle it or call `onChange`.
 	 */
 	readOnly?: boolean;
-	/**
-	 * @deprecated Focus the checkbox through `ref`, which is forwarded to the `<input>`.
-	 * Works only in the 11.0.0 release candidates, and warns.
-	 */
-	requestFocus?: boolean;
 	/** ARIA role */
 	role?: string;
 	/** Label ID for label element */
@@ -296,6 +286,8 @@ const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>((props, ref) => {
 		// `checkDeprecatedProps` warns about it.
 		onKeyPress,
 		onKeyUp,
+		// Removed in v11. Destructured so they never reach the DOM;
+		// `checkDeprecatedProps` warns about them.
 		onRequestFocus,
 		readOnly,
 		requestFocus,
@@ -322,6 +314,8 @@ const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>((props, ref) => {
 		} & {
 			defaultChecked?: boolean;
 			onKeyPress?: unknown;
+			onRequestFocus?: unknown;
+			requestFocus?: unknown;
 		};
 
 	const generatedId = useId();
@@ -378,13 +372,6 @@ const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>((props, ref) => {
 			internalRef.current.indeterminate = !!indeterminate;
 		}
 	}, [indeterminate]);
-
-	// Handle request focus
-	useEffect(() => {
-		if (requestFocus && onRequestFocus && internalRef.current) {
-			onRequestFocus(internalRef.current);
-		}
-	}, [requestFocus, onRequestFocus]);
 
 	const getAriaDescribedBy = (idArray: string[] = []): string | undefined => {
 		const describedBy = idArray
