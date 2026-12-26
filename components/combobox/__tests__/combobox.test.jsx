@@ -810,6 +810,60 @@ describe('SLDSCombobox', () => {
 		});
 	});
 
+	describe('Dialog variant close trigger', () => {
+		it('a click outside reports trigger clickOutside to onRequestClose', () => {
+			const onRequestClose = vi.fn();
+			const { container } = render(
+				<div>
+					<button type="button" id="outside">
+						Outside
+					</button>
+					<IconSettings iconPath="/assets/icons">
+						<Combobox
+							id={defaultProps.id}
+							labels={defaultProps.labels}
+							assistiveText={{ popoverLabel: 'Options' }}
+							defaultIsOpen
+							events={{ onRequestClose }}
+							popover={<Popover body={<div />} />}
+							selection={[]}
+							variant="popover"
+						/>
+					</IconSettings>
+				</div>
+			);
+			fireEvent.mouseDown(container.querySelector('#outside'));
+			expect(onRequestClose).toHaveBeenCalledTimes(1);
+			expect(onRequestClose.mock.calls[0][1]).toEqual({
+				trigger: 'clickOutside',
+			});
+		});
+
+		it('Escape in the input reports trigger cancel to onRequestClose and popover onClose', () => {
+			const onRequestClose = vi.fn();
+			const popoverOnClose = vi.fn();
+			const { container } = render(
+				<IconSettings iconPath="/assets/icons">
+					<Combobox
+						id={defaultProps.id}
+						labels={defaultProps.labels}
+						assistiveText={{ popoverLabel: 'Options' }}
+						defaultIsOpen
+						events={{ onRequestClose }}
+						popover={<Popover body={<div />} onClose={popoverOnClose} />}
+						selection={[]}
+						variant="popover"
+					/>
+				</IconSettings>
+			);
+			fireEvent.keyDown(getNodes(container).input, keyObjects.ESCAPE);
+			expect(onRequestClose).toHaveBeenCalledTimes(1);
+			expect(onRequestClose.mock.calls[0][1]).toEqual({ trigger: 'cancel' });
+			expect(popoverOnClose).toHaveBeenCalledTimes(1);
+			expect(popoverOnClose.mock.calls[0][1]).toEqual({ trigger: 'cancel' });
+		});
+	});
+
 	// axe `aria-required-attr`: an expanded role="combobox" must have
 	// `aria-controls` pointing at the element it opens (W-24839159).
 	// combobox.browser.test.jsx runs axe itself on each open variant; these
@@ -1656,6 +1710,25 @@ describe('SLDSCombobox', () => {
 			expect(onRequestClose).toHaveBeenCalledTimes(1);
 			expect(onClose).toHaveBeenCalledTimes(1);
 			expect(isOpen(container)).toBe(false);
+		});
+
+		it('onRequestClose receives the trigger: cancel on Escape, none on select', () => {
+			const onRequestClose = vi.fn();
+			const { container } = renderCombobox({
+				isOpen: true,
+				events: { onRequestClose },
+			});
+			const { input } = getNodes(container);
+
+			fireEvent.keyDown(input, keyObjects.ESCAPE);
+			expect(onRequestClose).toHaveBeenCalledTimes(1);
+			expect(onRequestClose.mock.calls[0][1]).toEqual({ trigger: 'cancel' });
+
+			fireEvent.click(
+				container.querySelector(`#${defaultProps.id}-listbox-option-1`)
+			);
+			expect(onRequestClose).toHaveBeenCalledTimes(2);
+			expect(onRequestClose.mock.calls[1][1]).toStrictEqual({});
 		});
 
 		it('defaultIsOpen seeds the uncontrolled open state', () => {
