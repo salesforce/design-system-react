@@ -289,12 +289,12 @@ const ProgressIndicator = (
 		tooltipPosition: propTooltipPosition,
 		type = 'base',
 		variant = 'base',
-	} = props as ProgressIndicatorBaseProps &
+	}: ProgressIndicatorBaseProps &
 		ProgressIndicatorMarkerProps & {
 			orientation?: ProgressIndicatorOrientation;
 			type?: ProgressIndicatorType;
 			variant?: ProgressIndicatorVariant;
-		};
+		} = props;
 	const generatedId = useId();
 	const id = propId || generatedId;
 

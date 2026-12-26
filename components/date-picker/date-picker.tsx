@@ -11,7 +11,6 @@ import React, {
 	type ReactNode,
 	type ReactElement,
 	type KeyboardEvent,
-	type ChangeEvent,
 } from 'react';
 
 import assign from 'lodash.assign';
@@ -20,7 +19,7 @@ import classNames from 'classnames';
 import Dialog from '../utilities/dialog';
 import CalendarWrapper from './private/calendar-wrapper';
 import InputIcon from '../icon/input-icon';
-import Input from '../input';
+import Input, { type InputChangeData } from '../input';
 
 import checkProps from './check-props';
 import componentDoc from './component.json';
@@ -400,11 +399,7 @@ const Datepicker: React.FC<DatePickerProps> = (props) => {
 	// Check props on mount (only in development)
 	useEffect(() => {
 		if (typeof checkProps === 'function') {
-			checkProps(
-				DATE_PICKER,
-				props as unknown as Record<string, unknown>,
-				componentDoc
-			);
+			checkProps(DATE_PICKER, props, componentDoc);
 		}
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, []);
@@ -528,8 +523,9 @@ const Datepicker: React.FC<DatePickerProps> = (props) => {
 	);
 
 	const handleInputChange = useCallback(
-		(event: ChangeEvent<HTMLInputElement>) => {
-			const text = event.target.value;
+		(event: React.SyntheticEvent, data: InputChangeData) => {
+			// Input sets `data.value` to the input element's value
+			const text = data.value;
 			// Clearing the input requests no date. `parser` is typed to return a `Date`, but guard
 			// against parsers that return `null` for partial input.
 			const parsedDate = text === '' ? null : parser(text);
@@ -703,10 +699,7 @@ const Datepicker: React.FC<DatePickerProps> = (props) => {
 			portalMount,
 		};
 
-		return (
-			// eslint-disable-next-line @typescript-eslint/no-explicit-any
-			<Dialog {...(dialogProps as any)}>{getDatePicker()}</Dialog>
-		);
+		return <Dialog {...dialogProps}>{getDatePicker()}</Dialog>;
 	}, [
 		menuPosition,
 		disabled,
@@ -774,11 +767,11 @@ const Datepicker: React.FC<DatePickerProps> = (props) => {
 			...defaultInputProps,
 			...topLevelDeprecatedComponentProps,
 			...inputRenderProps,
-			onChange: (event: ChangeEvent<HTMLInputElement>, ...rest: unknown[]) => {
+			onChange: (event: React.SyntheticEvent, data: InputChangeData) => {
 				if (typeof consumerOnChange === 'function') {
-					consumerOnChange(event, ...rest);
+					consumerOnChange(event, data);
 				}
-				handleInputChange(event);
+				handleInputChange(event, data);
 			},
 			inputRef: (component: HTMLInputElement | null) => {
 				if (typeof consumerInputRef === 'function') {
@@ -812,8 +805,7 @@ const Datepicker: React.FC<DatePickerProps> = (props) => {
 
 	const inputProps = getInputProps();
 
-	// eslint-disable-next-line @typescript-eslint/no-explicit-any
-	const inputToRender = <Input {...(inputProps as any)} />;
+	const inputToRender = <Input {...inputProps} />;
 
 	return (
 		<div

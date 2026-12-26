@@ -126,7 +126,7 @@ const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
 			// Removed in v11: destructured so it doesn't reach the DOM. check-props warns.
 			defaultValue: _defaultValue,
 			...restProps
-		} = props as TextareaProps & TextareaRemovedProps;
+		}: TextareaProps & TextareaRemovedProps = props;
 
 		checkProps(TEXTAREA, { ...props }, componentDoc);
 

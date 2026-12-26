@@ -394,13 +394,13 @@ const Popover = forwardRef<HTMLDivElement, PopoverProps>((props, ref) => {
 		variant = 'base',
 		hoverCloseDelay = 300,
 		closeButtonAssistiveText,
-	} = props as PopoverBaseProps &
+	}: PopoverBaseProps &
 		PopoverRemovedProps & {
 			ariaLabelledby?: string;
 			heading?: ReactNode;
 			icon?: ReactNode;
 			variant?: PopoverVariant;
-		};
+		} = props;
 
 	// `check-props.js` is not wired up (its trigger and heading checks predate v11), so the
 	// renamed and removed props are checked here.

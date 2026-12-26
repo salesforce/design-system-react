@@ -184,10 +184,10 @@ const PageHeader = (props: PageHeaderProps): React.ReactElement => {
 		title,
 		trail,
 		variant = 'base',
-	} = props as PageHeaderVariantProps &
+	}: PageHeaderVariantProps &
 		Pick<PageHeaderCommonProps, 'className' | 'joined'> &
 		PageHeaderActionsProps &
-		PageHeaderControlsProps;
+		PageHeaderControlsProps = props;
 	const actions = actionsProp ?? onRenderActions?.();
 	const controls = controlsProp ?? onRenderControls?.();
 	useEffect(() => {

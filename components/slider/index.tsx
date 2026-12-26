@@ -160,7 +160,7 @@ const Slider = forwardRef<HTMLDivElement, SliderProps>((props, ref) => {
 		value,
 		vertical,
 		...rest
-	} = props as SliderProps & SliderRemovedProps;
+	}: SliderProps & SliderRemovedProps = props;
 
 	const generatedId = useId();
 

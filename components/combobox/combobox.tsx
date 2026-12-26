@@ -566,11 +566,7 @@ const Combobox: React.FC<ComboboxProps> = (props) => {
 
 	// Check props on mount
 	useEffect(() => {
-		checkProps(
-			COMBOBOX,
-			props as unknown as Record<string, unknown>,
-			componentDoc
-		);
+		checkProps(COMBOBOX, props, componentDoc);
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, []);
 
@@ -1333,10 +1329,7 @@ const Combobox: React.FC<ComboboxProps> = (props) => {
 						role: 'listbox',
 					},
 				};
-				return (
-					// eslint-disable-next-line @typescript-eslint/no-explicit-any
-					<Dialog {...(dialogProps as any)}>{menuRenderer}</Dialog>
-				);
+				return <Dialog {...dialogProps}>{menuRenderer}</Dialog>;
 			}
 			return null;
 		},

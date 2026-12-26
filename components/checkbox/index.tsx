@@ -317,14 +317,14 @@ const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>((props, ref) => {
 		size = 'medium',
 		labelId,
 		...restProps
-	} = props as CheckboxCommonProps &
+	}: CheckboxCommonProps &
 		Partial<CheckboxFieldProps & CheckboxVisualPickerProps> &
 		CheckboxChangeProps & {
 			indeterminate?: boolean;
 			variant?: CheckboxVariant;
 		} & {
 			defaultChecked?: boolean;
-		};
+		} = props;
 
 	const generatedId = useId();
 	const internalRef = useRef<HTMLInputElement | null>(null);

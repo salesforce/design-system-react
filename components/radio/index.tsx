@@ -257,14 +257,14 @@ const Radio = (props: RadioProps): React.ReactElement => {
 		refs,
 		style,
 		...rest
-	} = props as RadioBaseProps &
+	}: RadioBaseProps &
 		Partial<RadioVisualPickerOnlyProps> & {
 			variant?: RadioVariant;
 			style?: CSSProperties;
 		} & {
 			defaultChecked?: boolean;
 			label?: unknown;
-		};
+		} = props;
 	const generatedId = useId();
 
 	const id = propId || generatedId;

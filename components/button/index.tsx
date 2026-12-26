@@ -254,10 +254,10 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
 			type: propType,
 			variant = 'neutral',
 			...restProps
-		} = props as ButtonProps & {
+		}: ButtonProps & {
 			tooltip?: ReactNode;
 			triggerClassName?: unknown;
-		};
+		} = props;
 		const type = propType ?? (props.formAction ? 'submit' : 'button');
 
 		useEffect(() => {
@@ -315,7 +315,7 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
 					'slds-text-link': variant === 'link',
 					'slds-button_stretch': responsive,
 				},
-				className as string
+				className
 			);
 		};
 
