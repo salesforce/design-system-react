@@ -49,9 +49,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **BREAKING**: `ProgressRing`: the `THEME_OPTIONS` constant, which nothing used. Pass the `theme` strings (`'active'`, `'warning'`, `'expired'`, `'complete'`), typed as `ProgressRingTheme`
 - **BREAKING**: `components/utilities/utility-icon` and `components/utilities/dialog` are no longer importable. They are shared child components, not SLDS components. Imports fail with `ERR_PACKAGE_PATH_NOT_EXPORTED`. Use `Icon` instead of `UtilityIcon`, and `Popover` or `Tooltip` instead of `Dialog`
 
-<!-- GA day: move the [Unreleased] entries below into this section, set the date, and leave [Unreleased] empty. -->
+<!-- GA day: move the [Unreleased] entries below into this section and leave [Unreleased] empty. -->
 
-## [11.0.0] - YYYY-MM-DD
+## [11.0.0] - 2027-01-06
 
 11.0.0 is the first stable v11 release, and it moves the `latest` npm tag from 0.10.x to v11. A plain `npm install` now gives v11; a `^0.10` range stays on 0.10.x, which is published under the `legacy` tag. v11 is a rewrite for React 19, TypeScript and SLDS 2, and it is not a drop-in upgrade. Read the [0.10.x to v11 migration guide](docs/migration-v11.md) before you upgrade. The `11.0.0-alpha.*` and `11.0.0-rc.*` sections below list every change.
 

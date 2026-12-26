@@ -766,7 +766,7 @@ DSR follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html) from 11.0
 - depend on a tilde range (`~11.y.0`) to take patches automatically and minors deliberately;
 - run their own CI against the `rc` dist-tag (`npm install @salesforce/design-system-react@rc`) when a release candidate is published.
 
-The 0.10.x line predates this policy. It gets maintenance releases from the [`0.10.x` branch](https://github.com/salesforce/design-system-react/tree/0.10.x) only, published under the `legacy` npm tag (`npm install @salesforce/design-system-react@legacy`), so they never take `latest` from 11.x.
+The 0.10.x line predates this policy. It gets maintenance releases from the [`0.10.x` branch](https://github.com/salesforce/design-system-react/tree/0.10.x) only, published under the `legacy` npm tag (`npm install @salesforce/design-system-react@legacy`), so they never take `latest` from 11.x. 0.10.x gets no new features; pull requests that fix P0 or P1 issues may be accepted.
 
 ### Breaking-Change Taxonomy
 

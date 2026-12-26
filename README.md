@@ -14,7 +14,7 @@
 | `@latest` | 11.x    | [`master`](https://github.com/salesforce/design-system-react)             | ^19.2   | SLDS 2 (`@salesforce-ux/design-system-2`) | This README, [CHANGELOG.md](CHANGELOG.md)                                                                                                          |
 | `@legacy` | 0.10.x  | [`0.10.x`](https://github.com/salesforce/design-system-react/tree/0.10.x) | >= 16.8 | SLDS 1 (`@salesforce-ux/design-system`)   | [0.10.x README](https://github.com/salesforce/design-system-react/tree/0.10.x#readme), [docs site](https://design-system-react-site.herokuapp.com) |
 
-`@latest`, which a plain install uses, points to the latest 11.x release. `@legacy` points to the latest 0.10.x release, which gets maintenance releases from the `0.10.x` branch. The `@rc` and `@alpha` tags are for testing prereleases; don't use them in production. Releases and their notes are listed on the [GitHub Releases](https://github.com/salesforce/design-system-react/releases) page.
+`@latest`, which a plain install uses, points to the latest 11.x release. `@legacy` points to the latest 0.10.x release. 0.10.x gets no new features; pull requests that fix P0 or P1 issues may be accepted on the `0.10.x` branch. The `@rc` and `@alpha` tags are for testing prereleases; don't use them in production. Releases and their notes are listed on the [GitHub Releases](https://github.com/salesforce/design-system-react/releases) page.
 
 v11 is not a drop-in upgrade from 0.10.x: some components were removed or renamed, and many props changed. The [migration guide](docs/migration-v11.md) maps each 0.10.x pattern to its v11 replacement; [CHANGELOG.md](CHANGELOG.md) has the full list.
 
