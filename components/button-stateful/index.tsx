@@ -102,8 +102,6 @@ interface ButtonStatefulBaseProps extends Omit<
 	 * next value in `data.isActive`.
 	 */
 	isActive: boolean;
-	/** @deprecated Use `isActive` instead. */
-	active?: boolean;
 	/** Assistive text */
 	assistiveText?: ButtonStatefulAssistiveText;
 	/** CSS classes */
@@ -156,6 +154,7 @@ export type ButtonStatefulProps = ButtonStatefulBaseProps &
  * by `ButtonGroup` on its last child.
  */
 interface ButtonStatefulRemovedProps {
+	active?: unknown;
 	onKeyPress?: unknown;
 	triggerClassName?: unknown;
 }
@@ -182,6 +181,7 @@ const defaultStateThree: ButtonStatefulState = {
 const ButtonStateful = (props: ButtonStatefulProps): React.ReactElement => {
 	const {
 		isActive: isActiveProp,
+		// Removed in 11.0.0. Ignored, and reported by `checkProps`.
 		active,
 		assistiveText: propAssistiveText,
 		className,
@@ -218,8 +218,7 @@ const ButtonStateful = (props: ButtonStatefulProps): React.ReactElement => {
 		);
 	});
 
-	// `active` is the deprecated name; `isActive` wins when both are passed.
-	const isActive = !!(isActiveProp ?? active);
+	const isActive = !!isActiveProp;
 
 	// SLDS shows the hover/focus text ("Unfollow") on a focused selected button.
 	// After a mouse click that would show the opposite of what was just chosen,

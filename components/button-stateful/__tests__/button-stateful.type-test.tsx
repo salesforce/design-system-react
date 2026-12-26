@@ -41,3 +41,8 @@ export const removedOnKeyPress = (
 	// @ts-expect-error 11.0.0 removed `onKeyPress`; use `onKeyDown` and read `event.key`
 	<ButtonStateful isActive={false} onClick={() => {}} onKeyPress={() => {}} />
 );
+
+export const removedActive = (
+	// @ts-expect-error 11.0.0 removed `active`; use `isActive`
+	<ButtonStateful isActive={false} active onClick={() => {}} />
+);

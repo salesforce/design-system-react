@@ -2,7 +2,6 @@
 /* Licensed under BSD 3-Clause - see LICENSE.txt or git.io/sfdc-license */
 /* eslint-disable import/no-mutable-exports */
 
-import deprecatedProperty from '../../utilities/warning/deprecated-property';
 import sunsetProperty from '../../utilities/warning/sunset-property';
 import requiredProperty from '../../utilities/warning/required-property';
 import getComponentDocFn from '../../utilities/get-component-doc';
@@ -13,12 +12,11 @@ if (process.env.NODE_ENV !== 'production') {
 	checkProps = function checkPropsFunction(COMPONENT, props, jsonDoc) {
 		const createDocUrl = getComponentDocFn(jsonDoc);
 
-		deprecatedProperty(
+		sunsetProperty(
 			COMPONENT,
 			props.active,
 			'active',
-			'isActive',
-			createDocUrl('isActive')
+			`Use \`isActive\` instead. ${createDocUrl('isActive')}`
 		);
 
 		sunsetProperty(
