@@ -569,7 +569,10 @@ const getNavigableItems = (items?: MenuDropdownOption[]): NavigableItems => {
 };
 
 // Nubbin position mapping
-const DropdownToDialogNubbinMapping: Record<string, string> = {
+const DropdownToDialogNubbinMapping: Record<
+	DropdownNubbinPosition,
+	DropdownNubbinPosition
+> = {
 	top: 'bottom',
 	'top left': 'bottom left',
 	'top right': 'bottom right',
@@ -1373,7 +1376,7 @@ const MenuDropdown: React.FC<MenuDropdownProps> & {
 			shouldShow: boolean,
 			outsideClickIgnoreClass: string
 		) => {
-			let dialogAlign = 'bottom';
+			let dialogAlign: DropdownNubbinPosition = 'bottom';
 			let hasNubbin = false;
 
 			if (nubbinPosition) {
@@ -1396,15 +1399,7 @@ const MenuDropdown: React.FC<MenuDropdownProps> & {
 
 			return shouldShow ? (
 				<Dialog
-					align={
-						dialogAlign as
-							| 'top'
-							| 'top left'
-							| 'top right'
-							| 'bottom'
-							| 'bottom left'
-							| 'bottom right'
-					}
+					align={dialogAlign}
 					className={classNames(containerClassName)}
 					closeOnTabKey
 					contentsClassName={classNames(

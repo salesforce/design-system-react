@@ -2,7 +2,7 @@ import React, { type MouseEvent } from 'react';
 import EventUtil from '../../utilities/event';
 
 import Icon from '../icon';
-import type { IconCategory } from '../../types/common';
+
 
 import { BUILDER_HEADER_NAV_LINK } from '../../utilities/constants';
 
@@ -63,7 +63,7 @@ const BuilderHeaderNavLink = (
 			<span className="slds-media__figure">
 				<Icon
 					assistiveText={{ label: assistiveText.icon }}
-					category={props.iconCategory as IconCategory}
+					category={props.iconCategory}
 					containerClassName="slds-icon_container slds-icon-utility-settings slds-current-color"
 					name={props.iconName}
 					path={props.iconPath}
@@ -81,9 +81,14 @@ const BuilderHeaderNavLink = (
 
 BuilderHeaderNavLink.displayName = BUILDER_HEADER_NAV_LINK;
 
+// React 19 ignores defaultProps on function components. The old `''` default
+// was never a valid category, so the unset value is `undefined`.
+const noIconCategory = (): BuilderHeaderNavLinkProps['iconCategory'] =>
+	undefined;
+
 BuilderHeaderNavLink.defaultProps = {
 	assistiveText: {},
-	iconCategory: '' as BuilderHeaderNavLinkProps['iconCategory'],
+	iconCategory: noIconCategory(),
 	iconName: '',
 	label: '',
 };

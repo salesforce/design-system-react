@@ -116,10 +116,10 @@ class TextTruncateClass extends Component<
 		const scopeWidth = this.scope.getBoundingClientRect().width;
 		const style = window.getComputedStyle(this.scope);
 		const font = [
-			style['font-weight' as keyof CSSStyleDeclaration],
-			style['font-style' as keyof CSSStyleDeclaration],
-			style['font-size' as keyof CSSStyleDeclaration],
-			style['font-family' as keyof CSSStyleDeclaration],
+			style.getPropertyValue('font-weight'),
+			style.getPropertyValue('font-style'),
+			style.getPropertyValue('font-size'),
+			style.getPropertyValue('font-family'),
 		].join(' ');
 
 		// return if display:none

@@ -84,7 +84,6 @@ const defaultProps: Partial<ListItemWithContentProps> = {
 	assistiveText: {
 		unreadItem: 'Unread Item',
 	},
-	events: {} as SplitViewListItemEvents,
 };
 
 /**

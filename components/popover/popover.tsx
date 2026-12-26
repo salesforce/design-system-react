@@ -751,7 +751,7 @@ const Popover = forwardRef<HTMLDivElement, PopoverProps>((props, ref) => {
 			),
 		};
 
-		if (hasThemedHeader) {
+		if (variant === 'error' || variant === 'warning') {
 			return (
 				<header className="slds-popover__header">
 					<MediaObject
@@ -764,7 +764,7 @@ const Popover = forwardRef<HTMLDivElement, PopoverProps>((props, ref) => {
 								{heading}
 							</h2>
 						}
-						figure={headerIcon[variant as 'error' | 'warning']}
+						figure={headerIcon[variant]}
 						verticalCenter
 					/>
 				</header>

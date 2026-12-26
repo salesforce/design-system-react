@@ -189,8 +189,9 @@ const Tabs = (props: TabsProps): React.ReactElement => {
 			? childArray.findIndex(
 					(child, index) => getPanelValue(child, index) === value
 				)
-			: Number.isInteger(selectedIndexProp)
-				? (selectedIndexProp as number)
+			: typeof selectedIndexProp === 'number' &&
+				  Number.isInteger(selectedIndexProp)
+				? selectedIndexProp
 				: -1;
 
 	const getNextTab = useCallback(

@@ -41,12 +41,9 @@ const UtilityIcon = ({
 		modifiedPath = path;
 	} else if (context.onRequestIconPath) {
 		modifiedPath = context.onRequestIconPath({ category, name });
-	} else if (context[`${category}Sprite` as keyof IconSettingsContextValue]) {
+	} else if (context[`${category}Sprite` as const]) {
 		// Use category sprite file from IconSettings if present
-		const sprite = context[
-			`${category}Sprite` as keyof IconSettingsContextValue
-		] as string;
-		modifiedPath = `${sprite}#${name}`;
+		modifiedPath = `${context[`${category}Sprite` as const]}#${name}`;
 	} else if (context.iconPath) {
 		// Otherwise, use external URLs for icons
 		const svgAssetName =

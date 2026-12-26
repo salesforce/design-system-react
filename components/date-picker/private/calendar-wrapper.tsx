@@ -86,7 +86,8 @@ class DatepickerCalendarWrapper extends React.Component<
 	};
 
 	state: CalendarWrapperState = {
-		initialDateForCalendarRender: this.props.selectedDate as Date,
+		// `defaultProps` sets `selectedDate`, so the fallback never runs.
+		initialDateForCalendarRender: this.props.selectedDate ?? new Date(),
 	};
 
 	previousMonthRef: HTMLButtonElement | null = null;
@@ -200,7 +201,7 @@ class DatepickerCalendarWrapper extends React.Component<
 				<Calendar
 					abbreviatedWeekDayLabels={this.props.abbreviatedWeekDayLabels}
 					dateDisabled={this.props.dateDisabled}
-					id={this.props.id as string}
+					id={this.props.id}
 					initialDateForCalendarRender={this.state.initialDateForCalendarRender}
 					isIsoWeekday={this.props.isIsoWeekday}
 					onCalendarBlur={this.handleCalendarBlur}

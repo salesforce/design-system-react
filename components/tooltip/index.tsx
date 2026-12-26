@@ -593,8 +593,7 @@ const Tooltip = ({
 			return null;
 		}
 
-		const alignment = align.split(' ')[0] as
-			'top' | 'bottom' | 'left' | 'right';
+		const alignment = align.split(' ')[0];
 		const nubbinContainerStyles: CSSProperties = {
 			height: '0',
 			position: 'relative',

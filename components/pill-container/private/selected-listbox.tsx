@@ -48,9 +48,9 @@ export interface SelectedListBoxProps {
 	};
 	className?: ClassNameValue;
 	containerRole?: string;
-	containerAriaOrientation?: string | null;
+	containerAriaOrientation?: React.AriaAttributes['aria-orientation'] | null;
 	listboxRole?: string;
-	listboxAriaOrientation?: string | null;
+	listboxAriaOrientation?: React.AriaAttributes['aria-orientation'] | null;
 	events: {
 		onBlurPill?: () => void;
 		onClickPill?: (
@@ -201,7 +201,7 @@ const SelectedListBox = ({
 				multiselectable && containerRole === 'listbox' ? true : undefined
 			}
 			aria-orientation={
-				containerAriaOrientation as React.AriaAttributes['aria-orientation']
+				containerAriaOrientation ?? undefined
 			}
 		>
 			<ul
@@ -216,7 +216,7 @@ const SelectedListBox = ({
 					multiselectable && listboxRole === 'listbox' ? true : undefined
 				}
 				aria-orientation={
-					listboxAriaOrientation as React.AriaAttributes['aria-orientation']
+					listboxAriaOrientation ?? undefined
 				}
 			>
 				{selection.map((option, renderIndex) => {
