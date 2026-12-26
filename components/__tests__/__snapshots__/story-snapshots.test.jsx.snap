@@ -5632,37 +5632,6 @@ exports[`Story HTML snapshots > Icon > DocsSiteSizes 1`] = `
 </div>"
 `;
 
-exports[`Story HTML snapshots > Icon > ProductThemes1 1`] = `
-"<div class="slds-p-around_medium">
-  <div class="slds-grid slds-grid_pull-padded slds-grid_vertical-align-center">
-    <div class="slds-col_padded"><span class="slds-icon_container slds-icon-standard-account"><svg class="slds-icon" style="background-color:#2A739E" aria-hidden="true">
-          <use href="/assets/icons/standard-sprite/svg/symbols.svg#account"></use>
-        </svg><span class="slds-assistive-text">Global Setup</span></span></div>
-    <div class="slds-col_padded"><span class="slds-icon_container slds-icon-standard-address"><svg class="slds-icon" style="background-color:#7f2443" aria-hidden="true">
-          <use href="/assets/icons/standard-sprite/svg/symbols.svg#address"></use>
-        </svg><span class="slds-assistive-text">Service Cloud</span></span></div>
-    <div class="slds-col_padded"><span class="slds-icon_container slds-icon-standard-answer-best"><svg class="slds-icon" style="background-color:#4c2248" aria-hidden="true">
-          <use href="/assets/icons/standard-sprite/svg/symbols.svg#answer_best"></use>
-        </svg><span class="slds-assistive-text">Industry Cloud</span></span></div>
-    <div class="slds-col_padded"><span class="slds-icon_container slds-icon-standard-canvas"><svg class="slds-icon" style="background-color:#00857d" aria-hidden="true">
-          <use href="/assets/icons/standard-sprite/svg/symbols.svg#canvas"></use>
-        </svg><span class="slds-assistive-text">Sales Cloud</span></span></div>
-    <div class="slds-col_padded"><span class="slds-icon_container slds-icon-standard-choice"><svg class="slds-icon" style="background-color:#41693d" aria-hidden="true">
-          <use href="/assets/icons/standard-sprite/svg/symbols.svg#choice"></use>
-        </svg><span class="slds-assistive-text">Commerce Cloud</span></span></div>
-    <div class="slds-col_padded"><span class="slds-icon_container slds-icon-standard-choice"><svg class="slds-icon" style="background-color:#ffc20e" aria-hidden="true">
-          <use href="/assets/icons/standard-sprite/svg/symbols.svg#choice"></use>
-        </svg><span class="slds-assistive-text">Community Cloud</span></span></div>
-    <div class="slds-col_padded"><span class="slds-icon_container slds-icon-standard-choice"><svg class="slds-icon" style="background-color:#ea7600" aria-hidden="true">
-          <use href="/assets/icons/standard-sprite/svg/symbols.svg#choice"></use>
-        </svg><span class="slds-assistive-text">Marketing Cloud</span></span></div>
-    <div class="slds-col_padded"><span class="slds-icon_container slds-icon-standard-choice"><svg class="slds-icon" style="background-color:#cf451d" aria-hidden="true">
-          <use href="/assets/icons/standard-sprite/svg/symbols.svg#choice"></use>
-        </svg><span class="slds-assistive-text">Quip</span></span></div>
-  </div>
-</div>"
-`;
-
 exports[`Story HTML snapshots > Icon > SizeLarge 1`] = `
 "<div class="slds-p-around_medium"><span class="slds-icon_container slds-icon-standard-case"><svg class="slds-icon slds-icon_large" aria-hidden="true">
       <use href="/assets/icons/standard-sprite/svg/symbols.svg#case"></use>
