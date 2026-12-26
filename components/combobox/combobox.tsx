@@ -699,6 +699,7 @@ const Combobox: React.FC<ComboboxProps> = (props) => {
 				if (eventsRef.current.onRequestClose) {
 					// Leave `trigger` out when the close has no specific reason.
 					eventsRef.current.onRequestClose(
+						// eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- existing bug: `requestClose` can run with no event, but the public `onRequestClose` type takes a SyntheticEvent
 						event as React.SyntheticEvent,
 						trigger ? { trigger } : {}
 					);
@@ -2002,12 +2003,7 @@ const Combobox: React.FC<ComboboxProps> = (props) => {
 		<div className={classNames('slds-form-element', classNameContainer)}>
 			{entityCombobox ? null : (
 				<Label
-					assistiveText={
-						assistiveText as unknown as {
-							label?: string;
-							[key: string]: unknown;
-						}
-					}
+					assistiveText={{ label: assistiveText.label }}
 					htmlFor={getId()}
 					label={labels.label}
 					required={required}
@@ -2026,9 +2022,7 @@ const Combobox: React.FC<ComboboxProps> = (props) => {
 	return entityCombobox ? (
 		<div className="slds-form-element">
 			<Label
-				assistiveText={
-					assistiveText as unknown as { label?: string; [key: string]: unknown }
-				}
+				assistiveText={{ label: assistiveText.label }}
 				htmlFor={getId()}
 				label={labels.label}
 				required={required}
