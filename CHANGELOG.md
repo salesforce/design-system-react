@@ -2,7 +2,7 @@
 
 All notable changes to this project are documented in this file.
 
-The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html). v11 is at the release-candidate stage and is published under the `rc` npm tag. A release candidate can still have breaking changes before 11.0.0: props deprecated during the `11.0.0-rc.*` releases are removed in 11.0.0, so pin the exact version and move to the replacements before you upgrade. The section an entry is under gives its level: `Added` and `Deprecated` are minor, `Fixed` is patch, `Removed` is major, and `Changed` is minor unless the entry starts with **BREAKING**. See the [Versioning & Support Policy](docs/codebase-overview.md#versioning--support-policy). The stable 0.10.x line is maintained on the [`0.10.x` branch](https://github.com/salesforce/design-system-react/tree/0.10.x).
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html). v11 is published under the `latest` npm tag. The section an entry is under gives its level: `Added` and `Deprecated` are minor, `Fixed` is patch, `Removed` is major, and `Changed` is minor unless the entry starts with **BREAKING**. See the [Versioning & Support Policy](docs/codebase-overview.md#versioning--support-policy). The 0.10.x line is maintained on the [`0.10.x` branch](https://github.com/salesforce/design-system-react/tree/0.10.x) and published under the `legacy` npm tag.
 
 ## [Unreleased]
 
@@ -48,6 +48,33 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Unused dependencies `lodash.isdate` and `react-contenteditable` (used only by `ExpressionFormula`, which the v11 rewrite removed). Nothing in DSR imported them, so this is not breaking; if your app imports either directly, declare it in your own `package.json`
 - **BREAKING**: `ProgressRing`: the `THEME_OPTIONS` constant, which nothing used. Pass the `theme` strings (`'active'`, `'warning'`, `'expired'`, `'complete'`), typed as `ProgressRingTheme`
 - **BREAKING**: `components/utilities/utility-icon` and `components/utilities/dialog` are no longer importable. They are shared child components, not SLDS components. Imports fail with `ERR_PACKAGE_PATH_NOT_EXPORTED`. Use `Icon` instead of `UtilityIcon`, and `Popover` or `Tooltip` instead of `Dialog`
+
+<!-- GA day: move the [Unreleased] entries below into this section, set the date, and leave [Unreleased] empty. -->
+
+## [11.0.0] - YYYY-MM-DD
+
+11.0.0 is the first stable v11 release, and it moves the `latest` npm tag from 0.10.x to v11. A plain `npm install` now gives v11; a `^0.10` range stays on 0.10.x, which is published under the `legacy` tag. v11 is a rewrite for React 19, TypeScript and SLDS 2, and it is not a drop-in upgrade. Read the [0.10.x to v11 migration guide](docs/migration-v11.md) before you upgrade. The `11.0.0-alpha.*` and `11.0.0-rc.*` sections below list every change.
+
+### Breaking changes from 0.10.x
+
+- **Platform**: React and React DOM `^19.2.0`, Node.js 24 or later, evergreen browsers only. Styles come from SLDS 2 (`@salesforce-ux/design-system-2`, a peer dependency), and the package ships ES modules, CommonJS and `.d.ts` files behind an `exports` map. See [Platform](docs/migration-v11.md#platform)
+- **Removed and renamed components**: see [Removed components](docs/migration-v11.md#removed-components) and [`DataTable` is `SimpleDataTable`](docs/migration-v11.md#datatable-is-simpledatatable)
+- **Callbacks** are `(event, data)`. See [Callbacks are `(event, data)`](docs/migration-v11.md#callbacks-are-event-data)
+- **`className`, `style` and `ref`** land on the root element. See [`className`, `style` and `ref` land on the root](docs/migration-v11.md#classname-style-and-ref-land-on-the-root)
+- **Text** is in `labels` and `assistiveText` objects. See [Text is in `labels` and `assistiveText` objects](docs/migration-v11.md#text-is-in-labels-and-assistivetext-objects)
+- **Control model**: data props are controlled. See [The control model](docs/migration-v11.md#the-control-model)
+- **Slots** replace render functions. See [Slots instead of render functions](docs/migration-v11.md#slots-instead-of-render-functions)
+- **Types**: prop unions reject props that a variant ignores. See [Unions reject ignored props](docs/migration-v11.md#unions-reject-ignored-props) and [Per-component changes](docs/migration-v11.md#per-component-changes)
+
+### Breaking changes from 11.0.0-rc.3
+
+<!-- GA day: list what changed since the last RC, in particular the props deprecated during the RCs that 11.0.0 removes (feat/v11-remove-rc-deprecations). -->
+
+### Removed
+
+### Changed
+
+### Fixed
 
 ## [11.0.0-rc.3] - 2026-12-18
 
@@ -545,7 +572,8 @@ Tagged on GitHub but never published to npm; the publish job failed. 11.0.0-alph
 
 Release notes for the 0.10.x line are in [RELEASENOTES.md on the `0.10.x` branch](https://github.com/salesforce/design-system-react/blob/0.10.x/RELEASENOTES.md) and on [GitHub Releases](https://github.com/salesforce/design-system-react/releases).
 
-[Unreleased]: https://github.com/salesforce/design-system-react/compare/v11.0.0-rc.3...HEAD
+[Unreleased]: https://github.com/salesforce/design-system-react/compare/v11.0.0...HEAD
+[11.0.0]: https://github.com/salesforce/design-system-react/compare/v11.0.0-rc.3...v11.0.0
 [11.0.0-rc.3]: https://github.com/salesforce/design-system-react/compare/v11.0.0-rc.2...v11.0.0-rc.3
 [11.0.0-rc.2]: https://github.com/salesforce/design-system-react/compare/v11.0.0-rc.1...v11.0.0-rc.2
 [11.0.0-rc.1]: https://github.com/salesforce/design-system-react/compare/v11.0.0-rc.0...v11.0.0-rc.1
