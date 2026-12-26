@@ -203,6 +203,26 @@ describe('release script', () => {
 		expect(r.stdout).not.toContain('--prerelease');
 	});
 
+	it('drops a non-prerelease publishConfig.tag on master too, so a stable release publishes as latest', () => {
+		writePackage({
+			...BASE_PACKAGE,
+			version: '11.0.0-rc.3',
+			publishConfig: { tag: 'legacy' },
+		});
+		git('commit', '-am', 'chore: rc with a stray tag');
+		git('tag', 'v11.0.0-rc.3');
+		git('push', 'origin', 'master', '--tags');
+
+		const r = release('11.0.0');
+		expect(r.status, r.stderr).toBe(0);
+		expect(r.stdout).toContain('11.0.0-rc.3 -> 11.0.0 (dist-tag: latest)');
+		git('fetch', 'origin', 'chore/release-11.0.0');
+		expect(releasedPackage('chore/release-11.0.0')).not.toHaveProperty(
+			'publishConfig'
+		);
+		expect(r.stdout).not.toContain('--latest=false');
+	});
+
 	it('keeps other publishConfig keys when removing the tag', () => {
 		writePackage({
 			...BASE_PACKAGE,
@@ -269,13 +289,27 @@ describe('release script', () => {
 	});
 
 	describe('--base (maintenance branch)', () => {
-		/** Push a 0.10.x-style branch: stable version, tab-indented package.json. */
-		const seedMaintenance = (version) => {
+		/**
+		 * Push a 0.10.x-style branch: stable version, tab-indented package.json,
+		 * and `publishConfig` only if one is given.
+		 */
+		const seedMaintenance = (version, publishConfig) => {
 			git('switch', '-c', '0.10.x', 'master');
-			const { publishConfig: _publishConfig, ...pkg } = BASE_PACKAGE;
+			const { publishConfig: _publishConfig, ...rest } = BASE_PACKAGE;
+			const pkg = { ...rest, version };
+			if (publishConfig) {
+				// Same position as on 0.10.x: right after `version`.
+				delete pkg.description;
+				delete pkg.scripts;
+				Object.assign(pkg, {
+					publishConfig,
+					description: rest.description,
+					scripts: rest.scripts,
+				});
+			}
 			writeFileSync(
 				join(work, 'package.json'),
-				`${JSON.stringify({ ...pkg, version }, null, '\t')}\n`
+				`${JSON.stringify(pkg, null, '\t')}\n`
 			);
 			git('commit', '-am', 'chore: maintenance baseline');
 			git('tag', `v${version}`);
@@ -318,6 +352,62 @@ describe('release script', () => {
 				'gh release create v0.10.66 --target 0.10.x --generate-notes'
 			);
 			expect(r.stdout).not.toContain('--prerelease');
+			expect(r.stdout).not.toContain('--latest=false');
+		});
+
+		it("keeps the branch's own publishConfig.tag (legacy) for a stable release", () => {
+			seedMaintenance('0.10.66', { tag: 'legacy' });
+
+			const r = release('next', '--base', '0.10.x');
+			expect(r.status, r.stderr).toBe(0);
+			expect(r.stdout).toContain('0.10.66 -> 0.10.67 (dist-tag: legacy)');
+
+			const branch = 'chore/release-0.10.67';
+			git('fetch', 'origin', branch);
+			const pkg = releasedPackage(branch);
+			expect(pkg.version).toBe('0.10.67');
+			expect(pkg.publishConfig).toEqual({ tag: 'legacy' });
+			// Only the version line changed: tag, key order and tabs are kept
+			expect(
+				git('diff', '--unified=0', 'origin/0.10.x', `origin/${branch}`)
+					.split('\n')
+					.filter((l) => /^[-+]\s/.test(l))
+			).toEqual(['-\t"version": "0.10.66",', '+\t"version": "0.10.67",']);
+
+			const body = readFileSync(env.GH_BODY_FILE, 'utf8');
+			expect(body).toContain('(npm dist-tag: `legacy`)');
+			// GitHub's "Latest" release stays on the current major
+			expect(r.stdout).toContain(
+				'gh release create v0.10.67 --target 0.10.x --generate-notes --latest=false'
+			);
+			expect(r.stdout).not.toContain('--prerelease');
+		});
+
+		it('--dry-run shows the kept tag', () => {
+			seedMaintenance('0.10.66', { tag: 'legacy' });
+			const r = release('next', '--base', '0.10.x', '--dry-run');
+			expect(r.status, r.stderr).toBe(0);
+			expect(r.stdout).toContain(
+				'[dry-run] 0.10.66 -> 0.10.67 (dist-tag: legacy)'
+			);
+		});
+
+		it('drops a leftover prerelease tag for a stable release', () => {
+			seedMaintenance('0.10.66', { tag: 'rc', access: 'public' });
+			const r = release('next', '--base', '0.10.x');
+			expect(r.status, r.stderr).toBe(0);
+			expect(r.stdout).toContain('(dist-tag: latest)');
+			git('fetch', 'origin', 'chore/release-0.10.67');
+			expect(releasedPackage('chore/release-0.10.67').publishConfig).toEqual({
+				access: 'public',
+			});
+		});
+
+		it('uses the prerelease tag for a prerelease version', () => {
+			seedMaintenance('0.10.66', { tag: 'legacy' });
+			const r = release('0.10.67-beta.0', '--base', '0.10.x', '--dry-run');
+			expect(r.status, r.stderr).toBe(0);
+			expect(r.stdout).toContain('0.10.66 -> 0.10.67-beta.0 (dist-tag: beta)');
 		});
 
 		it('accepts an explicit version with the flag before it', () => {

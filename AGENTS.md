@@ -50,7 +50,7 @@ Maintainers: `npm run release-pr -- next` (or an explicit version such as `11.0.
 
 Then run `npm run docs-latest -- v<version>` to publish the docs site (https://opensource.salesforce.com/design-system-react/). It force-pushes the tag's commit to the `docs-latest` branch, and a push to `docs-latest` runs `.github/workflows/docs-site.yml`. It refuses a tag older than the site's version, or a prerelease when the site shows a stable version (`--force` overrides; `--dry-run` previews). For a docs-only fix between releases, land it on master, cherry-pick it onto `docs-latest`, and push. See `scripts/docs-latest.ts`.
 
-For a maintenance line, add `--base <branch>`: `npm run release-pr -- next --base 0.10.x` cuts `chore/release-0.10.66` from `origin/0.10.x` (`next` patch-bumps a stable version there) and opens the PR against that branch. After it merges, `gh release create v<version> --target 0.10.x --generate-notes` runs that branch's own publish workflow. A stable maintenance release publishes under npm's `latest` dist-tag, which is right while the current major is in prerelease.
+For a maintenance line, add `--base <branch>`: `npm run release-pr -- next --base 0.10.x` cuts `chore/release-0.10.67` from `origin/0.10.x` (`next` patch-bumps a stable version there) and opens the PR against that branch. After it merges, `gh release create v<version> --target 0.10.x --generate-notes --latest=false` runs that branch's own publish workflow. A stable maintenance release keeps the branch's own non-prerelease `publishConfig.tag` (`legacy` on 0.10.x), so it doesn't take npm's `latest` tag from the current major; `--latest=false` keeps GitHub's "Latest" release on the current major too. The script prints the right `gh release create` command.
 
 ## Scratch files
 
