@@ -77,7 +77,7 @@ export interface BuilderHeaderProps {
 	/** Event handlers */
 	events?: BuilderHeaderEvents;
 	/** Icon category */
-	iconCategory?: string;
+	iconCategory?: IconCategory;
 	/** Icon CSS classes */
 	iconClassName?: string | string[] | Record<string, boolean>;
 	/** Icon name */
@@ -158,8 +158,7 @@ const BuilderHeader = ({
 	});
 
 	const resolvedIconPath = iconPath || undefined;
-	const resolvedIconCategory = (iconPath ? undefined : iconCategory) as
-		IconCategory | undefined;
+	const resolvedIconCategory = iconPath ? undefined : iconCategory;
 	const resolvedIconName = iconPath ? undefined : iconName;
 
 	return (

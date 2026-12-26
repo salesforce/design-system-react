@@ -27,7 +27,7 @@ export type AlertVariant = 'error' | 'info' | 'offline' | 'warning';
  */
 export interface AlertAssistiveText {
 	/** Close button assistive text */
-	closeButton?: ReactNode;
+	closeButton?: string;
 }
 
 /**
@@ -176,7 +176,7 @@ const Alert = ({
 			</h2>
 			{dismissible && (
 				<Button
-					assistiveText={{ icon: assistiveText.closeButton as string }}
+					assistiveText={{ icon: assistiveText.closeButton }}
 					buttonRef={saveButtonRef}
 					className="slds-notify__close"
 					iconCategory="utility"
@@ -184,11 +184,7 @@ const Alert = ({
 					iconSize="medium"
 					inverse
 					onClick={onRequestClose}
-					title={
-						typeof assistiveText.closeButton === 'string'
-							? assistiveText.closeButton
-							: undefined
-					}
+					title={assistiveText.closeButton}
 					variant="icon"
 				/>
 			)}

@@ -13,7 +13,7 @@ import React, {
 } from 'react';
 import classNames from 'classnames';
 
-import ButtonIcon from '../icon/button-icon';
+import ButtonIcon, { type ButtonIconProps } from '../icon/button-icon';
 import cloneWithDefaults from '../../utilities/clone-with-defaults';
 import getAriaProps from '../../utilities/get-aria-props';
 import { BUTTON_STATEFUL } from '../../utilities/constants';
@@ -110,7 +110,7 @@ interface ButtonStatefulBaseProps extends Omit<
 	/** Icon name */
 	iconName?: string;
 	/** Icon size */
-	iconSize?: string;
+	iconSize?: ButtonIconProps['size'];
 	/** HTML id */
 	id?: string;
 	/** Blur handler */
@@ -298,7 +298,7 @@ const ButtonStateful = ({
 				) : (
 					<ButtonIcon
 						name={iconName}
-						size={iconSize as 'x-small' | 'small' | 'medium' | 'large'}
+						size={iconSize}
 						className="slds-button__icon_stateful"
 					/>
 				)}
