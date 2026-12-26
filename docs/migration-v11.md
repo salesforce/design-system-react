@@ -15,10 +15,10 @@ Every v11 snippet below compiles, and every 0.10.x snippet marked "rejected" fai
 ### Install
 
 ```bash
-npm install @salesforce/design-system-react@rc
+npm install @salesforce/design-system-react
 ```
 
-v11 release candidates are published under the `rc` tag until 11.0.0. A plain `npm install` still installs 0.10.x.
+A plain `npm install` gives v11. npm doesn't move a version range across a major, so change a `^0.10` range in your `package.json` to `^11.0.0`. 0.10.x stays available under the `legacy` tag.
 
 |                     | 0.10.x                                  | v11                                                                                                                   |
 | ------------------- | --------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
