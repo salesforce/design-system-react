@@ -82,7 +82,14 @@ export interface ButtonAssistiveText {
  */
 export interface ButtonBaseProps extends Omit<
 	ButtonHTMLAttributes<HTMLButtonElement>,
-	'children' | 'className' | 'onClick' | 'style' | 'tabIndex' | 'title' | 'type'
+	| 'children'
+	| 'className'
+	| 'onClick'
+	| 'onKeyPress'
+	| 'style'
+	| 'tabIndex'
+	| 'title'
+	| 'type'
 > {
 	/** Assistive text for accessibility */
 	assistiveText?: ButtonAssistiveText;
@@ -123,11 +130,6 @@ export interface ButtonBaseProps extends Omit<
 	onFocus?: (event: FocusEvent<HTMLButtonElement>) => void;
 	/** Key down event handler */
 	onKeyDown?: (event: KeyboardEvent<HTMLButtonElement>) => void;
-	/**
-	 * @deprecated `keypress` is a deprecated DOM event. Use `onKeyDown` and read
-	 * `event.key` instead. Works only in the 11.0.0 release candidates, and warns.
-	 */
-	onKeyPress?: (event: KeyboardEvent<HTMLButtonElement>) => void;
 	/** Key up event handler */
 	onKeyUp?: (event: KeyboardEvent<HTMLButtonElement>) => void;
 	/** Mouse down event handler */
@@ -230,6 +232,8 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
 			onClick,
 			onFocus,
 			onKeyDown,
+			// Removed in v11. Destructured so it never reaches the DOM;
+			// `checkRemovedProps` warns about it.
 			onKeyPress,
 			onKeyUp,
 			onMouseDown,
@@ -252,6 +256,7 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
 			variant = 'neutral',
 			...restProps
 		} = props as ButtonProps & {
+			onKeyPress?: unknown;
 			tooltip?: ReactNode;
 			triggerClassName?: unknown;
 		};
@@ -370,8 +375,6 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
 					onClick={handleClick}
 					onFocus={onFocus}
 					onKeyDown={onKeyDown}
-					// eslint-disable-next-line local/no-deprecated -- forwards the deprecated `onKeyPress` prop until 11.0
-					onKeyPress={onKeyPress}
 					onKeyUp={onKeyUp}
 					onMouseDown={onMouseDown}
 					onMouseEnter={onMouseEnter}

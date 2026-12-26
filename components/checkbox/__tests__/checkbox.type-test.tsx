@@ -70,3 +70,8 @@ export const stringTabIndex = (
 	// @ts-expect-error `tabIndex` is a number
 	<Checkbox checked tabIndex="0" onChange={() => {}} />
 );
+
+export const removedOnKeyPress = (
+	// @ts-expect-error 11.0.0 removed `onKeyPress`; use `onKeyDown` and read `event.key`
+	<Checkbox checked onChange={() => {}} onKeyPress={() => {}} />
+);

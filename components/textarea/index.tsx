@@ -6,7 +6,6 @@ import {
 	useEffect,
 	forwardRef,
 	type ChangeEvent,
-	type KeyboardEvent,
 	type ReactNode,
 	type TextareaHTMLAttributes,
 } from 'react';
@@ -48,6 +47,8 @@ export interface TextareaChangeData {
 interface TextareaRemovedProps {
 	/** @removed Textarea is controlled: pass `value` and update it in `onChange`. */
 	defaultValue?: unknown;
+	/** @removed `keypress` is a deprecated DOM event. Use `onKeyDown` and read `event.key`. */
+	onKeyPress?: unknown;
 }
 
 /**
@@ -60,7 +61,12 @@ interface TextareaRemovedProps {
  */
 export interface TextareaProps extends Omit<
 	TextareaHTMLAttributes<HTMLTextAreaElement>,
-	'children' | 'className' | 'defaultValue' | 'onChange' | 'value'
+	| 'children'
+	| 'className'
+	| 'defaultValue'
+	| 'onChange'
+	| 'onKeyPress'
+	| 'value'
 > {
 	/**
 	 * **Assistive text for accessibility**
@@ -93,11 +99,6 @@ export interface TextareaProps extends Omit<
 		event: ChangeEvent<HTMLTextAreaElement>,
 		data: TextareaChangeData
 	) => void;
-	/**
-	 * @deprecated `keypress` is a deprecated DOM event. Use `onKeyDown` and read
-	 * `event.key` instead. Works only in the 11.0.0 release candidates, and warns.
-	 */
-	onKeyPress?: (event: KeyboardEvent<HTMLTextAreaElement>) => void;
 	/** The text in the textarea. Required: Textarea is controlled. */
 	value: string;
 	/** Text wrapping mode */
@@ -121,6 +122,7 @@ const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
 			labels,
 			maxLength,
 			onChange,
+			// Removed in v11: destructured so it doesn't reach the DOM. check-props warns.
 			onKeyPress,
 			required,
 			// Removed in v11: destructured so it doesn't reach the DOM. check-props warns.
@@ -196,8 +198,6 @@ const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
 						onChange={(event) => {
 							onChange?.(event, { value: event.target.value });
 						}}
-						// eslint-disable-next-line local/no-deprecated -- forwards the deprecated `onKeyPress` prop until 11.0
-						onKeyPress={onKeyPress}
 						ref={ref}
 						required={required}
 						aria-describedby={

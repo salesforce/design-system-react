@@ -132,11 +132,6 @@ interface CheckboxCommonProps {
 	onFocus?: (event: FocusEvent<HTMLInputElement>) => void;
 	/** Key down event handler */
 	onKeyDown?: (event: KeyboardEvent<HTMLInputElement>) => void;
-	/**
-	 * @deprecated `keypress` is a deprecated DOM event. Use `onKeyDown` and read
-	 * `event.key` instead. Works only in the 11.0.0 release candidates, and warns.
-	 */
-	onKeyPress?: (event: KeyboardEvent<HTMLInputElement>) => void;
 	/** Key up event handler */
 	onKeyUp?: (event: KeyboardEvent<HTMLInputElement>) => void;
 	/**
@@ -297,6 +292,8 @@ const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>((props, ref) => {
 		onChange,
 		onFocus,
 		onKeyDown,
+		// Removed in v11. Destructured so it never reaches the DOM;
+		// `checkDeprecatedProps` warns about it.
 		onKeyPress,
 		onKeyUp,
 		onRequestFocus,
@@ -324,6 +321,7 @@ const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>((props, ref) => {
 			variant?: CheckboxVariant;
 		} & {
 			defaultChecked?: boolean;
+			onKeyPress?: unknown;
 		};
 
 	const generatedId = useId();
@@ -426,7 +424,6 @@ const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>((props, ref) => {
 		onChange: handleChange,
 		onFocus,
 		onKeyDown,
-		onKeyPress,
 		onKeyUp,
 		role,
 		'aria-readonly': readOnly || undefined,

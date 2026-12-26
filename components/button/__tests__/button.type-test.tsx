@@ -26,3 +26,8 @@ export const nativeAttributes = (
 
 // @ts-expect-error `tabIndex` is a number
 export const stringTabIndex = <Button label="Save" tabIndex="0" />;
+
+export const removedOnKeyPress = (
+	// @ts-expect-error 11.0.0 removed `onKeyPress`; use `onKeyDown` and read `event.key`
+	<Button label="Save" onKeyPress={() => {}} />
+);

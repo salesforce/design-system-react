@@ -66,3 +66,8 @@ export const triggerWithoutStatic = (
 export const staticCounter = (
 	<Input isStatic label="Count" value="3" variant="counter" />
 );
+
+export const removedOnKeyPress = (
+	// @ts-expect-error 11.0.0 removed `onKeyPress`; use `onKeyDown` and read `event.key`
+	<Input label="Name" onKeyPress={() => {}} />
+);

@@ -7,7 +7,8 @@ import Checkbox from '../checkbox';
 import Input from '../input';
 import Textarea from '../textarea';
 
-// `onKeyPress` is deprecated in the 11.x RC and removed in 11.0.
+// `onKeyPress` was deprecated in the 11.x RC and is removed in 11.0.0. It is
+// ignored, and it logs a one-time development warning.
 const cases = [
 	['Button', (props) => <Button label="Save" {...props} />, 'button'],
 	[
@@ -49,9 +50,9 @@ const cases = [
 ];
 
 describe.each(cases)(
-	'%s: deprecated onKeyPress',
+	'%s: removed onKeyPress',
 	(name, renderComponent, selector) => {
-		it('still calls onKeyPress, and warns', () => {
+		it('is ignored, and warns', () => {
 			const consoleError = vi
 				.spyOn(console, 'error')
 				.mockImplementation(() => {});
@@ -63,9 +64,9 @@ describe.each(cases)(
 				charCode: 13,
 			});
 
-			expect(onKeyPress).toHaveBeenCalledTimes(1);
+			expect(onKeyPress).not.toHaveBeenCalled();
 			expect(consoleError).toHaveBeenCalledWith(
-				expect.stringContaining('`onKeyPress` will be removed from')
+				expect.stringContaining('`onKeyPress` has reached End-of-Life')
 			);
 			consoleError.mockRestore();
 		});

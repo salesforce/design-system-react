@@ -140,11 +140,6 @@ export interface InnerInputProps {
 	onInvalid?: (event: SyntheticEvent<HTMLInputElement>) => void;
 	/** Key down event handler */
 	onKeyDown?: (event: KeyboardEvent<HTMLInputElement>) => void;
-	/**
-	 * @deprecated `keypress` is a deprecated DOM event. Use `onKeyDown` and read
-	 * `event.key` instead. Works only in the 11.0.0 release candidates, and warns.
-	 */
-	onKeyPress?: (event: KeyboardEvent<HTMLInputElement>) => void;
 	/** Key up event handler */
 	onKeyUp?: (event: KeyboardEvent<HTMLInputElement>) => void;
 	/** Select event handler */
@@ -233,7 +228,6 @@ const InnerInput = ({
 	onInput,
 	onInvalid,
 	onKeyDown,
-	onKeyPress,
 	onKeyUp,
 	onSelect,
 	onSubmit,
@@ -320,8 +314,6 @@ const InnerInput = ({
 					onInput={onInput}
 					onInvalid={onInvalid}
 					onKeyDown={onKeyDown}
-					// eslint-disable-next-line local/no-deprecated -- forwards the deprecated `onKeyPress` prop until 11.0
-					onKeyPress={onKeyPress}
 					onKeyUp={onKeyUp}
 					onSelect={onSelect}
 					onSubmit={onSubmit}

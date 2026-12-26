@@ -53,12 +53,11 @@ if (process.env.NODE_ENV !== 'production') {
 			undefined,
 			`Focus the button through \`ref\` (or \`buttonRef\`) instead. ${createDocUrl()}`
 		);
-		deprecatedProperty(
+		sunsetProperty(
 			COMPONENT,
 			props.onKeyPress,
 			'onKeyPress',
-			'onKeyDown',
-			`\`keypress\` is a deprecated DOM event; read \`event.key\` instead. ${createDocUrl('onKeyDown')}`
+			`\`keypress\` is a deprecated DOM event. Use \`onKeyDown\` and read \`event.key\` instead. ${createDocUrl('onKeyDown')}`
 		);
 		sunsetProperty(
 			COMPONENT,

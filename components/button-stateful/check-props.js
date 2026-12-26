@@ -3,6 +3,7 @@
 /* eslint-disable import/no-mutable-exports */
 
 import deprecatedProperty from '../../utilities/warning/deprecated-property';
+import sunsetProperty from '../../utilities/warning/sunset-property';
 import requiredProperty from '../../utilities/warning/required-property';
 import getComponentDocFn from '../../utilities/get-component-doc';
 
@@ -20,12 +21,11 @@ if (process.env.NODE_ENV !== 'production') {
 			createDocUrl('isActive')
 		);
 
-		deprecatedProperty(
+		sunsetProperty(
 			COMPONENT,
 			props.onKeyPress,
 			'onKeyPress',
-			'onKeyDown',
-			`\`keypress\` is a deprecated DOM event; read \`event.key\` instead. ${createDocUrl('onKeyDown')}`
+			`\`keypress\` is a deprecated DOM event. Use \`onKeyDown\` and read \`event.key\` instead. ${createDocUrl('onKeyDown')}`
 		);
 
 		requiredProperty(

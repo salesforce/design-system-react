@@ -44,3 +44,8 @@ export const removedDefaultValue = (
 	// @ts-expect-error `defaultValue` was removed in v11
 	<Textarea defaultValue="x" onChange={() => {}} value="" />
 );
+
+export const removedOnKeyPress = (
+	// @ts-expect-error 11.0.0 removed `onKeyPress`; use `onKeyDown` and read `event.key`
+	<Textarea value="" onChange={() => {}} onKeyPress={() => {}} />
+);
