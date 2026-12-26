@@ -85,10 +85,7 @@ describe('RadioGroup', () => {
 		expect(onChange.mock.calls[0][0].target).toBe(
 			getRadio(container, 'Radio Label Two')
 		);
-		expect(onChange.mock.calls[0][1]).toEqual({
-			value: 'Radio Label Two',
-			checked: true,
-		});
+		expect(onChange.mock.calls[0][1]).toEqual({ value: 'Radio Label Two' });
 		expect(getRadio(container, 'Radio Label Two')).toBeChecked();
 		expect(getRadio(container, 'Radio Label One')).not.toBeChecked();
 	});
@@ -103,7 +100,7 @@ describe('RadioGroup', () => {
 		);
 
 		fireEvent.click(getRadio(container, 'b'));
-		expect(onChange.mock.calls[0][1]).toEqual({ value: 'b', checked: true });
+		expect(onChange.mock.calls[0][1]).toEqual({ value: 'b' });
 		expect(getRadio(container, 'a')).toBeChecked();
 		expect(getRadio(container, 'b')).not.toBeChecked();
 
@@ -117,7 +114,7 @@ describe('RadioGroup', () => {
 		expect(getRadio(container, 'b')).toBeChecked();
 	});
 
-	it('renders no selection for value null and ignores checked on children', () => {
+	it('renders no selection for value null and ignores the removed checked on children', () => {
 		const consoleError = vi
 			.spyOn(console, 'error')
 			.mockImplementation(() => {});
@@ -130,8 +127,10 @@ describe('RadioGroup', () => {
 
 		expect(getRadio(container, 'a')).not.toBeChecked();
 		expect(getRadio(container, 'b')).not.toBeChecked();
-		const messages = consoleError.mock.calls.map((args) => args.join(' '));
-		expect(messages.some((m) => m.includes('SLDSRadioGroup'))).toBe(false);
+		expect(consoleError).toHaveBeenCalledWith(
+			expect.stringContaining('`checked` has reached End-of-Life')
+		);
+		consoleError.mockRestore();
 	});
 
 	it('reports value null when a deselectable radio is deselected', () => {
@@ -145,7 +144,7 @@ describe('RadioGroup', () => {
 
 		fireEvent.click(getRadio(container, 'a'));
 		expect(onChange).toHaveBeenCalledTimes(1);
-		expect(onChange.mock.calls[0][1]).toEqual({ value: null, checked: false });
+		expect(onChange.mock.calls[0][1]).toEqual({ value: null });
 		expect(getRadio(container, 'a')).toBeChecked();
 	});
 
@@ -179,32 +178,26 @@ describe('RadioGroup', () => {
 		expect(onChange.mock.calls[2][1].value).toBeNull();
 	});
 
-	it('still supports checked on each Radio without a group value, and warns', () => {
+	it('ignores checked on each Radio in favor of the group value, and warns once', () => {
 		const consoleError = vi
 			.spyOn(console, 'error')
 			.mockImplementation(() => {});
 
-		const LegacyExample = () => {
-			const [checked, setChecked] = useState('a');
-			return (
-				<RadioGroup onChange={(event) => setChecked(event.target.value)}>
-					<Radio labels={{ label: 'A' }} value="a" checked={checked === 'a'} />
-					<Radio labels={{ label: 'B' }} value="b" checked={checked === 'b'} />
-				</RadioGroup>
-			);
-		};
-		const { container } = render(<LegacyExample />);
-
-		expect(getRadio(container, 'a')).toBeChecked();
-		fireEvent.click(getRadio(container, 'b'));
-		expect(getRadio(container, 'b')).toBeChecked();
-		expect(getRadio(container, 'a')).not.toBeChecked();
-
-		const messages = consoleError.mock.calls.map((args) => args.join(' '));
-		const warnings = messages.filter(
-			(m) => m.includes('SLDSRadioGroup') && m.includes('`value`')
+		const { container } = render(
+			<RadioGroup value="b" onChange={() => {}}>
+				<Radio labels={{ label: 'A' }} value="a" checked />
+				<Radio labels={{ label: 'B' }} value="b" />
+			</RadioGroup>
 		);
+
+		expect(getRadio(container, 'a')).not.toBeChecked();
+		expect(getRadio(container, 'b')).toBeChecked();
+
+		const warnings = consoleError.mock.calls
+			.map((args) => args.join(' '))
+			.filter((m) => m.includes('`checked` has reached End-of-Life'));
 		expect(warnings).toHaveLength(1);
+		consoleError.mockRestore();
 	});
 });
 

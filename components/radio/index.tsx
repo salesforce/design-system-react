@@ -140,12 +140,6 @@ interface RadioVisualPickerOnlyProps {
 	visualPickerFigureSelected?: React.ReactNode;
 	/** Visual picker: coverable figure content shown when not selected */
 	visualPickerFigureNotSelected?: React.ReactNode;
-	/** @deprecated Use `visualPickerFigure` instead. */
-	onRenderVisualPicker?: () => React.ReactNode;
-	/** @deprecated Use `visualPickerFigureSelected` instead. */
-	onRenderVisualPickerSelected?: () => React.ReactNode;
-	/** @deprecated Use `visualPickerFigureNotSelected` instead. */
-	onRenderVisualPickerNotSelected?: () => React.ReactNode;
 	/** Visual picker: size. Defaults to `medium`. */
 	size?: RadioSize;
 }
@@ -191,18 +185,13 @@ export type RadioProps = RadioBaseProps & RadioVariantProps;
 /**
  * Props for a `Radio` rendered as a child of `RadioGroup` or
  * `RadioButtonGroup`. The group injects `checked` (derived from its `value`)
- * and `onChange`, so neither is required here.
+ * and `onChange`, so neither is accepted or required here.
  */
 export type RadioGroupItemProps = Omit<RadioBaseProps, 'checked' | 'onChange'> &
 	RadioVariantProps &
 	RadioGroupItemOwnProps;
 
 interface RadioGroupItemOwnProps {
-	/**
-	 * @deprecated Pass `value` to the `RadioGroup`/`RadioButtonGroup` instead.
-	 * Only used when the group has no `value`.
-	 */
-	checked?: boolean;
 	/** Ignored inside a group: the group's `onChange` is called instead. */
 	onChange?: RadioChangeHandler;
 }
@@ -243,6 +232,8 @@ const Radio = (props: RadioProps): React.ReactElement => {
 		visualPickerFigure,
 		visualPickerFigureSelected,
 		visualPickerFigureNotSelected,
+		// Removed in v11. Destructured so they never reach the DOM;
+		// `checkDeprecatedProps` warns about them.
 		onRenderVisualPicker,
 		onRenderVisualPickerSelected,
 		onRenderVisualPickerNotSelected,
@@ -257,6 +248,9 @@ const Radio = (props: RadioProps): React.ReactElement => {
 		} & {
 			defaultChecked?: boolean;
 			label?: unknown;
+			onRenderVisualPicker?: unknown;
+			onRenderVisualPickerSelected?: unknown;
+			onRenderVisualPickerNotSelected?: unknown;
 			onRequestFocus?: unknown;
 			requestFocus?: unknown;
 		};
@@ -334,16 +328,15 @@ const Radio = (props: RadioProps): React.ReactElement => {
 				{coverable ? (
 					<div className="slds-visual-picker__figure slds-visual-picker__icon slds-align_absolute-center">
 						<span className="slds-is-selected">
-							{visualPickerFigureSelected ?? onRenderVisualPickerSelected?.()}
+							{visualPickerFigureSelected}
 						</span>
 						<span className="slds-is-not-selected">
-							{visualPickerFigureNotSelected ??
-								onRenderVisualPickerNotSelected?.()}
+							{visualPickerFigureNotSelected}
 						</span>
 					</div>
 				) : (
 					<span className="slds-visual-picker__figure slds-visual-picker__text slds-align_absolute-center">
-						{visualPickerFigure ?? onRenderVisualPicker?.()}
+						{visualPickerFigure}
 					</span>
 				)}
 				{!vertical && (

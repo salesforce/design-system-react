@@ -54,11 +54,6 @@ export interface RadioGroupChangeData {
 	 * `null` when a `deselectable` radio is deselected.
 	 */
 	value: string | null;
-	/**
-	 * Requested checked state of the radio that changed.
-	 * @deprecated Read `value` instead.
-	 */
-	checked: boolean;
 }
 
 /**
@@ -95,8 +90,7 @@ interface RadioGroupBaseProps {
 	assistiveText?: RadioGroupAssistiveText;
 	/**
 	 * `Radio` elements (from `radio-group/radio`). The group passes each one
-	 * `name`, `onChange`, `aria-describedby`, `disabled` and, when `value` is
-	 * set, `checked`. A `Radio`'s own `name` wins, and its `aria-describedby`
+	 * `name`, `onChange`, `aria-describedby`, `disabled` and `checked`. A `Radio`'s own `name` wins, and its `aria-describedby`
 	 * is joined with the group's error id.
 	 */
 	children: ChildrenOf<RadioGroupItemProps>;
@@ -115,8 +109,6 @@ interface RadioGroupBaseProps {
 	/**
 	 * The `value` of the selected radio, or `null` for no selection. The group
 	 * is controlled: each child radio is checked when its `value` equals this.
-	 * Leaving it `undefined` falls back to each `Radio`'s own `checked`
-	 * (deprecated).
 	 */
 	value: string | null;
 }
@@ -143,6 +135,14 @@ interface RadioGroupButtonGroupVariantProps {
 export type RadioGroupProps = RadioGroupBaseProps &
 	RadioGroupChangeProps &
 	(RadioGroupBaseVariantProps | RadioGroupButtonGroupVariantProps);
+
+/**
+ * `checked` is not in the public `RadioGroupItemProps`: the group sets it from
+ * `value`, and ignores one a child passes (reported by `checkProps`).
+ */
+interface RadioItemChecked {
+	checked?: boolean;
+}
 
 const defaultAssistiveText: RadioGroupAssistiveText = {
 	required: 'Required',
@@ -178,15 +178,23 @@ const RadioGroup = ({
 	const hasError = Boolean(labels.error);
 	const errorId = hasError ? propErrorId || generatedErrorId : undefined;
 
-	const isControlled = value !== undefined;
+	// A removed `checked` on a child is ignored: the group derives it from `value`.
+	const hasChildChecked = React.Children.toArray(children).some(
+		(child) =>
+			React.isValidElement<RadioGroupItemProps & RadioItemChecked>(child) &&
+			child.props.checked !== undefined
+	);
 
 	useEffect(() => {
-		checkProps(RADIO_GROUP, { disabled, onChange, value }, componentDoc);
+		checkProps(
+			RADIO_GROUP,
+			{ checked: hasChildChecked, disabled, onChange },
+			componentDoc
+		);
 	});
 
-	// Clone children with group props. With a group `value`, each radio's
-	// `checked` is derived from it; without one (deprecated), the radio keeps
-	// the `checked` it was given.
+	// Clone children with group props. Each radio's `checked` is derived from
+	// the group `value`.
 	const enhancedChildren = useMemo(() => {
 		return React.Children.map(children, (child) => {
 			if (React.isValidElement<RadioGroupItemProps>(child)) {
@@ -197,24 +205,24 @@ const RadioGroup = ({
 					data: RadioChangeData
 				) => {
 					onChange?.(event, {
-						checked: data.checked,
 						value: data.checked ? childValue : null,
 					});
 				};
-				return React.cloneElement(child as ReactElement<RadioGroupItemProps>, {
-					name: childProps.name ?? name,
-					onChange: handleChange,
-					'aria-describedby':
-						classNames(childProps['aria-describedby'], errorId) || undefined,
-					disabled: disabled || childProps.disabled,
-					...(isControlled
-						? { checked: childValue !== null && childValue === value }
-						: {}),
-				});
+				return React.cloneElement(
+					child as ReactElement<RadioGroupItemProps & RadioItemChecked>,
+					{
+						name: childProps.name ?? name,
+						onChange: handleChange,
+						'aria-describedby':
+							classNames(childProps['aria-describedby'], errorId) || undefined,
+						disabled: disabled || childProps.disabled,
+						checked: childValue !== null && childValue === value,
+					}
+				);
 			}
 			return child;
 		});
-	}, [children, name, onChange, errorId, disabled, isControlled, value]);
+	}, [children, name, onChange, errorId, disabled, value]);
 
 	return (
 		<fieldset

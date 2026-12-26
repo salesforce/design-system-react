@@ -49,8 +49,6 @@ interface RadioButtonGroupBaseProps {
 	/**
 	 * The `value` of the selected radio, or `null` for no selection. The group
 	 * is controlled: each child radio is checked when its `value` equals this.
-	 * Leaving it `undefined` falls back to each `Radio`'s own `checked`
-	 * (deprecated).
 	 */
 	value: string | null;
 }

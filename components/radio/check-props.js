@@ -3,13 +3,12 @@
 /* eslint-disable import/no-mutable-exports */
 /* eslint-disable max-len */
 
-import deprecatedProperty from '../../utilities/warning/deprecated-property';
 import getComponentDocFn from '../../utilities/get-component-doc';
 import sunsetProperty from '../../utilities/warning/sunset-property';
 
 let checkProps = function checkPropsFunction() {};
 
-// v11 removals, and deprecated focus and visual-picker render props. Exported separately
+// v11 removals. Exported separately
 // from the unused default `checkProps`.
 export let checkDeprecatedProps = function checkDeprecatedPropsFunction() {};
 
@@ -51,26 +50,23 @@ if (process.env.NODE_ENV !== 'production') {
 			`Focus the radio through \`refs.input\` instead. ${createDocUrl('refs')}`
 		);
 
-		deprecatedProperty(
+		sunsetProperty(
 			COMPONENT,
 			props.onRenderVisualPicker,
 			'onRenderVisualPicker',
-			'visualPickerFigure',
-			createDocUrl('visualPickerFigure')
+			`Use \`visualPickerFigure\` instead. ${createDocUrl('visualPickerFigure')}`
 		);
-		deprecatedProperty(
+		sunsetProperty(
 			COMPONENT,
 			props.onRenderVisualPickerSelected,
 			'onRenderVisualPickerSelected',
-			'visualPickerFigureSelected',
-			createDocUrl('visualPickerFigureSelected')
+			`Use \`visualPickerFigureSelected\` instead. ${createDocUrl('visualPickerFigureSelected')}`
 		);
-		deprecatedProperty(
+		sunsetProperty(
 			COMPONENT,
 			props.onRenderVisualPickerNotSelected,
 			'onRenderVisualPickerNotSelected',
-			'visualPickerFigureNotSelected',
-			createDocUrl('visualPickerFigureNotSelected')
+			`Use \`visualPickerFigureNotSelected\` instead. ${createDocUrl('visualPickerFigureNotSelected')}`
 		);
 	};
 }

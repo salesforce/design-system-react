@@ -278,9 +278,6 @@ const components = [
 		],
 		exempt: {
 			onBlur: NOT_TRIGGERED,
-			onRenderVisualPicker: NOT_AN_EVENT,
-			onRenderVisualPickerSelected: NOT_AN_EVENT,
-			onRenderVisualPickerNotSelected: NOT_AN_EVENT,
 		},
 	},
 	{
@@ -343,11 +340,7 @@ const components = [
 				data: NO_DATA,
 			},
 		],
-		exempt: {
-			onRenderVisualPicker: NOT_AN_EVENT,
-			onRenderVisualPickerSelected: NOT_AN_EVENT,
-			onRenderVisualPickerNotSelected: NOT_AN_EVENT,
-		},
+		exempt: {},
 	},
 	{
 		name: 'Radio (deselectable, checked)',

@@ -169,12 +169,6 @@ interface CheckboxVisualPickerProps {
 	visualPickerFigureSelected?: ReactNode;
 	/** Coverable visual picker figure content shown when not selected */
 	visualPickerFigureNotSelected?: ReactNode;
-	/** @deprecated Use `visualPickerFigure` instead. */
-	onRenderVisualPicker?: () => ReactNode;
-	/** @deprecated Use `visualPickerFigureSelected` instead. */
-	onRenderVisualPickerSelected?: () => ReactNode;
-	/** @deprecated Use `visualPickerFigureNotSelected` instead. */
-	onRenderVisualPickerNotSelected?: () => ReactNode;
 	/** Size for visual picker */
 	size?: CheckboxSize;
 }
@@ -300,6 +294,8 @@ const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>((props, ref) => {
 		visualPickerFigure,
 		visualPickerFigureSelected,
 		visualPickerFigureNotSelected,
+		// Removed in v11. Destructured so they never reach the DOM;
+		// `checkDeprecatedProps` warns about them.
 		onRenderVisualPicker,
 		onRenderVisualPickerSelected,
 		onRenderVisualPickerNotSelected,
@@ -314,6 +310,9 @@ const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>((props, ref) => {
 		} & {
 			defaultChecked?: boolean;
 			onKeyPress?: unknown;
+			onRenderVisualPicker?: unknown;
+			onRenderVisualPickerSelected?: unknown;
+			onRenderVisualPickerNotSelected?: unknown;
 			onRequestFocus?: unknown;
 			requestFocus?: unknown;
 		};
@@ -525,16 +524,15 @@ const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>((props, ref) => {
 					{coverable ? (
 						<div className="slds-visual-picker__figure slds-visual-picker__icon slds-align_absolute-center">
 							<span className="slds-is-selected">
-								{visualPickerFigureSelected ?? onRenderVisualPickerSelected?.()}
+								{visualPickerFigureSelected}
 							</span>
 							<span className="slds-is-not-selected">
-								{visualPickerFigureNotSelected ??
-									onRenderVisualPickerNotSelected?.()}
+								{visualPickerFigureNotSelected}
 							</span>
 						</div>
 					) : (
 						<span className="slds-visual-picker__figure slds-visual-picker__text slds-align_absolute-center">
-							{visualPickerFigure ?? onRenderVisualPicker?.()}
+							{visualPickerFigure}
 						</span>
 					)}
 					{!vertical && (

@@ -73,14 +73,14 @@ describe('Checkbox visual picker figure', () => {
 		).toHaveTextContent('Not selected');
 	});
 
-	it('still renders the deprecated onRenderVisualPicker* props and warns', () => {
+	it('ignores the removed onRenderVisualPicker* props, and warns', () => {
 		const consoleError = vi
 			.spyOn(console, 'error')
 			.mockImplementation(() => {});
 
 		const { container: textContainer } = render(
 			<Checkbox
-				id="vp-text-deprecated"
+				id="vp-text-removed"
 				variant="visual-picker"
 				labels={{ label: 'Option' }}
 				onRenderVisualPicker={() => <span className="figure-content">$30</span>}
@@ -88,7 +88,7 @@ describe('Checkbox visual picker figure', () => {
 		);
 		const { container: coverableContainer } = render(
 			<Checkbox
-				id="vp-coverable-deprecated"
+				id="vp-coverable-removed"
 				variant="visual-picker"
 				coverable
 				labels={{ label: 'Option' }}
@@ -101,45 +101,22 @@ describe('Checkbox visual picker figure', () => {
 			/>
 		);
 
+		expect(textContainer.querySelector('.figure-content')).toBeNull();
+		expect(coverableContainer.querySelector('.selected-content')).toBeNull();
 		expect(
-			getFigure(textContainer).querySelector('.figure-content')
-		).toHaveTextContent('$30');
-		const coverableFigure = getFigure(coverableContainer);
-		expect(
-			coverableFigure.querySelector('.slds-is-selected .selected-content')
-		).toHaveTextContent('Selected');
-		expect(
-			coverableFigure.querySelector(
-				'.slds-is-not-selected .not-selected-content'
-			)
-		).toHaveTextContent('Not selected');
+			coverableContainer.querySelector('.not-selected-content')
+		).toBeNull();
 
-		const messages = consoleError.mock.calls.map((args) => args.join(' '));
-		expect(messages.some((m) => m.includes('`onRenderVisualPicker`'))).toBe(
-			true
-		);
-		expect(
-			messages.some((m) => m.includes('`onRenderVisualPickerSelected`'))
-		).toBe(true);
-		expect(
-			messages.some((m) => m.includes('`onRenderVisualPickerNotSelected`'))
-		).toBe(true);
-	});
-
-	it('prefers the new slot over the deprecated render prop', () => {
-		vi.spyOn(console, 'error').mockImplementation(() => {});
-
-		const { container } = render(
-			<Checkbox
-				id="vp-both"
-				variant="visual-picker"
-				labels={{ label: 'Option' }}
-				visualPickerFigure={<span>new</span>}
-				onRenderVisualPicker={() => <span>old</span>}
-			/>
-		);
-
-		expect(getFigure(container).textContent).toBe('new');
+		for (const prop of [
+			'onRenderVisualPicker',
+			'onRenderVisualPickerSelected',
+			'onRenderVisualPickerNotSelected',
+		]) {
+			expect(consoleError).toHaveBeenCalledWith(
+				expect.stringContaining(`\`${prop}\` has reached End-of-Life`)
+			);
+		}
+		consoleError.mockRestore();
 	});
 });
 

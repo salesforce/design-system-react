@@ -5,6 +5,7 @@
 // `@ts-expect-error` fails the build if the line below it stops erroring.
 
 import RadioButtonGroup from '../index';
+import Radio from '../radio';
 
 export const controlled = (
 	<RadioButtonGroup onChange={() => {}} value="a">
@@ -20,5 +21,12 @@ export const missingOnChange = (
 export const disabledWithoutOnChange = (
 	<RadioButtonGroup disabled value="a">
 		{null}
+	</RadioButtonGroup>
+);
+
+export const removedChildChecked = (
+	<RadioButtonGroup value="a" onChange={() => {}}>
+		{/* @ts-expect-error 11.0.0 removed `checked` on a group child; pass `value` to the group */}
+		<Radio value="a" checked variant="button-group" labels={{ label: 'A' }} />
 	</RadioButtonGroup>
 );

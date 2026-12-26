@@ -3,7 +3,6 @@
 /* eslint-disable import/no-mutable-exports */
 /* eslint-disable max-len */
 
-import deprecatedProperty from '../../utilities/warning/deprecated-property';
 import getComponentDocFn from '../../utilities/get-component-doc';
 import onlyOneOfProperties from '../../utilities/warning/only-one-of-properties';
 import requiredProperty from '../../utilities/warning/required-property';
@@ -78,26 +77,23 @@ if (process.env.NODE_ENV !== 'production') {
 			`\`keypress\` is a deprecated DOM event. Use \`onKeyDown\` and read \`event.key\` instead. ${createDocUrl('onKeyDown')}`
 		);
 
-		deprecatedProperty(
+		sunsetProperty(
 			COMPONENT,
 			props.onRenderVisualPicker,
 			'onRenderVisualPicker',
-			'visualPickerFigure',
-			createDocUrl('visualPickerFigure')
+			`Use \`visualPickerFigure\` instead. ${createDocUrl('visualPickerFigure')}`
 		);
-		deprecatedProperty(
+		sunsetProperty(
 			COMPONENT,
 			props.onRenderVisualPickerSelected,
 			'onRenderVisualPickerSelected',
-			'visualPickerFigureSelected',
-			createDocUrl('visualPickerFigureSelected')
+			`Use \`visualPickerFigureSelected\` instead. ${createDocUrl('visualPickerFigureSelected')}`
 		);
-		deprecatedProperty(
+		sunsetProperty(
 			COMPONENT,
 			props.onRenderVisualPickerNotSelected,
 			'onRenderVisualPickerNotSelected',
-			'visualPickerFigureNotSelected',
-			createDocUrl('visualPickerFigureNotSelected')
+			`Use \`visualPickerFigureNotSelected\` instead. ${createDocUrl('visualPickerFigureNotSelected')}`
 		);
 	};
 }

@@ -2,7 +2,7 @@
 /* Licensed under BSD 3-Clause - see LICENSE.txt or git.io/sfdc-license */
 /* eslint-disable import/no-mutable-exports */
 
-import deprecatedProperty from '../../utilities/warning/deprecated-property';
+import sunsetProperty from '../../utilities/warning/sunset-property';
 import getComponentDocFn from '../../utilities/get-component-doc';
 import requiredProperty from '../../utilities/warning/required-property';
 
@@ -12,13 +12,11 @@ if (process.env.NODE_ENV !== 'production') {
 	checkProps = function checkPropsFunction(COMPONENT, props, jsonDoc) {
 		const createDocUrl = getComponentDocFn(jsonDoc);
 
-		// Without a group `value`, selection falls back to `checked` on each
-		// child Radio. That works only in the 11.0.0 release candidates.
-		deprecatedProperty(
+		// The group derives each child's `checked` from its `value`.
+		sunsetProperty(
 			COMPONENT,
-			props.value === undefined ? true : undefined,
+			props.checked,
 			'checked',
-			undefined,
 			`Pass \`value\` to RadioGroup or RadioButtonGroup instead of \`checked\` on each Radio, and read \`data.value\` in \`onChange\`. ${createDocUrl(
 				'value'
 			)}`
