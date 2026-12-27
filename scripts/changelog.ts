@@ -233,7 +233,9 @@ const trimBlank = (block: string[]) => {
 /**
  * Turn `## [Unreleased]` into `## [version] - date` with the collected
  * entries added under it, and start a new empty `## [Unreleased]`. Returns
- * null when the changelog has no `## [Unreleased]` heading.
+ * null when the changelog has no `## [Unreleased]` heading. Throws when the
+ * changelog already has a `## [version]` section, so a hand-written section
+ * is not duplicated.
  */
 export function writeReleaseSection(
 	changelog: string,
@@ -244,6 +246,13 @@ export function writeReleaseSection(
 ): string | null {
 	const start = changelog.search(UNRELEASED);
 	if (start === -1) return null;
+	if (
+		changelog.split('\n').some((line) => line.startsWith(`## [${version}]`))
+	) {
+		throw new Error(
+			`CHANGELOG.md already has a "## [${version}]" section. Move its content into [Unreleased] and remove its footer link, then run release-pr again.`
+		);
+	}
 	const newline = changelog.indexOf('\n', start);
 	const headingEnd = newline === -1 ? changelog.length : newline + 1;
 	const end = sectionEnd(changelog, headingEnd);

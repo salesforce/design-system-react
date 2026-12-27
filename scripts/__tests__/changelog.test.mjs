@@ -211,6 +211,14 @@ Intro.
 		).toBeNull();
 	});
 
+	it('throws when the version already has a section', () => {
+		const changelog =
+			'# Changelog\n\n## [Unreleased]\n\n## [1.0.0] - 2026-12-20\n\n- Hand-written\n';
+		expect(() =>
+			writeReleaseSection(changelog, '1.0.0', '2026-12-27', collected)
+		).toThrow('already has a "## [1.0.0]" section');
+	});
+
 	it('releaseSection prints one section with its PR link definitions', () => {
 		const written = writeReleaseSection(
 			CHANGELOG,
