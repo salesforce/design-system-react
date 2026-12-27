@@ -269,8 +269,8 @@ export type {
 // Every component module's types, by name. `export type *` would also add
 // each runtime value of a module as a type-only name, and it silently drops a
 // name that two modules export. A name that two modules export is listed once.
-// The lists keep the deprecated type names until 11.0.0 removes them.
-/* eslint-disable local/no-deprecated -- re-exports the deprecated type names until 11.0.0 */
+// Deprecated type names stay in their component module and are not listed:
+// the root never shipped them.
 export type { AccordionProps } from './accordion';
 export type {
 	AccordionPanelProps,
@@ -315,7 +315,6 @@ export type {
 	ButtonIconSize,
 	ButtonType,
 	ButtonIconPosition,
-	IconPosition,
 	ButtonAssistiveText,
 	ButtonBaseProps,
 	ButtonProps,
@@ -376,10 +375,6 @@ export type {
 	ColorPickerHSV,
 	ColorPickerRGB,
 	ColorPickerErrors,
-	WorkingColor,
-	HSV,
-	RGB,
-	ColorErrors,
 } from './color-picker';
 export type {
 	ComboboxProps,
@@ -443,22 +438,16 @@ export type {
 	MenuDropdownRequestCloseData,
 	MenuDropdownValue,
 	MenuDropdownTriggerProps,
-	DropdownNubbinPosition,
 } from './menu-dropdown';
 export type {
 	MenuDropdownButtonTriggerInjectedProps,
 	MenuDropdownButtonTriggerProps,
-	ButtonTriggerInjectedProps,
-	ButtonTriggerProps,
 } from './menu-dropdown/button-trigger';
 export type {
 	DynamicIconVariant,
 	DynamicIconScorePolarity,
-	ScorePolarity,
 	DynamicIconStrengthLevel,
-	StrengthLevel,
 	DynamicIconTrendDirection,
-	TrendDirection,
 	DynamicIconAssistiveText,
 	DynamicIconProps,
 } from './dynamic-icon';
@@ -468,7 +457,7 @@ export type {
 	ExpandableSectionProps,
 } from './expandable-section';
 export type { FileAssistiveText, FileProps } from './files/file';
-export type { FilesCropRatio, FileChildProps, FilesProps } from './files';
+export type { FilesCropRatio, FilesProps } from './files';
 export type {
 	MoreFilesAssistiveText,
 	MoreFilesProps,
@@ -482,12 +471,9 @@ export type {
 } from './filter';
 export type {
 	IconInlineData,
-	InlineIconData,
 	IconSvgProps,
-	UtilityIconProps,
 	IconColorVariant,
 	IconSize,
-	ProductTheme,
 	IconProps,
 } from './icon';
 // Leaves out the `IconSettingsContext` value.
@@ -530,9 +516,6 @@ export type {
 	VerticalNavigationCategory,
 	VerticalNavigationSelectData,
 	VerticalNavigationProps,
-	NavigationItem,
-	NavigationCategory,
-	NavigationSelectData,
 } from './vertical-navigation';
 // Leaves out the `Info`, `Title`, `DetailRow` and `DetailBlock` values.
 export type {
@@ -544,10 +527,7 @@ export type {
 	PageHeaderDetailRowProps,
 	PageHeaderDetailBlockProps,
 } from './page-header';
-export type {
-	PageHeaderControlProps,
-	ControlProps,
-} from './page-header/control';
+export type { PageHeaderControlProps } from './page-header/control';
 export type { PanelVariant, PanelProps } from './panel';
 export type {
 	PanelFilterGroupAssistiveText,
@@ -620,13 +600,10 @@ export type {
 	ProgressIndicatorType,
 	ProgressIndicatorVariant,
 	ProgressIndicatorStepStatus,
-	ProgressStepStatus,
 	ProgressIndicatorStep,
-	ProgressStep,
 	ProgressIndicatorAssistiveText,
 	ProgressIndicatorLabels,
 	ProgressIndicatorStepEventData,
-	StepEventData,
 	ProgressIndicatorProps,
 } from './progress-indicator';
 export type {
@@ -669,18 +646,13 @@ export type {
 export type { SettingsAppElement, SettingsApi } from './settings';
 export type {
 	SetupAssistantStepToggleEventData,
-	StepToggleEventData,
 	SetupAssistantProps,
 } from './setup-assistant';
 export type {
 	SetupAssistantStepAssistiveText,
-	StepAssistiveText,
 	SetupAssistantStepToggleData,
-	StepToggleData,
 	SetupAssistantStepProps,
-	StepProps,
 	SetupAssistantStepInjectedProps,
-	StepInjectedProps,
 } from './setup-assistant/step';
 export type {
 	SimpleDataTableItem,
@@ -741,12 +713,7 @@ export type {
 	SplitViewListboxRenderListItemData,
 	SplitViewListboxProps,
 } from './split-view/listbox';
-export type {
-	TabsVariant,
-	TabChildProps,
-	TabsSelectData,
-	TabsProps,
-} from './tabs';
+export type { TabsVariant, TabsSelectData, TabsProps } from './tabs';
 export type { TabsPanelProps } from './tabs/panel';
 export type {
 	TextareaAssistiveText,
@@ -773,13 +740,9 @@ export type {
 	TreeLabels,
 	TreeNodeSelectData,
 	TreeRequestToggleData,
-	TreeSelectData,
-	TreeExpandData,
 	TreeScrollData,
 	TreeNodeSelectHandler,
 	TreeRequestToggleHandler,
-	TreeSelectHandler,
-	TreeExpandHandler,
 	TreeScrollHandler,
 } from './tree';
 export type { TrialBarLabels, TrialBarProps } from './trial-bar';
@@ -803,4 +766,3 @@ export type {
 	WelcomeMatTileProps,
 	WelcomeMatTileInjectedProps,
 } from './welcome-mat/tile';
-/* eslint-enable local/no-deprecated */

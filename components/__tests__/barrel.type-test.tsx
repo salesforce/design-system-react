@@ -125,22 +125,36 @@ export const entrySplitViewItem: EntrySplitViewListItem = splitViewItem;
 export const treeNodeId: TreeNodeId = 1;
 export const entryTreeNodeId: EntryTreeNodeId = treeNodeId;
 
-// The prefixed type names, and the deprecated names that 11.0.0 removes. Each
-// deprecated name is the same type as its replacement.
+// The prefixed type names. The deprecated names that 11.0.0 removes are the
+// same types, and only their component module exports them.
 import type {
-	ButtonTriggerInjectedProps,
-	ButtonTriggerProps,
-	DropdownNubbinPosition,
 	MenuDropdownButtonTriggerInjectedProps,
 	MenuDropdownButtonTriggerProps,
 	MenuDropdownNubbinPosition,
-	NavigationCategory,
-	NavigationItem,
-	NavigationSelectData,
 	VerticalNavigationCategory,
 	VerticalNavigationItem,
 	VerticalNavigationSelectData,
 } from '../index';
+import type { DropdownNubbinPosition } from '../menu-dropdown';
+import type {
+	ButtonTriggerInjectedProps,
+	ButtonTriggerProps,
+} from '../menu-dropdown/button-trigger';
+import type {
+	NavigationCategory,
+	NavigationItem,
+	NavigationSelectData,
+} from '../vertical-navigation';
+
+// The root lists no deprecated type name, because no release shipped one there.
+// @ts-expect-error `DropdownNubbinPosition` is deprecated, so the root does not list it
+import type { DropdownNubbinPosition as _DropdownNubbinPosition } from '../index';
+// @ts-expect-error `NavigationItem` is deprecated, so the root does not list it
+import type { NavigationItem as _NavigationItem } from '../index';
+// @ts-expect-error `IconPosition` is deprecated, so the root does not list it
+import type { IconPosition as _IconPosition } from '../index';
+// @ts-expect-error `TreeSelectData` is deprecated, so the root does not list it
+import type { TreeSelectData as _TreeSelectData } from '../index';
 
 export const nubbinPosition: MenuDropdownNubbinPosition = 'top left';
 export const oldNubbinPosition: DropdownNubbinPosition = nubbinPosition;
