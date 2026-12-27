@@ -153,8 +153,11 @@ const defaultProps = {
  * the DOM, and reported by `checkProps`.
  */
 interface PanelFilterGroupRemovedProps {
-	/** @deprecated Removed and ignored. Use `assistiveText.closeButton`. */
-	assistiveTextCloseFilterPanel?: unknown;
+	/**
+	 * @deprecated Removed and ignored. Use `assistiveText.closeButton`. Typed
+	 * `never`, so passing it is a type error. It still logs a development warning.
+	 */
+	assistiveTextCloseFilterPanel?: never;
 }
 
 /**
