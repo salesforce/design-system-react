@@ -3,7 +3,7 @@
 
 // Implements the [Files design pattern](https://lightningdesignsystem.com/components/files/) in React.
 // Based on SLDS v2.4.0
-import React, { type ReactElement, type ReactNode } from 'react';
+import React, { useState, type ReactElement, type ReactNode } from 'react';
 import classNames from 'classnames';
 
 import { FILES_FILE } from '../../utilities/constants';
@@ -115,122 +115,123 @@ const defaultProps: Pick<
 	hasNoVisibleTitle: false,
 };
 
+function FileComponent({
+	assistiveText: assistiveTextProp,
+	className,
+	crop,
+	externalIcon,
+	hasNoVisibleTitle = defaultProps.hasNoVisibleTitle,
+	href = defaultProps.href,
+	icon,
+	id,
+	image,
+	isLoading = defaultProps.isLoading,
+	labels,
+	moreActionsDropdown,
+	onClickDownload,
+	onClickImage,
+}: FileProps): React.ReactElement {
+	const [generatedId] = useState(generateId);
+
+	const handleOnClickImage = (event: React.MouseEvent) => {
+		if (href === '#') {
+			event.preventDefault();
+		}
+
+		if (onClickImage) {
+			onClickImage(event);
+		}
+	};
+
+	const assistiveText = {
+		...defaultProps.assistiveText,
+		...assistiveTextProp,
+	};
+
+	return (
+		<div
+			id={id || generatedId}
+			className={classNames(
+				'slds-file',
+				'slds-file_card',
+				!hasNoVisibleTitle ? 'slds-has-title' : null,
+				className as string
+			)}
+		>
+			<figure>
+				<a
+					href={href}
+					className={classNames(
+						'slds-file__crop',
+						`slds-file__crop_${crop ?? '16-by-9'}`
+					)}
+					onClick={handleOnClickImage}
+				>
+					<FileFigure
+						assistiveText={assistiveText}
+						labels={{
+							title: labels.title,
+						}}
+						isLoading={isLoading}
+						image={image}
+						icon={icon}
+					/>
+				</a>
+				{!hasNoVisibleTitle ? (
+					<figcaption className="slds-file__title slds-file__title_card">
+						<div className="slds-media__figure slds-line-height_reset">
+							{icon
+								? React.cloneElement(icon, {
+										size: 'x-small',
+									})
+								: null}
+						</div>
+						<div className="slds-media__body">
+							<span
+								className="slds-file__text slds-truncate"
+								title={labels.title}
+							>
+								{labels.title}
+							</span>
+						</div>
+					</figcaption>
+				) : null}
+			</figure>
+			{externalIcon ? (
+				<div className="slds-file__external-icon">
+					{React.cloneElement(externalIcon, {
+						containerClassName: classNames(
+							'slds-file__icon slds-icon_container',
+							externalIcon.props.containerClassName
+						),
+					})}
+				</div>
+			) : null}
+			<FileActions
+				assistiveText={assistiveText}
+				hasNoVisibleTitle={hasNoVisibleTitle}
+				onClickDownload={onClickDownload}
+				moreActionsDropdown={moreActionsDropdown}
+			/>
+		</div>
+	);
+}
+
 /**
  * File is a component that represents content uploaded as an attachment.
  */
-class File extends React.Component<FileProps> {
-	static displayName = displayName;
-
-	static defaultProps = defaultProps;
-
+const File: {
+	(props: FileProps): React.ReactElement;
+	displayName: string;
 	/**
 	 * @deprecated The more-actions button now uses SLDS's `slds-button_last`,
 	 * so this returns `null` and `File` no longer calls it. It will be removed
 	 * in 11.0.0.
 	 */
-	static injectMoreActionsStyles(): ReactNode {
-		return null;
-	}
-
-	generatedId: string;
-
-	constructor(props: FileProps) {
-		super(props);
-
-		this.generatedId = generateId();
-	}
-
-	/**
-	 * Get the File's HTML id. Generate a new one if no ID present.
-	 */
-	getId() {
-		return this.props.id || this.generatedId;
-	}
-
-	handleOnClickImage = (event: React.MouseEvent) => {
-		if (this.props.href === '#') {
-			event.preventDefault();
-		}
-
-		if (this.props.onClickImage) {
-			this.props.onClickImage(event);
-		}
-	};
-
-	render() {
-		const assistiveText = {
-			...defaultProps.assistiveText,
-			...this.props.assistiveText,
-		};
-
-		return (
-			<div
-				id={this.getId()}
-				className={classNames(
-					'slds-file',
-					'slds-file_card',
-					!this.props.hasNoVisibleTitle ? 'slds-has-title' : null,
-					this.props.className as string
-				)}
-			>
-				<figure>
-					<a
-						href={this.props.href}
-						className={classNames(
-							'slds-file__crop',
-							`slds-file__crop_${this.props.crop ?? '16-by-9'}`
-						)}
-						onClick={this.handleOnClickImage}
-					>
-						<FileFigure
-							assistiveText={assistiveText}
-							labels={{
-								title: this.props.labels.title,
-							}}
-							isLoading={this.props.isLoading}
-							image={this.props.image}
-							icon={this.props.icon}
-						/>
-					</a>
-					{!this.props.hasNoVisibleTitle ? (
-						<figcaption className="slds-file__title slds-file__title_card">
-							<div className="slds-media__figure slds-line-height_reset">
-								{this.props.icon
-									? React.cloneElement(this.props.icon, {
-											size: 'x-small',
-										})
-									: null}
-							</div>
-							<div className="slds-media__body">
-								<span
-									className="slds-file__text slds-truncate"
-									title={this.props.labels.title}
-								>
-									{this.props.labels.title}
-								</span>
-							</div>
-						</figcaption>
-					) : null}
-				</figure>
-				{this.props.externalIcon ? (
-					<div className="slds-file__external-icon">
-						{React.cloneElement(this.props.externalIcon, {
-							containerClassName: classNames(
-								'slds-file__icon slds-icon_container',
-								this.props.externalIcon.props.containerClassName
-							),
-						})}
-					</div>
-				) : null}
-				<FileActions
-					assistiveText={assistiveText}
-					hasNoVisibleTitle={this.props.hasNoVisibleTitle}
-					onClickDownload={this.props.onClickDownload}
-					moreActionsDropdown={this.props.moreActionsDropdown}
-				/>
-			</div>
-		);
-	}
-}
+	injectMoreActionsStyles: () => ReactNode;
+} = Object.assign(FileComponent, {
+	displayName,
+	injectMoreActionsStyles: (): ReactNode => null,
+});
 
 export default File;

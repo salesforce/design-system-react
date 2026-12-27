@@ -1128,6 +1128,10 @@ nothing after the conversion, so the `ref` type changes. Convert a class before 
 it first: `SimpleDataTable`, `SplitViewListbox` and the menu-list `ListItem` are function
 components that render a private class, so their classes can convert after GA with no type change.
 
+**Done (rc.5):** `AlertContainer`, `ToastContainer`, `Grid`/`Grid.Column`, `PanelFilterList`,
+`MoreFiles`, `WelcomeMatInfoBadge`, `EditDialog`, `File` and the page-header `Title`,
+`DetailRow` and `DetailBlock` are function components.
+
 - [ ] `forwardRef` (typed to the real root element), `className`, and `...rest` on
       `accordion`, `alert`, `avatar`, `badge`, `breadcrumb`.
 - [ ] `avatar` — reset `imgLoadError` when `imgSrc` changes (track the failed src).
@@ -1137,8 +1141,8 @@ components that render a private class, so their classes can convert after GA wi
       (`alert`'s `onDismiss` check also tests `props.isOpen`).
       **Partly done:** avatar and breadcrumb have no `check-props.js` any more; only alert's is
       left unwired.
-- [ ] `alert/container` — convert the class component to a function component (breaking after
-      GA; see the note above).
+- [x] `alert/container` — convert the class component to a function component.
+      **Done (rc.5):** `AlertContainer` and `ToastContainer` are function components.
 - [x] `accordion` — `summaryButtonsRef` never removes stale refs.
 - [ ] `builder-header/nav-link` — React 19 ignores `defaultProps` on function components;
       move the defaults into the signature. Also renders `<a href="#">` for an action
@@ -1187,7 +1191,7 @@ components that render a private class, so their classes can convert after GA wi
 - [ ] `files` — `File` and `MoreFiles` are still class components (`defaultProps`,
       `generateId` in the constructor); `File` injects a `<style>` tag per instance with
       non-SLDS `dsr-file__*` classes; `FileActions` hardcodes the `Download` title; no tests.
-      **Partly done:** tests exist.
+      **Partly done:** tests exist. `File` and `MoreFiles` are function components (rc.5).
 - [ ] `dynamic-icon` — no tests; English fallbacks (`User is typing`, `Open App Launcher`);
       `forwardRef`/`...rest`.
       **Partly done:** tests exist.
@@ -1201,6 +1205,7 @@ components that render a private class, so their classes can convert after GA wi
 - [ ] `forms/private/label` — `title="required"` hardcoded (needs `assistiveText.required`).
 - [ ] `grid` — `GridColumn.getClassName` yields `"undefined slds-col"` without `className`
       (fixed in #3239); class components; add `forwardRef`/`...rest`, a story and tests.
+      **Partly done:** `Grid` and `Grid.Column` are function components (rc.5).
       **Partly done:** `getClassName` no longer yields `"undefined slds-col"` (#3239), and tests
       exist.
 - [ ] `icon-settings` — memoize the context value (rebuilt every render); add tests.
@@ -1254,9 +1259,12 @@ components that render a private class, so their classes can convert after GA wi
       passes `label` to both `Label` and `Title` (likely a duplicate render, confirm against the
       snapshot); `forwardRef`/`...rest`; `className*` for internals; extract the triplicated
       icon-resolution block; unused `fieldContentRef`; class components in `private/`.
+      **Partly done:** `Title`, `DetailRow` and `DetailBlock` are function components, and
+      `fieldContentRef` is gone (rc.5).
       **Partly done:** `check-props.js` is imported and called.
 - [ ] `panel` — `forwardRef`/`...rest`/`className` on `Panel` and `PanelFilterGroup`; memoize the
       merged `assistiveText`; convert `PanelFilterList` to a function component with `className`.
+      **Partly done:** `PanelFilterList` is a function component (rc.5); it has no `className` yet.
       **Partly done:** `PanelFilterGroup` forwards `...rest`.
 - [ ] `pill` — the remove control is a `<span role="button">` without `tabIndex` or its own
       key handler (keyboard removal depends on the root being focusable); deprecated
@@ -1366,7 +1374,7 @@ ascending, descending, selectAllRows, selectRow)` but the call passes `selectAll
 - [ ] `welcome-mat` — Tile uses `<a>` for non-navigating tiles (button when no `href`); completed
       state is announced only by the icon text, not on the link; progress `ProgressBar` has no
       label; `trailhead-connected` hides the progress text on completion without an announcement;
-      `WelcomeMatInfoBadge`/`Tile` class → function components; focus and return-focus rely on `Modal` (see `modal` P1 note on focus captured at mount).
+      `Tile` class → function component (`WelcomeMatInfoBadge` is done in rc.5); focus and return-focus rely on `Modal` (see `modal` P1 note on focus captured at mount).
 - [ ] Tests for `badge` and `breadcrumb` (already listed under the P2 test gaps below).
       **Partly done:** badge has tests; breadcrumb still has none.
 
@@ -1400,6 +1408,7 @@ once.
       handlers instead of replacing them.
 - [ ] `popover/edit-dialog` — `onRequestOpen` with `handleOpen` deprecated; drop the index
       signature cast, the stale `popover` doc and the unused `isOpen`.
+      **Partly done:** EditDialog is a function component, and the unused `isOpen` state is gone (rc.5).
 - [ ] `progress-indicator` — step `assistiveText` and grouped tooltip props.
 - [ ] `progress-ring` — `assistiveText` keys for the "Warning", "Expired" and "Complete" icon
       titles.

@@ -3,7 +3,7 @@
 
 // Implements the [Files design pattern](https://lightningdesignsystem.com/components/files/) in React.
 // Based on SLDS v2.4.0
-import React from 'react';
+import React, { useState } from 'react';
 import classNames from 'classnames';
 
 import { FILES_MORE } from '../../utilities/constants';
@@ -55,85 +55,68 @@ export interface MoreFilesProps {
 	image?: string;
 }
 
-const defaultProps: Partial<MoreFilesProps> = {
+const defaultProps: Pick<MoreFilesProps, 'assistiveText'> = {
 	assistiveText: {
 		count: 'more files',
 		image: 'Show more files',
 		link: 'Preview:',
 	},
-	crop: '16-by-9',
-	href: '#',
 };
 
 /**
  * MoreFiles is a component that represents a number of file contents uploaded as an attachment.
  */
-class MoreFiles extends React.Component<MoreFilesProps> {
-	static displayName = displayName;
+function MoreFiles({
+	assistiveText: assistiveTextProp,
+	className,
+	count,
+	crop = '16-by-9',
+	href = '#',
+	id,
+	image,
+}: MoreFilesProps): React.ReactElement {
+	const [generatedId] = useState(generateId);
+	const assistiveText = {
+		...defaultProps.assistiveText,
+		...assistiveTextProp,
+	};
 
-	static defaultProps = defaultProps;
-
-	generatedId: string;
-
-	constructor(props: MoreFilesProps) {
-		super(props);
-
-		this.generatedId = generateId();
-	}
-
-	getId() {
-		return this.props.id || this.generatedId;
-	}
-
-	render() {
-		const assistiveText = {
-			...defaultProps.assistiveText,
-			...this.props.assistiveText,
-		};
-
-		return (
-			<div
-				className={classNames(
-					`slds-file slds-file_card`,
-					this.props.className as string
-				)}
-				id={this.getId()}
-			>
-				<figure>
-					<a
-						href={this.props.href}
-						className={classNames(
-							'slds-file__crop',
-							this.props.crop ? `slds-file__crop_${this.props.crop}` : null
-						)}
-						onClick={(event) =>
-							this.props.href === '#' && event.preventDefault()
-						}
-					>
-						<div className="slds-file_overlay" />
-						<span className="slds-assistive-text">{assistiveText.link}</span>
-						<img src={this.props.image} alt={assistiveText.image} />
-					</a>
-					<figcaption className="slds-file__title slds-file__title_overlay slds-align_absolute-center slds-text-heading_large">
-						<div className="slds-media slds-media_small slds-media_center">
-							<div className="slds-media__figure slds-line-height_reset" />
-							<div className="slds-media__body">
-								<span
-									className="slds-file__text slds-truncate"
-									title={this.props.count}
-								>
-									<span>{this.props.count}</span>
-									<span className="slds-assistive-text">
-										{assistiveText.count}
-									</span>
+	return (
+		<div
+			className={classNames(`slds-file slds-file_card`, className as string)}
+			id={id || generatedId}
+		>
+			<figure>
+				<a
+					href={href}
+					className={classNames(
+						'slds-file__crop',
+						crop ? `slds-file__crop_${crop}` : null
+					)}
+					onClick={(event) => href === '#' && event.preventDefault()}
+				>
+					<div className="slds-file_overlay" />
+					<span className="slds-assistive-text">{assistiveText.link}</span>
+					<img src={image} alt={assistiveText.image} />
+				</a>
+				<figcaption className="slds-file__title slds-file__title_overlay slds-align_absolute-center slds-text-heading_large">
+					<div className="slds-media slds-media_small slds-media_center">
+						<div className="slds-media__figure slds-line-height_reset" />
+						<div className="slds-media__body">
+							<span className="slds-file__text slds-truncate" title={count}>
+								<span>{count}</span>
+								<span className="slds-assistive-text">
+									{assistiveText.count}
 								</span>
-							</div>
+							</span>
 						</div>
-					</figcaption>
-				</figure>
-			</div>
-		);
-	}
+					</div>
+				</figcaption>
+			</figure>
+		</div>
+	);
 }
+
+MoreFiles.displayName = displayName;
 
 export default MoreFiles;

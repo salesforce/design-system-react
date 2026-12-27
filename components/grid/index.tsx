@@ -1,7 +1,7 @@
 /* Copyright (c) 2015-present, salesforce.com, inc. All rights reserved */
 /* Licensed under BSD 3-Clause - see LICENSE.txt or git.io/sfdc-license */
 
-import { Component, type ReactNode } from 'react';
+import type { ReactElement, ReactNode } from 'react';
 import classNames from 'classnames';
 
 /** SLDS grid modifiers, applied as `slds-grid_{flavor}`. */
@@ -34,14 +34,8 @@ export interface GridColumnProps {
 	children?: ReactNode;
 }
 
-export class Column extends Component<GridColumnProps> {
-	getClassName() {
-		return classNames(this.props.className, 'slds-col');
-	}
-
-	render() {
-		return <div className={this.getClassName()}>{this.props.children}</div>;
-	}
+export function Column({ className, children }: GridColumnProps): ReactElement {
+	return <div className={classNames(className, 'slds-col')}>{children}</div>;
 }
 
 export interface GridProps {
@@ -53,19 +47,18 @@ export interface GridProps {
 	children?: ReactNode;
 }
 
-class Grid extends Component<GridProps> {
-	static Column = Column;
-
-	getClassName() {
-		const { flavor } = this.props;
-		return classNames(this.props.className, 'slds-grid', {
-			[`slds-grid_${flavor}`]: flavor,
-		});
-	}
-
-	render() {
-		return <div className={this.getClassName()}>{this.props.children}</div>;
-	}
+function Grid({ className, flavor, children }: GridProps): ReactElement {
+	return (
+		<div
+			className={classNames(className, 'slds-grid', {
+				[`slds-grid_${flavor}`]: flavor,
+			})}
+		>
+			{children}
+		</div>
+	);
 }
+
+Grid.Column = Column;
 
 export default Grid;

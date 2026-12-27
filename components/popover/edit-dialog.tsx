@@ -60,6 +60,10 @@ interface EditDialogOwnProps {
 	 * A `Popover` element. This popover will be cloned and additional props appended, if passed in.
 	 */
 	popover?: ReactNode;
+	/**
+	 * Ref to the outermost element, the `Popover` trigger wrapper `<div>`.
+	 */
+	ref?: React.Ref<HTMLDivElement>;
 }
 
 /**
@@ -72,10 +76,6 @@ export type EditDialogProps = EditDialogOwnProps &
 		body: PopoverBaseProps['body'];
 	} & PopoverLabelProps;
 
-interface EditDialogState {
-	isOpen: boolean;
-}
-
 const defaultProps: Pick<EditDialogOwnProps, 'labels'> = {
 	labels: {
 		cancel: 'Cancel',
@@ -83,85 +83,57 @@ const defaultProps: Pick<EditDialogOwnProps, 'labels'> = {
 	},
 };
 
-class EditDialog extends React.Component<EditDialogProps, EditDialogState> {
-	// ### Display Name
-	// Always use the canonical component name as the React display name.
-	static displayName = POPOVER_EDIT_DIALOG;
+function EditDialog(props: EditDialogProps): React.ReactElement {
+	const { onCancel, onSave, ...restProps } = props;
 
-	static defaultProps = defaultProps;
+	// A consumer's `onOpen`/`onClose`/`onRequestClose` (passed through to
+	// Popover) still run: `restProps` holds them and Popover receives them.
+	// trigger button will either be passed in children or defaults to an edit button.
+	const children = props.children ? (
+		props.children
+	) : (
+		<Button
+			assistiveText={{ icon: 'Edit: Status' }}
+			className="slds-button_reset"
+			disabled={props.disabled}
+			iconCategory="utility"
+			iconClassName="slds-button__icon slds-button__icon_hint"
+			iconName="edit"
+			onClick={props.handleOpen}
+			variant="icon"
+			style={{ verticalAlign: 'middle' }}
+		/>
+	);
 
-	state: EditDialogState = { isOpen: false };
+	const labels = assign({}, defaultProps.labels, props.labels);
 
-	// A consumer's `onOpen`/`onClose`/`onRequestClose` (passed through to Popover) run alongside
-	// these instead of replacing them.
-	handleOpen = (...args: Parameters<NonNullable<PopoverProps['onOpen']>>) => {
-		this.setState({ isOpen: true });
-		(this.props as PopoverProps).onOpen?.(...args);
-	};
-
-	handleClose = (...args: Parameters<NonNullable<PopoverProps['onClose']>>) => {
-		this.setState({ isOpen: false });
-		(this.props as PopoverProps).onClose?.(...args);
-	};
-
-	handleRequestClose = (
-		...args: Parameters<NonNullable<PopoverProps['onRequestClose']>>
-	) => {
-		this.setState({ isOpen: false });
-		(this.props as PopoverProps).onRequestClose?.(...args);
-	};
-
-	render() {
-		const { onCancel, onSave, ...restProps } = this.props;
-
-		// trigger button will either be passed in children or defaults to an edit button.
-		const children = this.props.children ? (
-			this.props.children
-		) : (
-			<Button
-				assistiveText={{ icon: 'Edit: Status' }}
-				className="slds-button_reset"
-				disabled={this.props.disabled}
-				iconCategory="utility"
-				iconClassName="slds-button__icon slds-button__icon_hint"
-				iconName="edit"
-				onClick={this.props.handleOpen}
-				variant="icon"
-				style={{ verticalAlign: 'middle' }}
-			/>
-		);
-
-		const labels = assign({}, defaultProps.labels, this.props.labels);
-
-		return (
-			<Popover
-				classNameFooter={[
-					'slds-p-top_xxx-small',
-					'slds-p-bottom_xx-small',
-					'slds-p-right_large',
-				]}
-				classNameBody={['slds-p-bottom_xx-small']}
-				footer={
-					<div className="slds-text-align_right slds-text-align_right slds-p-bottom_x-small slds-p-right_xx-small">
-						<Button label={labels.cancel} onClick={onCancel} />
-						<Button
-							disabled={!this.props.isModified}
-							variant="brand"
-							label={labels.save}
-							onClick={onSave}
-						/>
-					</div>
-				}
-				styleFooter={{ borderTop: '0px' }}
-				{...(restProps as unknown as PopoverProps)}
-				onClose={this.handleClose}
-				onRequestClose={this.handleRequestClose}
-				onOpen={this.handleOpen}
-			>
-				{children}
-			</Popover>
-		);
-	}
+	return (
+		<Popover
+			classNameFooter={[
+				'slds-p-top_xxx-small',
+				'slds-p-bottom_xx-small',
+				'slds-p-right_large',
+			]}
+			classNameBody={['slds-p-bottom_xx-small']}
+			footer={
+				<div className="slds-text-align_right slds-text-align_right slds-p-bottom_x-small slds-p-right_xx-small">
+					<Button label={labels.cancel} onClick={onCancel} />
+					<Button
+						disabled={!props.isModified}
+						variant="brand"
+						label={labels.save}
+						onClick={onSave}
+					/>
+				</div>
+			}
+			styleFooter={{ borderTop: '0px' }}
+			{...(restProps as unknown as PopoverProps)}
+		>
+			{children}
+		</Popover>
+	);
 }
+
+EditDialog.displayName = POPOVER_EDIT_DIALOG;
 
 export default EditDialog;
