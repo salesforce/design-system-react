@@ -36,3 +36,8 @@ export const stringTabIndex = (
 	// @ts-expect-error `tabIndex` is a number
 	<ButtonStateful isActive={false} onClick={() => {}} tabIndex="0" />
 );
+
+export const triggerClassName = (
+	// @ts-expect-error `ButtonGroup` sets `triggerClassName`; it is not a public prop
+	<ButtonStateful isActive={false} onClick={() => {}} triggerClassName="x" />
+);
