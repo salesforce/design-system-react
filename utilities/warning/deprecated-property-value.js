@@ -23,6 +23,7 @@ if (process.env.NODE_ENV !== 'production') {
 			replacementPropAsString, // prop that value is being moved to
 			replacementPropAsValue, // value that should be used in new prop
 			log, // log function that will disable console warning and pipe to another function log({ message })
+			removalVersion = REMOVAL_VERSION, // release that removes the value
 		},
 		comment
 	) {
@@ -36,7 +37,7 @@ if (process.env.NODE_ENV !== 'production') {
 				: '';
 
 		if (!hasWarned[warnOnFirstOccurrenceKey]) {
-			const message = `[Design System React] The value of \`${deprecatedPropValue}\`, for prop \`${propAsString}\` will be removed from ${control} in ${REMOVAL_VERSION}. Please update your props.${replacementSentence}${additionalComment}`;
+			const message = `[Design System React] The value of \`${deprecatedPropValue}\`, for prop \`${propAsString}\` will be removed from ${control} in ${removalVersion}. Please update your props.${replacementSentence}${additionalComment}`;
 
 			if (triggerWarning && log) {
 				log({ message });

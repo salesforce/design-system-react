@@ -340,6 +340,7 @@ export type ComboboxVariantProps =
 			 * Listbox variants. Defaults to `base`. `inline-listbox` with
 			 * `multiple` is deprecated (SLDS deprecated the inline listbox):
 			 * use `base` with `multiple`, which lists the selections after the input.
+			 * 12.0.0 removes `inline-listbox` with `multiple`.
 			 */
 			variant?: 'base' | 'inline-listbox' | 'readonly';
 			/** Assistive text for accessibility */

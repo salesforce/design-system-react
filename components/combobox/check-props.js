@@ -7,6 +7,7 @@ import deprecatedPropertyValue from '../../utilities/warning/deprecated-property
 import oneOfRequiredProperty from '../../utilities/warning/one-of-required-property';
 import getComponentDocFn from '../../utilities/get-component-doc';
 import sunsetProperty from '../../utilities/warning/sunset-property';
+import { NEXT_MAJOR_VERSION } from '../../utilities/warning/removal-version';
 
 let checkProps = function checkPropsFunction() {};
 
@@ -77,6 +78,8 @@ if (process.env.NODE_ENV !== 'production') {
 				deprecatedPropValue: 'inline-listbox',
 				replacementPropAsString: 'variant',
 				replacementPropAsValue: 'base',
+				// ROADMAP P3 keeps it through 11.x.
+				removalVersion: NEXT_MAJOR_VERSION,
 			},
 			`This only applies with \`multiple\`: the inline listbox is deprecated in SLDS and screen readers reach the selections before the input. ${createDocUrl('variant')}`
 		);

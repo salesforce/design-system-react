@@ -750,6 +750,9 @@ describe('SLDSCombobox', () => {
 				);
 				expect(warnings).toHaveLength(1);
 				expect(String(warnings[0][0])).toContain('`variant="base"`');
+				// ROADMAP P3 keeps inline-listbox until the next major
+				expect(warnings[0][0]).toEqual(expect.stringContaining('12.0.0'));
+				expect(String(warnings[0][0])).not.toContain('11.0.0');
 			} finally {
 				consoleError.mockRestore();
 			}
