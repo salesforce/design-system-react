@@ -400,7 +400,7 @@ export type {
 	MenuDropdownHeaderOption,
 	MenuDropdownDividerOption,
 	MenuDropdownOptionIcon,
-	DropdownNubbinPosition,
+	MenuDropdownNubbinPosition,
 	MenuDropdownRenderMenuItemData,
 	MenuDropdownSelectData,
 	MenuDropdownOpenData,
@@ -411,8 +411,11 @@ export type {
 	MenuDropdownRequestCloseData,
 	MenuDropdownValue,
 	MenuDropdownTriggerProps,
+	DropdownNubbinPosition,
 } from './menu-dropdown';
 export type {
+	MenuDropdownButtonTriggerInjectedProps,
+	MenuDropdownButtonTriggerProps,
 	ButtonTriggerInjectedProps,
 	ButtonTriggerProps,
 } from './menu-dropdown/button-trigger';
@@ -491,10 +494,13 @@ export type {
 	ModalProps,
 } from './modal';
 export type {
+	VerticalNavigationItem,
+	VerticalNavigationCategory,
+	VerticalNavigationSelectData,
+	VerticalNavigationProps,
 	NavigationItem,
 	NavigationCategory,
 	NavigationSelectData,
-	VerticalNavigationProps,
 } from './vertical-navigation';
 // Leaves out the `Info`, `Title`, `DetailRow` and `DetailBlock` values.
 export type {

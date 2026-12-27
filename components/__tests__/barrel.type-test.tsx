@@ -124,3 +124,51 @@ export const splitViewItem: SplitViewListItem = { label: 'Acme' };
 export const entrySplitViewItem: EntrySplitViewListItem = splitViewItem;
 export const treeNodeId: TreeNodeId = 1;
 export const entryTreeNodeId: EntryTreeNodeId = treeNodeId;
+
+// The prefixed type names, and the deprecated names that 11.0.0 removes. Each
+// deprecated name is the same type as its replacement.
+import type {
+	ButtonTriggerInjectedProps,
+	ButtonTriggerProps,
+	DropdownNubbinPosition,
+	MenuDropdownButtonTriggerInjectedProps,
+	MenuDropdownButtonTriggerProps,
+	MenuDropdownNubbinPosition,
+	NavigationCategory,
+	NavigationItem,
+	NavigationSelectData,
+	VerticalNavigationCategory,
+	VerticalNavigationItem,
+	VerticalNavigationSelectData,
+} from '../index';
+
+export const nubbinPosition: MenuDropdownNubbinPosition = 'top left';
+export const oldNubbinPosition: DropdownNubbinPosition = nubbinPosition;
+// @ts-expect-error a nubbin position is one of the six positions
+export const badNubbinPosition: MenuDropdownNubbinPosition = 'middle';
+
+export const triggerProps: MenuDropdownButtonTriggerProps = { id: 'trigger' };
+export const oldTriggerProps: ButtonTriggerProps = triggerProps;
+export const triggerInjectedProps: MenuDropdownButtonTriggerInjectedProps = {};
+export const oldTriggerInjectedProps: ButtonTriggerInjectedProps =
+	triggerInjectedProps;
+
+export const navigationItem: VerticalNavigationItem = { id: '1', label: 'A' };
+export const oldNavigationItem: NavigationItem = navigationItem;
+export const navigationCategory: VerticalNavigationCategory = {
+	id: 'c',
+	label: 'C',
+	items: [navigationItem],
+};
+export const oldNavigationCategory: NavigationCategory = navigationCategory;
+export const navigationSelectData: VerticalNavigationSelectData = {
+	item: navigationItem,
+};
+export const oldNavigationSelectData: NavigationSelectData =
+	navigationSelectData;
+export const badNavigationItem: VerticalNavigationItem = {
+	id: '1',
+	label: 'A',
+	// @ts-expect-error a navigation item has no unknown keys
+	badge: 1,
+};

@@ -4,11 +4,11 @@
 // Type-level regression tests, checked by `npm run typecheck`. Each
 // `@ts-expect-error` fails the build if the line below it stops erroring.
 
-import VerticalNavigation, { type NavigationItem } from '../index';
+import VerticalNavigation, { type VerticalNavigationItem } from '../index';
 import Badge from '../../badge';
 import Icon from '../../icon';
 
-export const item: NavigationItem = {
+export const item: VerticalNavigationItem = {
 	id: 'reports',
 	label: 'Reports',
 	url: '#reports',
@@ -16,7 +16,7 @@ export const item: NavigationItem = {
 	notificationBadge: <Badge content="3" />,
 };
 
-export const unknownKey: NavigationItem = {
+export const unknownKey: VerticalNavigationItem = {
 	id: 'reports',
 	label: 'Reports',
 	url: '#reports',
