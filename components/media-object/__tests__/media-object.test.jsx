@@ -80,4 +80,24 @@ describe('MediaObject', () => {
 			expect(mediaContainer).toHaveClass('slds-has-flexi-truncate');
 		});
 	});
+
+	describe('Falsy figure', () => {
+		it('renders no figure element and no "0" for figure={0}', () => {
+			const { container } = render(<MediaObject body="Body" figure={0} />);
+
+			expect(
+				container.querySelector(`.${COMPONENT_CSS_CLASSES.figure}`)
+			).not.toBeInTheDocument();
+			expect(container).not.toHaveTextContent('0');
+			expect(container).toHaveTextContent('Body');
+		});
+
+		it('still renders a real figure', () => {
+			const { container } = render(<MediaObject body="Body" figure="Fig" />);
+
+			expect(
+				container.querySelector(`.${COMPONENT_CSS_CLASSES.figure}`)
+			).toHaveTextContent('Fig');
+		});
+	});
 });

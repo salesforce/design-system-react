@@ -52,7 +52,7 @@ const MediaObject = ({
 				className as string
 			)}
 		>
-			{figure && <div className={cssClasses.figure}>{figure}</div>}
+			{figure ? <div className={cssClasses.figure}>{figure}</div> : null}
 			<div className={cssClasses.body}>{body}</div>
 		</div>
 	);
