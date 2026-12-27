@@ -371,6 +371,14 @@ Related type changes:
 - **`Settings` is read-only.** Its methods are `readonly` in its type, `SettingsApi`, so `Settings.setAssetsPath = …` no longer type-checks. Call the methods instead.
 - **Children are typed.** Slots that take library components are typed with those components' props (`Tabs` children are `TabsPanel` elements, `Alert` `icon` is an `Icon` element). Parents match children by component, not by `displayName`, so a wrapper that copies a `displayName` is no longer recognized.
 
+### Narrowed prop types
+
+Some props took `unknown`, `Record<string, unknown>` or a plain `string`. A value that the component ignores, or that breaks the render, type-checked. These props now take only the values that the component uses. Runtime does not change.
+
+| Component                                                                                                                                                                                                                                                 | Prop        | 0.10.x and early v11                             | v11                                                                |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- | ------------------------------------------------ | ------------------------------------------------------------------ |
+| `AlertContainer`, `ToastContainer`, `ButtonIcon`, `File`, `MoreFiles`, `PageHeaderControl`, page-header `Info`/`Title`/`DetailBlock`/`DetailRow`, `SetupAssistantStep`, `VisualPickerLink`, `WelcomeMatInfoBadge`, `WelcomeMatTile`, menu-list `ListItem` | `className` | `unknown[] \| Record<string, unknown> \| string` | `ClassNameValue` (`string \| string[] \| Record<string, boolean>`) |
+
 ## Per-component changes
 
 Status:

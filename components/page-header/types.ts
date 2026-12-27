@@ -2,12 +2,13 @@
 /* Licensed under BSD 3-Clause - see LICENSE.txt or git.io/sfdc-license */
 
 import type { ReactNode } from 'react';
+import type { ClassNameValue } from '../../types/common';
 
 export interface PageHeaderInfoProps {
 	/**
 	 * Optional class name
 	 */
-	className?: unknown[] | Record<string, unknown> | string;
+	className?: ClassNameValue;
 	/**
 	 * Contents of info section
 	 */
@@ -26,7 +27,7 @@ export interface PageHeaderTitleProps {
 	/**
 	 * Optional class name
 	 */
-	className?: unknown[] | Record<string, unknown> | string;
+	className?: ClassNameValue;
 	/**
 	 * The title content
 	 */
@@ -45,7 +46,7 @@ export interface PageHeaderDetailBlockProps {
 	/**
 	 * Optional class name
 	 */
-	className?: unknown[] | Record<string, unknown> | string;
+	className?: ClassNameValue;
 	/**
 	 * The content property can be a string or a React element
 	 */
@@ -72,7 +73,7 @@ export interface PageHeaderDetailRowProps {
 	/**
 	 * Optional class name
 	 */
-	className?: unknown[] | Record<string, unknown> | string;
+	className?: ClassNameValue;
 	/**
 	 * An array of detail blocks
 	 */

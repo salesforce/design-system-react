@@ -259,7 +259,12 @@ export {
 } from '../utilities/log';
 
 // Shared types used in public prop signatures.
-export type { ChildrenOf, IconCategory, TriggerRender } from '../types/common';
+export type {
+	ChildrenOf,
+	ClassNameValue,
+	IconCategory,
+	TriggerRender,
+} from '../types/common';
 export type {
 	HighlighterProps,
 	TextTruncateProps,

@@ -4,6 +4,7 @@
 
 import React from 'react';
 import classNames from 'classnames';
+import type { ClassNameValue } from '../../../types/common';
 
 export interface LabelAssistiveText {
 	label?: string;
@@ -17,7 +18,7 @@ export interface LabelProps {
 	/**
 	 * Class names to be added to the label
 	 */
-	className?: unknown[] | Record<string, unknown> | string;
+	className?: ClassNameValue;
 	/**
 	 * Id of the input associated with this label
 	 */

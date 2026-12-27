@@ -23,6 +23,7 @@ import Icon, { type IconProps } from '../icon';
 import { SETUP_ASSISTANT_STEP } from '../../utilities/constants';
 import isElementOfType from '../../utilities/is-element-of-type';
 import generateId from '../../utilities/generate-id';
+import type { ClassNameValue } from '../../types/common';
 
 export interface SetupAssistantStepAssistiveText {
 	/** Button that examples a step */
@@ -57,7 +58,7 @@ export interface SetupAssistantStepProps {
 	/**
 	 * CSS class names to be added to the container element. `array`, `object`, or `string` are accepted.
 	 */
-	className?: unknown[] | Record<string, unknown> | string;
+	className?: ClassNameValue;
 	/**
 	 * Detailed description of the step
 	 */
