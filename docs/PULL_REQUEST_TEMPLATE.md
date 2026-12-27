@@ -8,6 +8,33 @@ cause, not just the symptom. If it's a breaking change, say so explicitly and
 note the migration path.
 -->
 
+### Changelog
+
+<!--
+Do not edit CHANGELOG.md. Write the entries here; the release PR adds them to
+CHANGELOG.md. Use one bullet per entry, under the subsection that gives its
+level: Added and Deprecated are minor, Fixed is patch, Removed is major, and
+Changed is minor unless the entry starts with **BREAKING**. Remove the
+subsections you don't use. Write "None" for a change with no user-visible
+effect (tests, CI, internal docs).
+
+#### Added
+
+#### Changed
+
+#### Deprecated
+
+#### Removed
+
+#### Fixed
+
+#### Security
+
+To change an entry that is already in [Unreleased], add an instruction here:
+
+#### Release notes
+-->
+
 ---
 
 ### CONTRIBUTOR checklist (do not remove)
