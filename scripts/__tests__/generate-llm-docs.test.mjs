@@ -155,6 +155,21 @@ describe('generate-llm-docs', () => {
 		}
 	});
 
+	it('leaves the deprecated root aliases out of the root imports', () => {
+		const rootImport = (file) =>
+			read(`components/${file}.md`)
+				.split('\n')
+				.find((line) =>
+					line.endsWith("from '@salesforce/design-system-react';")
+				);
+		expect(rootImport('date-picker')).toContain('DatePicker');
+		expect(rootImport('date-picker')).not.toMatch(/\bDatepicker\b/);
+		expect(rootImport('split-view')).not.toMatch(/\bSplitview\b/);
+		expect(rootImport('menu-dropdown')).not.toMatch(/\bDropdown\b/);
+		expect(rootImport('vertical-navigation')).not.toMatch(/\bNavigation\b/);
+		expect(rootImport('tooltip')).not.toMatch(/\bPopoverTooltip\b/);
+	});
+
 	it('marks required props', () => {
 		expect(row('combobox', 'selection')).toMatch(/\| Yes \|/);
 		expect(row('simple-data-table', 'items')).toMatch(/\| Yes \|/);

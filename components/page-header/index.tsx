@@ -248,9 +248,17 @@ PageHeader.displayName = PAGE_HEADER;
 
 export default PageHeader;
 
-// NOTE: these are private components and are prone to breaking changes.
-// Do not use these in your app! These exports are for legacy use only.
-export { Info, Title, DetailRow, DetailBlock };
+// These are private parts of `PageHeader`, exported for legacy use only.
+export {
+	/** @deprecated `Info` is a private part of `PageHeader`. Use `PageHeader`. 11.0.0 removes the export. */
+	Info,
+	/** @deprecated `Title` is a private part of `PageHeader`. Use `PageHeader`. 11.0.0 removes the export. */
+	Title,
+	/** @deprecated `DetailRow` is a private part of `PageHeader`. Use `PageHeader`. 11.0.0 removes the export. */
+	DetailRow,
+	/** @deprecated `DetailBlock` is a private part of `PageHeader`. Use `PageHeader`. 11.0.0 removes the export. */
+	DetailBlock,
+};
 export type {
 	PageHeaderInfoProps,
 	PageHeaderTitleProps,

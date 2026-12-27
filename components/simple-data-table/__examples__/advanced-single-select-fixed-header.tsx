@@ -1,6 +1,6 @@
 import { useState, type SyntheticEvent } from 'react';
 import {
-	Dropdown,
+	MenuDropdown,
 	SimpleDataTable,
 	SimpleDataTableCell,
 	SimpleDataTableColumn,
@@ -187,7 +187,7 @@ export default function SimpleDataTableAdvancedSingleSelectFixedHeader() {
 				</SimpleDataTableColumn>
 				<SimpleDataTableRowActions
 					options={rowActionOptions}
-					dropdown={<Dropdown length="7" options={rowActionOptions} />}
+					dropdown={<MenuDropdown length="7" options={rowActionOptions} />}
 				/>
 			</SimpleDataTable>
 		</div>

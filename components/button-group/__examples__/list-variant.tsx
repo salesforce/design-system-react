@@ -1,4 +1,8 @@
-import { Button, ButtonGroup, Dropdown } from '@salesforce/design-system-react';
+import {
+	Button,
+	ButtonGroup,
+	MenuDropdown,
+} from '@salesforce/design-system-react';
 
 const options = [
 	{ label: 'A Option', value: 'A0' },
@@ -11,7 +15,7 @@ const ListVariant = () => (
 		<ButtonGroup id="button-group-list-1" variant="list">
 			<Button id="refresh-button-1" label="Refresh" />
 			<Button label="Edit" id="edit-button-1" />
-			<Dropdown
+			<MenuDropdown
 				id="options-1"
 				assistiveText={{ icon: 'More Options' }}
 				buttonVariant="icon"
@@ -31,7 +35,7 @@ const ListVariant = () => (
 		>
 			<Button id="refresh-button-2" label="Refresh" />
 			<Button label="Edit" id="edit-button-2" />
-			<Dropdown
+			<MenuDropdown
 				id="options-2"
 				assistiveText={{ icon: 'More Options' }}
 				buttonVariant="icon"

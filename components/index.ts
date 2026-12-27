@@ -58,13 +58,28 @@ export { default as SLDSCombobox } from './combobox';
 export { default as SLDSComboboxFilterAndLimit } from './combobox/filter';
 export { default as DatePicker } from './date-picker';
 export { default as SLDSDatePicker } from './date-picker';
-export { default as Datepicker } from './date-picker';
-export { default as SLDSDatepicker } from './date-picker';
+export {
+	/** @deprecated The root `Datepicker` export is deprecated. Use `DatePicker`. 11.0.0 removes the export. */
+	default as Datepicker,
+} from './date-picker';
+export {
+	/** @deprecated The root `SLDSDatepicker` export is deprecated. Use `SLDSDatePicker`. 11.0.0 removes the export. */
+	default as SLDSDatepicker,
+} from './date-picker';
 export { default as DockedComposer } from './docked-composer';
 export { default as SLDSDockedComposer } from './docked-composer';
-export { default as Dropdown } from './menu-dropdown';
-export { default as DropdownTrigger } from './menu-dropdown/button-trigger';
-export { default as SLDSDropdownTrigger } from './menu-dropdown/button-trigger';
+export {
+	/** @deprecated The root `Dropdown` export is deprecated. Use `MenuDropdown`. 11.0.0 removes the export. */
+	default as Dropdown,
+} from './menu-dropdown';
+export {
+	/** @deprecated The root `DropdownTrigger` export is deprecated. Use `MenuDropdownButtonTrigger`. 11.0.0 removes the export. */
+	default as DropdownTrigger,
+} from './menu-dropdown/button-trigger';
+export {
+	/** @deprecated The root `SLDSDropdownTrigger` export is deprecated. Use `SLDSMenuDropdownButtonTrigger`. 11.0.0 removes the export. */
+	default as SLDSDropdownTrigger,
+} from './menu-dropdown/button-trigger';
 export { default as DynamicIcon } from './dynamic-icon';
 export { default as SLDSDynamicIcon } from './dynamic-icon';
 export { default as EditDialog } from './popover/edit-dialog';
@@ -103,10 +118,14 @@ export { default as Modal } from './modal';
 export { default as SLDSModal } from './modal';
 export { default as MoreFiles } from './files/more-files';
 export { default as SLDSMoreFiles } from './files/more-files';
-/** @deprecated The root `Navigation` export is deprecated. Use `VerticalNavigation`. 11.0.0 removes the export. */
-export { default as Navigation } from './vertical-navigation';
-/** @deprecated The root `SLDSNavigation` export is deprecated. Use `SLDSVerticalNavigation`. 11.0.0 removes the export. */
-export { default as SLDSNavigation } from './vertical-navigation';
+export {
+	/** @deprecated The root `Navigation` export is deprecated. Use `VerticalNavigation`. 11.0.0 removes the export. */
+	default as Navigation,
+} from './vertical-navigation';
+export {
+	/** @deprecated The root `SLDSNavigation` export is deprecated. Use `SLDSVerticalNavigation`. 11.0.0 removes the export. */
+	default as SLDSNavigation,
+} from './vertical-navigation';
 export { default as PageHeader } from './page-header';
 export { default as SLDSPageHeader } from './page-header';
 export { default as PageHeaderControl } from './page-header/control';
@@ -125,10 +144,14 @@ export { default as PillContainer } from './pill-container';
 export { default as SLDSPillContainer } from './pill-container';
 export { default as Popover } from './popover';
 export { default as SLDSPopover } from './popover';
-/** @deprecated The root `PopoverTooltip` export is deprecated. Use `Tooltip`. 11.0.0 removes the export. */
-export { default as PopoverTooltip } from './tooltip';
-/** @deprecated The root `SLDSPopoverTooltip` export is deprecated. Use `SLDSTooltip`. 11.0.0 removes the export. */
-export { default as SLDSPopoverTooltip } from './tooltip';
+export {
+	/** @deprecated The root `PopoverTooltip` export is deprecated. Use `Tooltip`. 11.0.0 removes the export. */
+	default as PopoverTooltip,
+} from './tooltip';
+export {
+	/** @deprecated The root `SLDSPopoverTooltip` export is deprecated. Use `SLDSTooltip`. 11.0.0 removes the export. */
+	default as SLDSPopoverTooltip,
+} from './tooltip';
 export { default as PortalSettings } from './portal-settings';
 export { default as SLDSPortalSettings } from './portal-settings';
 export { default as ProgressBar } from './progress-bar';
@@ -177,8 +200,14 @@ export { default as SplitViewHeader } from './split-view/header';
 export { default as SLDSSplitViewHeader } from './split-view/header';
 export { default as SplitViewListbox } from './split-view/listbox';
 export { default as SLDSSplitViewListbox } from './split-view/listbox';
-export { default as Splitview } from './split-view';
-export { default as SLDSSplitview } from './split-view';
+export {
+	/** @deprecated The root `Splitview` export is deprecated. Use `SplitView`. 11.0.0 removes the export. */
+	default as Splitview,
+} from './split-view';
+export {
+	/** @deprecated The root `SLDSSplitview` export is deprecated. Use `SLDSSplitView`. 11.0.0 removes the export. */
+	default as SLDSSplitview,
+} from './split-view';
 export { default as Tabs } from './tabs';
 export { default as SLDSTabs } from './tabs';
 export { default as TabsPanel } from './tabs/panel';
@@ -224,7 +253,10 @@ export { default as comboboxAddSubheadings } from './combobox/add-subheadings';
 export { default as comboboxFilterAndLimit } from './combobox/filter';
 export { default as truncateByLength } from './utilities/truncate/by-length';
 export { default as SLDSTruncateByLength } from './utilities/truncate/by-length';
-export { default as log } from '../utilities/log';
+export {
+	/** @deprecated The root `log` export is deprecated. Use your own logger. 11.0.0 removes the export. */
+	default as log,
+} from '../utilities/log';
 
 // Shared types used in public prop signatures.
 export type { ChildrenOf, IconCategory, TriggerRender } from '../types/common';
