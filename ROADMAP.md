@@ -1172,6 +1172,7 @@ From the same review; none of these change existing props.
       unguarded and references `isInline`/`readOnlyMenuItemVisibleLength`; split the 1,576-line
       `combobox.tsx`; type `filter.js`/`add-subheadings.js`; `"${n} options selected"` is
       concatenated English.
+      **Partly done:** `filter` and `add-subheadings` are TypeScript, generic over the option type.
 - [ ] `date-picker` — `check-props.js` warns on props that no longer exist (`abbrWeekDayLabels`,
       `onDateChange`, `strValue`, `isInline`) and its `required` check tests `props.onFocus`;
       `defaultFormatter` is hardcoded `M/D/YYYY`; year picklist `Year` placeholder is
