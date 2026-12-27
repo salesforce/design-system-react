@@ -184,3 +184,8 @@ export const optionsAndChildren = (
 
 // @ts-expect-error the menu needs `options` or `children`
 export const noContent = <MenuDropdown label="Menu" />;
+
+export const removedListItemRenderer = (
+	// @ts-expect-error 11.0.0 removed `listItemRenderer`; use `renderMenuItem`
+	<MenuDropdown options={options} listItemRenderer={() => null} />
+);

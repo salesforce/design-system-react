@@ -102,7 +102,6 @@ export interface ComponentCallbacks {
 	onBlur?: (event: React.FocusEvent<HTMLElement>) => void;
 	onKeyDown?: (event: React.KeyboardEvent<HTMLElement>) => void;
 	onKeyUp?: (event: React.KeyboardEvent<HTMLElement>) => void;
-	onKeyPress?: (event: React.KeyboardEvent<HTMLElement>) => void;
 	onMouseDown?: (event: React.MouseEvent<HTMLElement>) => void;
 	onMouseUp?: (event: React.MouseEvent<HTMLElement>) => void;
 	onMouseEnter?: (event: React.MouseEvent<HTMLElement>) => void;

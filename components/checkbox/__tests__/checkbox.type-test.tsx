@@ -70,3 +70,48 @@ export const stringTabIndex = (
 	// @ts-expect-error `tabIndex` is a number
 	<Checkbox checked tabIndex="0" onChange={() => {}} />
 );
+
+export const removedOnKeyPress = (
+	// @ts-expect-error 11.0.0 removed `onKeyPress`; use `onKeyDown` and read `event.key`
+	<Checkbox checked onChange={() => {}} onKeyPress={() => {}} />
+);
+
+export const removedRequestFocus = (
+	// @ts-expect-error 11.0.0 removed `requestFocus`; focus through `ref`
+	<Checkbox checked onChange={() => {}} requestFocus />
+);
+
+export const removedOnRequestFocus = (
+	// @ts-expect-error 11.0.0 removed `onRequestFocus`; focus through `ref`
+	<Checkbox checked onChange={() => {}} onRequestFocus={() => {}} />
+);
+
+export const removedOnRenderVisualPicker = (
+	<Checkbox
+		checked
+		variant="visual-picker"
+		onChange={() => {}}
+		// @ts-expect-error 11.0.0 removed `onRenderVisualPicker`; use `visualPickerFigure`
+		onRenderVisualPicker={() => null}
+	/>
+);
+
+export const removedOnRenderVisualPickerSelected = (
+	<Checkbox
+		checked
+		variant="visual-picker"
+		onChange={() => {}}
+		// @ts-expect-error 11.0.0 removed `onRenderVisualPickerSelected`; use `visualPickerFigureSelected`
+		onRenderVisualPickerSelected={() => null}
+	/>
+);
+
+export const removedOnRenderVisualPickerNotSelected = (
+	<Checkbox
+		checked
+		variant="visual-picker"
+		onChange={() => {}}
+		// @ts-expect-error 11.0.0 removed `onRenderVisualPickerNotSelected`; use `visualPickerFigureNotSelected`
+		onRenderVisualPickerNotSelected={() => null}
+	/>
+);

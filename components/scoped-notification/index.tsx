@@ -37,22 +37,26 @@ export interface ScopedNotificationProps {
 	theme?: ScopedNotificationTheme;
 }
 
+/** Removed props. Not public: the types reject them, and the component ignores them. */
+interface ScopedNotificationRemovedProps {
+	iconName?: unknown;
+}
+
 /**
  * Scoped Notification serves advisory information for the user
  * that is not important enough to justify an alert.
  */
-const ScopedNotification = ({
-	assistiveText,
-	className,
-	children,
-	icon: propIcon,
-	iconName,
-	theme,
-}: ScopedNotificationProps & {
-	// Removed in v11. Destructured so it never reaches the DOM.
-	/** @deprecated Removed and ignored. Pass an `Icon` element to `icon`. */
-	iconName?: unknown;
-}): React.ReactElement => {
+const ScopedNotification = (
+	props: ScopedNotificationProps
+): React.ReactElement => {
+	const {
+		assistiveText,
+		className,
+		children,
+		icon: propIcon,
+		iconName,
+		theme,
+	}: ScopedNotificationProps & ScopedNotificationRemovedProps = props;
 	useEffect(() => {
 		checkProps(SCOPED_NOTIFICATION, { iconName }, componentDoc);
 	}, [iconName]);

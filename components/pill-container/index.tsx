@@ -114,26 +114,16 @@ export interface PillContainerProps {
 	labels?: PillContainerLabels;
 	/** Array of pill options */
 	options?: PillOption[];
-	/**
-	 * Pill click handler. Ignored when `events.onClickPill` is provided.
-	 * @deprecated use `events.onClickPill`
-	 */
-	onClickPill?: (
-		event: MouseEvent | KeyboardEvent,
-		data: PillEventData
-	) => void;
-	/**
-	 * Remove request handler. Ignored when `events.onRequestRemovePill` is provided.
-	 * @deprecated use `events.onRequestRemovePill`
-	 */
-	onRequestRemovePill?: (
-		event: MouseEvent | KeyboardEvent,
-		data: PillEventData
-	) => void;
 	/** Custom styles */
 	style?: CSSProperties;
 	/** Container variant */
 	variant?: 'base' | 'bare';
+}
+
+/** Removed props. Not public: the types reject them, and the component ignores them. */
+interface PillContainerRemovedProps {
+	onClickPill?: unknown;
+	onRequestRemovePill?: unknown;
 }
 
 const defaultAssistiveText: PillContainerAssistiveText = {
@@ -149,18 +139,21 @@ const defaultLabels: PillContainerLabels = {
  * A PillContainer is a container that holds one or more pills.
  * Use it for a list of pills in a container that resembles an input form field.
  */
-const PillContainer = ({
-	assistiveText: propAssistiveText,
-	className,
-	events,
-	id: propId,
-	labels: propLabels,
-	options = [],
-	onClickPill: deprecatedOnClickPill,
-	onRequestRemovePill: deprecatedOnRequestRemovePill,
-	style,
-	variant,
-}: PillContainerProps): React.ReactElement | null => {
+const PillContainer = (
+	props: PillContainerProps
+): React.ReactElement | null => {
+	const {
+		assistiveText: propAssistiveText,
+		className,
+		events,
+		id: propId,
+		labels: propLabels,
+		options = [],
+		onClickPill: removedOnClickPill,
+		onRequestRemovePill: removedOnRequestRemovePill,
+		style,
+		variant,
+	}: PillContainerProps & PillContainerRemovedProps = props;
 	const generatedId = useId();
 	const id = propId || generatedId;
 
@@ -169,18 +162,16 @@ const PillContainer = ({
 		checkProps(
 			PILL_CONTAINER,
 			{
-				onClickPill: deprecatedOnClickPill,
-				onRequestRemovePill: deprecatedOnRequestRemovePill,
+				onClickPill: removedOnClickPill,
+				onRequestRemovePill: removedOnRequestRemovePill,
 			},
 			componentDoc
 		);
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, []); // Only run on mount
 
-	// `events.*` takes precedence over the deprecated flat props
-	const onClickPill = events?.onClickPill ?? deprecatedOnClickPill;
-	const onRequestRemovePill =
-		events?.onRequestRemovePill ?? deprecatedOnRequestRemovePill;
+	const onClickPill = events?.onClickPill;
+	const onRequestRemovePill = events?.onRequestRemovePill;
 
 	const assistiveText = { ...defaultAssistiveText, ...propAssistiveText };
 	const labels = { ...defaultLabels, ...propLabels };

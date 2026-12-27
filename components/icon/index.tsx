@@ -4,7 +4,6 @@
 import React, { useEffect, type CSSProperties, type SVGProps } from 'react';
 import classNames from '../../utilities/class-names';
 import UtilityIcon from '../utilities/utility-icon/index';
-import IconBackgrounds from '../../utilities/product-tokens/icon-backgrounds';
 import { ICON } from '../../utilities/constants';
 import checkProps from './check-props';
 import componentDoc from './component.json';
@@ -26,9 +25,6 @@ export interface IconInlineData {
 	ellipse?: Record<string, string> | Array<Record<string, string>>;
 	[key: string]: unknown;
 }
-
-/** @deprecated Use `IconInlineData`. 11.0.0 removes `InlineIconData`. */
-export type InlineIconData = IconInlineData;
 
 /**
  * Props of the `svg` that `Icon`, `InputIcon` and `ButtonIcon` render.
@@ -52,9 +48,6 @@ export interface IconSvgProps extends Omit<SVGProps<SVGSVGElement>, 'name'> {
 	style?: CSSProperties;
 }
 
-/** @deprecated Use `IconSvgProps`. 11.0.0 removes `UtilityIconProps`. */
-export type UtilityIconProps = IconSvgProps;
-
 export type IconColorVariant =
 	'base' | 'default' | 'error' | 'light' | 'warning' | 'success';
 
@@ -62,20 +55,6 @@ export type IconColorVariant =
  * Icon size types
  */
 export type IconSize = 'xx-small' | 'x-small' | 'small' | 'medium' | 'large';
-
-/**
- * Product theme types for icon backgrounds
- * @deprecated Removed before 11.0.0. Set the background color with `style` or `className`.
- */
-export type ProductTheme =
-	| 'global-setup'
-	| 'service-cloud'
-	| 'industry-cloud'
-	| 'sales-cloud'
-	| 'commerce-cloud'
-	| 'community-cloud'
-	| 'marketing-cloud'
-	| 'quip';
 
 /**
  * Props for the Icon component
@@ -104,19 +83,20 @@ export interface IconProps {
 	name?: string;
 	/** Direct path to the icon sprite */
 	path?: string;
-	/**
-	 * Background theme color (only for standard category)
-	 * @deprecated Removed before 11.0.0. These legacy product brand colors aren't
-	 * SLDS 2 theme values; set the background color yourself with `style` or
-	 * `className`, for example `style={{ backgroundColor: '#00857d' }}`.
-	 */
-	productTheme?: ProductTheme;
 	/** Size of the icon */
 	size?: IconSize;
 	/** Custom styles for the SVG */
 	style?: CSSProperties;
 	/** HTML title attribute for the container */
 	title?: string;
+}
+
+/**
+ * Props removed from the public API. Still destructured so they are ignored,
+ * and reported by `checkProps`.
+ */
+interface IconRemovedProps {
+	productTheme?: unknown;
 }
 
 const defaultProps: Required<
@@ -132,31 +112,24 @@ const defaultProps: Required<
  * The Icon component is the Lightning Design System Icon component and should be used for naked icons.
  * For icons that are buttons, use the Button component with `variant='icon'`.
  */
-const Icon = ({
-	category = defaultProps.category,
-	className,
-	colorVariant = defaultProps.colorVariant,
-	containerClassName,
-	containerStyle,
-	icon,
-	inverse,
-	name,
-	path,
-	size = defaultProps.size,
-	title,
-	productTheme,
-	assistiveText = defaultProps.assistiveText,
-	style,
-}: IconProps): React.ReactElement => {
-	let styleOverride = style;
-	// eslint-disable-next-line local/no-deprecated -- honors the deprecated `productTheme` prop until it is removed
-	const productBackground = productTheme && IconBackgrounds[productTheme];
-	if (productBackground) {
-		styleOverride = {
-			backgroundColor: productBackground,
-			...style,
-		};
-	}
+const Icon = (props: IconProps): React.ReactElement => {
+	const {
+		category = defaultProps.category,
+		className,
+		colorVariant = defaultProps.colorVariant,
+		containerClassName,
+		containerStyle,
+		icon,
+		inverse,
+		name,
+		path,
+		size = defaultProps.size,
+		title,
+		// Removed in 11.0.0. Ignored, and reported by `checkProps`.
+		productTheme,
+		assistiveText = defaultProps.assistiveText,
+		style,
+	}: IconProps & IconRemovedProps = props;
 
 	useEffect(() => {
 		checkProps(ICON, { assistiveText, productTheme }, componentDoc);
@@ -206,7 +179,7 @@ const Icon = ({
 				icon={icon}
 				name={name}
 				path={path}
-				style={styleOverride}
+				style={style}
 			/>
 			{mergedAssistiveText ? (
 				<span className="slds-assistive-text">{mergedAssistiveText}</span>

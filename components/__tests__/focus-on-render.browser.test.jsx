@@ -155,7 +155,6 @@ const renderedByStories = [
 	'TrialBar',
 	'TrialBarButton',
 	'TrialBarDropdown',
-	'UtilityIcon',
 	'VisualPickerLink',
 	'WelcomeMat',
 	'WelcomeMatInfoBadge',

@@ -3,7 +3,6 @@
 /* eslint-disable import/no-mutable-exports */
 /* eslint-disable max-len */
 
-import deprecatedProperty from '../../utilities/warning/deprecated-property';
 import getComponentDocFn from '../../utilities/get-component-doc';
 import onlyOneOfProperties from '../../utilities/warning/only-one-of-properties';
 import requiredProperty from '../../utilities/warning/required-property';
@@ -57,50 +56,44 @@ if (process.env.NODE_ENV !== 'production') {
 			'Checkbox is controlled: pass `checked` and update it in `onChange`.'
 		);
 
-		deprecatedProperty(
+		sunsetProperty(
 			COMPONENT,
 			props.requestFocus,
 			'requestFocus',
-			undefined,
 			`Focus the checkbox through \`ref\`, which is forwarded to the \`<input>\`: \`ref.current.focus()\`. ${createDocUrl()}`
 		);
 
-		deprecatedProperty(
+		sunsetProperty(
 			COMPONENT,
 			props.onRequestFocus,
 			'onRequestFocus',
-			undefined,
 			`Focus the checkbox through \`ref\` instead. ${createDocUrl()}`
 		);
 
-		deprecatedProperty(
+		sunsetProperty(
 			COMPONENT,
 			props.onKeyPress,
 			'onKeyPress',
-			'onKeyDown',
-			`\`keypress\` is a deprecated DOM event; read \`event.key\` instead. ${createDocUrl('onKeyDown')}`
+			`\`keypress\` is a deprecated DOM event. Use \`onKeyDown\` and read \`event.key\` instead. ${createDocUrl('onKeyDown')}`
 		);
 
-		deprecatedProperty(
+		sunsetProperty(
 			COMPONENT,
 			props.onRenderVisualPicker,
 			'onRenderVisualPicker',
-			'visualPickerFigure',
-			createDocUrl('visualPickerFigure')
+			`Use \`visualPickerFigure\` instead. ${createDocUrl('visualPickerFigure')}`
 		);
-		deprecatedProperty(
+		sunsetProperty(
 			COMPONENT,
 			props.onRenderVisualPickerSelected,
 			'onRenderVisualPickerSelected',
-			'visualPickerFigureSelected',
-			createDocUrl('visualPickerFigureSelected')
+			`Use \`visualPickerFigureSelected\` instead. ${createDocUrl('visualPickerFigureSelected')}`
 		);
-		deprecatedProperty(
+		sunsetProperty(
 			COMPONENT,
 			props.onRenderVisualPickerNotSelected,
 			'onRenderVisualPickerNotSelected',
-			'visualPickerFigureNotSelected',
-			createDocUrl('visualPickerFigureNotSelected')
+			`Use \`visualPickerFigureNotSelected\` instead. ${createDocUrl('visualPickerFigureNotSelected')}`
 		);
 	};
 }

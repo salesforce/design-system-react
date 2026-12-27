@@ -62,8 +62,6 @@ export interface WelcomeMatInfoBadgeProps {
 	 * Whether the trail is completed
 	 */
 	isComplete?: boolean;
-	/** @deprecated Use `completeActions` instead. */
-	onCompleteRenderActions?: () => ReactNode;
 }
 
 const defaultProps: Partial<WelcomeMatInfoBadgeProps> = {
@@ -129,10 +127,7 @@ class InfoBadge extends React.Component<WelcomeMatInfoBadgeProps> {
 					) : null}
 				</div>
 				{this.props.children}
-				{this.props.isComplete
-					? (this.props.completeActions ??
-						this.props.onCompleteRenderActions?.())
-					: null}
+				{this.props.isComplete ? this.props.completeActions : null}
 			</div>
 		);
 	}

@@ -132,28 +132,13 @@ interface CheckboxCommonProps {
 	onFocus?: (event: FocusEvent<HTMLInputElement>) => void;
 	/** Key down event handler */
 	onKeyDown?: (event: KeyboardEvent<HTMLInputElement>) => void;
-	/**
-	 * @deprecated `keypress` is a deprecated DOM event. Use `onKeyDown` and read
-	 * `event.key` instead. Works only in the 11.0.0 release candidates, and warns.
-	 */
-	onKeyPress?: (event: KeyboardEvent<HTMLInputElement>) => void;
 	/** Key up event handler */
 	onKeyUp?: (event: KeyboardEvent<HTMLInputElement>) => void;
-	/**
-	 * @deprecated Focus the checkbox through `ref`, which is forwarded to the `<input>`.
-	 * Called with the `<input>` when `requestFocus` is set. Works only in the 11.0.0 release candidates, and warns.
-	 */
-	onRequestFocus?: (element: HTMLInputElement) => void;
 	/**
 	 * Shows the checked state without letting the user change it. The checkbox stays focusable
 	 * and is announced as read-only; clicks and Space do not toggle it or call `onChange`.
 	 */
 	readOnly?: boolean;
-	/**
-	 * @deprecated Focus the checkbox through `ref`, which is forwarded to the `<input>`.
-	 * Works only in the 11.0.0 release candidates, and warns.
-	 */
-	requestFocus?: boolean;
 	/** ARIA role */
 	role?: string;
 	/** Label ID for label element */
@@ -184,12 +169,6 @@ interface CheckboxVisualPickerProps {
 	visualPickerFigureSelected?: ReactNode;
 	/** Coverable visual picker figure content shown when not selected */
 	visualPickerFigureNotSelected?: ReactNode;
-	/** @deprecated Use `visualPickerFigure` instead. */
-	onRenderVisualPicker?: () => ReactNode;
-	/** @deprecated Use `visualPickerFigureSelected` instead. */
-	onRenderVisualPickerSelected?: () => ReactNode;
-	/** @deprecated Use `visualPickerFigureNotSelected` instead. */
-	onRenderVisualPickerNotSelected?: () => ReactNode;
 	/** Size for visual picker */
 	size?: CheckboxSize;
 }
@@ -297,8 +276,12 @@ const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>((props, ref) => {
 		onChange,
 		onFocus,
 		onKeyDown,
+		// Removed in v11. Destructured so it never reaches the DOM;
+		// `checkDeprecatedProps` warns about it.
 		onKeyPress,
 		onKeyUp,
+		// Removed in v11. Destructured so they never reach the DOM;
+		// `checkDeprecatedProps` warns about them.
 		onRequestFocus,
 		readOnly,
 		requestFocus,
@@ -311,6 +294,8 @@ const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>((props, ref) => {
 		visualPickerFigure,
 		visualPickerFigureSelected,
 		visualPickerFigureNotSelected,
+		// Removed in v11. Destructured so they never reach the DOM;
+		// `checkDeprecatedProps` warns about them.
 		onRenderVisualPicker,
 		onRenderVisualPickerSelected,
 		onRenderVisualPickerNotSelected,
@@ -324,6 +309,12 @@ const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>((props, ref) => {
 			variant?: CheckboxVariant;
 		} & {
 			defaultChecked?: boolean;
+			onKeyPress?: unknown;
+			onRenderVisualPicker?: unknown;
+			onRenderVisualPickerSelected?: unknown;
+			onRenderVisualPickerNotSelected?: unknown;
+			onRequestFocus?: unknown;
+			requestFocus?: unknown;
 		};
 
 	const generatedId = useId();
@@ -381,13 +372,6 @@ const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>((props, ref) => {
 		}
 	}, [indeterminate]);
 
-	// Handle request focus
-	useEffect(() => {
-		if (requestFocus && onRequestFocus && internalRef.current) {
-			onRequestFocus(internalRef.current);
-		}
-	}, [requestFocus, onRequestFocus]);
-
 	const getAriaDescribedBy = (idArray: string[] = []): string | undefined => {
 		const describedBy = idArray
 			.concat(restProps['aria-describedby'] || '', getErrorId() || '')
@@ -426,7 +410,6 @@ const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>((props, ref) => {
 		onChange: handleChange,
 		onFocus,
 		onKeyDown,
-		onKeyPress,
 		onKeyUp,
 		role,
 		'aria-readonly': readOnly || undefined,
@@ -541,16 +524,15 @@ const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>((props, ref) => {
 					{coverable ? (
 						<div className="slds-visual-picker__figure slds-visual-picker__icon slds-align_absolute-center">
 							<span className="slds-is-selected">
-								{visualPickerFigureSelected ?? onRenderVisualPickerSelected?.()}
+								{visualPickerFigureSelected}
 							</span>
 							<span className="slds-is-not-selected">
-								{visualPickerFigureNotSelected ??
-									onRenderVisualPickerNotSelected?.()}
+								{visualPickerFigureNotSelected}
 							</span>
 						</div>
 					) : (
 						<span className="slds-visual-picker__figure slds-visual-picker__text slds-align_absolute-center">
-							{visualPickerFigure ?? onRenderVisualPicker?.()}
+							{visualPickerFigure}
 						</span>
 					)}
 					{!vertical && (

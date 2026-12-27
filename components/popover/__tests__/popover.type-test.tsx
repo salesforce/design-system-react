@@ -71,3 +71,47 @@ export const requestCloseEvent = (
 		<button type="button">Open</button>
 	</Popover>
 );
+
+export const removed_footerClassName = (
+	<Popover
+		heading="Title"
+		body="Body"
+		// @ts-expect-error 11.0.0 removed `footerClassName`; use `classNameFooter`
+		footerClassName="a"
+	>
+		<button type="button">Open</button>
+	</Popover>
+);
+
+export const removed_contentsClassName = (
+	<Popover
+		heading="Title"
+		body="Body"
+		// @ts-expect-error 11.0.0 removed `contentsClassName`; use `classNameDialog`
+		contentsClassName="a"
+	>
+		<button type="button">Open</button>
+	</Popover>
+);
+
+export const removed_footerStyle = (
+	<Popover
+		heading="Title"
+		body="Body"
+		// @ts-expect-error 11.0.0 removed `footerStyle`; use `styleFooter`
+		footerStyle={{}}
+	>
+		<button type="button">Open</button>
+	</Popover>
+);
+
+export const removed_triggerClassName = (
+	<Popover
+		heading="Title"
+		body="Body"
+		// @ts-expect-error 11.0.0 removed `triggerClassName`; use `className`
+		triggerClassName="a"
+	>
+		<button type="button">Open</button>
+	</Popover>
+);

@@ -3,7 +3,7 @@
 
 // Implements the [Files design pattern](https://lightningdesignsystem.com/components/files/) in React.
 // Based on SLDS v2.4.0
-import React, { type ReactElement, type ReactNode } from 'react';
+import React, { type ReactElement } from 'react';
 import classNames from 'classnames';
 
 import { FILES_FILE } from '../../utilities/constants';
@@ -121,15 +121,6 @@ class File extends React.Component<FileProps> {
 	static displayName = displayName;
 
 	static defaultProps = defaultProps;
-
-	/**
-	 * @deprecated The more-actions button now uses SLDS's `slds-button_last`,
-	 * so this returns `null` and `File` no longer calls it. It will be removed
-	 * in 11.0.0.
-	 */
-	static injectMoreActionsStyles(): ReactNode {
-		return null;
-	}
 
 	generatedId: string;
 

@@ -77,3 +77,27 @@ export const legacySortHandler = (
 		onSort={(data: { property: string }) => data.property}
 	/>
 );
+
+export const removedOnRenderSubHeadingRow = (
+	<SimpleDataTable
+		items={items}
+		// @ts-expect-error 11.0.0 removed `onRenderSubHeadingRow`; use `renderSubHeadingRow`
+		onRenderSubHeadingRow={() => null}
+	/>
+);
+
+export const removedOnFixedHeaderResize = (
+	<SimpleDataTable
+		items={items}
+		// @ts-expect-error 11.0.0 removed `onFixedHeaderResize`; the table repositions its fixed headers itself
+		onFixedHeaderResize={() => {}}
+	/>
+);
+
+export const removedOnToggleFixedHeaderListeners = (
+	<SimpleDataTable
+		items={items}
+		// @ts-expect-error 11.0.0 removed `onToggleFixedHeaderListeners`; the table watches its own size
+		onToggleFixedHeaderListeners={() => {}}
+	/>
+);

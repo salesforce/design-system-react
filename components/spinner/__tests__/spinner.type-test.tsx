@@ -10,21 +10,27 @@ export const inline = <Spinner placement="inline" hasContainer={false} />;
 
 export const input = <Spinner placement="input" />;
 
-export const deprecatedInline = <Spinner isInline />;
-
-export const deprecatedInput = <Spinner isInput />;
-
 export const unknownPlacement = (
 	// @ts-expect-error only `container`, `inline` and `input` exist
 	<Spinner placement="floating" />
 );
 
-export const bothFlags = (
-	// @ts-expect-error a spinner is inline or in an input, not both
-	<Spinner isInline isInput />
+export const removedIsInline = (
+	// @ts-expect-error 11.0.0 removed `isInline`; use `placement="inline"`
+	<Spinner isInline />
 );
 
-export const placementAndFlag = (
-	// @ts-expect-error `isInline` is the deprecated spelling of `placement`
-	<Spinner placement="input" isInline />
+export const removedIsInput = (
+	// @ts-expect-error 11.0.0 removed `isInput`; use `placement="input"`
+	<Spinner isInput />
+);
+
+export const removedContainerClassName = (
+	// @ts-expect-error 11.0.0 removed `containerClassName`; use `className`
+	<Spinner containerClassName="a" />
+);
+
+export const removedContainerStyle = (
+	// @ts-expect-error 11.0.0 removed `containerStyle`; use `style`
+	<Spinner containerStyle={{}} />
 );

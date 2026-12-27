@@ -558,19 +558,10 @@ describe('SLDSProgressIndicator', () => {
 			const consoleError = spyOnConsoleError();
 			renderProgressIndicator({
 				...pathProps,
-				disabledSteps: [steps[3]],
-				errorSteps: [steps[2]],
 				tooltipIsOpenSteps: [steps[1]],
 			});
 
-			// The deprecation warnings are deduped per module, so only check the incompatible ones
-			expect(
-				getMessages(consoleError).filter((message) =>
-					message.includes('incompatible')
-				)
-			).toEqual([
-				expect.stringContaining('`disabledSteps`'),
-				expect.stringContaining('`errorSteps`'),
+			expect(getMessages(consoleError)).toEqual([
 				expect.stringContaining('`tooltipIsOpenSteps`'),
 			]);
 		});
@@ -591,8 +582,6 @@ describe('SLDSProgressIndicator', () => {
 			const consoleError = spyOnConsoleError();
 			renderProgressIndicator({
 				...pathProps,
-				disabledSteps: [],
-				errorSteps: [],
 				tooltipIsOpenSteps: [],
 			});
 
@@ -623,18 +612,18 @@ describe('SLDSProgressIndicator', () => {
 			const consoleError = spyOnConsoleError();
 			const { rerender } = renderProgressIndicator({
 				...pathProps,
-				errorSteps: [steps[2]],
+				tooltipIsOpenSteps: [steps[2]],
 			});
 			expect(getMessages(consoleError)).toEqual(
 				expect.arrayContaining([
-					expect.stringContaining('along with prop `errorSteps`'),
+					expect.stringContaining('along with prop `tooltipIsOpenSteps`'),
 				])
 			);
 			const callsAfterFirstRender = consoleError.mock.calls.length;
 
 			rerender(
 				<IconSettings iconPath="/assets/icons">
-					<ProgressIndicator {...pathProps} errorSteps={[steps[2]]} />
+					<ProgressIndicator {...pathProps} tooltipIsOpenSteps={[steps[2]]} />
 				</IconSettings>
 			);
 
@@ -680,7 +669,7 @@ describe('SLDSProgressIndicator', () => {
 			);
 		});
 
-		it('still renders the deprecated steps[].onRenderSetupAssistantAction and warns', () => {
+		it('ignores the removed steps[].onRenderSetupAssistantAction and warns', () => {
 			const consoleError = vi
 				.spyOn(console, 'error')
 				.mockImplementation(() => {});
@@ -691,20 +680,18 @@ describe('SLDSProgressIndicator', () => {
 					onRenderSetupAssistantAction: <button type="button">Brand</button>,
 				},
 			];
-			const { container, getByRole } = renderProgressIndicator({
+			const { queryByRole } = renderProgressIndicator({
 				steps: setupSteps,
 				selectedStep: setupSteps[0],
 				variant: 'setup-assistant',
 			});
 
-			expect(getContent(container)).toContainElement(
-				getByRole('button', { name: 'Brand' })
+			expect(queryByRole('button', { name: 'Brand' })).toBeNull();
+			expect(consoleError).toHaveBeenCalledWith(
+				expect.stringContaining(
+					'`steps[].onRenderSetupAssistantAction` has reached End-of-Life'
+				)
 			);
-
-			const messages = consoleError.mock.calls.map((args) => args.join(' '));
-			expect(
-				messages.some((m) => m.includes('steps[].onRenderSetupAssistantAction'))
-			).toBe(true);
 		});
 	});
 
@@ -768,39 +755,26 @@ describe('SLDSProgressIndicator step status', () => {
 		expect(count(container, 'slds-is-active')).toBe(1);
 	});
 
-	it('still reads the deprecated completedSteps and errorSteps arrays, and warns', () => {
+	it('ignores the removed completedSteps, disabledSteps and errorSteps, and warns', () => {
 		const consoleError = vi
 			.spyOn(console, 'error')
 			.mockImplementation(() => {});
 		const { container } = renderIndicator({
 			selectedStep: 3,
 			completedSteps: steps.slice(0, 2),
+			disabledSteps: [steps[4]],
 			errorSteps: [steps[2]],
 		});
 
-		expect(count(container, 'slds-is-completed')).toBe(2);
-		expect(count(container, 'slds-has-error')).toBe(1);
-		// Only `completedSteps`: the base-only path tests above already used the
-		// once-per-module `errorSteps` warning
-		expect(consoleError).toHaveBeenCalledWith(
-			expect.stringContaining('`completedSteps` will be removed')
-		);
-		consoleError.mockRestore();
-	});
-
-	it('gives a step with a status only that status, even if a deprecated array lists it', () => {
-		// The deprecated array warns; that is covered above
-		const consoleError = vi
-			.spyOn(console, 'error')
-			.mockImplementation(() => {});
-		const { container } = renderIndicator({
-			selectedStep: 0,
-			steps: [{ ...steps[0], status: 'completed' }, ...steps.slice(1)],
-			errorSteps: [steps[0]],
-		});
-
+		expect(count(container, 'slds-is-completed')).toBe(0);
 		expect(count(container, 'slds-has-error')).toBe(0);
-		expect(count(container, 'slds-is-completed')).toBe(1);
+		['completedSteps', 'disabledSteps', 'errorSteps'].forEach((name) => {
+			expect(consoleError).toHaveBeenCalledWith(
+				expect.stringContaining(
+					`\`${name}\` has reached End-of-Life and has been removed from the API of SLDSProgressIndicator. Please update your API. Use \`steps[].status\``
+				)
+			);
+		});
 		consoleError.mockRestore();
 	});
 
@@ -824,7 +798,7 @@ describe('SLDSProgressIndicator step status', () => {
 		).toBe(3);
 	});
 
-	it('matches a selectedStep object without an id by its content, and warns', () => {
+	it('does not match a selectedStep object without an id by its content, and warns', () => {
 		const consoleError = vi
 			.spyOn(console, 'error')
 			.mockImplementation(() => {});
@@ -837,10 +811,12 @@ describe('SLDSProgressIndicator step status', () => {
 
 		expect(
 			items.findIndex((li) => li.classList.contains('slds-is-active'))
-		).toBe(2);
+		).toBe(-1);
 		expect(
 			consoleError.mock.calls.some(([message]) =>
-				message.includes('is a step without an `id`')
+				message.includes(
+					'`selectedStep without an id` has reached End-of-Life'
+				)
 			)
 		).toBe(true);
 		consoleError.mockRestore();

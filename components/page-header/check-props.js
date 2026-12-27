@@ -2,8 +2,7 @@
 /* Licensed under BSD 3-Clause - see LICENSE.txt or git.io/sfdc-license */
 /* eslint-disable import/no-mutable-exports */
 
-import deprecatedPropertyValue from '../../utilities/warning/deprecated-property-value';
-import deprecatedProperty from '../../utilities/warning/deprecated-property';
+import sunsetProperty from '../../utilities/warning/sunset-property';
 import getComponentDocFn from '../../utilities/get-component-doc';
 import renderFunctionReturnContentsLackDisplayName from '../../utilities/warning/render-function-return-contents-lack-display-name';
 
@@ -15,69 +14,33 @@ if (process.env.NODE_ENV !== 'production') {
 	checkProps = function checkPropsFunction(COMPONENT, props, jsonDoc) {
 		const createDocUrl = getComponentDocFn(jsonDoc);
 
-		if (props.variant === 'objectHome') {
-			deprecatedPropertyValue(
+		[
+			['objectHome', 'object-home'],
+			['recordHome', 'record-home'],
+			['relatedList', 'related-list'],
+		].forEach(([oldValue, newValue]) => {
+			sunsetProperty(
 				COMPONENT,
-				{
-					propAsString: 'variant',
-					propValue: props.variant,
-					deprecatedPropValue: 'objectHome',
-					replacementPropAsValue: 'object-home',
-				},
-				`Using value of variants in camelCase is deprecated. Use kebab-case ('object-home') instead. ${createDocUrl(
-					'variant'
-				)}`
+				props.variant === oldValue ? true : undefined,
+				`variant="${oldValue}"`,
+				`Use the kebab-case value \`variant="${newValue}"\` instead. ${createDocUrl('variant')}`
 			);
-		}
+		});
 
-		if (props.variant === 'recordHome') {
-			deprecatedPropertyValue(
-				COMPONENT,
-				{
-					propAsString: 'variant',
-					propValue: props.variant,
-					deprecatedPropValue: 'recordHome',
-					replacementPropAsValue: 'record-home',
-				},
-				`Using value of variants in camelCase is deprecated. Use kebab-case ('record-home') instead. ${createDocUrl(
-					'variant'
-				)}`
-			);
-		}
-
-		if (props.variant === 'relatedList') {
-			deprecatedPropertyValue(
-				COMPONENT,
-				{
-					propAsString: 'variant',
-					propValue: props.variant,
-					deprecatedPropValue: 'relatedList',
-					replacementPropAsValue: 'related-list',
-				},
-				`Using value of variants in camelCase is deprecated. Use kebab-case ('related-list') instead. ${createDocUrl(
-					'variant'
-				)}`
-			);
-		}
-
-		deprecatedProperty(
+		sunsetProperty(
 			COMPONENT,
 			props.onRenderActions,
 			'onRenderActions',
-			'actions',
-			createDocUrl('actions')
+			`Use \`actions\` instead. ${createDocUrl('actions')}`
 		);
 
-		deprecatedProperty(
+		sunsetProperty(
 			COMPONENT,
 			props.onRenderControls,
 			'onRenderControls',
-			'controls',
-			createDocUrl('controls')
+			`Use \`controls\` instead. ${createDocUrl('controls')}`
 		);
 
-		// `actions` and `controls` are the resolved slot contents (the deprecated
-		// `onRender*` thunks are already called by the component).
 		if (props.actions) {
 			renderFunctionReturnContentsLackDisplayName(
 				COMPONENT,

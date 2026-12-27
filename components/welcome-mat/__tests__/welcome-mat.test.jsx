@@ -720,7 +720,7 @@ describe('SLDSWelcomeMat', () => {
 			expect(container).toHaveTextContent('Cha-ching!');
 		});
 
-		it('still renders the deprecated onRenderInfoActions and onCompleteRenderActions and warns', () => {
+		it('ignores the removed onRenderInfoActions and onCompleteRenderActions and warns', () => {
 			const consoleError = vi
 				.spyOn(console, 'error')
 				.mockImplementation(() => {});
@@ -750,18 +750,24 @@ describe('SLDSWelcomeMat', () => {
 			const infoActions = document.body.querySelector(
 				'.slds-welcome-mat__info-actions'
 			);
-			expect(infoActions.querySelector('button').textContent).toBe(
-				'Learn More'
-			);
-			expect(container).toHaveTextContent('Cha-ching!');
+			expect(infoActions.querySelector('button')).toBeNull();
+			expect(container).not.toHaveTextContent('Cha-ching!');
 
 			const messages = consoleError.mock.calls.map((args) => args.join(' '));
-			expect(messages.some((m) => m.includes('onRenderInfoActions'))).toBe(
-				true
-			);
-			expect(messages.some((m) => m.includes('onCompleteRenderActions'))).toBe(
-				true
-			);
+			expect(
+				messages.some(
+					(m) =>
+						m.includes('`onRenderInfoActions` has reached End-of-Life') &&
+						m.includes('`infoActions`')
+				)
+			).toBe(true);
+			expect(
+				messages.some(
+					(m) =>
+						m.includes('`onCompleteRenderActions` has reached End-of-Life') &&
+						m.includes('`completeActions`')
+				)
+			).toBe(true);
 		});
 	});
 });

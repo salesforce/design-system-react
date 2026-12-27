@@ -55,8 +55,8 @@ describe('Files', () => {
 		expect(container.querySelectorAll('style')).toHaveLength(0);
 	});
 
-	it('keeps the deprecated injectMoreActionsStyles as a no-op', () => {
-		expect(File.injectMoreActionsStyles()).toBeNull();
+	it('has no injectMoreActionsStyles static method', () => {
+		expect(File.injectMoreActionsStyles).toBeUndefined();
 	});
 });
 

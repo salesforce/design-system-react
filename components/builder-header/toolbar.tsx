@@ -36,8 +36,13 @@ export interface BuilderHeaderToolbarProps {
 	 * Other children are ignored.
 	 */
 	children?: ChildrenOf<ButtonGroupProps>;
-	/** @deprecated Use `actions` instead. */
-	onRenderActions?: () => ReactNode;
+}
+
+/**
+ * Props removed from the public API. Ignored, and reported by `checkProps`.
+ */
+interface BuilderHeaderToolbarRemovedProps {
+	onRenderActions?: unknown;
 }
 
 const defaultAssistiveText: BuilderHeaderToolbarAssistiveText = {
@@ -47,12 +52,15 @@ const defaultAssistiveText: BuilderHeaderToolbarAssistiveText = {
 /**
  * The toolbar section of the header.
  */
-const BuilderHeaderToolbar = ({
-	actions,
-	assistiveText = defaultAssistiveText,
-	children,
-	onRenderActions,
-}: BuilderHeaderToolbarProps): React.ReactElement => {
+const BuilderHeaderToolbar = (
+	props: BuilderHeaderToolbarProps
+): React.ReactElement => {
+	const {
+		actions,
+		assistiveText = defaultAssistiveText,
+		children,
+		onRenderActions,
+	}: BuilderHeaderToolbarProps & BuilderHeaderToolbarRemovedProps = props;
 	useEffect(() => {
 		checkProps(BUILDER_HEADER_TOOLBAR, { onRenderActions }, componentDoc);
 	}, [onRenderActions]);
@@ -82,7 +90,7 @@ const BuilderHeaderToolbar = ({
 				className="slds-builder-toolbar__actions"
 				aria-label={mergedAssistiveText.actions}
 			>
-				{actions ?? onRenderActions?.()}
+				{actions}
 			</div>
 		</div>
 	);

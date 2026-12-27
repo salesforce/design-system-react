@@ -21,6 +21,28 @@ import {
 	type TreeProps,
 } from '../index';
 
+// @ts-expect-error 11.0.0 removed the `UtilityIcon` root export; use `Icon`
+import { UtilityIcon } from '../index';
+// @ts-expect-error 11.0.0 removed the `SLDSUtilityIcon` root export; use `Icon`
+import { SLDSUtilityIcon } from '../index';
+// @ts-expect-error 11.0.0 removed the `Navigation` root export; use `VerticalNavigation`
+import { Navigation } from '../index';
+// @ts-expect-error 11.0.0 removed the `SLDSNavigation` root export; use `SLDSVerticalNavigation`
+import { SLDSNavigation } from '../index';
+// @ts-expect-error 11.0.0 removed the `PopoverTooltip` root export; use `Tooltip`
+import { PopoverTooltip } from '../index';
+// @ts-expect-error 11.0.0 removed the `SLDSPopoverTooltip` root export; use `SLDSTooltip`
+import { SLDSPopoverTooltip } from '../index';
+
+export const removedRootExports = [
+	UtilityIcon,
+	SLDSUtilityIcon,
+	Navigation,
+	SLDSNavigation,
+	PopoverTooltip,
+	SLDSPopoverTooltip,
+];
+
 const buttonProps: ButtonProps = { label: 'Save', variant: 'brand' };
 export const button = <Button {...buttonProps} />;
 

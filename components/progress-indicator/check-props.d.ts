@@ -10,16 +10,18 @@ export interface CheckedProps extends Pick<
 	ProgressIndicatorProps,
 	'orientation' | 'tooltipPosition' | 'type' | 'variant'
 > {
-	disabledSteps: boolean;
-	errorSteps: boolean;
-	/** Whether the deprecated `completedSteps` has items */
-	hasDeprecatedCompletedSteps: boolean;
+	/** Whether the removed `completedSteps` was passed */
+	hasRemovedCompletedSteps: boolean;
+	/** Whether the removed `disabledSteps` was passed */
+	hasRemovedDisabledSteps: boolean;
+	/** Whether the removed `errorSteps` was passed */
+	hasRemovedErrorSteps: boolean;
 	/** Whether `steps` was passed but is not a valid array of steps */
 	hasInvalidSteps: boolean;
-	/** Whether `selectedStep` is a step object without an `id` (matched by content, deprecated) */
+	/** Whether `selectedStep` is a step object without an `id` (no longer matched by its content) */
 	hasSelectedStepWithoutId: boolean;
-	/** Whether any step passes the deprecated `onRenderSetupAssistantAction` */
-	hasDeprecatedSetupAssistantAction: boolean;
+	/** Whether any step passes the removed `onRenderSetupAssistantAction` */
+	hasRemovedSetupAssistantAction: boolean;
 	tooltipIsOpenSteps: boolean;
 }
 

@@ -415,8 +415,8 @@ describe('SLDSIcon', () => {
 		});
 	});
 
-	describe('Deprecated productTheme', () => {
-		it('still sets the background color and warns', () => {
+	describe('Removed productTheme', () => {
+		it('is ignored and warns', () => {
 			const consoleError = vi
 				.spyOn(console, 'error')
 				.mockImplementation(() => {});
@@ -431,11 +431,9 @@ describe('SLDSIcon', () => {
 				</IconSettings>
 			);
 
-			expect(container.querySelector('svg').style.backgroundColor).toBe(
-				'rgb(0, 133, 125)'
-			);
+			expect(container.querySelector('svg').style.backgroundColor).toBe('');
 			expect(consoleError).toHaveBeenCalledWith(
-				expect.stringContaining('`productTheme` will be removed')
+				expect.stringContaining('`productTheme` has reached End-of-Life')
 			);
 			consoleError.mockRestore();
 		});

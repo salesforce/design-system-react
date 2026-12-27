@@ -20,7 +20,6 @@ export const options: ComboboxOption[] = [
 		id: 'search',
 		label: (term) => `Search ${term}`,
 		type: 'header',
-		onClick: () => {},
 	},
 	{ id: 'add', label: 'New Account', type: 'footer' },
 ];
@@ -119,4 +118,35 @@ export const textIconOption: ComboboxOption = {
 	label: 'Acme',
 	// @ts-expect-error `icon` must be an `<Icon>` element
 	icon: 'account',
+};
+
+export const removedSingleInputDisabled = (
+	// @ts-expect-error 11.0.0 removed `singleInputDisabled`; use `disabled`
+	<Combobox singleInputDisabled options={options} selection={[]} />
+);
+
+export const removedOnRenderMenuItem = (
+	// @ts-expect-error 11.0.0 removed `onRenderMenuItem`; use `renderMenuItem`
+	<Combobox onRenderMenuItem={() => null} options={options} selection={[]} />
+);
+
+export const removedMenuItem = (
+	// @ts-expect-error 11.0.0 removed `menuItem`; use `renderMenuItem`
+	<Combobox menuItem={() => null} options={options} selection={[]} />
+);
+
+export const removedActionItemOnClick = (
+	<Combobox
+		// @ts-expect-error 11.0.0 removed the action item `onClick`; use `events.onSelectActionItem`
+		optionsAddItem={[{ id: 'add', label: 'New', onClick: () => {} }]}
+		options={options}
+		selection={[]}
+	/>
+);
+
+export const removedHeaderOnClick: ComboboxOption = {
+	id: 'search',
+	type: 'header',
+	// @ts-expect-error 11.0.0 removed `onClick` on header and footer options; use `events.onSelectActionItem`
+	onClick: () => {},
 };

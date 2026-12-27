@@ -5,7 +5,6 @@
 
 import React, {
 	useEffect,
-	useRef,
 	forwardRef,
 	type MouseEvent,
 	type FocusEvent,
@@ -68,9 +67,6 @@ export type ButtonType = 'button' | 'submit' | 'reset';
  */
 export type ButtonIconPosition = 'left' | 'right';
 
-/** @deprecated Use `ButtonIconPosition`. 11.0.0 removes `IconPosition`. */
-export type IconPosition = ButtonIconPosition;
-
 /**
  * Assistive text for button
  */
@@ -85,7 +81,14 @@ export interface ButtonAssistiveText {
  */
 export interface ButtonBaseProps extends Omit<
 	ButtonHTMLAttributes<HTMLButtonElement>,
-	'children' | 'className' | 'onClick' | 'style' | 'tabIndex' | 'title' | 'type'
+	| 'children'
+	| 'className'
+	| 'onClick'
+	| 'onKeyPress'
+	| 'style'
+	| 'tabIndex'
+	| 'title'
+	| 'type'
 > {
 	/** Assistive text for accessibility */
 	assistiveText?: ButtonAssistiveText;
@@ -126,11 +129,6 @@ export interface ButtonBaseProps extends Omit<
 	onFocus?: (event: FocusEvent<HTMLButtonElement>) => void;
 	/** Key down event handler */
 	onKeyDown?: (event: KeyboardEvent<HTMLButtonElement>) => void;
-	/**
-	 * @deprecated `keypress` is a deprecated DOM event. Use `onKeyDown` and read
-	 * `event.key` instead. Works only in the 11.0.0 release candidates, and warns.
-	 */
-	onKeyPress?: (event: KeyboardEvent<HTMLButtonElement>) => void;
 	/** Key up event handler */
 	onKeyUp?: (event: KeyboardEvent<HTMLButtonElement>) => void;
 	/** Mouse down event handler */
@@ -141,15 +139,6 @@ export interface ButtonBaseProps extends Omit<
 	onMouseLeave?: (event: MouseEvent<HTMLButtonElement>) => void;
 	/** Mouse up event handler */
 	onMouseUp?: (event: MouseEvent<HTMLButtonElement>) => void;
-	/**
-	 * @deprecated Focus the button through `ref` or `buttonRef` instead. Called with the
-	 * `<button>` when `requestFocus` is set. Works only in the 11.0.0 release candidates, and warns.
-	 */
-	onRequestFocus?: (element: HTMLButtonElement) => void;
-	/**
-	 * @deprecated Focus the button through `ref` or `buttonRef` instead. Works only in the 11.0.0 release candidates, and warns.
-	 */
-	requestFocus?: boolean;
 	/** Stretches the button to the full width of its container (`slds-button_stretch`) */
 	responsive?: boolean;
 	/** Custom inline styles */
@@ -233,12 +222,16 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
 			onClick,
 			onFocus,
 			onKeyDown,
+			// Removed in v11. Destructured so it never reaches the DOM;
+			// `checkRemovedProps` warns about it.
 			onKeyPress,
 			onKeyUp,
 			onMouseDown,
 			onMouseEnter,
 			onMouseLeave,
 			onMouseUp,
+			// Removed in v11. Destructured so they never reach the DOM;
+			// `checkRemovedProps` warns about them.
 			onRequestFocus,
 			requestFocus,
 			responsive = false,
@@ -255,6 +248,9 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
 			variant = 'neutral',
 			...restProps
 		} = props as ButtonProps & {
+			onKeyPress?: unknown;
+			onRequestFocus?: unknown;
+			requestFocus?: unknown;
 			tooltip?: ReactNode;
 			triggerClassName?: unknown;
 		};
@@ -267,14 +263,6 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
 				componentDoc
 			);
 		}, [onKeyPress, onRequestFocus, requestFocus, tooltip]);
-
-		const internalRef = useRef<HTMLButtonElement | null>(null);
-
-		useEffect(() => {
-			if (requestFocus && onRequestFocus && internalRef.current) {
-				onRequestFocus(internalRef.current);
-			}
-		}, [requestFocus, onRequestFocus]);
 
 		const getClassName = (): string => {
 			const isIcon = variant === 'icon';
@@ -373,15 +361,12 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
 					onClick={handleClick}
 					onFocus={onFocus}
 					onKeyDown={onKeyDown}
-					// eslint-disable-next-line local/no-deprecated -- forwards the deprecated `onKeyPress` prop until 11.0
-					onKeyPress={onKeyPress}
 					onKeyUp={onKeyUp}
 					onMouseDown={onMouseDown}
 					onMouseEnter={onMouseEnter}
 					onMouseLeave={onMouseLeave}
 					onMouseUp={onMouseUp}
 					ref={(node) => {
-						internalRef.current = node;
 						if (typeof ref === 'function') {
 							ref(node);
 						} else if (ref) {

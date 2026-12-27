@@ -77,18 +77,12 @@ interface SliderBaseProps {
 	assistiveText?: SliderAssistiveText;
 	/** CSS classes for the root `.slds-form-element` div */
 	className?: string | string[] | Record<string, boolean>;
-	/** @deprecated Use `className`, which lands on the same element. */
-	classNameContainer?: string | string[] | Record<string, boolean>;
 	/** Whether the slider is disabled */
 	disabled?: boolean;
-	/** @deprecated Use `labels.error` and `hasError` instead. */
-	errorText?: string;
 	/** Puts the slider in an error state and shows `labels.error` */
 	hasError?: boolean;
 	/** HTML id attribute */
 	id?: string;
-	/** @deprecated Use `labels.label` instead. */
-	label?: string;
 	/**
 	 * **Text labels for internationalization**
 	 * * `error`: Error message shown below the slider while `hasError` is true
@@ -125,8 +119,14 @@ export type SliderProps = SliderBaseProps & SliderChangeProps;
  * Props removed in v11. They are ignored at runtime and warn in development.
  */
 interface SliderRemovedProps {
+	/** @removed Use `className`, which lands on the same element. */
+	classNameContainer?: unknown;
 	/** @removed Slider is controlled: pass `value` and update it in `onChange`. */
 	defaultValue?: unknown;
+	/** @removed Use `labels.error` and `hasError`. */
+	errorText?: unknown;
+	/** @removed Use `labels.label`. */
+	label?: unknown;
 }
 
 const defaultAssistiveText: SliderAssistiveText = {
@@ -142,11 +142,12 @@ const Slider = forwardRef<HTMLDivElement, SliderProps>((props, ref) => {
 		'aria-describedby': ariaDescribedBy,
 		assistiveText: propAssistiveText,
 		className,
+		// Removed in v11: destructured so they don't reach the DOM. check-props warns.
 		classNameContainer,
 		defaultValue,
 		disabled,
 		errorText,
-		hasError: hasErrorProp,
+		hasError,
 		id: propId,
 		label: labelProp,
 		labels,
@@ -160,18 +161,15 @@ const Slider = forwardRef<HTMLDivElement, SliderProps>((props, ref) => {
 		value,
 		vertical,
 		...rest
-	} = props as SliderProps & SliderRemovedProps;
+	}: SliderProps & SliderRemovedProps = props;
 
 	const generatedId = useId();
 
 	const id = propId || generatedId;
-	// `errorText` is deprecated: it sets both the error state and the message
-	const hasError = hasErrorProp ?? !!errorText;
-	const errorMessage = hasError ? (labels?.error ?? errorText) : undefined;
+	const errorMessage = hasError ? labels?.error : undefined;
 	const errorId = errorMessage ? `${id}-error-text` : undefined;
 	const assistiveText = { ...defaultAssistiveText, ...propAssistiveText };
-	// `label` is deprecated
-	const label = labels?.label ?? labelProp;
+	const label = labels?.label;
 	const labelText = label || assistiveText.label;
 
 	useEffect(() => {
@@ -227,7 +225,6 @@ const Slider = forwardRef<HTMLDivElement, SliderProps>((props, ref) => {
 			className={classNames(
 				'slds-form-element',
 				{ 'slds-has-error': hasError },
-				classNameContainer,
 				className
 			)}
 			ref={ref}

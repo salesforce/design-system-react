@@ -28,9 +28,7 @@ import InputIcon from '../icon/input-icon';
 import Menu, { getOptionLabel } from './private/menu';
 import type {
 	ComboboxOption,
-	ComboboxItemOption,
 	ComboboxActionOption,
-	ComboboxDeselectOption,
 	ComboboxMenuRenderMenuItemData,
 	ComboboxOptionIcon,
 } from './types';
@@ -173,12 +171,6 @@ export interface ComboboxActionItem {
 	icon?: ComboboxOptionIcon;
 	label?: string | ((searchTerm: string) => ReactNode);
 	disabled?: boolean;
-	/** @deprecated Use `events.onSelectActionItem`. If both are set, both are
-	 * called, this one first. */
-	onClick?: (
-		event: React.MouseEvent | React.KeyboardEvent,
-		data: { option: ComboboxActionItem }
-	) => void;
 }
 
 // A menu row built from a `ComboboxActionItem`. The original item is stored
@@ -212,16 +204,6 @@ export interface ComboboxRenderMenuItemData extends ComboboxMenuRenderMenuItemDa
 	/** The combobox's assistive text */
 	assistiveText: ComboboxAssistiveText;
 }
-
-/**
- * Component accepted by the deprecated `onRenderMenuItem` and `menuItem` props
- */
-type ComboboxLegacyMenuItem = React.ComponentType<{
-	assistiveText?: ComboboxAssistiveText;
-	selected: boolean;
-	/** Custom renderers only receive selectable rows */
-	option: ComboboxItemOption | ComboboxDeselectOption;
-}>;
 
 interface ComboboxBaseProps {
 	/** aria-describedby attribute */
@@ -286,11 +268,6 @@ interface ComboboxBaseProps {
 	menuPosition?: 'absolute' | 'overflowBoundaryElement' | 'relative';
 	/** Whether multiple selection is allowed */
 	multiple?: boolean;
-	/**
-	 * @deprecated Use `renderMenuItem`, which is called as a function with
-	 * `{ assistiveText, isSelected, option }`.
-	 */
-	onRenderMenuItem?: ComboboxLegacyMenuItem;
 	/** Action items shown below the options, such as "New Account" */
 	optionsAddItem?: ComboboxActionItem[];
 	/** Action items shown above the options, such as "Search in Accounts" */
@@ -307,8 +284,6 @@ interface ComboboxBaseProps {
 	selection: ComboboxOption[];
 	/** Callback to get selected listbox ref */
 	selectedListboxRef?: (ref: HTMLUListElement | null) => void;
-	/** @deprecated Use `disabled`, which now disables the input in every variant. */
-	singleInputDisabled?: boolean;
 	/**
 	 * A `Tooltip` element shown on disabled menu items. Its props win over the combobox's
 	 * defaults; an option's `tooltipContent` wins over its `content`.
@@ -324,8 +299,6 @@ interface ComboboxBaseProps {
 	 * Receives `{ assistiveText, isSelected, option }`.
 	 */
 	renderMenuItem?: (data: ComboboxRenderMenuItemData) => ReactNode;
-	/** @deprecated Use `renderMenuItem` instead. */
-	menuItem?: ComboboxLegacyMenuItem;
 }
 
 /**
@@ -422,7 +395,6 @@ const Combobox: React.FC<ComboboxProps> = (props) => {
 		menuMaxWidth,
 		menuPosition = 'absolute',
 		multiple,
-		onRenderMenuItem,
 		options = [],
 		optionsAddItem = [],
 		optionsSearchEntity = [],
@@ -431,12 +403,10 @@ const Combobox: React.FC<ComboboxProps> = (props) => {
 		required = false,
 		selection = [],
 		selectedListboxRef: selectedListboxRefCallback,
-		singleInputDisabled = false,
 		tooltipMenuItemDisabled,
 		value,
 		variant = 'base',
 		renderMenuItem: renderMenuItemProp,
-		menuItem,
 	} = props;
 
 	// Merge with defaults
@@ -515,8 +485,7 @@ const Combobox: React.FC<ComboboxProps> = (props) => {
 	}, []);
 
 	// Derived state
-	// `singleInputDisabled` is the deprecated name for `disabled`.
-	const isInputDisabled = !!(disabled || singleInputDisabled);
+	const isInputDisabled = !!disabled;
 	const getIsOpen = useCallback(() => !!isOpen, [isOpen]);
 
 	const getIsActiveOption = useCallback(() => {
@@ -724,7 +693,6 @@ const Combobox: React.FC<ComboboxProps> = (props) => {
 			if (isActionItemRow(option)) {
 				const actionItem = option[ACTION_ITEM];
 				const actionEvent = event as React.MouseEvent | React.KeyboardEvent;
-				actionItem.onClick?.(actionEvent, { option: actionItem });
 				eventsRef.current.onSelectActionItem?.(actionEvent, {
 					option: actionItem,
 					value: value ?? '',
@@ -825,14 +793,14 @@ const Combobox: React.FC<ComboboxProps> = (props) => {
 				return;
 			}
 
-			// Legacy: `type: 'header' | 'footer'` rows passed directly in `options`
-			// keep their pre-v11 Enter behavior of calling `option.onClick`.
+			// A `type: 'header' | 'footer'` row passed directly in `options` is not
+			// an action item: Enter does nothing. Use `optionsSearchEntity` or
+			// `optionsAddItem` with `events.onSelectActionItem`.
 			if (
 				activeOption &&
 				!isActionItemRow(activeOption) &&
 				(activeOption.type === 'header' || activeOption.type === 'footer')
 			) {
-				activeOption.onClick?.(event as unknown as React.MouseEvent);
 				return;
 			}
 
@@ -1284,20 +1252,10 @@ const Combobox: React.FC<ComboboxProps> = (props) => {
 		]
 	);
 
-	// `onRenderMenuItem` and `menuItem` are deprecated: they take a component instead of a function
-	const LegacyMenuItem = onRenderMenuItem || menuItem;
 	let renderMenuItem:
 		((data: ComboboxMenuRenderMenuItemData) => ReactNode) | undefined;
 	if (renderMenuItemProp) {
 		renderMenuItem = (data) => renderMenuItemProp({ ...data, assistiveText });
-	} else if (LegacyMenuItem) {
-		renderMenuItem = ({ isSelected, option }) => (
-			<LegacyMenuItem
-				assistiveText={assistiveText}
-				selected={isSelected}
-				option={option}
-			/>
-		);
 	}
 
 	const renderMenu = useCallback(() => {

@@ -76,7 +76,7 @@ export type SplitViewListboxItemId = string | number;
 
 /**
  * Fields read by the default list item. Items with other fields are typed by
- * the `SplitViewListbox` type parameter, which flows to `renderListItem`, `listItem` and `onSelect`.
+ * the `SplitViewListbox` type parameter, which flows to `renderListItem` and `onSelect`.
  */
 export type SplitViewListboxItem = SplitViewListItem & {
 	/** Unique id of the item, matched against `selection` and `unread` */
@@ -148,22 +148,12 @@ export interface SplitViewListboxProps<
 	/**
 	 * Ids (`item.id`) of the selected items (`[]` for none). The listbox is controlled: it renders this
 	 * selection and reports changes through `events.onSelect`. For single selection, pass an array of one id.
-	 *
-	 * Passing item objects is deprecated: they are still matched by `id` (or by identity when an item
-	 * has no `id`), and the listbox warns.
 	 */
-	selection: SplitViewListboxItemId[] | T[];
+	selection: SplitViewListboxItemId[];
 	/**
 	 * Ids (`item.id`) of the unread items.
-	 *
-	 * Passing item objects is deprecated: they are still matched by `id` (or by identity when an item
-	 * has no `id`), and the listbox warns.
 	 */
-	unread?: SplitViewListboxItemId[] | T[];
-	/**
-	 * @deprecated Use `renderListItem` instead, which is called as a function with `{ isFocused, isSelected, isUnread, item }`.
-	 */
-	listItem?: React.ComponentType<{ item: T }>;
+	unread?: SplitViewListboxItemId[];
 	/**
 	 * Renders the content of each list item in place of the default label and text. The listbox still renders the option, its selection and the unread indicator around it. Receives `{ isFocused, isSelected, isUnread, item }`.
 	 */
@@ -194,14 +184,15 @@ const defaultProps = {
 
 const EMPTY: never[] = [];
 
+/** Key an item is identified by: its id, or the object itself when it has no `id`. */
+const toKey = (item: SplitViewListboxItem): unknown => item.id ?? item;
+
 /**
- * Key an item, or an entry of `selection`/`unread`, is matched by: the id, or for an item object
- * without an `id` (deprecated object entries only), the object itself.
+ * Props removed from the public API. Reported by `checkProps`, and otherwise ignored.
  */
-const toKey = (entry: unknown): unknown =>
-	entry !== null && typeof entry === 'object'
-		? ((entry as { id?: unknown }).id ?? entry)
-		: entry;
+interface SplitViewListboxRemovedProps {
+	listItem?: unknown;
+}
 
 /**
  * The menu with the ARIA role of a listbox.
@@ -230,16 +221,15 @@ class SplitViewListbox<
 			},
 		};
 
-		checkProps(SPLIT_VIEW_LISTBOX, props, componentDoc);
+		const checked: SplitViewListboxProps<T> & SplitViewListboxRemovedProps =
+			props;
+		checkProps(SPLIT_VIEW_LISTBOX, checked, componentDoc);
 
 		// Generates the list item template
 		this.ListItemWithContent = listItemWithContent(
-			(props.listItem as unknown as React.ComponentType<
+			SplitViewListItemContent as unknown as React.ComponentType<
 				import('./private/list-item-with-content').ListItemWithContentProps
-			>) ||
-				(SplitViewListItemContent as unknown as React.ComponentType<
-					import('./private/list-item-with-content').ListItemWithContentProps
-				>)
+			>
 		);
 	}
 
@@ -258,17 +248,11 @@ class SplitViewListbox<
 	}
 
 	isSelected(item: T) {
-		const key = toKey(item);
-		return (this.props.selection || EMPTY).some(
-			(entry: unknown) => toKey(entry) === key
-		);
+		return (this.props.selection || EMPTY).includes(item.id);
 	}
 
 	isUnread(item: T) {
-		const key = toKey(item);
-		return (this.props.unread || EMPTY).some(
-			(entry: unknown) => toKey(entry) === key
-		);
+		return (this.props.unread || EMPTY).includes(item.id);
 	}
 
 	/** The selected items, in `options` order */

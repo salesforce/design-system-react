@@ -16,7 +16,7 @@ import classNames from 'classnames';
 import Branch from './private/branch';
 
 // Similar to React's PropTypes check
-import checkProps, { checkLegacyNodeFields } from './check-props';
+import checkProps, { checkRemovedNodeFields } from './check-props';
 import { useControllableState } from '../../utilities/hooks';
 
 // Constants
@@ -31,8 +31,6 @@ import {
 	TreeLabels,
 	TreeNodeSelectData,
 	TreeRequestToggleData,
-	TreeSelectData,
-	TreeExpandData,
 	TreeScrollData,
 } from './types';
 
@@ -41,8 +39,6 @@ interface TreeBaseProps {
 	className?: string | string[] | Record<string, boolean>;
 	/** Class names for the top-level `ul.slds-tree` element */
 	classNameList?: string | string[] | Record<string, boolean>;
-	/** @deprecated Use `classNameList`. */
-	listClassName?: string | string[] | Record<string, boolean>;
 	/**
 	 * Resolves a node's children, for trees that store child ids instead of `nodes`. Used at every level.
 	 */
@@ -57,8 +53,6 @@ interface TreeBaseProps {
 	/**
 	 * Ids of the selected nodes (`[]` for none). The tree is controlled: it renders this selection and
 	 * reports changes through `onSelect`, where `data.selectedIds` is the requested selection.
-	 *
-	 * When omitted, the tree falls back to the deprecated `node.selected` fields (read-only) and warns.
 	 */
 	selectedIds: TreeNodeId[];
 	/**
@@ -69,9 +63,6 @@ interface TreeBaseProps {
 	expandedIds?: TreeNodeId[];
 	/**
 	 * Ids of the branches expanded on first render when `expandedIds` is not passed. Defaults to `[]`.
-	 *
-	 * When neither `expandedIds` nor `defaultExpandedIds` is passed, a branch's deprecated
-	 * `node.expanded` field (read-only) still decides whether it is expanded, and the tree warns.
 	 */
 	defaultExpandedIds?: TreeNodeId[];
 	/**
@@ -83,11 +74,6 @@ interface TreeBaseProps {
 	 */
 	onSelect: (event: React.SyntheticEvent, data: TreeNodeSelectData) => void;
 	/**
-	 * Called when an item or branch is selected.
-	 * @deprecated Use `onSelect`, which receives `{ node, isSelected }`. Ignored when `onSelect` is passed.
-	 */
-	onClick?: (event: React.SyntheticEvent, data: TreeSelectData) => void;
-	/**
 	 * Called when a branch is asked to expand or collapse: by clicking its toggle button, by Right
 	 * arrow on a collapsed branch, or by Left arrow on an expanded branch. `data.isExpanded` is the
 	 * requested expansion state of `data.node` and `data.expandedIds` the requested set. Called
@@ -97,14 +83,6 @@ interface TreeBaseProps {
 		event: React.SyntheticEvent,
 		data: TreeRequestToggleData
 	) => void;
-	/**
-	 * Called when a branch's expand/collapse button is clicked, or when the Left arrow is pressed
-	 * on a collapsed branch or item (with `data.select: true` and `data.node` set to the parent).
-	 * @deprecated Use `onRequestToggle`, which receives `{ node, isExpanded }`. With
-	 * `onRequestToggle`, Left arrow on a collapsed branch or item selects the parent via
-	 * `onSelect` instead. Ignored when `onRequestToggle` is passed.
-	 */
-	onExpandClick?: (event: React.SyntheticEvent, data: TreeExpandData) => void;
 	/** Callback when the tree list scrolls. `data.ratio` is the scroll position from `0` to `1`. */
 	onScroll?: (
 		event: React.UIEvent<HTMLUListElement>,
@@ -114,8 +92,6 @@ interface TreeBaseProps {
 	searchTerm?: string;
 	/** Styles for the top-level `ul.slds-tree` element */
 	styleList?: React.CSSProperties;
-	/** @deprecated Use `styleList`. */
-	listStyle?: React.CSSProperties;
 }
 
 type ReactNode = React.ReactNode;
@@ -128,8 +104,7 @@ interface TreeVisibleHeadingProps {
 	 */
 	labels: TreeLabels & { heading: ReactNode };
 	/** **Assistive text for accessibility**. Has no `heading` when `labels.heading` is set. */
-	assistiveText?: TreeAssistiveText & { heading?: never; label?: never };
-	heading?: never;
+	assistiveText?: TreeAssistiveText & { heading?: never };
 }
 
 /** A visually hidden heading, for screen readers only. */
@@ -141,26 +116,6 @@ interface TreeHiddenHeadingProps {
 	assistiveText: TreeAssistiveText & { heading: string };
 	/** **Text labels for internationalization**. Has no `heading` when `assistiveText.heading` is set. */
 	labels?: TreeLabels & { heading?: never };
-	heading?: never;
-}
-
-/** @deprecated Use `labels.heading`. */
-interface TreeDeprecatedHeadingProps {
-	/** @deprecated Use `labels.heading` instead. */
-	heading: ReactNode;
-	/** **Assistive text for accessibility**. Has no `heading` when `heading` is set. */
-	assistiveText?: TreeAssistiveText & { heading?: never };
-	/** **Text labels for internationalization**. Has no `heading` when `heading` is set. */
-	labels?: TreeLabels & { heading?: never };
-}
-
-/** @deprecated Use `assistiveText.heading`. */
-interface TreeDeprecatedAssistiveLabelProps {
-	/** **Assistive text for accessibility** */
-	assistiveText: TreeAssistiveText & { label: string; heading?: never };
-	/** **Text labels for internationalization**. Has no `heading` when `assistiveText.label` is set. */
-	labels?: TreeLabels & { heading?: never };
-	heading?: never;
 }
 
 /**
@@ -168,12 +123,34 @@ interface TreeDeprecatedAssistiveLabelProps {
  * visually hidden (`assistiveText.heading`), not both.
  */
 export type TreeProps = TreeBaseProps &
-	(
-		| TreeVisibleHeadingProps
-		| TreeHiddenHeadingProps
-		| TreeDeprecatedHeadingProps
-		| TreeDeprecatedAssistiveLabelProps
-	);
+	(TreeVisibleHeadingProps | TreeHiddenHeadingProps);
+
+/**
+ * Props removed from the public API. Still read so they are ignored and reported by
+ * `checkProps`.
+ */
+interface TreeRemovedProps {
+	heading?: unknown;
+	listClassName?: unknown;
+	listStyle?: unknown;
+	onClick?: unknown;
+	onExpandClick?: unknown;
+}
+
+/** Internal request from a node to select it (or move selection to it). */
+interface NodeSelectRequest {
+	node: TreeNode;
+	select: boolean;
+	treeIndex: string;
+}
+
+/** Internal request from a node to expand or collapse, or to move to its parent (`select`). */
+interface NodeExpandRequest {
+	node: TreeNode;
+	expand: boolean;
+	treeIndex: string;
+	select?: boolean;
+}
 
 type GetNodes = (node: { nodes?: TreeNode[] }) => TreeNode[] | undefined;
 
@@ -213,32 +190,6 @@ const flattenTree = (
 	return nodes;
 };
 
-/**
- * Ids of every node in the tree (visible or not) that matches `predicate`.
- * Used only for the deprecated `node.selected` / `node.expanded` fallback.
- */
-const collectNodeIds = (
-	nodes: TreeNode[],
-	getNodes: GetNodes,
-	predicate: (node: TreeNode) => boolean
-): TreeNodeId[] => {
-	const ids: TreeNodeId[] = [];
-	const visited = new Set<TreeNode>();
-	const visit = (list: TreeNode[] | undefined) => {
-		list?.forEach((node) => {
-			if (node && !visited.has(node)) {
-				visited.add(node);
-				if (predicate(node)) {
-					ids.push(node.id);
-				}
-				visit(getNodes(node));
-			}
-		});
-	};
-	visit(getNodes({ nodes }));
-	return ids;
-};
-
 const defaultGetNodes = (node: { nodes?: TreeNode[] }) => node.nodes;
 
 /**
@@ -248,14 +199,12 @@ const defaultGetNodes = (node: { nodes?: TreeNode[] }) => node.nodes;
  * managed by the tree (starting from `defaultExpandedIds`) when `expandedIds` is not passed.
  */
 const Tree = forwardRef<HTMLDivElement, TreeProps>(
-	(
-		{
-			assistiveText: assistiveTextProp,
+	(props: TreeProps & TreeRemovedProps, ref) => {
+		const {
+			assistiveText,
 			className,
 			classNameList,
-			listClassName,
 			getNodes = defaultGetNodes,
-			heading: headingProp,
 			id,
 			labels,
 			nodes,
@@ -263,27 +212,19 @@ const Tree = forwardRef<HTMLDivElement, TreeProps>(
 			expandedIds,
 			defaultExpandedIds,
 			onSelect,
-			onClick,
 			onRequestToggle,
-			onExpandClick,
 			onScroll,
 			searchTerm,
 			styleList,
+			// Removed in 11.0.0. Ignored, and reported by `checkProps`.
+			heading,
+			listClassName,
 			listStyle,
-		},
-		ref
-	) => {
-		// `assistiveText.label` is deprecated
-		const assistiveHeading =
-			assistiveTextProp?.heading ?? assistiveTextProp?.label;
-		// `heading` is deprecated
-		const visibleHeading = labels?.heading ?? headingProp;
-
-		// Without `selectedIds`, selection is read from the deprecated `node.selected` fields
-		const isLegacySelection = selectedIds === undefined;
-		// Without `expandedIds` and `defaultExpandedIds`, the deprecated `node.expanded` fields win
-		const isLegacyExpansion =
-			expandedIds === undefined && defaultExpandedIds === undefined;
+			onClick,
+			onExpandClick,
+		} = props;
+		const assistiveHeading = assistiveText?.heading;
+		const visibleHeading = labels?.heading;
 
 		// Expansion is ephemeral UI state: controlled when `expandedIds` is passed
 		const [currentExpandedIds, setExpandedIds] = useControllableState(
@@ -291,9 +232,12 @@ const Tree = forwardRef<HTMLDivElement, TreeProps>(
 			defaultExpandedIds ?? EMPTY_IDS
 		);
 
+		// `selectedIds` is required; `?? EMPTY_IDS` keeps a JS caller that omits it working
+		// (`checkProps` warns).
+		const selectedIdList = selectedIds ?? EMPTY_IDS;
 		const selectedIdSet = useMemo(
-			() => new Set<TreeNodeId>(selectedIds ?? EMPTY_IDS),
-			[selectedIds]
+			() => new Set<TreeNodeId>(selectedIdList),
+			[selectedIdList]
 		);
 		const expandedIdSet = useMemo(
 			() => new Set<TreeNodeId>(currentExpandedIds),
@@ -301,17 +245,13 @@ const Tree = forwardRef<HTMLDivElement, TreeProps>(
 		);
 
 		const isNodeSelected = useCallback(
-			(node: TreeNode) =>
-				isLegacySelection ? !!node.selected : selectedIdSet.has(node.id),
-			[isLegacySelection, selectedIdSet]
+			(node: TreeNode) => selectedIdSet.has(node.id),
+			[selectedIdSet]
 		);
 
 		const isNodeExpanded = useCallback(
-			(node: TreeNode) =>
-				isLegacyExpansion && node.expanded !== undefined
-					? !!node.expanded
-					: expandedIdSet.has(node.id),
-			[isLegacyExpansion, expandedIdSet]
+			(node: TreeNode) => expandedIdSet.has(node.id),
+			[expandedIdSet]
 		);
 
 		// Track if tree has focus
@@ -345,12 +285,11 @@ const Tree = forwardRef<HTMLDivElement, TreeProps>(
 			checkProps(
 				TREE,
 				{
-					assistiveText: assistiveTextProp,
+					assistiveText,
 					className,
 					classNameList,
-					listClassName,
 					getNodes,
-					heading: headingProp,
+					heading,
 					id,
 					labels,
 					nodes,
@@ -364,6 +303,7 @@ const Tree = forwardRef<HTMLDivElement, TreeProps>(
 					onScroll,
 					searchTerm,
 					styleList,
+					listClassName,
 					listStyle,
 				},
 				componentDoc
@@ -371,36 +311,19 @@ const Tree = forwardRef<HTMLDivElement, TreeProps>(
 			// eslint-disable-next-line react-hooks/exhaustive-deps
 		}, []);
 
-		// Warn about the deprecated `node.expanded` fallback whenever visible nodes use it
+		// Warn when visible nodes carry the removed `selected` or `expanded` fields
 		useEffect(() => {
-			if (process.env.NODE_ENV !== 'production' && isLegacyExpansion) {
-				checkLegacyNodeFields(TREE, {
+			if (process.env.NODE_ENV !== 'production') {
+				checkRemovedNodeFields(TREE, {
+					hasSelectedField: flattenedNodes.some(
+						(flattenedNode) => 'selected' in flattenedNode.node
+					),
 					hasExpandedField: flattenedNodes.some(
-						(flattenedNode) => flattenedNode.node.expanded !== undefined
+						(flattenedNode) => 'expanded' in flattenedNode.node
 					),
 				});
 			}
-		}, [isLegacyExpansion, flattenedNodes]);
-
-		const getSelectedIds = useCallback(
-			() =>
-				isLegacySelection
-					? collectNodeIds(nodes, getNodes, (node) => !!node.selected)
-					: (selectedIds as TreeNodeId[]),
-			[isLegacySelection, nodes, getNodes, selectedIds]
-		);
-
-		const getExpandedIds = useCallback(
-			() =>
-				isLegacyExpansion
-					? collectNodeIds(
-							nodes,
-							getNodes,
-							(node) => node.type === 'branch' && isNodeExpanded(node)
-						)
-					: currentExpandedIds,
-			[isLegacyExpansion, nodes, getNodes, isNodeExpanded, currentExpandedIds]
-		);
+		}, [flattenedNodes]);
 
 		// Handle node selection. Never writes to `nodes`: it reports the requested selection.
 		const handleSelect = useCallback(
@@ -411,31 +334,27 @@ const Tree = forwardRef<HTMLDivElement, TreeProps>(
 				fromFocus,
 			}: {
 				event: React.SyntheticEvent;
-				data: TreeSelectData;
+				data: NodeSelectRequest;
 				clearSelectedNodes?: boolean;
 				fromFocus?: boolean;
 			}) => {
 				// Prevent firing twice on first click due to focus event
 				if (!fromFocus) {
-					if (onSelect) {
-						// Keyboard navigation moves the selection to the node; click and Enter toggle it
-						const others = clearSelectedNodes
-							? []
-							: getSelectedIds().filter((nodeId) => nodeId !== data.node.id);
-						onSelect(event, {
-							node: data.node,
-							isSelected: data.select,
-							selectedIds: data.select ? [...others, data.node.id] : others,
-						});
-					} else if (onClick) {
-						onClick(event, data);
-					}
+					// Keyboard navigation moves the selection to the node; click and Enter toggle it
+					const others = clearSelectedNodes
+						? []
+						: selectedIdList.filter((nodeId) => nodeId !== data.node.id);
+					onSelect?.(event, {
+						node: data.node,
+						isSelected: data.select,
+						selectedIds: data.select ? [...others, data.node.id] : others,
+					});
 				}
 
 				treeHasFocusRef.current = true;
 				setFocusedNodeIndex(data.treeIndex);
 			},
-			[getSelectedIds, onSelect, onClick]
+			[selectedIdList, onSelect]
 		);
 
 		// Handle node blur
@@ -450,32 +369,25 @@ const Tree = forwardRef<HTMLDivElement, TreeProps>(
 				data,
 			}: {
 				event: React.SyntheticEvent;
-				data: TreeExpandData;
+				data: NodeExpandRequest;
 			}) => {
 				// `data.select` marks Left arrow on a collapsed branch or item: move to the parent node.
 				if (data.select) {
-					if (!onRequestToggle && onExpandClick) {
-						// Deprecated behavior: report it to `onExpandClick` with the parent node
-						treeHasFocusRef.current = true;
-						onExpandClick(event, data);
-						setFocusedNodeIndex(data.treeIndex);
-					} else {
-						// Not an expand/collapse request: select the parent, like Up/Down arrows do
-						handleSelect({
-							event,
-							data: {
-								node: data.node,
-								select: true,
-								treeIndex: data.treeIndex,
-							},
-							clearSelectedNodes: true,
-						});
-					}
+					// Not an expand/collapse request: select the parent, like Up/Down arrows do
+					handleSelect({
+						event,
+						data: {
+							node: data.node,
+							select: true,
+							treeIndex: data.treeIndex,
+						},
+						clearSelectedNodes: true,
+					});
 					return;
 				}
 
 				treeHasFocusRef.current = true;
-				const others = getExpandedIds().filter(
+				const others = currentExpandedIds.filter(
 					(nodeId) => nodeId !== data.node.id
 				);
 				const nextExpandedIds = data.expand
@@ -483,23 +395,13 @@ const Tree = forwardRef<HTMLDivElement, TreeProps>(
 					: others;
 				// No-op when `expandedIds` is controlled
 				setExpandedIds(nextExpandedIds);
-				if (onRequestToggle) {
-					onRequestToggle(event, {
-						node: data.node,
-						isExpanded: data.expand,
-						expandedIds: nextExpandedIds,
-					});
-				} else if (onExpandClick) {
-					onExpandClick(event, data);
-				}
+				onRequestToggle?.(event, {
+					node: data.node,
+					isExpanded: data.expand,
+					expandedIds: nextExpandedIds,
+				});
 			},
-			[
-				handleSelect,
-				getExpandedIds,
-				setExpandedIds,
-				onRequestToggle,
-				onExpandClick,
-			]
+			[handleSelect, currentExpandedIds, setExpandedIds, onRequestToggle]
 		);
 
 		// Determine heading text
@@ -521,11 +423,9 @@ const Tree = forwardRef<HTMLDivElement, TreeProps>(
 				</h4>
 				<Branch
 					getNodes={getNodes}
-					initalClassName={classNames(listClassName, classNameList)}
+					initalClassName={classNames(classNameList)}
 					htmlId={id}
-					initialStyle={
-						listStyle || styleList ? { ...listStyle, ...styleList } : undefined
-					}
+					initialStyle={styleList}
 					level={0}
 					node={{ nodes }}
 					flattenedNodes={flattenedNodes}

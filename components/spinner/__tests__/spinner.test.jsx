@@ -77,7 +77,7 @@ describe('Spinner', () => {
 			expect(ref.current).toBe(root);
 		});
 
-		it('still applies deprecated containerClassName and containerStyle, and warns', () => {
+		it('ignores the removed props, and warns', () => {
 			const consoleError = vi
 				.spyOn(console, 'error')
 				.mockImplementation(() => {});
@@ -87,32 +87,36 @@ describe('Spinner', () => {
 					className="new-class"
 					containerClassName="old-class"
 					containerStyle={{ zIndex: 1, top: '2px' }}
+					isInline
+					isInput
 					style={{ zIndex: 5 }}
 				/>
 			);
 			const root = container.firstChild;
-			expect(root).toHaveClass(
-				'slds-spinner_container',
-				'old-class',
-				'new-class'
+			expect(root).toHaveClass('slds-spinner_container', 'new-class');
+			expect(root).not.toHaveClass('old-class');
+			expect(root).toHaveStyle({ zIndex: 5 });
+			expect(root.style.top).toBe('');
+			expect(getSpinner(container)).not.toHaveClass(
+				'slds-spinner_inline',
+				'slds-input__spinner'
 			);
-			expect(root).toHaveStyle({ zIndex: 5, top: '2px' });
 
 			const messages = consoleError.mock.calls.map((call) => call.join(' '));
-			expect(
-				messages.some(
-					(m) =>
-						m.includes('`containerClassName` will be removed') &&
-						m.includes('Use `className` instead.')
-				)
-			).toBe(true);
-			expect(
-				messages.some(
-					(m) =>
-						m.includes('`containerStyle` will be removed') &&
-						m.includes('Use `style` instead.')
-				)
-			).toBe(true);
+			[
+				['containerClassName', 'className'],
+				['containerStyle', 'style'],
+				['isInline', 'placement="inline"'],
+				['isInput', 'placement="input"'],
+			].forEach(([oldProp, replacement]) => {
+				expect(
+					messages.some(
+						(m) =>
+							m.includes(`\`${oldProp}\` has reached End-of-Life`) &&
+							m.includes(`Use \`${replacement}\` instead.`)
+					)
+				).toBe(true);
+			});
 		});
 	});
 });

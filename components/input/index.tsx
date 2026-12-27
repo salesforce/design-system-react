@@ -158,11 +158,6 @@ export interface InputBaseProps {
 	onInvalid?: (event: SyntheticEvent<HTMLInputElement>) => void;
 	/** Key down event handler */
 	onKeyDown?: (event: KeyboardEvent<HTMLInputElement>) => void;
-	/**
-	 * @deprecated `keypress` is a deprecated DOM event. Use `onKeyDown` and read
-	 * `event.key` instead. Works only in the 11.0.0 release candidates, and warns.
-	 */
-	onKeyPress?: (event: KeyboardEvent<HTMLInputElement>) => void;
 	/** Key up event handler */
 	onKeyUp?: (event: KeyboardEvent<HTMLInputElement>) => void;
 	/** Select event handler */
@@ -273,6 +268,7 @@ export type InputProps = InputBaseProps &
  */
 interface InputRemovedProps {
 	defaultValue?: unknown;
+	onKeyPress?: unknown;
 }
 
 const defaultAssistiveText: InputAssistiveText = {
@@ -328,6 +324,7 @@ const Input = forwardRef<HTMLDivElement, InputProps>(
 			onInput,
 			onInvalid,
 			onKeyDown,
+			// Removed in 11.0.0. Ignored, and reported by `checkProps`.
 			onKeyPress,
 			onKeyUp,
 			onSelect,
@@ -699,7 +696,6 @@ const Input = forwardRef<HTMLDivElement, InputProps>(
 					onInput={onInput}
 					onInvalid={onInvalid}
 					onKeyDown={onKeyDown}
-					onKeyPress={onKeyPress}
 					onKeyUp={onKeyUp}
 					onSelect={onSelect}
 					onSubmit={onSubmit}

@@ -5,11 +5,11 @@ import type { TooltipInjectedProps, TooltipProps } from './index';
 
 /**
  * Development-only prop checker that validates component props and
- * issues warnings for deprecated properties.
+ * issues warnings for removed properties.
  */
 declare function checkProps(
 	componentName: string,
-	props: TooltipProps & TooltipInjectedProps,
+	props: TooltipProps & TooltipInjectedProps & { children?: unknown },
 	jsonDoc?: Record<string, unknown>
 ): void;
 

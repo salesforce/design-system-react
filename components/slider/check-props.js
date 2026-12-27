@@ -2,7 +2,6 @@
 /* Licensed under BSD 3-Clause - see LICENSE.txt or git.io/sfdc-license */
 /* eslint-disable import/no-mutable-exports */
 
-import deprecatedProperty from '../../utilities/warning/deprecated-property';
 import onlyOneOfProperties from '../../utilities/warning/only-one-of-properties';
 import requiredProperty from '../../utilities/warning/required-property';
 import sunsetProperty from '../../utilities/warning/sunset-property';
@@ -30,31 +29,28 @@ if (process.env.NODE_ENV !== 'production') {
 			)}`
 		);
 
-		deprecatedProperty(
+		sunsetProperty(
 			COMPONENT,
 			props.classNameContainer,
 			'classNameContainer',
-			'className',
-			createDocUrl('className')
+			`Use \`className\` instead. It lands on the same element. ${createDocUrl('className')}`
 		);
-		deprecatedProperty(
+		sunsetProperty(
 			COMPONENT,
 			props.errorText,
 			'errorText',
-			'labels.error` and `hasError',
-			createDocUrl('labels')
+			`Use \`labels.error\` and \`hasError\` instead. ${createDocUrl('labels')}`
 		);
-		deprecatedProperty(
+		sunsetProperty(
 			COMPONENT,
 			props.label,
 			'label',
-			'labels.label',
-			createDocUrl('labels')
+			`Use \`labels.label\` instead. ${createDocUrl('labels')}`
 		);
 		onlyOneOfProperties(
 			COMPONENT,
 			{
-				'labels.label': props.labels?.label ?? props.label,
+				'labels.label': props.labels?.label,
 				'assistiveText.label': props.assistiveText?.label,
 			},
 			createDocUrl()

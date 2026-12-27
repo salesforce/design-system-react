@@ -651,13 +651,6 @@ const fixtures = {
 		),
 	},
 	UNSAFE_DirectionSettings: { kind: 'utility' },
-	UtilityIcon: {
-		render: (props) => (
-			<library.UtilityIcon category="utility" name="close" {...props} />
-		),
-		// The root export is deprecated, so each render logs a warning
-		warns: 'The `UtilityIcon` export is deprecated',
-	},
 	VerticalNavigation: {
 		render: (props) => (
 			<library.VerticalNavigation
@@ -1009,7 +1002,6 @@ const exemptions = {
 		Tooltip: NO_FORWARD_REF,
 		TrialBar: NO_FORWARD_REF,
 		TrialBarDropdown: NO_FORWARD_REF,
-		UtilityIcon: LANGUAGE_DIRECTION,
 		VisualPicker: NO_FORWARD_REF,
 		WelcomeMatInfoBadge: CLASS_COMPONENT,
 		WelcomeMatTile: CLASS_COMPONENT,

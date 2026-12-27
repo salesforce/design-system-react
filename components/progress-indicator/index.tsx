@@ -47,9 +47,6 @@ export type TooltipPosition =
  */
 export type ProgressIndicatorStepStatus = 'completed' | 'disabled' | 'error';
 
-/** @deprecated Use `ProgressIndicatorStepStatus`. 11.0.0 removes `ProgressStepStatus`. */
-export type ProgressStepStatus = ProgressIndicatorStepStatus;
-
 /**
  * Step object structure
  */
@@ -69,12 +66,7 @@ export interface ProgressIndicatorStep {
 	setupAssistantAction?: ReactNode;
 	/** Estimated time shown next to the step label. Only used by the `setup-assistant` variant. */
 	setupAssistantEstimatedTime?: ReactNode;
-	/** @deprecated Use `setupAssistantAction` instead. */
-	onRenderSetupAssistantAction?: ReactNode;
 }
-
-/** @deprecated Use `ProgressIndicatorStep`. 11.0.0 removes `ProgressStep`. */
-export type ProgressStep = ProgressIndicatorStep;
 
 /**
  * Assistive text for ProgressIndicator
@@ -117,17 +109,12 @@ export interface ProgressIndicatorStepEventData {
 	step: ProgressIndicatorStep;
 }
 
-/** @deprecated Use `ProgressIndicatorStepEventData`. 11.0.0 removes `StepEventData`. */
-export type StepEventData = ProgressIndicatorStepEventData;
-
 /** Props every ProgressIndicator takes. */
 interface ProgressIndicatorBaseProps {
 	/** Assistive text for accessibility */
 	assistiveText?: ProgressIndicatorAssistiveText;
 	/** CSS classes */
 	className?: string | string[] | Record<string, boolean>;
-	/** @deprecated Set `status: 'completed'` on the step. Matched by `id`. */
-	completedSteps?: ProgressIndicatorStep[];
 	/** HTML id attribute */
 	id?: string;
 	/** **Text labels for internationalization** */
@@ -144,8 +131,7 @@ interface ProgressIndicatorBaseProps {
 	) => void;
 	/**
 	 * Currently selected step: the `id` of one of the `steps` (a step object is also accepted and
-	 * matched by its `id`; one without an `id` is matched by its content, which is deprecated). The
-	 * first step is selected when nothing matches.
+	 * matched by its `id`). The first step is selected when nothing matches.
 	 */
 	selectedStep: ProgressIndicatorStep | ProgressIndicatorStep['id'];
 	/** Array of all steps */
@@ -154,10 +140,6 @@ interface ProgressIndicatorBaseProps {
 
 /** Props of the step markers on a progress bar: `type="base"`, any variant. */
 interface ProgressIndicatorMarkerProps {
-	/** @deprecated Set `status: 'disabled'` on the step. Matched by `id`. */
-	disabledSteps?: ProgressIndicatorStep[];
-	/** @deprecated Set `status: 'error'` on the step. Matched by `id`. */
-	errorSteps?: ProgressIndicatorStep[];
 	/** Steps with open tooltips (for development). */
 	tooltipIsOpenSteps?: ProgressIndicatorStep[];
 	/** Tooltip position strategy. */
@@ -202,8 +184,6 @@ interface ProgressIndicatorSetupAssistantProps
 interface ProgressIndicatorPathProps extends ProgressIndicatorBaseProps {
 	/** Visual pattern: SLDS Path, with each step's label shown in its stage. */
 	type: 'path';
-	disabledSteps?: never;
-	errorSteps?: never;
 	orientation?: never;
 	tooltip?: never;
 	tooltipIsOpenSteps?: never;
@@ -266,6 +246,13 @@ function findStep(
 	return itemsArray.some((arrayItem) => arrayItem.id === item.id);
 }
 
+/** Props that 11.0.0 removed. They are read only to warn, and never reach the DOM. */
+interface ProgressIndicatorRemovedProps {
+	completedSteps?: unknown;
+	disabledSteps?: unknown;
+	errorSteps?: unknown;
+}
+
 /**
  * Progress Indicator communicates to the user the progress of a particular process.
  */
@@ -275,9 +262,6 @@ const ProgressIndicator = (
 	const {
 		assistiveText: propAssistiveText,
 		className,
-		completedSteps: propCompletedSteps,
-		disabledSteps: propDisabledSteps,
-		errorSteps: propErrorSteps,
 		id: propId,
 		labels: propLabels,
 		orientation: propOrientation = 'horizontal',
@@ -289,68 +273,64 @@ const ProgressIndicator = (
 		tooltipPosition: propTooltipPosition,
 		type = 'base',
 		variant = 'base',
-	} = props as ProgressIndicatorBaseProps &
-		ProgressIndicatorMarkerProps & {
+		// Removed in 11.0.0: read only to warn
+		completedSteps: removedCompletedSteps,
+		disabledSteps: removedDisabledSteps,
+		errorSteps: removedErrorSteps,
+	}: ProgressIndicatorBaseProps &
+		ProgressIndicatorMarkerProps &
+		ProgressIndicatorRemovedProps & {
 			orientation?: ProgressIndicatorOrientation;
 			type?: ProgressIndicatorType;
 			variant?: ProgressIndicatorVariant;
-		};
+		} = props;
 	const generatedId = useId();
 	const id = propId || generatedId;
 
 	const assistiveText = { ...defaultAssistiveText, ...propAssistiveText };
 	const hasValidSteps = checkSteps(propSteps);
 	const allSteps = hasValidSteps ? propSteps : defaultSteps;
-	const completedSteps = propCompletedSteps ?? [];
-	// A step's own `status` wins over the deprecated arrays. It is one status, so it excludes the others.
-	const getStatusFlags = (step: ProgressIndicatorStep) =>
-		step.status === undefined
-			? {
-					isCompleted: findStep(step, completedSteps),
-					isDisabled: findStep(step, propDisabledSteps),
-					isError: findStep(step, propErrorSteps),
-				}
-			: {
-					isCompleted: step.status === 'completed',
-					isDisabled: step.status === 'disabled',
-					isError: step.status === 'error',
-				};
+	const getStatusFlags = (step: ProgressIndicatorStep) => ({
+		isCompleted: step.status === 'completed',
+		isDisabled: step.status === 'disabled',
+		isError: step.status === 'error',
+	});
 	const selectedStepId =
 		typeof selectedStep === 'object' ? selectedStep?.id : selectedStep;
-	// A step object without an `id` is matched the 0.10.x way, by its whole content.
-	const selectedStepWithoutId =
-		typeof selectedStep === 'object' && selectedStep?.id === undefined
-			? JSON.stringify(selectedStep)
-			: undefined;
 	const isSelectedStep = useCallback(
 		(step: ProgressIndicatorStep) =>
-			selectedStepWithoutId === undefined
-				? step.id === selectedStepId
-				: JSON.stringify(step) === selectedStepWithoutId,
-		[selectedStepId, selectedStepWithoutId]
+			selectedStepId !== undefined && step.id === selectedStepId,
+		[selectedStepId]
 	);
 
-	// Check props in development. Pass whether each step array has items, not the array itself, so that
+	// Check props in development. Pass whether each removed array has items, not the array itself, so that
 	// an empty array doesn't count as passed and a new array on each render doesn't re-run the check.
-	const hasDisabledSteps = Boolean(propDisabledSteps?.length);
-	const hasErrorSteps = Boolean(propErrorSteps?.length);
-	const hasDeprecatedCompletedSteps = Boolean(propCompletedSteps?.length);
+	const hasRemovedDisabledSteps = Boolean(removedDisabledSteps);
+	const hasRemovedErrorSteps = Boolean(removedErrorSteps);
+	const hasRemovedCompletedSteps = Boolean(removedCompletedSteps);
 	const hasInvalidSteps = propSteps !== undefined && !hasValidSteps;
 	const hasTooltipIsOpenSteps = Boolean(tooltipIsOpenSteps?.length);
-	const hasSelectedStepWithoutId = selectedStepWithoutId !== undefined;
-	const hasDeprecatedSetupAssistantAction = Boolean(
-		propSteps?.some((step) => step?.onRenderSetupAssistantAction !== undefined)
+	// 11.0.0 no longer matches a step object without an `id` by its content.
+	const hasSelectedStepWithoutId =
+		typeof selectedStep === 'object' && selectedStep?.id === undefined;
+	const hasRemovedSetupAssistantAction = Boolean(
+		propSteps?.some(
+			(step) =>
+				typeof step === 'object' &&
+				step !== null &&
+				'onRenderSetupAssistantAction' in step
+		)
 	);
 	useEffect(() => {
 		checkProps(
 			PROGRESS_INDICATOR,
 			{
-				disabledSteps: hasDisabledSteps,
-				errorSteps: hasErrorSteps,
-				hasDeprecatedCompletedSteps,
+				hasRemovedCompletedSteps,
+				hasRemovedDisabledSteps,
+				hasRemovedErrorSteps,
 				hasInvalidSteps,
 				hasSelectedStepWithoutId,
-				hasDeprecatedSetupAssistantAction,
+				hasRemovedSetupAssistantAction,
 				orientation: propOrientation,
 				tooltipIsOpenSteps: hasTooltipIsOpenSteps,
 				tooltipPosition: propTooltipPosition,
@@ -360,12 +340,12 @@ const ProgressIndicator = (
 			componentDoc
 		);
 	}, [
-		hasDisabledSteps,
-		hasErrorSteps,
-		hasDeprecatedCompletedSteps,
+		hasRemovedCompletedSteps,
+		hasRemovedDisabledSteps,
+		hasRemovedErrorSteps,
 		hasInvalidSteps,
 		hasSelectedStepWithoutId,
-		hasDeprecatedSetupAssistantAction,
+		hasRemovedSetupAssistantAction,
 		hasTooltipIsOpenSteps,
 		propOrientation,
 		propTooltipPosition,

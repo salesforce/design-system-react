@@ -87,24 +87,28 @@ describe('MenuDropdown trigger', () => {
 		expect(getMenu(container)).toBeInTheDocument();
 	});
 
-	it('keeps a DropdownTrigger child as a deprecated trigger, with a warning', () => {
+	it('ignores a DropdownTrigger child and warns once', () => {
 		const consoleError = vi
 			.spyOn(console, 'error')
 			.mockImplementation(() => {});
-		const { container, getByRole } = renderDropdown(
+		const { container, getByRole, queryByRole } = renderDropdown(
 			{},
 			<DropdownTrigger>
 				<Button label="Legacy" />
 			</DropdownTrigger>
 		);
 
-		fireEvent.click(getByRole('button', { name: 'Legacy' }));
+		// The child is not the trigger: the default trigger renders
+		expect(queryByRole('button', { name: 'Legacy' })).toBeNull();
+		fireEvent.click(getByRole('button', { name: 'Dropdown label' }));
 		expect(getMenu(container)).toBeInTheDocument();
-		expect(
-			consoleError.mock.calls.some(([message]) =>
-				String(message).includes('Passing the trigger of')
+		const warnings = consoleError.mock.calls.filter(([message]) =>
+			String(message).includes(
+				'`DropdownTrigger child` has reached End-of-Life'
 			)
-		).toBe(true);
+		);
+		expect(warnings).toHaveLength(1);
+		expect(String(warnings[0][0])).toContain('`trigger`');
 	});
 
 	it('does not remount custom content on every render', () => {

@@ -31,9 +31,6 @@ import componentDoc from './component.json';
  */
 export type TabsVariant = 'default' | 'scoped' | 'vertical';
 
-/** @deprecated Use `TabsPanelProps` from `tabs/panel`. */
-export type TabChildProps = TabsPanelProps;
-
 /**
  * Data passed to the Tabs `onSelect` callback
  */
@@ -55,9 +52,9 @@ export interface TabsSelectData {
 }
 
 /**
- * Props shared by both ways of controlling the selected tab
+ * Props for the Tabs component
  */
-interface TabsBaseProps {
+export interface TabsProps {
 	/** `TabsPanel` elements, one per tab. Tabs reads each panel's `label`, `value`, `disabled`, `hasError` and `assistiveText`. */
 	children: ChildrenOf<TabsPanelProps>;
 	/** CSS classes */
@@ -76,38 +73,18 @@ interface TabsBaseProps {
 	) => void;
 	/** Tab style variant */
 	variant?: TabsVariant;
-}
-
-/**
- * Select the tab by the `value` of its `TabsPanel`.
- */
-interface TabsValueProps {
 	/**
 	 * `value` of the selected `TabsPanel` (required, controlled). A panel without a `value` is
 	 * matched by its index as a string (`'0'`, `'1'`, ...). When no panel matches, no tab is selected.
 	 */
 	value: string;
-	selectedIndex?: never;
 }
 
-/**
- * Select the tab by index (deprecated).
- */
-interface TabsSelectedIndexProps {
-	/** Unset when the deprecated `selectedIndex` is used. */
-	value?: undefined;
-	/**
-	 * @deprecated Use `value` instead (set `value` on each `TabsPanel`, or use the index as a
-	 * string). Index of the selected tab, controlled. Used only when `value` is not passed.
-	 */
-	selectedIndex: number;
+/** Removed props. Not public: the types reject them, and Tabs ignores them. */
+interface TabsRemovedProps {
+	defaultSelectedIndex?: unknown;
+	selectedIndex?: unknown;
 }
-
-/**
- * Props for the Tabs component
- */
-export type TabsProps = TabsBaseProps &
-	(TabsValueProps | TabsSelectedIndexProps);
 
 // The value a panel is matched by: its `value`, or its index as a string.
 const getPanelValue = (
@@ -151,10 +128,11 @@ const Tabs = (props: TabsProps): React.ReactElement => {
 		className,
 		id: propId,
 		onSelect,
-		selectedIndex: selectedIndexProp,
+		selectedIndex: removedSelectedIndex,
+		defaultSelectedIndex: removedDefaultSelectedIndex,
 		value,
 		variant = 'default',
-	} = props;
+	}: TabsProps & TabsRemovedProps = props;
 	const generatedId = useId();
 	const id = propId || generatedId;
 
@@ -162,9 +140,8 @@ const Tabs = (props: TabsProps): React.ReactElement => {
 		checkProps(
 			TABS,
 			{
-				defaultSelectedIndex: (props as { defaultSelectedIndex?: number })
-					.defaultSelectedIndex,
-				selectedIndex: selectedIndexProp,
+				defaultSelectedIndex: removedDefaultSelectedIndex,
+				selectedIndex: removedSelectedIndex,
 				value,
 			},
 			componentDoc
@@ -182,16 +159,13 @@ const Tabs = (props: TabsProps): React.ReactElement => {
 	) as React.ReactElement<TabsPanelProps>[];
 	const tabsCount = childArray.length;
 
-	// Selection is controlled: derived from `value`, or from the deprecated
-	// `selectedIndex` when `value` is not passed. There is no internal copy.
+	// Selection is controlled: derived from `value`. There is no internal copy.
 	const selectedIndex =
 		value !== undefined
 			? childArray.findIndex(
 					(child, index) => getPanelValue(child, index) === value
 				)
-			: Number.isInteger(selectedIndexProp)
-				? (selectedIndexProp as number)
-				: -1;
+			: -1;
 
 	const getNextTab = useCallback(
 		(index: number): number => {

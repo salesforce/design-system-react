@@ -46,15 +46,39 @@ export const horizontalSetupAssistant = (
 	/>
 );
 
-export const pathWithErrors = (
-	// @ts-expect-error `errorSteps` is not used by the path
+export const removedCompletedSteps = (
 	<ProgressIndicator
 		steps={steps}
 		selectedStep={steps[0]}
-		type="path"
+		// @ts-expect-error 11.0.0 removed `completedSteps`; use `steps[].status`
+		completedSteps={[steps[0]]}
+	/>
+);
+
+export const removedDisabledSteps = (
+	<ProgressIndicator
+		steps={steps}
+		selectedStep={steps[0]}
+		// @ts-expect-error 11.0.0 removed `disabledSteps`; use `steps[].status`
+		disabledSteps={[steps[1]]}
+	/>
+);
+
+export const removedErrorSteps = (
+	<ProgressIndicator
+		steps={steps}
+		selectedStep={steps[0]}
+		// @ts-expect-error 11.0.0 removed `errorSteps`; use `steps[].status`
 		errorSteps={[steps[1]]}
 	/>
 );
+
+export const removedSetupAssistantAction: ProgressIndicatorStep = {
+	id: 0,
+	label: 'One',
+	// @ts-expect-error 11.0.0 removed `onRenderSetupAssistantAction`; use `setupAssistantAction`
+	onRenderSetupAssistantAction: 'Action',
+};
 
 export const pathWithVariant = (
 	<ProgressIndicator

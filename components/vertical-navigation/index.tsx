@@ -10,7 +10,7 @@ import {
 } from 'react';
 import classNames from 'classnames';
 import { VERTICAL_NAVIGATION } from '../../utilities/constants';
-import { checkRequiredProps } from './check-props';
+import checkProps, { checkRequiredProps } from './check-props';
 import componentDoc from './component.json';
 import type { BadgeProps } from '../badge';
 import type { IconProps } from '../icon';
@@ -76,12 +76,25 @@ export interface VerticalNavigationProps {
 	selectedId: string | null;
 }
 
+/** Removed props. Not public: the types reject them, and the component ignores them. */
+interface VerticalNavigationRemovedProps {
+	variant?: unknown;
+}
+
 /**
  * Vertical Navigation represents a list of links that either take the user
  * to another page or parts of the page the user is in.
  */
 const VerticalNavigation = forwardRef<HTMLElement, VerticalNavigationProps>(
-	({ categories, className, id: propId, onSelect, selectedId }, ref) => {
+	(props, ref) => {
+		const {
+			categories,
+			className,
+			id: propId,
+			onSelect,
+			selectedId,
+			variant: removedVariant,
+		}: VerticalNavigationProps & VerticalNavigationRemovedProps = props;
 		const generatedId = useId();
 		const rootId = propId || generatedId;
 
@@ -89,6 +102,7 @@ const VerticalNavigation = forwardRef<HTMLElement, VerticalNavigationProps>(
 		// first item, so warn in development when it is omitted.
 		useEffect(() => {
 			checkRequiredProps(VERTICAL_NAVIGATION, { selectedId }, componentDoc);
+			checkProps(VERTICAL_NAVIGATION, { variant: removedVariant });
 		});
 
 		return (

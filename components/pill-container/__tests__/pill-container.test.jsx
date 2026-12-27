@@ -211,9 +211,9 @@ describe('SLDSPillContainer', () => {
 			vi.restoreAllMocks();
 		});
 
-		// The deprecation warning is emitted once per module lifetime, so this
-		// must be the first test in the file to pass the flat props.
-		it('calls the deprecated flat props with (event, { index, option }) and warns', () => {
+		// The sunset warning is emitted once per module lifetime, so this
+		// must be the first test in the file to pass the removed flat props.
+		it('ignores the removed flat props and warns', () => {
 			const consoleError = vi
 				.spyOn(console, 'error')
 				.mockImplementation(() => {});
@@ -234,32 +234,23 @@ describe('SLDSPillContainer', () => {
 			expect(
 				messages.some(
 					(m) =>
-						m.includes('`onClickPill` will be removed') &&
+						m.includes('`onClickPill` has reached End-of-Life') &&
 						m.includes('`events.onClickPill`')
 				)
 			).toBe(true);
 			expect(
 				messages.some(
 					(m) =>
-						m.includes('`onRequestRemovePill` will be removed') &&
+						m.includes('`onRequestRemovePill` has reached End-of-Life') &&
 						m.includes('`events.onRequestRemovePill`')
 				)
 			).toBe(true);
 
 			const pills = container.querySelectorAll('.slds-pill');
 			fireEvent.click(pills[1]);
-			expect(onClickPill).toHaveBeenCalledTimes(1);
-			expect(onClickPill).toHaveBeenCalledWith(
-				expect.objectContaining({ type: 'click' }),
-				{ index: 1, option: options[1] }
-			);
-
 			fireEvent.click(pills[2].querySelector('.slds-pill__remove'));
-			expect(onRequestRemovePill).toHaveBeenCalledTimes(1);
-			expect(onRequestRemovePill).toHaveBeenCalledWith(
-				expect.objectContaining({ type: 'click' }),
-				{ index: 2, option: options[2] }
-			);
+			expect(onClickPill).not.toHaveBeenCalled();
+			expect(onRequestRemovePill).not.toHaveBeenCalled();
 		});
 
 		it('calls events.onClickPill and events.onRequestRemovePill with (event, { index, option })', () => {
@@ -304,34 +295,6 @@ describe('SLDSPillContainer', () => {
 				{ index: 4, option: options[4] }
 			);
 			expect(onRequestRemovePill).toHaveBeenCalledTimes(2);
-		});
-
-		it('prefers events.* over the deprecated flat props when both are passed', () => {
-			vi.spyOn(console, 'error').mockImplementation(() => {});
-			const onClickPill = vi.fn();
-			const onRequestRemovePill = vi.fn();
-			const deprecatedOnClickPill = vi.fn();
-			const deprecatedOnRequestRemovePill = vi.fn();
-
-			const { container } = render(
-				<IconSettings iconPath="/assets/icons">
-					<PillContainer
-						options={options}
-						events={{ onClickPill, onRequestRemovePill }}
-						onClickPill={deprecatedOnClickPill}
-						onRequestRemovePill={deprecatedOnRequestRemovePill}
-					/>
-				</IconSettings>
-			);
-
-			const pills = container.querySelectorAll('.slds-pill');
-			fireEvent.click(pills[0]);
-			fireEvent.click(pills[0].querySelector('.slds-pill__remove'));
-
-			expect(onClickPill).toHaveBeenCalledTimes(1);
-			expect(onRequestRemovePill).toHaveBeenCalledTimes(1);
-			expect(deprecatedOnClickPill).not.toHaveBeenCalled();
-			expect(deprecatedOnRequestRemovePill).not.toHaveBeenCalled();
 		});
 	});
 

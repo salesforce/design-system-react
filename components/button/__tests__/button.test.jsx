@@ -219,8 +219,8 @@ describe('SLDSButton', () => {
 		});
 	});
 
-	describe('Deprecated requestFocus props', () => {
-		it('still calls onRequestFocus with the button, and warns', () => {
+	describe('Removed requestFocus props', () => {
+		it('are ignored, stay off the DOM, and warn', () => {
 			const consoleError = vi
 				.spyOn(console, 'error')
 				.mockImplementation(() => {});
@@ -228,14 +228,14 @@ describe('SLDSButton', () => {
 			renderButton({ requestFocus: true, onRequestFocus });
 
 			const btn = screen.getByRole('button');
-			expect(onRequestFocus).toHaveBeenCalledWith(btn);
+			expect(onRequestFocus).not.toHaveBeenCalled();
 			expect(btn).not.toHaveAttribute('requestFocus');
 			expect(btn).not.toHaveAttribute('onRequestFocus');
 			expect(consoleError).toHaveBeenCalledWith(
-				expect.stringContaining('`requestFocus` will be removed from')
+				expect.stringContaining('`requestFocus` has reached End-of-Life')
 			);
 			expect(consoleError).toHaveBeenCalledWith(
-				expect.stringContaining('`onRequestFocus` will be removed from')
+				expect.stringContaining('`onRequestFocus` has reached End-of-Life')
 			);
 			consoleError.mockRestore();
 		});

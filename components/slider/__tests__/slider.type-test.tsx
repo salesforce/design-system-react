@@ -24,6 +24,33 @@ export const removedDefaultValue = (
 	<Slider defaultValue={50} onChange={() => {}} value={50} />
 );
 
+export const removedClassNameContainer = (
+	<Slider
+		onChange={() => {}}
+		value={50}
+		// @ts-expect-error 11.0.0 removed `classNameContainer`; use `className`
+		classNameContainer="x"
+	/>
+);
+
+export const removedErrorText = (
+	<Slider
+		onChange={() => {}}
+		value={50}
+		// @ts-expect-error 11.0.0 removed `errorText`; use `labels.error` and `hasError`
+		errorText="x"
+	/>
+);
+
+export const removedLabel = (
+	<Slider
+		onChange={() => {}}
+		value={50}
+		// @ts-expect-error 11.0.0 removed `label`; use `labels.label`
+		label="x"
+	/>
+);
+
 // @ts-expect-error `onChange` is required unless `disabled` is set
 export const missingOnChange = <Slider value={50} />;
 

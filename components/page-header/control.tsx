@@ -18,9 +18,6 @@ export interface PageHeaderControlProps {
 	children?: ReactNode;
 }
 
-/** @deprecated Use `PageHeaderControlProps`. 11.0.0 removes `ControlProps`. */
-export type ControlProps = PageHeaderControlProps;
-
 /**
  * The PageHeaderControl component is used to wrap individual controls within PageHeader 'actions' and 'controls' sections.
  */

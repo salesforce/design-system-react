@@ -47,9 +47,9 @@ export interface BranchProps {
 	treeId: string;
 	treeIndex?: string;
 	flattenedNodes: FlattenedNode[];
-	/** Whether a node is selected (from `selectedIds`, or the deprecated `node.selected`) */
+	/** Whether a node is selected (from `selectedIds`) */
 	isNodeSelected: (node: TreeNode) => boolean;
-	/** Whether a branch is expanded (from expansion state, or the deprecated `node.expanded`) */
+	/** Whether a branch is expanded */
 	isNodeExpanded: (node: TreeNode) => boolean;
 	/** Tree index of the node that is the tree's tab stop */
 	tabStopIndex?: string;

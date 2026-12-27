@@ -2,7 +2,7 @@
 /* Licensed under BSD 3-Clause - see LICENSE.txt or git.io/sfdc-license */
 /* eslint-disable import/no-mutable-exports */
 
-import deprecatedProperty from '../../utilities/warning/deprecated-property';
+import sunsetProperty from '../../utilities/warning/sunset-property';
 import getComponentDocFn from '../../utilities/get-component-doc';
 
 let checkProps = function checkPropsFunction() {};
@@ -12,26 +12,23 @@ if (process.env.NODE_ENV !== 'production') {
 		const createDocUrl = getComponentDocFn(jsonDoc);
 		const labels = props.labels || {};
 
-		deprecatedProperty(
+		sunsetProperty(
 			COMPONENT,
 			labels.timeLeftUnit,
 			'labels.timeLeftUnit',
-			'labels.timeLeftAfter',
-			`Pass the complete text after the amount, including the unit (e.g. \`days left in trial\`). ${createDocUrl('labels')}`
+			`Use \`labels.timeLeftAfter\` instead, with the complete text after the amount, including the unit (e.g. \`days left in trial\`). ${createDocUrl('labels')}`
 		);
-		deprecatedProperty(
+		sunsetProperty(
 			COMPONENT,
 			labels.timeLeftUnitAfter,
 			'labels.timeLeftUnitAfter',
-			'labels.timeLeftAfter',
-			createDocUrl('labels')
+			`Use \`labels.timeLeftAfter\` instead, with the complete text after the amount, including the unit. ${createDocUrl('labels')}`
 		);
-		deprecatedProperty(
+		sunsetProperty(
 			COMPONENT,
 			props.onRenderActions,
 			'onRenderActions',
-			'actions',
-			createDocUrl('actions')
+			`Use \`actions\` instead. ${createDocUrl('actions')}`
 		);
 	};
 }

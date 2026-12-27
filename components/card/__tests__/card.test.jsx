@@ -1,5 +1,5 @@
 import { render } from '@testing-library/react';
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 
 import Card from '../';
 import CardFilter from '../filter';
@@ -312,6 +312,35 @@ describe('Card', () => {
 			const emptyBodyheading = getEmptyBodyHeading(container);
 			expect(emptyBodyheading).toBeInTheDocument();
 			expect(emptyBodyheading.textContent).toBe(requiredProps.heading);
+		});
+	});
+
+	describe('Removed empty={true}', () => {
+		it('is ignored and warns; isEmpty shows the default empty state', () => {
+			const consoleError = vi
+				.spyOn(console, 'error')
+				.mockImplementation(() => {});
+			const { container, rerender } = render(
+				<IconSettings iconPath="/assets/icons">
+					<Card {...requiredProps} empty={true}>
+						<span data-testid="child">Child</span>
+					</Card>
+				</IconSettings>
+			);
+
+			expect(getEmptyBodyHeading(container)).toBeNull();
+			expect(container.querySelector('[data-testid="child"]')).not.toBeNull();
+			expect(consoleError).toHaveBeenCalledWith(
+				expect.stringContaining('`empty={true}` has reached End-of-Life')
+			);
+			consoleError.mockRestore();
+
+			rerender(
+				<IconSettings iconPath="/assets/icons">
+					<Card {...requiredProps} isEmpty />
+				</IconSettings>
+			);
+			expect(getEmptyBodyHeading(container)).toBeInTheDocument();
 		});
 	});
 });

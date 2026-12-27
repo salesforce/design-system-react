@@ -33,3 +33,8 @@ export const unknownProp = (
 	// @ts-expect-error unknown props are rejected
 	<PanelFilterGroup variant="panel" foo="bar" />
 );
+
+export const removedAssistiveText = (
+	// @ts-expect-error 11.0.0 removed `assistiveTextCloseFilterPanel`; use `assistiveText.closeButton`
+	<PanelFilterGroup assistiveTextCloseFilterPanel="Close" />
+);

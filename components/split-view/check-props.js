@@ -2,7 +2,7 @@
 /* Licensed under BSD 3-Clause - see LICENSE.txt or git.io/sfdc-license */
 /* eslint-disable import/no-mutable-exports */
 
-import deprecatedProperty from '../../utilities/warning/deprecated-property';
+import sunsetProperty from '../../utilities/warning/sunset-property';
 import getComponentDocFn from '../../utilities/get-component-doc';
 
 let checkProps = function checkPropsFunction() {};
@@ -13,33 +13,29 @@ if (process.env.NODE_ENV !== 'production') {
 		const events = props.events || {};
 		const assistiveText = props.assistiveText || {};
 
-		deprecatedProperty(
+		sunsetProperty(
 			COMPONENT,
 			events.onOpen,
 			'events.onOpen',
-			'events.onToggle',
-			createDocUrl('events')
+			`Use \`events.onToggle\` instead: it is called with \`(event, { isOpen })\`. ${createDocUrl('events')}`
 		);
-		deprecatedProperty(
+		sunsetProperty(
 			COMPONENT,
 			events.onClose,
 			'events.onClose',
-			'events.onToggle',
-			createDocUrl('events')
+			`Use \`events.onToggle\` instead: it is called with \`(event, { isOpen })\`. ${createDocUrl('events')}`
 		);
-		deprecatedProperty(
+		sunsetProperty(
 			COMPONENT,
 			assistiveText.toggleButtonOpen,
 			'assistiveText.toggleButtonOpen',
-			'assistiveText.closeToggle',
-			`The old key was the text shown while open. ${createDocUrl('assistiveText')}`
+			`Use \`assistiveText.closeToggle\` instead: it is the text shown while open. ${createDocUrl('assistiveText')}`
 		);
-		deprecatedProperty(
+		sunsetProperty(
 			COMPONENT,
 			assistiveText.toggleButtonClose,
 			'assistiveText.toggleButtonClose',
-			'assistiveText.openToggle',
-			`The old key was the text shown while closed. ${createDocUrl('assistiveText')}`
+			`Use \`assistiveText.openToggle\` instead: it is the text shown while closed. ${createDocUrl('assistiveText')}`
 		);
 	};
 }

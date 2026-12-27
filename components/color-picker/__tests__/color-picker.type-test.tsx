@@ -75,14 +75,45 @@ export const requestCloseTrigger = (
 	/>
 );
 
-// The deprecated top-level callbacks still type-check
-export const deprecatedTopLevelCallbacks = (
+// 11.0.0 removed the top-level callbacks; use `events`
+export const removedOnClose = (
+	// @ts-expect-error 11.0.0 removed `onClose`; use `events.onClose`
+	<ColorPicker events={events} onClose={() => {}} value="#ffffff" />
+);
+
+export const removedOnOpen = (
+	// @ts-expect-error 11.0.0 removed `onOpen`; use `events.onOpen`
+	<ColorPicker events={events} onOpen={() => {}} value="#ffffff" />
+);
+
+export const removedOnRequestClose = (
+	// @ts-expect-error 11.0.0 removed `onRequestClose`; use `events.onRequestClose`
+	<ColorPicker events={events} onRequestClose={() => {}} value="#ffffff" />
+);
+
+export const removedOnRequestOpen = (
+	// @ts-expect-error 11.0.0 removed `onRequestOpen`; use `events.onRequestOpen`
+	<ColorPicker events={events} onRequestOpen={() => {}} value="#ffffff" />
+);
+
+export const removedOnValidateColor = (
 	<ColorPicker
-		events={events}
-		onClose={() => {}}
-		onOpen={() => {}}
-		onRequestClose={(event, data) => data.trigger}
-		onRequestOpen={() => {}}
+		events={{
+			...events,
+			// @ts-expect-error 11.0.0 removed `events.onValidateColor`; use `validateColor`
+			onValidateColor: () => true,
+		}}
+		value="#ffffff"
+	/>
+);
+
+export const removedOnValidateWorkingColor = (
+	<ColorPicker
+		events={{
+			...events,
+			// @ts-expect-error 11.0.0 removed `events.onValidateWorkingColor`; use `validateWorkingColor`
+			onValidateWorkingColor: () => true,
+		}}
 		value="#ffffff"
 	/>
 );

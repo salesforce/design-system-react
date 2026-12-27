@@ -73,21 +73,18 @@ describe('Tooltip trigger', () => {
 		await tooltipIsOpen();
 	});
 
-	it('keeps children as a deprecated trigger, with a warning', async () => {
+	it('ignores the removed children trigger and warns once', () => {
 		const consoleError = vi
 			.spyOn(console, 'error')
 			.mockImplementation(() => {});
-		const onFocus = vi.fn();
-		renderTooltip({}, <Button label="Legacy" onFocus={onFocus} />);
-		const trigger = screen.getByRole('button', { name: 'Legacy' });
+		renderTooltip({}, <Button label="Legacy" />);
 
-		trigger.focus();
-		expect(onFocus).toHaveBeenCalled();
-		await tooltipIsOpen();
-		expect(
-			consoleError.mock.calls.some(([message]) =>
-				String(message).includes('Passing the trigger of')
-			)
-		).toBe(true);
+		// The child is not the trigger and is not rendered
+		expect(screen.queryByRole('button', { name: 'Legacy' })).toBeNull();
+		const warnings = consoleError.mock.calls.filter(([message]) =>
+			String(message).includes('`children` has reached End-of-Life')
+		);
+		expect(warnings).toHaveLength(1);
+		expect(String(warnings[0][0])).toContain('`trigger`');
 	});
 });

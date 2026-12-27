@@ -320,12 +320,12 @@ describe('SLDS Setup Assistant', () => {
 			).not.toBeInTheDocument();
 		});
 
-		it('still renders the deprecated onRenderAction, onRenderContent and onRenderFigure and warns', () => {
+		it('ignores the removed onRenderAction, onRenderContent and onRenderFigure and warns', () => {
 			const consoleError = vi
 				.spyOn(console, 'error')
 				.mockImplementation(() => {});
 
-			const { container, getByRole, getByText } = renderStep({
+			const { container, queryByRole, queryByText } = renderStep({
 				onRenderAction: () => <button type="button">Add Users</button>,
 				onRenderContent: () => <p>Step content</p>,
 				onRenderFigure: () => (
@@ -333,19 +333,24 @@ describe('SLDS Setup Assistant', () => {
 				),
 			});
 
-			expect(getByRole('button', { name: 'Add Users' })).toBeInTheDocument();
-			expect(container.querySelector('.slds-text-color_weak')).toHaveClass(
-				'slds-p-top_medium'
-			);
-			expect(
-				container.querySelector('.slds-setup-assistant__step-detail')
-			).toContainElement(getByText('Step content'));
-			expect(getIcon(container)).toHaveClass('slds-icon_small');
+			expect(queryByRole('button', { name: 'Add Users' })).toBeNull();
+			expect(queryByText('Step content')).toBeNull();
+			expect(getIcon(container)).toBeNull();
 
 			const messages = consoleError.mock.calls.map((args) => args.join(' '));
-			expect(messages.some((m) => m.includes('`onRenderAction`'))).toBe(true);
-			expect(messages.some((m) => m.includes('`onRenderContent`'))).toBe(true);
-			expect(messages.some((m) => m.includes('`onRenderFigure`'))).toBe(true);
+			[
+				['onRenderAction', 'action'],
+				['onRenderContent', 'content'],
+				['onRenderFigure', 'figure'],
+			].forEach(([oldProp, newProp]) => {
+				expect(
+					messages.some(
+						(m) =>
+							m.includes(`\`${oldProp}\` has reached End-of-Life`) &&
+							m.includes(`\`${newProp}\``)
+					)
+				).toBe(true);
+			});
 		});
 	});
 });

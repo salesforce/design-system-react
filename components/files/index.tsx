@@ -12,9 +12,6 @@ import type { ChildrenOf } from '../../types/common';
  */
 export type FilesCropRatio = '16-by-9' | '4-by-3' | '1-by-1';
 
-/** @deprecated Use `FileProps` from `files/file`. */
-export type FileChildProps = Pick<FileProps, 'crop'>;
-
 /**
  * Props for the Files component
  */

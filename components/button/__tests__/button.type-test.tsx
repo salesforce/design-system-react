@@ -26,3 +26,18 @@ export const nativeAttributes = (
 
 // @ts-expect-error `tabIndex` is a number
 export const stringTabIndex = <Button label="Save" tabIndex="0" />;
+
+export const removedOnKeyPress = (
+	// @ts-expect-error 11.0.0 removed `onKeyPress`; use `onKeyDown` and read `event.key`
+	<Button label="Save" onKeyPress={() => {}} />
+);
+
+export const removedRequestFocus = (
+	// @ts-expect-error 11.0.0 removed `requestFocus`; focus through `ref`
+	<Button label="Save" requestFocus />
+);
+
+export const removedOnRequestFocus = (
+	// @ts-expect-error 11.0.0 removed `onRequestFocus`; focus through `ref`
+	<Button label="Save" onRequestFocus={() => {}} />
+);

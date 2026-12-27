@@ -101,7 +101,7 @@
   },
   "components/combobox/combobox.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 49
+      "count": 47
     }
   },
   "components/combobox/index.tsx": {
@@ -206,7 +206,7 @@
   },
   "components/menu-dropdown/menu-dropdown.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 18
+      "count": 14
     }
   },
   "components/page-header/control.tsx": {
@@ -281,7 +281,7 @@
   },
   "components/progress-indicator/index.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 2
+      "count": 1
     }
   },
   "components/progress-indicator/private/progress.tsx": {
@@ -336,7 +336,7 @@
   },
   "components/simple-data-table/index.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 12
+      "count": 11
     }
   },
   "components/simple-data-table/interactive-element.tsx": {
@@ -371,7 +371,7 @@
   },
   "components/slider/index.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 3
+      "count": 2
     }
   },
   "components/split-view/index.tsx": {
@@ -381,7 +381,7 @@
   },
   "components/split-view/listbox.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 8
+      "count": 5
     }
   },
   "components/split-view/private/list-item-with-content.tsx": {
@@ -391,7 +391,7 @@
   },
   "components/tabs/index.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 9
+      "count": 7
     }
   },
   "components/tabs/private/tab.tsx": {
@@ -406,7 +406,7 @@
   },
   "components/textarea/index.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 3
+      "count": 2
     }
   },
   "components/toast/container.tsx": {
@@ -446,7 +446,7 @@
   },
   "components/tree/tree.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 4
+      "count": 3
     }
   },
   "components/trial-bar/button.tsx": {

@@ -88,7 +88,13 @@ export type ButtonStatefulClickProps =
 
 interface ButtonStatefulBaseProps extends Omit<
 	ButtonHTMLAttributes<HTMLButtonElement>,
-	'children' | 'className' | 'disabled' | 'onClick' | 'tabIndex' | 'type'
+	| 'children'
+	| 'className'
+	| 'disabled'
+	| 'onClick'
+	| 'onKeyPress'
+	| 'tabIndex'
+	| 'type'
 > {
 	/**
 	 * Whether the button is in its selected state. ButtonStateful is
@@ -96,8 +102,6 @@ interface ButtonStatefulBaseProps extends Omit<
 	 * next value in `data.isActive`.
 	 */
 	isActive: boolean;
-	/** @deprecated Use `isActive` instead. */
-	active?: boolean;
 	/** Assistive text */
 	assistiveText?: ButtonStatefulAssistiveText;
 	/** CSS classes */
@@ -118,11 +122,6 @@ interface ButtonStatefulBaseProps extends Omit<
 	onFocus?: (event: FocusEvent<HTMLButtonElement>) => void;
 	/** Key down handler */
 	onKeyDown?: (event: KeyboardEvent<HTMLButtonElement>) => void;
-	/**
-	 * @deprecated `keypress` is a deprecated DOM event. Use `onKeyDown` and read
-	 * `event.key` instead. Works only in the 11.0.0 release candidates, and warns.
-	 */
-	onKeyPress?: (event: KeyboardEvent<HTMLButtonElement>) => void;
 	/** Key up handler */
 	onKeyUp?: (event: KeyboardEvent<HTMLButtonElement>) => void;
 	/** Mouse down handler */
@@ -149,6 +148,17 @@ interface ButtonStatefulBaseProps extends Omit<
 export type ButtonStatefulProps = ButtonStatefulBaseProps &
 	ButtonStatefulClickProps;
 
+/**
+ * Props removed from the public API. Still destructured so they are ignored
+ * and stay off the DOM, and reported by `checkProps`. `triggerClassName` is set
+ * by `ButtonGroup` on its last child.
+ */
+interface ButtonStatefulRemovedProps {
+	active?: unknown;
+	onKeyPress?: unknown;
+	triggerClassName?: unknown;
+}
+
 const defaultAssistiveText: ButtonStatefulAssistiveText = { icon: '' };
 
 const defaultStateOne: ButtonStatefulState = {
@@ -168,37 +178,38 @@ const defaultStateThree: ButtonStatefulState = {
  * The ButtonStateful component is a variant of the Lightning Design System Button component.
  * It is used for buttons that have a state of unselected or selected.
  */
-const ButtonStateful = ({
-	isActive: isActiveProp,
-	active,
-	assistiveText: propAssistiveText,
-	className,
-	disabled = false,
-	icon,
-	iconName,
-	iconSize = 'medium',
-	id,
-	onBlur,
-	onClick,
-	onFocus,
-	onKeyDown,
-	onKeyPress,
-	onKeyUp,
-	onMouseDown,
-	onMouseEnter,
-	responsive = false,
-	stateOne = defaultStateOne,
-	stateTwo = defaultStateTwo,
-	stateThree = defaultStateThree,
-	tabIndex,
-	variant,
-	// Injected by `ButtonGroup` into its last child; keep it off the DOM.
-	triggerClassName: _triggerClassName,
-	...rest
-}: ButtonStatefulProps & {
-	/** Set by `ButtonGroup` on its last child. Ignored. */
-	triggerClassName?: unknown;
-}): React.ReactElement => {
+const ButtonStateful = (props: ButtonStatefulProps): React.ReactElement => {
+	const {
+		isActive: isActiveProp,
+		// Removed in 11.0.0. Ignored, and reported by `checkProps`.
+		active,
+		assistiveText: propAssistiveText,
+		className,
+		disabled = false,
+		icon,
+		iconName,
+		iconSize = 'medium',
+		id,
+		onBlur,
+		onClick,
+		onFocus,
+		onKeyDown,
+		// Removed in 11.0.0. Ignored, and reported by `checkProps`.
+		onKeyPress,
+		onKeyUp,
+		onMouseDown,
+		onMouseEnter,
+		responsive = false,
+		stateOne = defaultStateOne,
+		stateTwo = defaultStateTwo,
+		stateThree = defaultStateThree,
+		tabIndex,
+		variant,
+		// Injected by `ButtonGroup` into its last child; keep it off the DOM.
+		triggerClassName: _triggerClassName,
+		...rest
+	}: ButtonStatefulProps & ButtonStatefulRemovedProps = props;
+
 	useEffect(() => {
 		checkProps(
 			BUTTON_STATEFUL,
@@ -207,8 +218,7 @@ const ButtonStateful = ({
 		);
 	});
 
-	// `active` is the deprecated name; `isActive` wins when both are passed.
-	const isActive = !!(isActiveProp ?? active);
+	const isActive = !!isActiveProp;
 
 	// SLDS shows the hover/focus text ("Unfollow") on a focused selected button.
 	// After a mouse click that would show the opposite of what was just chosen,
@@ -281,8 +291,6 @@ const ButtonStateful = ({
 				onClick={handleClick}
 				onFocus={onFocus}
 				onKeyDown={onKeyDown}
-				// eslint-disable-next-line local/no-deprecated -- forwards the deprecated `onKeyPress` prop until 11.0
-				onKeyPress={onKeyPress}
 				onKeyUp={onKeyUp}
 				onMouseDown={onMouseDown}
 				onMouseEnter={onMouseEnter}
@@ -332,8 +340,6 @@ const ButtonStateful = ({
 			onClick={handleClick}
 			onFocus={onFocus}
 			onKeyDown={onKeyDown}
-			// eslint-disable-next-line local/no-deprecated -- forwards the deprecated `onKeyPress` prop until 11.0
-			onKeyPress={onKeyPress}
 			onKeyUp={onKeyUp}
 			onMouseDown={onMouseDown}
 			onMouseEnter={onMouseEnter}

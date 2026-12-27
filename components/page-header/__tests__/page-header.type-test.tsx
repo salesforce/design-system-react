@@ -54,3 +54,26 @@ export const badFlavor = (
 		details={[{ flavor: 'wide' }]}
 	/>
 );
+
+export const removedOnRenderActions = (
+	<PageHeader
+		variant="object-home"
+		title="Accounts"
+		// @ts-expect-error 11.0.0 removed `onRenderActions`; use `actions`
+		onRenderActions={() => <span />}
+	/>
+);
+
+export const removedOnRenderControls = (
+	<PageHeader
+		variant="object-home"
+		title="Accounts"
+		// @ts-expect-error 11.0.0 removed `onRenderControls`; use `controls`
+		onRenderControls={() => <span />}
+	/>
+);
+
+export const removedCamelCaseVariant = (
+	// @ts-expect-error 11.0.0 removed `objectHome`; use `object-home`
+	<PageHeader variant="objectHome" title="Accounts" />
+);

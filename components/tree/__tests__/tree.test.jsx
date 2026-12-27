@@ -52,9 +52,7 @@ const createNodes = () => [
 
 const renderTree = (props = {}) => {
 	const nodes = props.nodes || deepFreeze(createNodes());
-	// Selection is controlled, so pass a no-op `onSelect` unless the test
-	// covers the deprecated `onClick` path, which is used only without one
-	const selectProps = props.onClick ? {} : { onSelect: () => {} };
+	// Selection is controlled, so pass a no-op `onSelect`
 	const utils = render(
 		<Tree
 			labels={{ heading: 'Foods' }}
@@ -62,7 +60,7 @@ const renderTree = (props = {}) => {
 			nodes={nodes}
 			selectedIds={[]}
 			defaultExpandedIds={['fruits']}
-			{...selectProps}
+			onSelect={() => {}}
 			{...props}
 		/>
 	);
@@ -201,12 +199,12 @@ describe('Tree', () => {
 		});
 	});
 
-	describe('Deprecated listClassName and listStyle', () => {
+	describe('Removed listClassName and listStyle', () => {
 		afterEach(() => {
 			vi.restoreAllMocks();
 		});
 
-		it('still apply to the list, merged with the new props, and warn', () => {
+		it('are ignored, and warn', () => {
 			const consoleError = vi
 				.spyOn(console, 'error')
 				.mockImplementation(() => {});
@@ -215,30 +213,34 @@ describe('Tree', () => {
 				<Tree
 					classNameList="new-list-class"
 					labels={{ heading: 'Foods' }}
-					id="deprecated-list-tree"
+					id="removed-list-tree"
 					listClassName="old-list-class"
 					listStyle={{ height: '200px', width: '50px' }}
 					nodes={createNodes()}
+					selectedIds={[]}
+					onSelect={() => {}}
 					styleList={{ height: '300px' }}
 				/>
 			);
 
 			const list = container.querySelector(`.${COMPONENT_CSS_CLASSES.base}`);
-			expect(list).toHaveClass('old-list-class', 'new-list-class');
-			expect(list).toHaveStyle({ height: '300px', width: '50px' });
+			expect(list).toHaveClass('new-list-class');
+			expect(list).not.toHaveClass('old-list-class');
+			expect(list).toHaveStyle({ height: '300px' });
+			expect(list.style.width).toBe('');
 
 			const messages = consoleError.mock.calls.map((call) => call.join(' '));
 			expect(
 				messages.some(
 					(m) =>
-						m.includes('`listClassName` will be removed') &&
+						m.includes('`listClassName` has reached End-of-Life') &&
 						m.includes('Use `classNameList` instead.')
 				)
 			).toBe(true);
 			expect(
 				messages.some(
 					(m) =>
-						m.includes('`listStyle` will be removed') &&
+						m.includes('`listStyle` has reached End-of-Life') &&
 						m.includes('Use `styleList` instead.')
 				)
 			).toBe(true);
@@ -584,12 +586,12 @@ describe('Tree', () => {
 		});
 	});
 
-	describe('Deprecated onClick and onExpandClick', () => {
+	describe('Removed onClick and onExpandClick', () => {
 		afterEach(() => {
 			vi.restoreAllMocks();
 		});
 
-		it('warns once for each deprecated callback', () => {
+		it('are ignored, and warn once', () => {
 			const consoleError = vi
 				.spyOn(console, 'error')
 				.mockImplementation(() => {});
@@ -606,19 +608,22 @@ describe('Tree', () => {
 			);
 			expect(consoleError).not.toHaveBeenCalled();
 
-			render(
-				<Tree
-					labels={{ heading: 'Foods' }}
-					id="fresh-tree-2"
-					nodes={createNodes()}
-					onClick={() => {}}
-					onExpandClick={() => {}}
-				/>
-			);
+			const onClick = vi.fn();
+			const onExpandClick = vi.fn();
+			const { getItem, getToggle, getNode } = renderTree({
+				onClick,
+				onExpandClick,
+			});
+			fireEvent.click(getItem('grains'));
+			fireEvent.click(getToggle('nuts'));
+			fireEvent.keyDown(getNode('apple'), keyObjects.LEFT);
+			expect(onClick).not.toHaveBeenCalled();
+			expect(onExpandClick).not.toHaveBeenCalled();
+
 			const messages = consoleError.mock.calls.map((call) => call.join(' '));
 			expect(
 				messages.filter((message) =>
-					message.includes('`onClick` will be removed')
+					message.includes('`onClick` has reached End-of-Life')
 				)
 			).toHaveLength(1);
 			expect(
@@ -626,7 +631,7 @@ describe('Tree', () => {
 			).toBe(true);
 			expect(
 				messages.filter((message) =>
-					message.includes('`onExpandClick` will be removed')
+					message.includes('`onExpandClick` has reached End-of-Life')
 				)
 			).toHaveLength(1);
 			expect(
@@ -634,96 +639,6 @@ describe('Tree', () => {
 					message.includes('Use `onRequestToggle` instead.')
 				)
 			).toBe(true);
-		});
-
-		it('calls onClick with the old data shape when onSelect is absent', () => {
-			vi.spyOn(console, 'error').mockImplementation(() => {});
-			const onClick = vi.fn();
-			const { getItem, nodes } = renderTree({ onClick });
-
-			fireEvent.click(getItem('apple'));
-			expect(onClick).toHaveBeenCalledTimes(1);
-			expect(onClick).toHaveBeenCalledWith(eventOfType('click'), {
-				node: nodes[1].nodes[0],
-				select: true,
-				treeIndex: '1-0',
-			});
-		});
-
-		it('calls onExpandClick with the old data shape when onRequestToggle is absent', () => {
-			vi.spyOn(console, 'error').mockImplementation(() => {});
-			const onExpandClick = vi.fn();
-			const { getToggle, getNode, nodes } = renderTree({ onExpandClick });
-
-			fireEvent.click(getToggle('nuts'));
-			expect(onExpandClick).toHaveBeenLastCalledWith(eventOfType('click'), {
-				node: nodes[2],
-				expand: true,
-				treeIndex: '2',
-			});
-
-			fireEvent.keyDown(getNode('fruits'), keyObjects.LEFT);
-			expect(onExpandClick).toHaveBeenLastCalledWith(eventOfType('keydown'), {
-				node: nodes[1],
-				expand: false,
-				treeIndex: '1',
-			});
-		});
-
-		it('keeps the old Left arrow "focus parent" call to onExpandClick', () => {
-			vi.spyOn(console, 'error').mockImplementation(() => {});
-			const onExpandClick = vi.fn();
-			const onSelect = vi.fn();
-			const { getNode, nodes } = renderTree({ onExpandClick, onSelect });
-
-			fireEvent.keyDown(getNode('apple'), keyObjects.LEFT);
-			expect(onExpandClick).toHaveBeenCalledTimes(1);
-			expect(onExpandClick).toHaveBeenCalledWith(eventOfType('keydown'), {
-				node: nodes[1],
-				select: true,
-				expand: false,
-				treeIndex: '1',
-			});
-			expect(onSelect).not.toHaveBeenCalled();
-		});
-
-		it('routes Left arrow "focus parent" to onClick when onRequestToggle is used', () => {
-			vi.spyOn(console, 'error').mockImplementation(() => {});
-			const onClick = vi.fn();
-			const onRequestToggle = vi.fn();
-			const { getNode, nodes } = renderTree({ onClick, onRequestToggle });
-
-			fireEvent.keyDown(getNode('apple'), keyObjects.LEFT);
-			expect(onClick).toHaveBeenCalledTimes(1);
-			expect(onClick).toHaveBeenCalledWith(eventOfType('keydown'), {
-				node: nodes[1],
-				select: true,
-				treeIndex: '1',
-			});
-			expect(onRequestToggle).not.toHaveBeenCalled();
-		});
-
-		it('calls only the new callbacks when both old and new are passed', () => {
-			vi.spyOn(console, 'error').mockImplementation(() => {});
-			const onSelect = vi.fn();
-			const onClick = vi.fn();
-			const onRequestToggle = vi.fn();
-			const onExpandClick = vi.fn();
-			const { getItem, getToggle, getNode } = renderTree({
-				onSelect,
-				onClick,
-				onRequestToggle,
-				onExpandClick,
-			});
-
-			fireEvent.click(getItem('grains'));
-			fireEvent.click(getToggle('nuts'));
-			fireEvent.keyDown(getNode('apple'), keyObjects.LEFT);
-
-			expect(onSelect).toHaveBeenCalledTimes(2);
-			expect(onRequestToggle).toHaveBeenCalledTimes(1);
-			expect(onClick).not.toHaveBeenCalled();
-			expect(onExpandClick).not.toHaveBeenCalled();
 		});
 
 		it('does not throw when no selection or toggle callback is passed', () => {
@@ -949,25 +864,18 @@ describe('Tree', () => {
 				expect(isExpanded(getNode, 'nuts')).toBe(false);
 			});
 
-			it('ignores node.expanded when expandedIds or defaultExpandedIds is passed', () => {
+			it('ignores node.expanded, whatever expansion props are passed', () => {
 				const nodes = createNodes();
 				nodes[2].expanded = true;
-				const consoleError = vi
-					.spyOn(console, 'error')
-					.mockImplementation(() => {});
+				vi.spyOn(console, 'error').mockImplementation(() => {});
 				const { getNode } = renderTree({ nodes });
 
 				expect(isExpanded(getNode, 'nuts')).toBe(false);
-				expect(
-					consoleError.mock.calls.some((args) =>
-						args.join(' ').includes('`node.expanded`')
-					)
-				).toBe(false);
 			});
 		});
 
-		describe('deprecated node.selected / node.expanded', () => {
-			it('reads node.selected and node.expanded when the new props are absent, and warns once', () => {
+		describe('removed node.selected / node.expanded', () => {
+			it('ignores the node fields, and warns once', () => {
 				const consoleError = vi
 					.spyOn(console, 'error')
 					.mockImplementation(() => {});
@@ -982,117 +890,64 @@ describe('Tree', () => {
 				);
 
 				const { container, rerender } = render(
-					<Tree labels={{ heading: 'Foods' }} id="legacy" nodes={nodes} />
+					<Tree
+						labels={{ heading: 'Foods' }}
+						id="removed-fields"
+						nodes={nodes}
+						selectedIds={[]}
+						onSelect={() => {}}
+					/>
 				);
 				rerender(
-					<Tree labels={{ heading: 'Foods' }} id="legacy" nodes={nodes} />
+					<Tree
+						labels={{ heading: 'Foods' }}
+						id="removed-fields"
+						nodes={nodes}
+						selectedIds={[]}
+						onSelect={() => {}}
+					/>
 				);
 
 				expect(
-					container.querySelector('#legacy-grains > .slds-tree__item')
-				).toHaveClass('slds-is-selected');
-				expect(container.querySelector('#legacy-fruits')).toHaveAttribute(
-					'aria-expanded',
-					'true'
-				);
+					container.querySelector('#removed-fields-grains > .slds-tree__item')
+				).not.toHaveClass('slds-is-selected');
+				expect(
+					container.querySelector('#removed-fields-fruits')
+				).toHaveAttribute('aria-expanded', 'false');
 
 				const messages = consoleError.mock.calls.map((args) => args.join(' '));
 				expect(
 					messages.filter(
 						(m) =>
-							m.includes('`node.selected` will be removed') &&
-							m.includes('Use `selectedIds` instead.')
+							m.includes('`node.selected` has reached End-of-Life') &&
+							m.includes('Pass `selectedIds`')
 					)
 				).toHaveLength(1);
 				expect(
 					messages.filter(
 						(m) =>
-							m.includes('`node.expanded` will be removed') &&
-							m.includes('Use `expandedIds` instead.')
+							m.includes('`node.expanded` has reached End-of-Life') &&
+							m.includes('Pass `expandedIds`')
 					)
 				).toHaveLength(1);
 			});
 
-			it('keeps working for consumers that update their nodes in onClick and onExpandClick', () => {
+			it('does not select anything when `selectedIds` is missing', () => {
 				vi.spyOn(console, 'error').mockImplementation(() => {});
-				const LegacyConsumer = () => {
-					const [nodes, setNodes] = React.useState(() =>
-						deepFreeze(createNodes())
-					);
-					const update = (nodeId, fields) =>
-						setNodes((prev) => {
-							const visit = (list) =>
-								list.map((node) => ({
-									...node,
-									...(node.id === nodeId ? fields : {}),
-									...(node.nodes ? { nodes: visit(node.nodes) } : {}),
-								}));
-							return deepFreeze(visit(prev));
-						});
-					return (
-						<Tree
-							labels={{ heading: 'Foods' }}
-							id="legacy"
-							nodes={nodes}
-							onClick={(event, data) =>
-								update(data.node.id, { selected: data.select })
-							}
-							onExpandClick={(event, data) =>
-								update(data.node.id, { expanded: data.expand })
-							}
-						/>
-					);
-				};
-				const { container } = render(<LegacyConsumer />);
-				const getNode = (nodeId) =>
-					container.querySelector(`#legacy-${nodeId}`);
-
-				fireEvent.click(getNode('fruits').querySelector('.slds-button'));
-				expect(getNode('fruits')).toHaveAttribute('aria-expanded', 'true');
-
-				fireEvent.click(getNode('apple').querySelector('.slds-tree__item'));
-				expect(getNode('apple')).toHaveAttribute('aria-selected', 'true');
-
-				fireEvent.click(getNode('fruits').querySelector('.slds-button'));
-				expect(getNode('fruits')).toHaveAttribute('aria-expanded', 'false');
-				expect(getNode('apple')).toBeNull();
-			});
-
-			it('reports selectedIds and expandedIds computed from the node fields', () => {
-				vi.spyOn(console, 'error').mockImplementation(() => {});
-				const onSelect = vi.fn();
-				const onRequestToggle = vi.fn();
-				const nodes = createNodes();
-				nodes[0].selected = true;
-				nodes[1].expanded = true;
-				// Hidden under the collapsed 'nuts' branch, still part of the selection
-				nodes[2].nodes[0].selected = true;
-				deepFreeze(nodes);
+				const nodes = deepFreeze(
+					createNodes().map((node) =>
+						node.id === 'grains' ? { ...node, selected: true } : node
+					)
+				);
 				const { container } = render(
 					<Tree
 						labels={{ heading: 'Foods' }}
-						id="legacy"
+						id="no-selected-ids"
 						nodes={nodes}
-						onSelect={onSelect}
-						onRequestToggle={onRequestToggle}
+						onSelect={() => {}}
 					/>
 				);
-
-				fireEvent.click(
-					container.querySelector('#legacy-apple > .slds-tree__item')
-				);
-				expect(onSelect).toHaveBeenLastCalledWith(eventOfType('click'), {
-					node: nodes[1].nodes[0],
-					isSelected: true,
-					selectedIds: ['grains', 'almond', 'apple'],
-				});
-
-				fireEvent.click(container.querySelector('#legacy-nuts .slds-button'));
-				expect(onRequestToggle).toHaveBeenLastCalledWith(eventOfType('click'), {
-					node: nodes[2],
-					isExpanded: true,
-					expandedIds: ['fruits', 'nuts'],
-				});
+				expect(container.querySelector('.slds-is-selected')).toBeNull();
 			});
 		});
 	});
@@ -1150,7 +1005,7 @@ describe('Tree', () => {
 			return onScroll;
 		};
 
-		it('reports ratio and percentage of the scroll position', () => {
+		it('reports the ratio of the scroll position', () => {
 			const onScroll = scrollList({
 				scrollTop: 350,
 				scrollHeight: 1000,
@@ -1158,7 +1013,6 @@ describe('Tree', () => {
 			});
 			expect(onScroll).toHaveBeenCalledWith(eventOfType('scroll'), {
 				ratio: 0.5,
-				percentage: 50,
 			});
 		});
 
@@ -1170,7 +1024,6 @@ describe('Tree', () => {
 			});
 			expect(onScroll).toHaveBeenCalledWith(eventOfType('scroll'), {
 				ratio: 0,
-				percentage: 0,
 			});
 		});
 
@@ -1182,7 +1035,6 @@ describe('Tree', () => {
 			});
 			expect(onScroll).toHaveBeenCalledWith(eventOfType('scroll'), {
 				ratio: 1,
-				percentage: 100,
 			});
 
 			onScroll = scrollList({
@@ -1192,7 +1044,6 @@ describe('Tree', () => {
 			});
 			expect(onScroll).toHaveBeenCalledWith(eventOfType('scroll'), {
 				ratio: 0,
-				percentage: 0,
 			});
 		});
 	});
@@ -1231,31 +1082,34 @@ describe('Tree', () => {
 			expect(getHeading(container)).toHaveClass('slds-assistive-text');
 		});
 
-		it('still accepts the deprecated heading and assistiveText.label props and warns', () => {
+		it('ignores the removed heading and assistiveText.label props, and warns', () => {
 			const consoleError = vi
 				.spyOn(console, 'error')
 				.mockImplementation(() => {});
 
-			const { container, unmount } = renderTree({ heading: 'Old visible' });
-			expect(getHeading(container)).toHaveTextContent('Old visible');
-			expect(getHeading(container)).not.toHaveClass('slds-assistive-text');
-			unmount();
-
-			const { container: hidden } = renderTree({
+			const { container } = renderTree({
+				heading: 'Old visible',
 				assistiveText: { label: 'Old hidden' },
+				labels: { heading: 'Foods' },
 			});
-			expect(getHeading(hidden)).toHaveTextContent('Old hidden');
-			expect(getHeading(hidden)).toHaveClass('slds-assistive-text');
+			expect(getHeading(container)).toHaveTextContent('Foods');
+			expect(getHeading(container)).not.toHaveTextContent('Old');
 
 			const messages = consoleError.mock.calls.map((args) => args.join(' '));
 			expect(
 				messages.some(
-					(m) => m.includes('`heading`') && m.includes('labels.heading')
+					(m) =>
+						m.includes('`heading` has reached End-of-Life') &&
+						m.includes('labels.heading')
 				)
 			).toBe(true);
-			expect(messages.some((m) => m.includes('assistiveText.label'))).toBe(
-				true
-			);
+			expect(
+				messages.some(
+					(m) =>
+						m.includes('`assistiveText.label` has reached End-of-Life') &&
+						m.includes('assistiveText.heading')
+				)
+			).toBe(true);
 		});
 	});
 });
@@ -1271,13 +1125,12 @@ describe('Tree: required `onSelect`', () => {
 				.map((call) => call.join(' '))
 				.filter((m) => m.includes('`onSelect` is required by'));
 
-		// The deprecated `onClick` still fires, so it counts
 		render(
 			<Tree
 				id="a"
 				labels={{ heading: 'Foods' }}
 				nodes={nodes}
-				onClick={() => {}}
+				onSelect={() => {}}
 				selectedIds={[]}
 			/>
 		);

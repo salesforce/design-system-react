@@ -37,7 +37,7 @@ describe('SplitView', () => {
 
 			expect(
 				consoleError.mock.calls.some((call) =>
-					call.join(' ').includes('will be removed')
+					call.join(' ').includes('has reached End-of-Life')
 				)
 			).toBe(false);
 			expect(getContainer(container)).toHaveClass('slds-is-open');
@@ -136,10 +136,10 @@ describe('SplitView', () => {
 		});
 	});
 
-	describe('deprecated events.onOpen / events.onClose', () => {
-		// The deprecation warning is emitted once per module lifetime, so this
-		// must be the first test in the file to pass the deprecated keys.
-		it('are still called with the event only, and warn', () => {
+	describe('removed events.onOpen / events.onClose', () => {
+		// The warning is emitted once per module lifetime, so this must be the
+		// first test in the file to pass the removed keys.
+		it('are ignored and warn', () => {
 			const consoleError = vi
 				.spyOn(console, 'error')
 				.mockImplementation(() => {});
@@ -151,50 +151,22 @@ describe('SplitView', () => {
 			expect(
 				messages.some(
 					(m) =>
-						m.includes('`events.onOpen` will be removed') &&
+						m.includes('`events.onOpen` has reached End-of-Life') &&
 						m.includes('`events.onToggle`')
 				)
 			).toBe(true);
 			expect(
 				messages.some(
 					(m) =>
-						m.includes('`events.onClose` will be removed') &&
+						m.includes('`events.onClose` has reached End-of-Life') &&
 						m.includes('`events.onToggle`')
 				)
 			).toBe(true);
 
 			fireEvent.click(getToggleButton(container));
-			expect(onClose).toHaveBeenCalledTimes(1);
-			expect(onClose.mock.calls[0]).toHaveLength(1);
-			expect(onClose.mock.calls[0][0]).toEqual(
-				expect.objectContaining({ type: 'click' })
-			);
-			expect(onOpen).not.toHaveBeenCalled();
-
 			fireEvent.click(getToggleButton(container));
-			expect(onOpen).toHaveBeenCalledTimes(1);
-			expect(onOpen.mock.calls[0]).toHaveLength(1);
-			expect(onOpen.mock.calls[0][0]).toEqual(
-				expect.objectContaining({ type: 'click' })
-			);
-			expect(onClose).toHaveBeenCalledTimes(1);
-		});
-
-		it('are not called when events.onToggle is provided', () => {
-			vi.spyOn(console, 'error').mockImplementation(() => {});
-			const onToggle = vi.fn();
-			const onOpen = vi.fn();
-			const onClose = vi.fn();
-			const { container } = renderSplitView({
-				events: { onToggle, onOpen, onClose },
-			});
-
-			fireEvent.click(getToggleButton(container));
-			fireEvent.click(getToggleButton(container));
-
-			expect(onToggle).toHaveBeenCalledTimes(2);
-			expect(onOpen).not.toHaveBeenCalled();
 			expect(onClose).not.toHaveBeenCalled();
+			expect(onOpen).not.toHaveBeenCalled();
 		});
 	});
 
@@ -223,7 +195,7 @@ describe('SplitView', () => {
 			expect(toggle).toHaveAttribute('title', 'Open split view');
 		});
 
-		it('maps the deprecated inverted keys to the new keys and warns', () => {
+		it('ignores the removed inverted keys and warns', () => {
 			const consoleError = vi
 				.spyOn(console, 'error')
 				.mockImplementation(() => {});
@@ -236,31 +208,27 @@ describe('SplitView', () => {
 			});
 
 			const toggle = getToggleButton(container);
-			expect(toggle).toHaveAttribute('title', 'Hide list');
+			expect(toggle).toHaveAttribute('title', 'Close split view');
 			fireEvent.click(toggle);
-			expect(toggle).toHaveAttribute('title', 'Show list');
+			expect(toggle).toHaveAttribute('title', 'Open split view');
 
 			const messages = consoleError.mock.calls.map((args) => args.join(' '));
 			expect(
-				messages.some((m) => m.includes('assistiveText.toggleButtonOpen'))
+				messages.some(
+					(m) =>
+						m.includes(
+							'`assistiveText.toggleButtonOpen` has reached End-of-Life'
+						) && m.includes('`assistiveText.closeToggle`')
+				)
 			).toBe(true);
 			expect(
-				messages.some((m) => m.includes('assistiveText.toggleButtonClose'))
+				messages.some(
+					(m) =>
+						m.includes(
+							'`assistiveText.toggleButtonClose` has reached End-of-Life'
+						) && m.includes('`assistiveText.openToggle`')
+				)
 			).toBe(true);
-		});
-
-		it('prefers the new keys over the deprecated ones', () => {
-			vi.spyOn(console, 'error').mockImplementation(() => {});
-
-			const { container } = renderSplitView({
-				assistiveText: {
-					closeToggle: 'New close',
-					toggleButtonOpen: 'Old close',
-				},
-			});
-
-			const toggle = getToggleButton(container);
-			expect(toggle).toHaveAttribute('title', 'New close');
 		});
 	});
 });

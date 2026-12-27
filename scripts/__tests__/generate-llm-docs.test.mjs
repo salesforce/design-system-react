@@ -161,14 +161,6 @@ describe('generate-llm-docs', () => {
 		expect(row('combobox', 'value')).not.toMatch(/\| Yes \|/);
 	});
 
-	it('shows the replacement of a @deprecated prop', () => {
-		expect(row('page-header', 'onRenderActions')).toContain(
-			'**Deprecated.** Use `actions` instead.'
-		);
-		expect(row('progress-indicator', 'errorSteps')).toContain(
-			"**Deprecated.** Set `status: 'error'` on the step."
-		);
-	});
 
 	it('lists the callbacks of an events prop with their signatures', () => {
 		expect(row('combobox', 'events.onSelect')).toContain(

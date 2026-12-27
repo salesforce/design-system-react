@@ -54,3 +54,23 @@ export const dataValueHandler = (
 		<Radio value="a" labels={{ label: 'A' }} />
 	</RadioGroup>
 );
+
+export const removedChildChecked = (
+	<RadioGroup value="a" onChange={() => {}}>
+		{/* @ts-expect-error 11.0.0 removed `checked` on a group child; pass `value` to the group */}
+		<Radio value="a" checked labels={{ label: 'A' }} />
+	</RadioGroup>
+);
+
+export const removedDataChecked = (
+	<RadioGroup
+		value="a"
+		onChange={(_event, data) => {
+			// @ts-expect-error 11.0.0 removed `data.checked`; read `data.value`
+			const checked: boolean = data.checked;
+			return checked;
+		}}
+	>
+		<Radio value="a" labels={{ label: 'A' }} />
+	</RadioGroup>
+);

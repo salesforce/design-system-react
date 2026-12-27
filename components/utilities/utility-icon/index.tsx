@@ -17,9 +17,8 @@ export type { IconInlineData, IconSvgProps };
  * Internal component that renders the `icon` prop's inline SVG data if given,
  * otherwise a sprite `<use>` reference resolved from `path` or `IconSettings`.
  *
- * Not deprecated: `Icon`, `InputIcon` and `ButtonIcon` render it. Only the root
- * `UtilityIcon` export (`./deprecated`) is deprecated. When 11.0.0 removes the
- * deprecated APIs, keep this file.
+ * Internal: `Icon`, `InputIcon` and `ButtonIcon` render it. The package root
+ * does not export it. Use `Icon`.
  */
 const UtilityIcon = ({
 	name = '',

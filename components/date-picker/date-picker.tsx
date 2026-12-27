@@ -241,14 +241,6 @@ interface DatePickerBaseProps {
 	 * Update it from `onChange`. (`undefined` is treated as `null` and warns in development.)
 	 */
 	value: Date | null;
-	/** @deprecated Set `required` on your own `Input` in the `input` prop. Passed to the input. */
-	required?: boolean;
-	/** @deprecated Set `onBlur` on your own `Input` in the `input` prop. Passed to the input. */
-	onBlur?: (event: React.FocusEvent) => void;
-	/** @deprecated Set `onFocus` on your own `Input` in the `input` prop. Passed to the input. */
-	onFocus?: (event: React.FocusEvent) => void;
-	/** @deprecated Set `onKeyDown` on your own `Input` in the `input` prop. Called with `(event, {})` after the date picker's own key handling. */
-	onKeyDown?: (event: KeyboardEvent, data: Record<string, unknown>) => void;
 }
 
 export type DatePickerProps = DatePickerBaseProps & DatePickerChangeProps;
@@ -347,11 +339,6 @@ const Datepicker: React.FC<DatePickerProps> = (props) => {
 		relativeYearTo = 10,
 		triggerClassName,
 		value: valueProp,
-		// Deprecated props
-		required,
-		onBlur,
-		onFocus,
-		onKeyDown,
 	} = props;
 
 	// Merge with defaults
@@ -582,12 +569,8 @@ const Datepicker: React.FC<DatePickerProps> = (props) => {
 					trigger: event.key === KEYS.ESCAPE ? 'escape' : 'enter',
 				});
 			}
-
-			if (onKeyDown) {
-				onKeyDown(event, {});
-			}
 		},
-		[getIsOpen, openDialog, handleRequestClose, onKeyDown]
+		[getIsOpen, openDialog, handleRequestClose]
 	);
 
 	const handleClickOutside = useCallback(
@@ -749,13 +732,10 @@ const Datepicker: React.FC<DatePickerProps> = (props) => {
 			value: inputValue,
 		};
 
-		const topLevelDeprecatedComponentProps = {
+		const topLevelComponentProps = {
 			disabled,
 			label: labels.label,
-			onBlur,
-			onFocus,
 			placeholder: labels.placeholder,
-			required,
 		};
 
 		const inputRenderProps = (input?.props || {}) as Record<string, unknown>;
@@ -771,7 +751,7 @@ const Datepicker: React.FC<DatePickerProps> = (props) => {
 
 		return {
 			...defaultInputProps,
-			...topLevelDeprecatedComponentProps,
+			...topLevelComponentProps,
 			...inputRenderProps,
 			onChange: (event: ChangeEvent<HTMLInputElement>, ...rest: unknown[]) => {
 				consumerOnChange?.(event, ...rest);
@@ -801,9 +781,6 @@ const Datepicker: React.FC<DatePickerProps> = (props) => {
 		disabled,
 		labels.label,
 		labels.placeholder,
-		onBlur,
-		onFocus,
-		required,
 		input,
 	]);
 

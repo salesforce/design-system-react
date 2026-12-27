@@ -8,7 +8,7 @@ import Body from './private/body';
 import Footer from './private/footer';
 import Empty from './empty';
 import { CARD } from '../../utilities/constants';
-import deprecatedProperty from '../../utilities/warning/deprecated-property';
+import sunsetProperty from '../../utilities/warning/sunset-property';
 import getAriaProps from '../../utilities/get-aria-props';
 import getDataProps from '../../utilities/get-data-props';
 
@@ -33,7 +33,7 @@ export interface CardProps {
 	/** CSS classes for the card */
 	className?: string | string[] | Record<string, boolean>;
 	/** Custom empty state content. For the default empty state, use `isEmpty`. */
-	empty?: ReactNode;
+	empty?: Exclude<ReactNode, true>;
 	/** Filter input in the header */
 	filter?: ReactNode;
 	/** Footer content (often pagination) */
@@ -93,14 +93,16 @@ const Card = ({
 	const headingId = id ? id + idSuffixes.heading : undefined;
 	const headerActionsId = id ? id + idSuffixes.headerActions : undefined;
 
-	deprecatedProperty(
+	// 11.0.0 removed `empty={true}`; it is ignored. `empty` is typed without `true`.
+	const emptyValue: unknown = empty;
+	sunsetProperty(
 		'Card',
-		empty === true ? true : undefined,
+		emptyValue === true,
 		'empty={true}',
-		'isEmpty'
+		'Use `isEmpty` for the default empty state.'
 	);
-	let resolvedEmpty: ReactNode = empty;
-	if (resolvedEmpty === true || (isEmpty && !empty)) {
+	let resolvedEmpty: ReactNode = emptyValue === true ? undefined : empty;
+	if (isEmpty && !resolvedEmpty) {
 		// Can be overridden by passing in a node to the empty prop
 		resolvedEmpty = <Empty id={id} heading={heading} />;
 	}

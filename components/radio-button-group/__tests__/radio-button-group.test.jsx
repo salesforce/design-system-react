@@ -82,7 +82,7 @@ describe('RadioButtonGroup', () => {
 
 		fireEvent.click(getRadio(container, 'Mon'));
 
-		expect(onChange.mock.calls[0][1]).toEqual({ value: 'Mon', checked: true });
+		expect(onChange.mock.calls[0][1]).toEqual({ value: 'Mon' });
 		expect(getRadio(container, 'Mon')).toBeChecked();
 		expect(getRadio(container, 'Tue')).not.toBeChecked();
 	});
@@ -108,37 +108,31 @@ describe('RadioButtonGroup', () => {
 		expect(getRadio(container, 'Mon')).not.toBeChecked();
 	});
 
-	it('still supports checked on each Radio without a group value, and warns', () => {
+	it('ignores checked on each Radio in favor of the group value, and warns', () => {
 		const consoleError = vi
 			.spyOn(console, 'error')
 			.mockImplementation(() => {});
 
-		const LegacyExample = () => {
-			const [checked, setChecked] = useState('Tue');
-			return (
-				<RadioButtonGroup onChange={(event) => setChecked(event.target.value)}>
-					{days.map((day) => (
-						<Radio
-							key={day}
-							labels={{ label: day }}
-							value={day}
-							checked={checked === day}
-							variant="button-group"
-						/>
-					))}
-				</RadioButtonGroup>
-			);
-		};
-		const { container } = render(<LegacyExample />);
+		const { container } = render(
+			<RadioButtonGroup value="Mon" onChange={() => {}}>
+				{days.map((day) => (
+					<Radio
+						key={day}
+						labels={{ label: day }}
+						value={day}
+						checked={day === 'Tue'}
+						variant="button-group"
+					/>
+				))}
+			</RadioButtonGroup>
+		);
 
-		fireEvent.click(getRadio(container, 'Mon'));
 		expect(getRadio(container, 'Mon')).toBeChecked();
 		expect(getRadio(container, 'Tue')).not.toBeChecked();
-
-		const messages = consoleError.mock.calls.map((args) => args.join(' '));
-		expect(
-			messages.some((m) => m.includes('`checked`') && m.includes('`value`'))
-		).toBe(true);
+		expect(consoleError).toHaveBeenCalledWith(
+			expect.stringContaining('`checked` has reached End-of-Life')
+		);
+		consoleError.mockRestore();
 	});
 });
 

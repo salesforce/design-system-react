@@ -150,37 +150,36 @@ const defaultProps = {
 
 /**
  * Props removed from the public API. Still destructured so they never reach
- * the DOM, and reported by `checkProps`.
+ * the DOM, and reported by `checkProps`. Not public: the types reject them.
  */
 interface PanelFilterGroupRemovedProps {
-	/** @deprecated Removed and ignored. Use `assistiveText.closeButton`. */
 	assistiveTextCloseFilterPanel?: unknown;
 }
 
 /**
  * A filtering panel contextual filtering options.
  */
-const PanelFilterGroup = ({
-	children,
-	errorLabel,
-	footer,
-	header,
-	variant,
-	addFilterLabel = defaultProps.addFilterLabel,
-	onClickAdd,
-	onClickRemoveAll,
-	removeAllLabel = defaultProps.removeAllLabel,
-	cancelLabel = defaultProps.cancelLabel,
-	heading = defaultProps.heading,
-	modified,
-	onRequestCancel,
-	onRequestClose,
-	onRequestSave,
-	saveLabel = defaultProps.saveLabel,
-	assistiveText = defaultProps.assistiveText,
-	assistiveTextCloseFilterPanel,
-}: PanelFilterGroupProps &
-	PanelFilterGroupRemovedProps): React.ReactElement => {
+const PanelFilterGroup = (props: PanelFilterGroupProps): React.ReactElement => {
+	const {
+		children,
+		errorLabel,
+		footer,
+		header,
+		variant,
+		addFilterLabel = defaultProps.addFilterLabel,
+		onClickAdd,
+		onClickRemoveAll,
+		removeAllLabel = defaultProps.removeAllLabel,
+		cancelLabel = defaultProps.cancelLabel,
+		heading = defaultProps.heading,
+		modified,
+		onRequestCancel,
+		onRequestClose,
+		onRequestSave,
+		saveLabel = defaultProps.saveLabel,
+		assistiveText = defaultProps.assistiveText,
+		assistiveTextCloseFilterPanel,
+	}: PanelFilterGroupProps & PanelFilterGroupRemovedProps = props;
 	(checkProps as (name: string, props: unknown, doc?: unknown) => void)(
 		PANEL_FILTER_GROUP,
 		{

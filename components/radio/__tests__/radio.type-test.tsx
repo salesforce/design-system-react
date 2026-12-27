@@ -45,3 +45,43 @@ export const stringTabIndex = (
 	// @ts-expect-error `tabIndex` is a number
 	<Radio checked tabIndex="0" onChange={() => {}} />
 );
+
+export const removedRequestFocus = (
+	// @ts-expect-error 11.0.0 removed `requestFocus`; focus through `refs.input`
+	<Radio checked onChange={() => {}} requestFocus />
+);
+
+export const removedOnRequestFocus = (
+	// @ts-expect-error 11.0.0 removed `onRequestFocus`; focus through `refs.input`
+	<Radio checked onChange={() => {}} onRequestFocus={() => {}} />
+);
+
+export const removedOnRenderVisualPicker = (
+	<Radio
+		checked
+		variant="visual-picker"
+		onChange={() => {}}
+		// @ts-expect-error 11.0.0 removed `onRenderVisualPicker`; use `visualPickerFigure`
+		onRenderVisualPicker={() => null}
+	/>
+);
+
+export const removedOnRenderVisualPickerSelected = (
+	<Radio
+		checked
+		variant="visual-picker"
+		onChange={() => {}}
+		// @ts-expect-error 11.0.0 removed `onRenderVisualPickerSelected`; use `visualPickerFigureSelected`
+		onRenderVisualPickerSelected={() => null}
+	/>
+);
+
+export const removedOnRenderVisualPickerNotSelected = (
+	<Radio
+		checked
+		variant="visual-picker"
+		onChange={() => {}}
+		// @ts-expect-error 11.0.0 removed `onRenderVisualPickerNotSelected`; use `visualPickerFigureNotSelected`
+		onRenderVisualPickerNotSelected={() => null}
+	/>
+);

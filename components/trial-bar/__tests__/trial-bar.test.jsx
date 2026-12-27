@@ -37,12 +37,12 @@ describe('TrialBar', () => {
 		expect(getByRole('button', { name: 'Subscribe' })).toBeInTheDocument();
 	});
 
-	it('still renders the deprecated timeLeftUnit, timeLeftUnitAfter and onRenderActions and warns', () => {
+	it('ignores the removed timeLeftUnit, timeLeftUnitAfter and onRenderActions and warns', () => {
 		const consoleError = vi
 			.spyOn(console, 'error')
 			.mockImplementation(() => {});
 
-		const { container, getByRole } = render(
+		const { container, queryByRole } = render(
 			<TrialBar
 				labels={{
 					timeLeft: '30',
@@ -53,25 +53,25 @@ describe('TrialBar', () => {
 			/>
 		);
 
-		expect(getTimeLeftAfter(container).textContent).toBe('days remaining');
-		expect(getByRole('button', { name: 'Subscribe' })).toBeInTheDocument();
+		expect(getTimeLeftAfter(container).textContent).toBe('left in trial');
+		expect(queryByRole('button', { name: 'Subscribe' })).toBeNull();
 
 		const messages = consoleError.mock.calls.map((args) => args.join(' '));
-		expect(messages.some((m) => m.includes('labels.timeLeftUnit`'))).toBe(true);
-		expect(messages.some((m) => m.includes('labels.timeLeftUnitAfter'))).toBe(
-			true
-		);
-		expect(messages.some((m) => m.includes('onRenderActions'))).toBe(true);
-	});
-
-	it('keeps the old default suffix when only the deprecated unit is passed', () => {
-		vi.spyOn(console, 'error').mockImplementation(() => {});
-
-		const { container } = render(
-			<TrialBar labels={{ timeLeft: '30', timeLeftUnit: 'days' }} />
-		);
-
-		expect(getTimeLeftAfter(container).textContent).toBe('days left in trial');
+		const warnedFor = (name) =>
+			messages.some(
+				(m) =>
+					m.includes(`\`${name}\` has reached End-of-Life`) &&
+					m.includes('`labels.timeLeftAfter`')
+			);
+		expect(warnedFor('labels.timeLeftUnit')).toBe(true);
+		expect(warnedFor('labels.timeLeftUnitAfter')).toBe(true);
+		expect(
+			messages.some(
+				(m) =>
+					m.includes('`onRenderActions` has reached End-of-Life') &&
+					m.includes('`actions`')
+			)
+		).toBe(true);
 	});
 });
 

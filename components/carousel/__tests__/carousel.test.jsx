@@ -613,31 +613,7 @@ describe('SLDS Carousel', () => {
 			);
 		});
 
-		it('still calls the deprecated onRenderItem and warns', () => {
-			const consoleError = vi
-				.spyOn(console, 'error')
-				.mockImplementation(() => {});
-			const onRenderItem = vi.fn(({ item }) => (
-				<span className="custom-item">{item.heading}</span>
-			));
-			const { container } = renderCarousel({
-				itemsPerPanel: 1,
-				onRenderItem,
-			});
-
-			expect(container.querySelectorAll('.custom-item')).toHaveLength(
-				items.length
-			);
-			const messages = consoleError.mock.calls.map((args) => args.join(' '));
-			expect(
-				messages.some(
-					(m) => m.includes('`onRenderItem`') && m.includes('`renderItem`')
-				)
-			).toBe(true);
-			consoleError.mockRestore();
-		});
-
-		it('prefers renderItem over onRenderItem', () => {
+		it('ignores the removed onRenderItem and warns', () => {
 			const consoleError = vi
 				.spyOn(console, 'error')
 				.mockImplementation(() => {});
@@ -645,13 +621,18 @@ describe('SLDS Carousel', () => {
 			const { container } = renderCarousel({
 				itemsPerPanel: 1,
 				onRenderItem,
-				renderItem: () => <span className="new-item" />,
 			});
 
-			expect(container.querySelectorAll('.new-item')).toHaveLength(
-				items.length
-			);
+			expect(container.querySelectorAll('.old-item')).toHaveLength(0);
 			expect(onRenderItem).not.toHaveBeenCalled();
+			const messages = consoleError.mock.calls.map((args) => args.join(' '));
+			expect(
+				messages.some(
+					(m) =>
+						m.includes('`onRenderItem` has reached End-of-Life') &&
+						m.includes('`renderItem`')
+				)
+			).toBe(true);
 			consoleError.mockRestore();
 		});
 	});

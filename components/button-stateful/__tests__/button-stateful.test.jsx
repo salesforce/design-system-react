@@ -109,29 +109,25 @@ describe('Button Stateful', () => {
 			expect(button).toHaveClass('slds-not-selected');
 		});
 
-		it('still accepts the deprecated active prop and warns', () => {
+		it('ignores the removed active prop, and warns', () => {
 			const consoleError = vi
 				.spyOn(console, 'error')
 				.mockImplementation(() => {});
 			const onClick = vi.fn();
-			const { container } = render(<ButtonStateful active onClick={onClick} />);
+			const { container } = render(
+				<ButtonStateful isActive={false} active onClick={onClick} />
+			);
 
 			const button = getButton(container);
-			expect(button).toHaveClass('slds-is-selected');
+			expect(button).toHaveClass('slds-not-selected');
+			expect(button).not.toHaveAttribute('active');
 			fireEvent.click(button);
-			expect(onClick.mock.calls[0][1]).toEqual({ isActive: false });
+			expect(onClick.mock.calls[0][1]).toEqual({ isActive: true });
 
-			const messages = consoleError.mock.calls.map((args) => args.join(' '));
-			expect(
-				messages.some((m) => m.includes('`active`') && m.includes('`isActive`'))
-			).toBe(true);
-		});
-
-		it('prefers isActive over the deprecated active prop', () => {
-			vi.spyOn(console, 'error').mockImplementation(() => {});
-			const { container } = render(<ButtonStateful isActive={false} active />);
-
-			expect(getButton(container)).toHaveClass('slds-not-selected');
+			expect(consoleError).toHaveBeenCalledWith(
+				expect.stringContaining('`active` has reached End-of-Life')
+			);
+			consoleError.mockRestore();
 		});
 	});
 

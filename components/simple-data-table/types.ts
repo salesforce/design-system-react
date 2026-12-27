@@ -157,10 +157,6 @@ export interface SimpleDataTableBaseProps {
 	fixedLayout?: boolean;
 	/** When fixedHeader is true, shows spinner if more data loading */
 	hasMore?: boolean;
-	/** @deprecated Use `renderSubHeadingRow` instead. Also receives `key`, which `renderSubHeadingRow` doesn't need. */
-	onRenderSubHeadingRow?: (
-		data: SimpleDataTableRenderSubHeadingRowData & { key: string }
-	) => ReactNode;
 	/**
 	 * Renders the row for each item with `type: 'header-row'`, in place of a data row. Use it for subheadings that describe the next section of the table. Receives `{ assistiveText, classNameRow, columns, id, item, tableId }` and returns a `<tr>`; the table sets the row's `key`.
 	 */
@@ -182,14 +178,6 @@ export interface SimpleDataTableBaseProps {
 	/** A variant which removes hover style on rows */
 	noRowHover?: boolean;
 	/**
-	 * @deprecated The table repositions its fixed headers itself when the
-	 * scroller or table resizes. Still called until GA.
-	 */
-	onFixedHeaderResize?: (
-		event: Event | undefined,
-		data: { headerRefs: HTMLElement[]; scrollerRef: HTMLElement | null }
-	) => void;
-	/**
 	 * Called when `hasMore` is set and the scroller is within `loadMoreOffset` of its end.
 	 * `event` is the scroll or window resize event, or `undefined` after a re-render or a
 	 * `ResizeObserver` resize; `data.trigger` says which.
@@ -204,18 +192,6 @@ export interface SimpleDataTableBaseProps {
 	 * `sortDirection` to apply it.
 	 */
 	onSort?: (event: SyntheticEvent, data: SimpleDataTableSortData) => void;
-	/**
-	 * @deprecated The table watches its own size with a `ResizeObserver`, so
-	 * there is no `window` listener to replace. Still called until GA.
-	 */
-	onToggleFixedHeaderListeners?: (
-		event: Record<string, unknown>,
-		data: {
-			attach: boolean;
-			resizeHandler: (event?: Event) => void;
-			scrollerRef: HTMLElement | null;
-		}
-	) => void;
 	/** Rows whose selection can't be changed. Matched to `items` by `id`. */
 	disabledSelection?: SimpleDataTableItem[];
 	/** Stacked variant for smaller viewports */

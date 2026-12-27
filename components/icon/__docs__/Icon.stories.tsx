@@ -7,8 +7,6 @@ import CategoriesExample from '../__examples__/categories';
 import categoriesSource from '../__examples__/categories?raw';
 import ColorsExample from '../__examples__/colors';
 import colorsSource from '../__examples__/colors?raw';
-import ProductThemesExample from '../__examples__/product-themes';
-import productThemesSource from '../__examples__/product-themes?raw';
 import SizesExample from '../__examples__/sizes';
 import sizesSource from '../__examples__/sizes?raw';
 
@@ -272,13 +270,6 @@ export const BaseImported: Story = {
 		category: 'utility',
 		icon: download,
 	},
-};
-
-export const ProductThemes1: Story = {
-	name: 'Product Themes',
-	render: () => <ProductThemesExample />,
-	tags: ['!controls', 'recipe'],
-	parameters: recipeParameters(productThemesSource),
 };
 
 // ============================================

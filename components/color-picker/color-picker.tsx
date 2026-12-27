@@ -85,14 +85,6 @@ interface ColorPickerBaseProps {
 	 * color is internal and is reset from `value` each time the popover opens.
 	 */
 	valueWorking?: string;
-	/** @deprecated Use `events.onClose` instead. Works only in the 11.0.0 release candidates, and warns. */
-	onClose?: ColorPickerEvents['onClose'];
-	/** @deprecated Use `events.onOpen` instead. Works only in the 11.0.0 release candidates, and warns. */
-	onOpen?: ColorPickerEvents['onOpen'];
-	/** @deprecated Use `events.onRequestClose` instead. Works only in the 11.0.0 release candidates, and warns. */
-	onRequestClose?: ColorPickerEvents['onRequestClose'];
-	/** @deprecated Use `events.onRequestOpen` instead. Works only in the 11.0.0 release candidates, and warns. */
-	onRequestOpen?: ColorPickerEvents['onRequestOpen'];
 	/**
 	 * Replaces the built-in hex/named-color check for the summary input. Returns whether `hex`
 	 * is a valid color.
@@ -237,38 +229,51 @@ const isValidColor = (color: string, validator: HexValidator): boolean => {
 };
 
 /**
+ * Props removed from the public API. Still destructured so they are ignored,
+ * and reported by `checkProps`.
+ */
+interface ColorPickerRemovedProps {
+	onClose?: unknown;
+	onOpen?: unknown;
+	onRequestClose?: unknown;
+	onRequestOpen?: unknown;
+}
+
+/**
  * The Unified Color Picker component allows for a fully accessible and
  * configurable color picker, allowing the user to pick from a set of
  * predefined colors (swatches), or to pick a custom color using a HSB
  * selection interface.
  */
-const ColorPicker: React.FC<ColorPickerProps> = ({
-	assistiveText: assistiveTextProp,
-	className,
-	classNameMenu,
-	id: idProp,
-	defaultIsOpen = false,
-	disabled = false,
-	errorText: errorTextProp,
-	errorTextWorkingColor,
-	events = NO_EVENTS,
-	hasStaticAlignment,
-	hideInput = false,
-	isOpen: isOpenProp,
-	labels: labelsProp,
-	menuPosition = 'absolute',
-	swatchColors = defaultSwatchColors,
-	defaultSelectedTab = 'swatches',
-	variant = 'base',
-	value: valueProp,
-	valueWorking: valueWorkingProp,
-	onClose,
-	onOpen,
-	onRequestClose,
-	onRequestOpen,
-	validateColor: validateColorProp,
-	validateWorkingColor: validateWorkingColorProp,
-}) => {
+const ColorPicker: React.FC<ColorPickerProps> = (props) => {
+	const {
+		assistiveText: assistiveTextProp,
+		className,
+		classNameMenu,
+		id: idProp,
+		defaultIsOpen = false,
+		disabled = false,
+		errorText: errorTextProp,
+		errorTextWorkingColor,
+		events = NO_EVENTS,
+		hasStaticAlignment,
+		hideInput = false,
+		isOpen: isOpenProp,
+		labels: labelsProp,
+		menuPosition = 'absolute',
+		swatchColors = defaultSwatchColors,
+		defaultSelectedTab = 'swatches',
+		variant = 'base',
+		value: valueProp,
+		valueWorking: valueWorkingProp,
+		validateColor,
+		validateWorkingColor,
+		// Removed in 11.0.0. Ignored, and reported by `checkProps`.
+		onClose,
+		onOpen,
+		onRequestClose,
+		onRequestOpen,
+	}: ColorPickerProps & ColorPickerRemovedProps = props;
 	// Merge labels and assistive text with defaults
 	const labels = useMemo(
 		() => ({ ...defaultLabels, ...labelsProp }),
@@ -288,19 +293,9 @@ const ColorPicker: React.FC<ColorPickerProps> = ({
 
 	// `value` is controlled data. A missing `value` (warned in `checkProps`) renders as no color.
 	const value = valueProp ?? '';
-	const validateColor = validateColorProp ?? events.onValidateColor;
-	const validateWorkingColor =
-		validateWorkingColorProp ?? events.onValidateWorkingColor;
 
-	// Handlers read the latest callbacks, so a new `events` object each render doesn't rebuild
-	// them. The deprecated top-level callbacks are called after their `events` counterparts.
+	// Handlers read the latest callbacks, so a new `events` object each render doesn't rebuild them
 	const eventsRef = useLatestRef(events);
-	const deprecatedEventsRef = useLatestRef({
-		onClose,
-		onOpen,
-		onRequestClose,
-		onRequestOpen,
-	});
 
 	// Popover open state is ephemeral UI: controlled when `isOpen` is set, internal otherwise
 	const [isOpen, setIsOpen] = useControllableState(isOpenProp, defaultIsOpen);
@@ -429,11 +424,10 @@ const ColorPicker: React.FC<ColorPickerProps> = ({
 	const requestClose = useCallback(
 		(event: React.SyntheticEvent, data: ColorPickerRequestCloseData) => {
 			eventsRef.current.onRequestClose?.(event, data);
-			deprecatedEventsRef.current.onRequestClose?.(event, data);
 
 			setIsOpen(false);
 		},
-		[eventsRef, deprecatedEventsRef, setIsOpen]
+		[eventsRef, setIsOpen]
 	);
 
 	const handleClose = useCallback(
@@ -442,17 +436,15 @@ const ColorPicker: React.FC<ColorPickerProps> = ({
 			data: { trigger?: string; componentWillUnmount?: boolean }
 		) => {
 			eventsRef.current.onClose?.(event, data);
-			deprecatedEventsRef.current.onClose?.(event, data);
 		},
-		[eventsRef, deprecatedEventsRef]
+		[eventsRef]
 	);
 
 	const handleOpen = useCallback(
 		(event: React.SyntheticEvent, data: { portal?: HTMLElement }) => {
 			eventsRef.current.onOpen?.(event, data);
-			deprecatedEventsRef.current.onOpen?.(event, data);
 		},
-		[eventsRef, deprecatedEventsRef]
+		[eventsRef]
 	);
 
 	const handleCancel = useCallback(
@@ -535,11 +527,10 @@ const ColorPicker: React.FC<ColorPickerProps> = ({
 	const handleSwatchButtonClick = useCallback(() => {
 		if (!isOpen) {
 			eventsRef.current.onRequestOpen?.();
-			deprecatedEventsRef.current.onRequestOpen?.();
 
 			setIsOpen(true);
 		}
-	}, [eventsRef, deprecatedEventsRef, isOpen, setIsOpen]);
+	}, [eventsRef, isOpen, setIsOpen]);
 
 	const handleSwatchSelect = useCallback(
 		(event: React.MouseEvent | React.KeyboardEvent, data: { hex: string }) => {

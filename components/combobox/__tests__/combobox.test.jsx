@@ -716,22 +716,41 @@ describe('SLDSCombobox', () => {
 			expect(nodes.menuListbox).not.toBeInTheDocument();
 		});
 
-		it('still honors the deprecated singleInputDisabled and warns once', () => {
+		it('ignores the removed singleInputDisabled and warns once', () => {
 			const consoleError = vi
 				.spyOn(console, 'error')
 				.mockImplementation(() => {});
 			checkProps('SLDSCombobox', { singleInputDisabled: true }, {});
 			checkProps('SLDSCombobox', { singleInputDisabled: true }, {});
 			const warnings = consoleError.mock.calls.filter(([message]) =>
-				String(message).includes('`singleInputDisabled`')
+				String(message).includes(
+					'`singleInputDisabled` has reached End-of-Life'
+				)
 			);
 			expect(warnings).toHaveLength(1);
+			expect(String(warnings[0][0])).toContain('`disabled`');
 
-			// The component's own check-props instance warns on this render too
 			const { container } = render(
 				<DemoComponent singleInputDisabled variant="readonly" />
 			);
-			expect(getNodes(container).input).toBeDisabled();
+			expect(getNodes(container).input).not.toBeDisabled();
+			consoleError.mockRestore();
+		});
+
+		it.each([
+			['isInline', 'menuPosition="relative"'],
+			['readOnlyMenuItemVisibleLength', 'menuItemVisibleLength'],
+		])('warns once that the removed %s is End-of-Life', (name, replacement) => {
+			const consoleError = vi
+				.spyOn(console, 'error')
+				.mockImplementation(() => {});
+			checkProps('SLDSCombobox', { [name]: true }, {});
+			checkProps('SLDSCombobox', { [name]: true }, {});
+			const warnings = consoleError.mock.calls.filter(([message]) =>
+				String(message).includes(`\`${name}\` has reached End-of-Life`)
+			);
+			expect(warnings).toHaveLength(1);
+			expect(String(warnings[0][0])).toContain(replacement);
 			consoleError.mockRestore();
 		});
 	});
@@ -866,26 +885,6 @@ describe('SLDSCombobox', () => {
 				'false'
 			);
 		});
-
-		it.each([
-			['base', {}],
-			['readonly', { variant: 'readonly' }],
-		])(
-			'%s: is not expanded and has no aria-controls with the deprecated singleInputDisabled',
-			(name, props) => {
-				const consoleError = vi
-					.spyOn(console, 'error')
-					.mockImplementation(() => {});
-				const { container } = render(
-					<DemoComponent {...props} isOpen singleInputDisabled />
-				);
-				consoleError.mockRestore();
-				const nodes = getNodes(container);
-				expect(nodes.menuListbox).not.toBeInTheDocument();
-				expect(nodes.combobox).toHaveAttribute('aria-expanded', 'false');
-				expect(nodes.combobox).not.toHaveAttribute('aria-controls');
-			}
-		);
 	});
 
 	describe('aria-controls on the combobox element', () => {
@@ -1091,7 +1090,7 @@ describe('SLDSCombobox', () => {
 		const isOpen = (container) =>
 			getNodes(container).combobox.getAttribute('aria-expanded') === 'true';
 
-		it('warns once per prop that item onClick is deprecated', () => {
+		it('warns once per prop that item onClick has reached End-of-Life', () => {
 			const consoleError = vi
 				.spyOn(console, 'error')
 				.mockImplementation(() => {});
@@ -1104,8 +1103,10 @@ describe('SLDSCombobox', () => {
 				checkProps('Combobox', props, {});
 
 				const countFor = (propName) =>
-					consoleError.mock.calls.filter(([message]) =>
-						String(message).includes(`${propName}[].onClick`)
+					consoleError.mock.calls.filter(
+						([message]) =>
+							String(message).includes(`${propName}[].onClick`) &&
+							String(message).includes('has reached End-of-Life')
 					).length;
 				expect(countFor('optionsSearchEntity')).toBe(1);
 				expect(countFor('optionsAddItem')).toBe(1);
@@ -1117,8 +1118,7 @@ describe('SLDSCombobox', () => {
 			}
 		});
 
-		it('keyboard: a header/footer row passed directly in options keeps its legacy onClick on Enter', () => {
-			const onClick = vi.fn();
+		it('keyboard: Enter on a header/footer row passed directly in options does nothing', () => {
 			const onSelectActionItem = vi.fn();
 			const onSelect = vi.fn();
 			const { container } = render(
@@ -1127,9 +1127,7 @@ describe('SLDSCombobox', () => {
 						{...defaultProps}
 						multiple
 						events={{ onSelect, onSelectActionItem }}
-						options={[
-							{ id: 'legacy-footer', label: 'New', type: 'footer', onClick },
-						]}
+						options={[{ id: 'plain-footer', label: 'New', type: 'footer' }]}
 						selection={[]}
 					/>
 				</IconSettings>
@@ -1139,7 +1137,6 @@ describe('SLDSCombobox', () => {
 			fireEvent.keyDown(input, keyObjects.DOWN);
 			fireEvent.keyDown(input, keyObjects.ENTER);
 
-			expect(onClick).toHaveBeenCalledTimes(1);
 			expect(onSelect).not.toHaveBeenCalled();
 			expect(onSelectActionItem).not.toHaveBeenCalled();
 		});
@@ -1217,14 +1214,11 @@ describe('SLDSCombobox', () => {
 			);
 
 			it.each(['mouse', 'keyboard'])(
-				'%s: calls a deprecated item onClick before events.onSelectActionItem',
+				'%s: ignores the removed item onClick and calls events.onSelectActionItem',
 				(method) => {
 					silenceDeprecation();
-					const calls = [];
-					const onClick = vi.fn(() => calls.push('onClick'));
-					const onSelectActionItem = vi.fn(() =>
-						calls.push('onSelectActionItem')
-					);
+					const onClick = vi.fn();
+					const onSelectActionItem = vi.fn();
 					const item = { ...actionItem, onClick };
 					const { container, input, onSelect } = renderWithActionItem({
 						prop,
@@ -1234,8 +1228,8 @@ describe('SLDSCombobox', () => {
 
 					activate({ container, input, method, downPresses });
 
-					expect(calls).toEqual(['onClick', 'onSelectActionItem']);
-					expect(onClick.mock.calls[0][1].option).toBe(item);
+					expect(onClick).not.toHaveBeenCalled();
+					expect(onSelectActionItem).toHaveBeenCalledTimes(1);
 					expect(onSelect).not.toHaveBeenCalled();
 				}
 			);
@@ -1243,10 +1237,8 @@ describe('SLDSCombobox', () => {
 			it.each(['mouse', 'keyboard'])(
 				'%s: a disabled item does nothing and is marked aria-disabled',
 				(method) => {
-					silenceDeprecation();
-					const onClick = vi.fn();
 					const onSelectActionItem = vi.fn();
-					const item = { ...actionItem, onClick, disabled: true };
+					const item = { ...actionItem, disabled: true };
 					const { container, input, onSelect } = renderWithActionItem({
 						prop,
 						item,
@@ -1259,7 +1251,6 @@ describe('SLDSCombobox', () => {
 
 					activate({ container, input, method, downPresses });
 
-					expect(onClick).not.toHaveBeenCalled();
 					expect(onSelectActionItem).not.toHaveBeenCalled();
 					expect(onSelect).not.toHaveBeenCalled();
 				}
@@ -1509,56 +1500,28 @@ describe('SLDSCombobox', () => {
 			);
 		});
 
-		it('still renders the deprecated onRenderMenuItem and menuItem components and warns', () => {
+		it('ignores the removed onRenderMenuItem and menuItem and warns once for each', () => {
 			const consoleError = vi
 				.spyOn(console, 'error')
 				.mockImplementation(() => {});
-			const LegacyItem = ({ option, selected }) => (
-				<span className="legacy-item" data-selected={selected}>
-					{option.label}
-				</span>
-			);
-
-			const { container, unmount } = renderCombobox({
-				onRenderMenuItem: LegacyItem,
-			});
-			const legacyItems = container.querySelectorAll('.legacy-item');
-			expect(legacyItems).toHaveLength(2);
-			expect(legacyItems[0]).toHaveAttribute('data-selected', 'true');
-			expect(legacyItems[1]).toHaveAttribute('data-selected', 'false');
-			unmount();
-
-			const { container: menuItemContainer } = renderCombobox({
-				menuItem: LegacyItem,
-			});
-			expect(menuItemContainer.querySelectorAll('.legacy-item')).toHaveLength(
-				2
-			);
-
-			const messages = consoleError.mock.calls.map((args) => args.join(' '));
-			expect(
-				messages.some(
-					(m) =>
-						m.includes('`onRenderMenuItem`') && m.includes('`renderMenuItem`')
-				)
-			).toBe(true);
-			expect(
-				messages.some(
-					(m) => m.includes('`menuItem`') && m.includes('`renderMenuItem`')
-				)
-			).toBe(true);
-		});
-
-		it('prefers renderMenuItem over the deprecated props', () => {
-			vi.spyOn(console, 'error').mockImplementation(() => {});
 			const LegacyItem = () => <span className="legacy-item" />;
+
 			const { container } = renderCombobox({
 				onRenderMenuItem: LegacyItem,
-				renderMenuItem: () => <span className="custom-item" />,
+				menuItem: LegacyItem,
 			});
-
-			expect(container.querySelectorAll('.custom-item')).toHaveLength(2);
 			expect(container.querySelectorAll('.legacy-item')).toHaveLength(0);
+
+			const messages = consoleError.mock.calls.map((args) => args.join(' '));
+			['onRenderMenuItem', 'menuItem'].forEach((name) => {
+				expect(
+					messages.filter(
+						(m) =>
+							m.includes(`\`${name}\` has reached End-of-Life`) &&
+							m.includes('`renderMenuItem`')
+					)
+				).toHaveLength(1);
+			});
 		});
 	});
 	describe('Open state (v11 control model)', () => {

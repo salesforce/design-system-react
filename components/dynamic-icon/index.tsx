@@ -16,24 +16,15 @@ export type DynamicIconVariant =
  */
 export type DynamicIconScorePolarity = 'positive' | 'negative';
 
-/** @deprecated Use `DynamicIconScorePolarity`. 11.0.0 removes `ScorePolarity`. */
-export type ScorePolarity = DynamicIconScorePolarity;
-
 /**
  * Strength level options
  */
 export type DynamicIconStrengthLevel = -3 | -2 | -1 | 0 | 1 | 2 | 3;
 
-/** @deprecated Use `DynamicIconStrengthLevel`. 11.0.0 removes `StrengthLevel`. */
-export type StrengthLevel = DynamicIconStrengthLevel;
-
 /**
  * Trend direction options
  */
 export type DynamicIconTrendDirection = 'down' | 'up' | 'neutral';
-
-/** @deprecated Use `DynamicIconTrendDirection`. 11.0.0 removes `TrendDirection`. */
-export type TrendDirection = DynamicIconTrendDirection;
 
 /**
  * Assistive text for DynamicIcon

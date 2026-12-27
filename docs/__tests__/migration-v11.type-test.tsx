@@ -242,6 +242,15 @@ export const pageHeaderAfter = (
 	/>
 );
 
+export const pageHeaderBefore = (
+	<PageHeader
+		variant="object-home"
+		title="Accounts"
+		// @ts-expect-error 0.10.x passed `onRenderActions`; 11.0.0 removed it
+		onRenderActions={() => <Button label="New" />}
+	/>
+);
+
 // ## Unions reject ignored props
 
 export const buttonIconAfter = (

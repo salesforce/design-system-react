@@ -6,8 +6,6 @@ import React from 'react';
 
 import oneOfRequiredProperty from '../../utilities/warning/one-of-required-property';
 import sunsetProperty from '../../utilities/warning/sunset-property';
-import deprecatedProperty from '../../utilities/warning/deprecated-property';
-import childrenAsTrigger from '../../utilities/warning/children-as-trigger';
 import getComponentDocFn from '../../utilities/get-component-doc';
 import { MENU_DROPDOWN_TRIGGER } from '../../utilities/constants';
 
@@ -44,20 +42,19 @@ if (process.env.NODE_ENV !== 'production') {
 			createDocUrl()
 		);
 
-		deprecatedProperty(
+		sunsetProperty(
 			COMPONENT,
 			props.listItemRenderer,
 			'listItemRenderer',
-			'renderMenuItem',
-			`\`renderMenuItem\` is a function called with \`{ icon, isSelected, option, optionIndex }\`, not a component. ${createDocUrl('renderMenuItem')}`
+			`Use \`renderMenuItem\`, a function called with \`{ icon, isSelected, option, optionIndex }\`, not a component. ${createDocUrl('renderMenuItem')}`
 		);
-		childrenAsTrigger(
+		sunsetProperty(
 			COMPONENT,
-			props.trigger === undefined &&
-				React.Children.toArray(props.children).some(
-					(child) => child?.type?.displayName === MENU_DROPDOWN_TRIGGER
-				),
-			createDocUrl('trigger')
+			React.Children.toArray(props.children).some(
+				(child) => child?.type?.displayName === MENU_DROPDOWN_TRIGGER
+			),
+			'DropdownTrigger child',
+			`Pass the trigger as \`trigger\` instead of as a child. ${createDocUrl('trigger')}`
 		);
 
 		sunsetProperty(

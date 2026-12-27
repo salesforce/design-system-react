@@ -2,7 +2,6 @@
 /* Licensed under BSD 3-Clause - see LICENSE.txt or git.io/sfdc-license */
 /* eslint-disable import/no-mutable-exports */
 
-import deprecatedProperty from '../../utilities/warning/deprecated-property';
 import requiredProperty from '../../utilities/warning/required-property';
 import sunsetProperty from '../../utilities/warning/sunset-property';
 import getComponentDocFn from '../../utilities/get-component-doc';
@@ -20,17 +19,16 @@ if (process.env.NODE_ENV !== 'production') {
 			`Tabs is controlled: pass \`value\` and update it in \`onSelect\`. ${createDocUrl('value')}`
 		);
 
-		deprecatedProperty(
+		sunsetProperty(
 			COMPONENT,
-			props.selectedIndex,
+			props.selectedIndex !== undefined,
 			'selectedIndex',
-			'value',
-			`Set \`value\` on each \`TabsPanel\` (a panel without one is matched by its index as a string) and read \`value\` in \`onSelect\`. ${createDocUrl('value')}`
+			`Use \`value\` instead: set \`value\` on each \`TabsPanel\` (a panel without one is matched by its index as a string) and read \`value\` in \`onSelect\`. ${createDocUrl('value')}`
 		);
 
 		requiredProperty(
 			COMPONENT,
-			props.value !== undefined || props.selectedIndex !== undefined,
+			props.value !== undefined,
 			'value',
 			`Tabs is controlled: without \`value\` no tab is selected. Pass \`value\` and update it in \`onSelect\`. ${createDocUrl('value')}`
 		);

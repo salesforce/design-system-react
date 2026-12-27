@@ -35,3 +35,13 @@ export const badIconCategory: PillOption = {
 	// @ts-expect-error icon categories are checked
 	icon: { category: 'nope', name: 'account' },
 };
+
+export const removedOnClickPill = (
+	// @ts-expect-error 11.0.0 removed `onClickPill`; use `events.onClickPill`
+	<PillContainer options={options} onClickPill={() => {}} />
+);
+
+export const removedOnRequestRemovePill = (
+	// @ts-expect-error 11.0.0 removed `onRequestRemovePill`; use `events.onRequestRemovePill`
+	<PillContainer options={options} onRequestRemovePill={() => {}} />
+);

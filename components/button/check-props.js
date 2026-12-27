@@ -4,7 +4,6 @@
 
 import getComponentDocFn from '../../utilities/get-component-doc';
 import ifOneThenBothRequiredProperty from '../../utilities/warning/if-one-then-both-required-property';
-import deprecatedProperty from '../../utilities/warning/deprecated-property';
 import sunsetProperty from '../../utilities/warning/sunset-property';
 
 let checkProps = function checkPropsFunction() {};
@@ -39,26 +38,23 @@ if (process.env.NODE_ENV !== 'production') {
 	) {
 		const createDocUrl = getComponentDocFn(jsonDoc);
 
-		deprecatedProperty(
+		sunsetProperty(
 			COMPONENT,
 			props.requestFocus,
 			'requestFocus',
-			undefined,
 			`Focus the button through \`ref\` (or \`buttonRef\`) instead: \`buttonRef.current.focus()\`. ${createDocUrl()}`
 		);
-		deprecatedProperty(
+		sunsetProperty(
 			COMPONENT,
 			props.onRequestFocus,
 			'onRequestFocus',
-			undefined,
 			`Focus the button through \`ref\` (or \`buttonRef\`) instead. ${createDocUrl()}`
 		);
-		deprecatedProperty(
+		sunsetProperty(
 			COMPONENT,
 			props.onKeyPress,
 			'onKeyPress',
-			'onKeyDown',
-			`\`keypress\` is a deprecated DOM event; read \`event.key\` instead. ${createDocUrl('onKeyDown')}`
+			`\`keypress\` is a deprecated DOM event. Use \`onKeyDown\` and read \`event.key\` instead. ${createDocUrl('onKeyDown')}`
 		);
 		sunsetProperty(
 			COMPONENT,

@@ -52,7 +52,6 @@ const KEYS = {
 };
 
 // Reasons shared by many exemptions
-const DEPRECATED = 'deprecated; covered by its own deprecation test';
 const NOT_TRIGGERED =
 	'not triggered by click, Enter, Space or Escape; covered by component tests';
 const NOT_AN_EVENT = 'not an event callback (getter, render or focus request)';
@@ -162,8 +161,6 @@ const components = [
 			onBlur: NOT_TRIGGERED,
 			onMouseEnter: NOT_TRIGGERED,
 			onMouseLeave: NOT_TRIGGERED,
-			onKeyPress: DEPRECATED,
-			onRequestFocus: `${NOT_AN_EVENT}; ${DEPRECATED}`,
 		},
 	},
 	{
@@ -225,7 +222,6 @@ const components = [
 		exempt: {
 			onBlur: NOT_TRIGGERED,
 			onMouseEnter: NOT_TRIGGERED,
-			onKeyPress: DEPRECATED,
 		},
 	},
 	{
@@ -281,11 +277,6 @@ const components = [
 		],
 		exempt: {
 			onBlur: NOT_TRIGGERED,
-			onKeyPress: DEPRECATED,
-			onRequestFocus: `${NOT_AN_EVENT}; ${DEPRECATED}`,
-			onRenderVisualPicker: NOT_AN_EVENT,
-			onRenderVisualPickerSelected: NOT_AN_EVENT,
-			onRenderVisualPickerNotSelected: NOT_AN_EVENT,
 		},
 	},
 	{
@@ -348,12 +339,7 @@ const components = [
 				data: NO_DATA,
 			},
 		],
-		exempt: {
-			onRequestFocus: `${NOT_AN_EVENT}; ${DEPRECATED}`,
-			onRenderVisualPicker: NOT_AN_EVENT,
-			onRenderVisualPickerSelected: NOT_AN_EVENT,
-			onRenderVisualPickerNotSelected: NOT_AN_EVENT,
-		},
+		exempt: {},
 	},
 	{
 		name: 'Radio (deselectable, checked)',
@@ -478,7 +464,6 @@ const components = [
 			},
 		],
 		exempt: {
-			onRenderMenuItem: `${NOT_AN_EVENT}; ${DEPRECATED}`,
 			'events.onBlur': NOT_TRIGGERED,
 			'events.onSubmit': 'covered by the Combobox (with text) entry',
 			'events.onSelectActionItem':
@@ -721,7 +706,6 @@ const components = [
 			onMouseEnter: NOT_TRIGGERED,
 			onMouseLeave: NOT_TRIGGERED,
 			onRequestFocus: NOT_AN_EVENT,
-			listItemRenderer: `${NOT_AN_EVENT}; ${DEPRECATED}`,
 		},
 	},
 	{
@@ -807,13 +791,9 @@ const components = [
 				callback: 'onScroll',
 				interactions: { scroll: { target: () => $('.slds-tree') } },
 				eventTypes: ['scroll'],
-				data: { ratio: expect.any(Number), percentage: expect.any(Number) },
+				data: { ratio: expect.any(Number) },
 			},
 		],
-		exempt: {
-			onClick: DEPRECATED,
-			onExpandClick: DEPRECATED,
-		},
 	},
 	{
 		name: 'DatePicker',
@@ -920,10 +900,6 @@ const components = [
 			},
 		],
 		exempt: {
-			// check-props warns for these; pass them on your own `input` instead
-			onBlur: DEPRECATED,
-			onFocus: DEPRECATED,
-			onKeyDown: DEPRECATED,
 			onCalendarFocus:
 				'triggered by arrow keys in the calendar; covered by component tests',
 		},
@@ -1173,7 +1149,7 @@ describe('callback contract coverage', () => {
 			checker.getPropertiesOfType(member).forEach((symbol) => {
 				if (!isOwnDeclaration(symbol)) return;
 				const name = symbol.getName();
-				if (/^on[A-Z]/.test(name) || name === 'listItemRenderer') {
+				if (/^on[A-Z]/.test(name)) {
 					names.add(`${prefix}${name}`);
 				}
 			});
