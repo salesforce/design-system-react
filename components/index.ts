@@ -445,6 +445,7 @@ export type {
 	MenuDropdownTriggerProps,
 } from './menu-dropdown';
 export type {
+	MenuDropdownButtonTriggerAssistiveText,
 	MenuDropdownButtonTriggerInjectedProps,
 	MenuDropdownButtonTriggerProps,
 } from './menu-dropdown/button-trigger';
