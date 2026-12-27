@@ -234,41 +234,165 @@ export type {
 	TruncateByLengthOptions,
 } from '../types/utilities';
 
-// Every component module's types. Types only: `export type *` adds no runtime
-// values. TypeScript silently drops a name that two `export *` sources both
-// export, so resolve each collision with an explicit export below.
-// `./tooltip` and `./progress-indicator` both export an identical `TooltipPosition`.
-export type { TooltipPosition } from './tooltip';
-export type * from './accordion';
-export type * from './accordion/panel';
-export type * from './alert';
-export type * from './alert/container';
-export type * from './avatar';
-export type * from './badge';
-export type * from './breadcrumb';
-export type * from './builder-header';
-export type * from './builder-header/misc';
-export type * from './builder-header/nav';
-export type * from './builder-header/nav-dropdown';
-export type * from './builder-header/nav-link';
-export type * from './builder-header/toolbar';
-export type * from './builder-header/utilities';
-export type * from './button';
-export type * from './button-group';
-export type * from './icon/button-icon';
-export type * from './button-stateful';
-// Named, so the root leaves out the `idSuffixes` value.
+// Every component module's types, by name. `export type *` would also add
+// each runtime value of a module as a type-only name, and it silently drops a
+// name that two modules export. A name that two modules export is listed once.
+// The lists keep the deprecated type names until 11.0.0 removes them.
+/* eslint-disable local/no-deprecated -- re-exports the deprecated type names until 11.0.0 */
+export type { AccordionProps } from './accordion';
+export type {
+	AccordionPanelProps,
+	AccordionPanelInjectedProps,
+} from './accordion/panel';
+export type {
+	AlertVariant,
+	AlertAssistiveText,
+	AlertLabels,
+	AlertProps,
+} from './alert';
+export type { AlertContainerProps } from './alert/container';
+export type {
+	AvatarSize,
+	AvatarVariant,
+	AvatarAssistiveText,
+	AvatarProps,
+} from './avatar';
+export type { BadgeColor, BadgeIconAlignment, BadgeProps } from './badge';
+export type { BreadcrumbAssistiveText, BreadcrumbProps } from './breadcrumb';
+export type {
+	BuilderHeaderAssistiveText,
+	BuilderHeaderEvents,
+	BuilderHeaderLabels,
+	BuilderHeaderProps,
+} from './builder-header';
+export type { BuilderHeaderMiscProps } from './builder-header/misc';
+export type { BuilderHeaderNavProps } from './builder-header/nav';
+export type { BuilderHeaderNavDropdownProps } from './builder-header/nav-dropdown';
+export type {
+	BuilderHeaderNavLinkAssistiveText,
+	BuilderHeaderNavLinkProps,
+} from './builder-header/nav-link';
+export type {
+	BuilderHeaderToolbarAssistiveText,
+	BuilderHeaderToolbarProps,
+} from './builder-header/toolbar';
+export type { BuilderHeaderUtilitiesProps } from './builder-header/utilities';
+export type {
+	ButtonVariant,
+	ButtonIconVariant,
+	ButtonIconSize,
+	ButtonType,
+	ButtonIconPosition,
+	IconPosition,
+	ButtonAssistiveText,
+	ButtonBaseProps,
+	ButtonProps,
+} from './button';
+export type {
+	ButtonGroupVariant,
+	ButtonGroupLabels,
+	ButtonGroupProps,
+} from './button-group';
+export type { ButtonIconProps } from './icon/button-icon';
+export type {
+	ButtonStatefulVariant,
+	ButtonStatefulState,
+	ButtonStatefulAssistiveText,
+	ButtonStatefulClickData,
+	ButtonStatefulClickHandler,
+	ButtonStatefulClickProps,
+	ButtonStatefulProps,
+} from './button-stateful';
+// Leaves out the `idSuffixes` value.
 export type { CardProps } from './card';
-export type * from './card/empty';
-export type * from './card/filter';
-export type * from './carousel';
-export type * from './checkbox';
-export type * from './color-picker';
-export type * from './combobox';
-export type * from './date-picker';
-export type * from './docked-composer';
-// Named, so the root leaves out the `DropdownNubbinPositions`, `ListItem` and
-// `ListItemLabel` values.
+export type { CardEmptyProps } from './card/empty';
+export type { CardFilterProps } from './card/filter';
+export type {
+	CarouselItemProps,
+	CarouselItemData,
+	CarouselAssistiveText,
+	CarouselPanelChangeData,
+	CarouselAutoplayData,
+	CarouselPanelChangeEvent,
+	CarouselAutoplayToggleEvent,
+	CarouselRenderItem,
+	CarouselRenderItemData,
+	CarouselItemClickData,
+	CarouselProps,
+} from './carousel';
+export type {
+	CheckboxVariant,
+	CheckboxSize,
+	CheckboxAssistiveText,
+	CheckboxLabels,
+	CheckboxChangeData,
+	CheckboxChangeHandler,
+	CheckboxChangeProps,
+	CheckboxProps,
+} from './checkbox';
+export type {
+	ColorPickerEventsProps,
+	ColorPickerProps,
+	ColorPickerVariantProps,
+	ColorPickerWorkingColor,
+	ColorPickerAssistiveText,
+	ColorPickerLabels,
+	ColorPickerChangeHandler,
+	ColorPickerEvents,
+	ColorPickerRequestCloseData,
+	ColorPickerRequestCloseTrigger,
+	ColorPickerHSV,
+	ColorPickerRGB,
+	ColorPickerErrors,
+	WorkingColor,
+	HSV,
+	RGB,
+	ColorErrors,
+} from './color-picker';
+export type {
+	ComboboxProps,
+	ComboboxActionItem,
+	ComboboxAssistiveText,
+	ComboboxLabels,
+	ComboboxEvents,
+	ComboboxRenderMenuItemData,
+	ComboboxOption,
+	ComboboxItemOption,
+	ComboboxSeparatorOption,
+	ComboboxActionOption,
+	ComboboxActionOptionFields,
+	ComboboxDeselectOption,
+	ComboboxOptionIcon,
+	ComboboxOptionLabelRenderer,
+	ComboboxMenuRenderMenuItemData,
+	ComboboxOpenData,
+	ComboboxCloseData,
+	ComboboxFocusData,
+	ComboboxRequestOpenData,
+	ComboboxRequestCloseData,
+	ComboboxFilterArgs,
+	ComboboxAddSubheadingsArgs,
+} from './combobox';
+export type {
+	DatePickerProps,
+	DatePickerAssistiveText,
+	DatePickerLabels,
+	DatePickerChangeData,
+	DatePickerChangeHandler,
+	DatePickerChangeProps,
+	DatePickerCloseData,
+	DatePickerFocusDirection,
+	DatePickerRequestCloseData,
+	DatePickerRequestCloseTrigger,
+	DatePickerRequestOpenData,
+	DatePickerRequestOpenTrigger,
+} from './date-picker';
+export type {
+	DockedComposerAssistiveText,
+	DockedComposerEvents,
+	DockedComposerProps,
+} from './docked-composer';
+// Leaves out the `DropdownNubbinPositions`, `ListItem` and `ListItemLabel` values.
 export type {
 	MenuDropdownProps,
 	MenuDropdownOption,
@@ -288,67 +412,357 @@ export type {
 	MenuDropdownValue,
 	MenuDropdownTriggerProps,
 } from './menu-dropdown';
-export type * from './menu-dropdown/button-trigger';
-export type * from './dynamic-icon';
-export type * from './popover/edit-dialog';
-export type * from './expandable-section';
-export type * from './files/file';
-export type * from './files';
-export type * from './files/more-files';
-export type * from './filter';
-export type * from './icon';
-export type * from './icon-settings';
-export type * from './input';
-export type * from './icon/input-icon';
-export type * from './input/search';
-export type * from './media-object';
-export type * from './modal';
-export type * from './vertical-navigation';
-export type * from './page-header';
-export type * from './page-header/control';
-export type * from './panel';
-export type * from './panel/filtering/group';
-export type * from './panel/filtering/list';
-export type * from './panel/filtering/list-heading';
-export type * from './pill';
-export type * from './pill-container';
-export type * from './popover';
-export type * from './tooltip';
-export type * from './portal-settings';
-export type * from './progress-bar';
-export type * from './progress-indicator';
-export type * from './progress-ring';
-export type * from './radio';
-export type * from './radio-button-group';
-export type * from './radio-group';
-export type * from './scoped-notification';
-export type * from './settings';
-export type * from './setup-assistant';
-export type * from './setup-assistant/step';
-export type * from './simple-data-table';
-export type * from './simple-data-table/cell';
-export type * from './simple-data-table/column';
-export type * from './simple-data-table/highlight-cell';
-export type * from './simple-data-table/interactive-element';
-export type * from './simple-data-table/interactive-link';
-export type * from './simple-data-table/row-actions';
-export type * from './slider';
-export type * from './spinner';
-export type * from './split-view';
-export type * from './split-view/header';
-export type * from './split-view/listbox';
-export type * from './tabs';
-export type * from './tabs/panel';
-export type * from './textarea';
-export type * from './toast';
-export type * from './toast/container';
-export type * from './tree';
-export type * from './trial-bar';
-export type * from './trial-bar/button';
-export type * from './trial-bar/dropdown';
-export type * from './utilities/UNSAFE_direction';
-export type * from './visual-picker';
-export type * from './visual-picker/link';
-export type * from './welcome-mat';
-export type * from './welcome-mat/info-badge';
-export type * from './welcome-mat/tile';
+export type {
+	ButtonTriggerInjectedProps,
+	ButtonTriggerProps,
+} from './menu-dropdown/button-trigger';
+export type {
+	DynamicIconVariant,
+	DynamicIconScorePolarity,
+	ScorePolarity,
+	DynamicIconStrengthLevel,
+	StrengthLevel,
+	DynamicIconTrendDirection,
+	TrendDirection,
+	DynamicIconAssistiveText,
+	DynamicIconProps,
+} from './dynamic-icon';
+export type { EditDialogLabels, EditDialogProps } from './popover/edit-dialog';
+export type {
+	ExpandableSectionAssistiveText,
+	ExpandableSectionProps,
+} from './expandable-section';
+export type { FileAssistiveText, FileProps } from './files/file';
+export type { FilesCropRatio, FileChildProps, FilesProps } from './files';
+export type {
+	MoreFilesAssistiveText,
+	MoreFilesProps,
+} from './files/more-files';
+export type {
+	FilterProps,
+	FilterAssistiveText,
+	FilterChangeData,
+	FilterChangeHandler,
+	FilterRemoveHandler,
+} from './filter';
+export type {
+	IconInlineData,
+	InlineIconData,
+	IconSvgProps,
+	UtilityIconProps,
+	IconColorVariant,
+	IconSize,
+	ProductTheme,
+	IconProps,
+} from './icon';
+// Leaves out the `IconSettingsContext` value.
+export type {
+	IconSettingsContextValue,
+	IconSettingsProps,
+} from './icon-settings';
+export type {
+	InputType,
+	InputVariant,
+	InputAssistiveText,
+	InputChangeData,
+	InputBaseProps,
+	InputProps,
+} from './input';
+export type {
+	InputIconClickableProps,
+	InputIconDecorativeProps,
+	InputIconProps,
+} from './icon/input-icon';
+export type {
+	SearchAssistiveText,
+	SearchProps,
+	SearchBaseProps,
+} from './input/search';
+// Leaves out the `cssClasses` value.
+export type { MediaObjectProps } from './media-object';
+export type {
+	ModalAlign,
+	ModalSize,
+	ModalPrompt,
+	ModalAssistiveText,
+	ModalRequestCloseTrigger,
+	ModalRequestCloseData,
+	ModalRequestCloseEvent,
+	ModalProps,
+} from './modal';
+export type {
+	NavigationItem,
+	NavigationCategory,
+	NavigationSelectData,
+	VerticalNavigationProps,
+} from './vertical-navigation';
+// Leaves out the `Info`, `Title`, `DetailRow` and `DetailBlock` values.
+export type {
+	PageHeaderVariant,
+	PageHeaderDetail,
+	PageHeaderProps,
+	PageHeaderInfoProps,
+	PageHeaderTitleProps,
+	PageHeaderDetailRowProps,
+	PageHeaderDetailBlockProps,
+} from './page-header';
+export type {
+	PageHeaderControlProps,
+	ControlProps,
+} from './page-header/control';
+export type { PanelVariant, PanelProps } from './panel';
+export type {
+	PanelFilterGroupAssistiveText,
+	PanelFilterGroupProps,
+} from './panel/filtering/group';
+export type { PanelFilterListProps } from './panel/filtering/list';
+export type { PanelFilterListHeadingProps } from './panel/filtering/list-heading';
+export type {
+	PillVariant,
+	PillAssistiveText,
+	PillLabels,
+	PillProps,
+	PillRef,
+} from './pill';
+export type {
+	PillOption,
+	PillContainerAssistiveText,
+	PillContainerLabels,
+	PillEventData,
+	PillContainerEvents,
+	PillContainerProps,
+} from './pill-container';
+// Leaves out the `PopoverNubbinPositions` value.
+export type {
+	PopoverProps,
+	PopoverAlign,
+	PopoverPosition,
+	PopoverVariant,
+	PopoverAssistiveText,
+	PopoverRequestCloseTrigger,
+	PopoverRequestCloseData,
+	PopoverRequestCloseEvent,
+	PopoverRequestOpenTrigger,
+	PopoverRequestOpenData,
+	PopoverOpenData,
+	PopoverCloseData,
+} from './popover';
+export type {
+	TooltipAlign,
+	TooltipPosition,
+	TooltipTheme,
+	TooltipIconVariant,
+	TooltipVariant,
+	TooltipAssistiveText,
+	TooltipLabels,
+	TooltipRequestOpenTrigger,
+	TooltipRequestOpenData,
+	TooltipRequestCloseTrigger,
+	TooltipRequestCloseData,
+	TooltipTriggerProps,
+	TooltipProps,
+	TooltipInjectedProps,
+} from './tooltip';
+// Leaves out the `PortalSettingsContext` value.
+export type {
+	PortalSettingsContextValue,
+	PortalSettingsProps,
+} from './portal-settings';
+export type {
+	ProgressBarThickness,
+	ProgressBarRadius,
+	ProgressBarColor,
+	ProgressBarOrientation,
+	ProgressBarAssistiveText,
+	ProgressBarLabels,
+	ProgressBarProps,
+} from './progress-bar';
+export type {
+	ProgressIndicatorOrientation,
+	ProgressIndicatorType,
+	ProgressIndicatorVariant,
+	ProgressIndicatorStepStatus,
+	ProgressStepStatus,
+	ProgressIndicatorStep,
+	ProgressStep,
+	ProgressIndicatorAssistiveText,
+	ProgressIndicatorLabels,
+	ProgressIndicatorStepEventData,
+	StepEventData,
+	ProgressIndicatorProps,
+} from './progress-indicator';
+export type {
+	ProgressRingTheme,
+	ProgressRingFlowDirection,
+	ProgressRingSize,
+	ProgressRingProps,
+} from './progress-ring';
+export type {
+	RadioVariant,
+	RadioSize,
+	RadioAssistiveText,
+	RadioLabels,
+	RadioRefs,
+	RadioChangeData,
+	RadioChangeEvent,
+	RadioChangeHandler,
+	RadioProps,
+	RadioGroupItemProps,
+} from './radio';
+export type {
+	RadioButtonGroupAssistiveText,
+	RadioButtonGroupLabels,
+	RadioButtonGroupProps,
+} from './radio-button-group';
+export type {
+	RadioGroupVariant,
+	RadioGroupAssistiveText,
+	RadioGroupLabels,
+	RadioGroupChangeData,
+	RadioGroupChangeHandler,
+	RadioGroupChangeProps,
+	RadioGroupProps,
+} from './radio-group';
+export type {
+	ScopedNotificationTheme,
+	ScopedNotificationAssistiveText,
+	ScopedNotificationProps,
+} from './scoped-notification';
+export type { SettingsAppElement, GlobalSettings } from './settings';
+export type {
+	SetupAssistantStepToggleEventData,
+	StepToggleEventData,
+	SetupAssistantProps,
+} from './setup-assistant';
+export type {
+	SetupAssistantStepAssistiveText,
+	StepAssistiveText,
+	SetupAssistantStepToggleData,
+	StepToggleData,
+	SetupAssistantStepProps,
+	StepProps,
+	SetupAssistantStepInjectedProps,
+	StepInjectedProps,
+} from './setup-assistant/step';
+export type {
+	SimpleDataTableItem,
+	SimpleDataTableSelection,
+	SimpleDataTableColumnConfig,
+	SimpleDataTableAssistiveText,
+	SimpleDataTableSortData,
+	SimpleDataTableLoadMoreData,
+	SimpleDataTableRowActionData,
+	SimpleDataTableRowChangeData,
+	SimpleDataTableToggleAllData,
+	SimpleDataTableRenderSubHeadingRowData,
+	SimpleDataTableRowChangeHandler,
+	SimpleDataTableSelectableProps,
+	SimpleDataTableNonSelectableProps,
+	SimpleDataTableBaseProps,
+	SimpleDataTableProps,
+	SimpleDataTableColumnProps,
+	SimpleDataTableRowActionsProps,
+	SimpleDataTableInteractiveElementProps,
+	SimpleDataTableInteractiveLinkProps,
+	SimpleDataTableInteractiveElementOptions,
+} from './simple-data-table';
+export type { SimpleDataTableCellProps } from './simple-data-table/cell';
+export type { SimpleDataTableHighlightCellProps } from './simple-data-table/highlight-cell';
+export type {
+	SliderSize,
+	SliderAssistiveText,
+	SliderLabels,
+	SliderChangeHandler,
+	SliderChangeProps,
+	SliderProps,
+} from './slider';
+export type {
+	SpinnerSize,
+	SpinnerVariant,
+	SpinnerPlacement,
+	SpinnerAssistiveText,
+	SpinnerProps,
+} from './spinner';
+export type {
+	SplitViewAssistiveText,
+	SplitViewToggleData,
+	SplitViewEvents,
+	SplitViewProps,
+	SplitViewListItem,
+} from './split-view';
+export type { SplitViewHeaderProps } from './split-view/header';
+// Leaves out the `SORT_OPTIONS` value.
+export type {
+	SplitViewListboxSortAssistiveText,
+	SplitViewListboxAssistiveText,
+	SplitViewListboxSelectData,
+	SplitViewListboxEvents,
+	SplitViewListboxLabels,
+	SplitViewListboxItemId,
+	SplitViewListboxItem,
+	SplitViewListboxRenderListItemData,
+	SplitViewListboxProps,
+} from './split-view/listbox';
+export type {
+	TabsVariant,
+	TabChildProps,
+	TabsSelectData,
+	TabsProps,
+} from './tabs';
+export type { TabsPanelProps } from './tabs/panel';
+export type {
+	TextareaAssistiveText,
+	TextareaLabels,
+	TextareaChangeData,
+	TextareaProps,
+} from './textarea';
+export type {
+	ToastVariant,
+	ToastAssistiveText,
+	ToastLabels,
+	ToastRequestCloseTrigger,
+	ToastRequestCloseData,
+	ToastProps,
+} from './toast';
+export type { ToastContainerProps } from './toast/container';
+export type {
+	TreeProps,
+	TreeNodeId,
+	TreeNode,
+	TreeBranchNode,
+	TreeItemNode,
+	TreeAssistiveText,
+	TreeLabels,
+	TreeNodeSelectData,
+	TreeRequestToggleData,
+	TreeSelectData,
+	TreeExpandData,
+	TreeScrollData,
+	TreeNodeSelectHandler,
+	TreeRequestToggleHandler,
+	TreeSelectHandler,
+	TreeExpandHandler,
+	TreeScrollHandler,
+} from './tree';
+export type { TrialBarLabels, TrialBarProps } from './trial-bar';
+export type { TrialBarDropdownProps } from './trial-bar/dropdown';
+// Leaves out the `DIRECTIONS` value.
+export type { Direction } from './utilities/UNSAFE_direction';
+export type { VisualPickerSize, VisualPickerProps } from './visual-picker';
+export type { VisualPickerLinkProps } from './visual-picker/link';
+export type {
+	WelcomeMatVariant,
+	WelcomeMatLabels,
+	WelcomeMatRequestCloseTrigger,
+	WelcomeMatRequestCloseData,
+	WelcomeMatRequestCloseEvent,
+	WelcomeMatVariantProps,
+	WelcomeMatProps,
+} from './welcome-mat';
+export type { WelcomeMatInfoBadgeProps } from './welcome-mat/info-badge';
+export type {
+	WelcomeMatTileVariant,
+	WelcomeMatTileProps,
+	WelcomeMatTileInjectedProps,
+} from './welcome-mat/tile';
+/* eslint-enable local/no-deprecated */

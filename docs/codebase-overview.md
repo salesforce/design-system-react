@@ -144,6 +144,7 @@ export const BaseNeutral: Story = {
 ### 7. Export and verify
 
 - Add the export to `index.tsx`.
+- Add the component to the package root, `components/index.ts`: the value and its `SLDS` twin, and its public types in an `export type { … }` list. The root names each type, so a new type does not reach the root until you add it to the list. Do not use `export type *`: it also adds each runtime value of the module as a type-only name.
 - Confirm you haven't introduced a module-level side effect (`package.json`'s `"sideEffects": false` must stay accurate) — [Bundle Footprint](#bundle-footprint).
 - No new runtime dependency without a bundle-size/risk writeup — [Runtime Dependency Budget](#runtime-dependency-budget).
 
