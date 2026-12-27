@@ -1123,6 +1123,11 @@ SimpleDataTableColumn.displayName` (cells and `RowActions` likewise), the row ac
 
 From the same review; none of these change existing props.
 
+A class → function conversion is not additive. A consumer `ref` gets the class instance today and
+nothing after the conversion, so the `ref` type changes. Convert a class before 11.0.0 GA, or wrap
+it first: `SimpleDataTable`, `SplitViewListbox` and the menu-list `ListItem` are function
+components that render a private class, so their classes can convert after GA with no type change.
+
 - [ ] `forwardRef` (typed to the real root element), `className`, and `...rest` on
       `accordion`, `alert`, `avatar`, `badge`, `breadcrumb`.
 - [ ] `avatar` — reset `imgLoadError` when `imgSrc` changes (track the failed src).
@@ -1132,7 +1137,8 @@ From the same review; none of these change existing props.
       (`alert`'s `onDismiss` check also tests `props.isOpen`).
       **Partly done:** avatar and breadcrumb have no `check-props.js` any more; only alert's is
       left unwired.
-- [ ] `alert/container` — convert the class component to a function component.
+- [ ] `alert/container` — convert the class component to a function component (breaking after
+      GA; see the note above).
 - [x] `accordion` — `summaryButtonsRef` never removes stale refs.
 - [ ] `builder-header/nav-link` — React 19 ignores `defaultProps` on function components;
       move the defaults into the signature. Also renders `<a href="#">` for an action
@@ -1234,7 +1240,8 @@ From the same review; none of these change existing props.
       `@ts-ignore` imports; widen option `value`. (`listItemRenderer` → `renderMenuItem`: done.)
       **Partly done:** the hover-close timer is cleared on unmount, and `checkProps` runs in an
       effect. `event.keyCode` is gone (11.0.0-rc.0).
-- [ ] `menu-list` — convert `List`/`ListItem` to function components; `ListItem` has
+- [ ] `menu-list` — convert `List` (breaking after GA) and the private `ListItemClass` (not
+      breaking: `ListItem` wraps it) to function components; `ListItem` has
       `href: '#'` default and an inline `<style>` block in `List`.
 - [ ] `modal` — `returnFocusTo` is captured at mount, not when it opens, so a modal mounted
       closed returns focus to the wrong element and focus is not restored when the parent
@@ -1298,7 +1305,8 @@ ascending, descending, selectAllRows, selectRow)` but the call passes `selectAll
       `interactiveElements` (not concurrent-safe); direct `style`/`tabIndex`/`focus()` DOM
       writes; `role="grid"` only with `fixedLayout` while grid-style arrow navigation runs
       whenever `keyboardNavigation` is on; the loading spinner has no `aria-live`; hardcoded
-      `Actions` title/`data-label`; convert to a function component with `forwardRef`.
+      `Actions` title/`data-label`; convert the private `SimpleDataTableClass` to a function
+      (`SimpleDataTable` wraps it, so this is not breaking) and add `ref`.
       **Partly done:** the `getAssistiveText` call matches its signature, and
       `UNSAFE_componentWillUpdate` is gone (#3375).
 - [ ] `slider` — type the full `aria-*` set (only `aria-describedby` today) and

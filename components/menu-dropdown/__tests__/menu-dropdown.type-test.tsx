@@ -6,6 +6,7 @@
 
 import { useState } from 'react';
 import MenuDropdown, {
+	ListItem,
 	type MenuDropdownOption,
 	type MenuDropdownValue,
 } from '../index';
@@ -184,3 +185,16 @@ export const optionsAndChildren = (
 
 // @ts-expect-error the menu needs `options` or `children`
 export const noContent = <MenuDropdown label="Menu" />;
+
+// `ListItem` is a function component, so a `ref` doesn't give the class
+// instance.
+export const listItemRef = (
+	<ListItem
+		label="One"
+		// @ts-expect-error A ref has no instance to resolve to.
+		ref={(instance: { getLabel: () => void } | null) => instance}
+	/>
+);
+
+// @ts-expect-error `ListItem` is a value, not a class type.
+export type ListItemInstance = ListItem;

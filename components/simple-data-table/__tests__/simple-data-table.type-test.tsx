@@ -166,3 +166,17 @@ export const itemWithField: SimpleDataTableItem = { id: '1', name: 'Acme' };
 export const readItemField = (value: SimpleDataTableItem) =>
 	// @ts-expect-error `SimpleDataTableItem` has no index signature
 	value.name;
+
+// `SimpleDataTable` is a function component, so a `ref` doesn't give the class
+// instance.
+export const tableRef = (
+	<SimpleDataTable
+		items={[]}
+		// @ts-expect-error A ref has no instance to resolve to.
+		ref={(instance: { handleRowToggle: () => void } | null) => instance}
+	/>
+);
+
+// The class is private, so `SimpleDataTable` is not a type.
+// @ts-expect-error `SimpleDataTable` is a value, not a class type.
+export type TableInstance = SimpleDataTable;
