@@ -5469,6 +5469,12 @@ exports[`Story HTML snapshots > Filter > Permanent 1`] = `
 </div>"
 `;
 
+exports[`Story HTML snapshots > Highlighter > Default 1`] = `"<span><span title="Apples, applications and the apparel app"><mark class="">App</mark><span>les, </span><mark class="">app</mark><span>lications and the </span><mark class="">app</mark><span>arel </span><mark class="">app</mark></span></span>"`;
+
+exports[`Story HTML snapshots > Highlighter > NoSearch 1`] = `"<span title="Apples, applications and the apparel app">Apples, applications and the apparel app</span>"`;
+
+exports[`Story HTML snapshots > Highlighter > RegExpSearch 1`] = `"<span><span title="Apples and applications appear in the apparel app."><mark class="">Apples</mark><span> and </span><mark class="">applications</mark><span> </span><mark class="">appear</mark><span> in the </span><mark class="">apparel</mark><span> </span><mark class="">app</mark><span>.</span></span></span>"`;
+
 exports[`Story HTML snapshots > Icon > BaseImported 1`] = `
 "<div class="slds-p-around_medium"><span><svg aria-hidden="true" class="slds-icon slds-icon-text-default" viewBox="0 0 52 52" name="">
       <g>
@@ -15205,6 +15211,26 @@ exports[`Story HTML snapshots > Tabs > WithErrorTab 1`] = `
     <div aria-labelledby="_R_0_-slds-tabs_tab-2" class="slds-hide slds-tabs_default__content" id="_R_0_-slds-tabs_panel-2" role="tabpanel">
       <p>This tab has no errors.</p>
     </div>
+  </div>
+</div>"
+`;
+
+exports[`Story HTML snapshots > TextTruncate > ByLength 1`] = `
+"<div style="width:16rem">
+  <p>Cloud Kicks makes custom...</p>
+</div>"
+`;
+
+exports[`Story HTML snapshots > TextTruncate > Default 1`] = `
+"<div style="width:16rem">
+  <div style="overflow:hidden"></div>
+</div>"
+`;
+
+exports[`Story HTML snapshots > TextTruncate > TwoLines 1`] = `
+"<div style="width:16rem">
+  <div style="width:16rem">
+    <div style="overflow:hidden"></div>
   </div>
 </div>"
 `;

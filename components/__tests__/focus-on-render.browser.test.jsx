@@ -167,6 +167,7 @@ const notComponents = [
 	'comboboxAddSubheadings',
 	'comboboxFilterAndLimit',
 	'log',
+	'truncateByLength',
 ];
 
 const fixtures = [];
