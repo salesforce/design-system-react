@@ -7,9 +7,13 @@
 
 ## Install
 
+0.10.x is published under the `legacy` npm tag. Install it with `@legacy`:
+
 ```
-$ npm install @salesforce-ux/design-system @salesforce/design-system-react
+$ npm install @salesforce-ux/design-system @salesforce/design-system-react@legacy
 ```
+
+From 11.0.0 on, a plain `npm install @salesforce/design-system-react` (or `@latest`) installs v11, which requires React 19.2 and SLDS 2 and is not a drop-in upgrade. A `^0.10` range in your `package.json` stays on 0.10.x. After 11.0.0, 0.10.x gets no new features; pull requests that fix P0 or P1 issues may be accepted on the `0.10.x` branch. To upgrade, see the [v11 README](https://github.com/salesforce/design-system-react#readme) and the [0.10.x to v11 migration guide](https://github.com/salesforce/design-system-react/blob/master/docs/migration-v11.md).
 
 ## Getting Started
 
@@ -168,6 +172,10 @@ Thank you to all the contributors to this one of [many open source projects at S
 - [@donnieberg](https://github.com/donnieberg) Donielle Berg
 - [@tweettypography](https://github.com/tweettypography) David Brainer
 - [@ivanbogdanov](https://github.com/ivanbogdanov) Ivan Bogdanov
+
+## 0.10.x documentation
+
+The [0.10.x documentation site](https://design-system-react-site.herokuapp.com/) documents 0.10.x. The v11 docs are at [opensource.salesforce.com/design-system-react](https://opensource.salesforce.com/design-system-react/).
 
 ## Licenses
 
