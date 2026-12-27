@@ -39,26 +39,40 @@ import { Button, IconSettings } from '@salesforce/design-system-react';
 import Button from '@salesforce/design-system-react/components/button';
 ```
 
-The `exports` map allows the package root and `components/<path>`. Anything else no longer resolves, including `lib/…`, `module/…`, file paths with an extension, `components/*/private/*` and all of `utilities/…`. Your bundler must understand `exports` (Vite, webpack 5, Rollup, esbuild).
+The `exports` map allows the package root and `components/<path>`. Anything else no longer resolves, including `lib/…`, `module/…`, file paths with an extension, `components/*/private/*`, all of `components/utilities/…` and all of `utilities/…`. Your bundler must understand `exports` (Vite, webpack 5, Rollup, esbuild).
 
 The `utilities/` helpers were never public API, and an import of one fails with `ERR_PACKAGE_PATH_NOT_EXPORTED`. The 0.10.x imports most likely in use are `utilities/key-code` (`KEYS`), `utilities/date`, `utilities/event` and `utilities/index`. Copy the helper into your app, or use the platform API (`event.key` instead of `KEYS` key codes).
 
 These deep paths were removed. Import the canonical path instead:
 
-| 0.10.x path                                                  | v11 path                                                     |
-| ------------------------------------------------------------ | ------------------------------------------------------------ |
-| `components/bread-crumb`                                     | `components/breadcrumb`                                      |
-| `components/navigation`                                      | `components/vertical-navigation`                             |
-| `components/popover-tooltip`                                 | `components/tooltip`                                         |
-| `components/forms/checkbox`                                  | `components/checkbox`                                        |
-| `components/forms/radio`                                     | `components/radio`                                           |
-| `components/forms/textarea`                                  | `components/textarea`                                        |
-| `components/forms/input`                                     | `components/input`                                           |
-| `components/forms/input/search`                              | `components/input/search`                                    |
-| `components/tabs/pane`                                       | `components/tabs/panel`                                      |
-| `components/data-table/…`                                    | `components/simple-data-table/…`                             |
-| `utilities/design-tokens/…`                                  | Not importable. Use SLDS 2 styling hooks (`var(--slds-g-*)`) |
-| `FORMS_INLINE_EDIT`, `ILLUSTRATION` in `utilities/constants` | Not importable; removed with their components                |
+| 0.10.x path                                                                                    | v11 path                                                                                                                       |
+| ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `components/bread-crumb`                                                                       | `components/breadcrumb`                                                                                                        |
+| `components/navigation`                                                                        | `components/vertical-navigation`                                                                                               |
+| `components/popover-tooltip`                                                                   | `components/tooltip`                                                                                                           |
+| `components/forms/checkbox`                                                                    | `components/checkbox`                                                                                                          |
+| `components/forms/radio`                                                                       | `components/radio`                                                                                                             |
+| `components/forms/textarea`                                                                    | `components/textarea`                                                                                                          |
+| `components/forms/input`                                                                       | `components/input`                                                                                                             |
+| `components/forms/input/search`                                                                | `components/input/search`                                                                                                      |
+| `components/tabs/pane`                                                                         | `components/tabs/panel`                                                                                                        |
+| `components/data-table/…`                                                                      | `components/simple-data-table/…`                                                                                               |
+| `components/utilities/deprecated-warning`                                                      | Not importable. No replacement                                                                                                 |
+| `components/utilities/dialog`                                                                  | Not importable. Use `Popover` or `Tooltip`                                                                                     |
+| `components/utilities/highlighter`                                                             | Not importable. No replacement                                                                                                 |
+| `components/utilities/label`                                                                   | Not importable. Use the `label` prop of the form component                                                                     |
+| `components/utilities/menu-list`                                                               | `components/menu-list/list`                                                                                                    |
+| `components/utilities/menu-list/item`                                                          | `components/menu-list/list-item`                                                                                               |
+| `components/utilities/menu-list/item-label`                                                    | `components/menu-list/list-item-label`                                                                                         |
+| `MenuListProps`, `ListItemProps`, `ListItemLabelProps` from `components/utilities/menu-list/…` | `components/menu-list/types`                                                                                                   |
+| `components/utilities/pill`                                                                    | `components/pill`                                                                                                              |
+| `components/utilities/text-content`                                                            | Not importable. No replacement                                                                                                 |
+| `components/utilities/truncate`                                                                | Not importable. No replacement                                                                                                 |
+| `components/utilities/truncate/by-length`                                                      | Not importable. No replacement                                                                                                 |
+| `components/utilities/UNSAFE_direction`                                                        | `UNSAFE_DirectionSettings` and the `Direction` type from the root. Use the strings `'ltr'` and `'rtl'` instead of `DIRECTIONS` |
+| `components/utilities/utility-icon`                                                            | Not importable. Use `Icon`                                                                                                     |
+| `utilities/design-tokens/…`                                                                    | Not importable. Use SLDS 2 styling hooks (`var(--slds-g-*)`)                                                                   |
+| `FORMS_INLINE_EDIT`, `ILLUSTRATION` in `utilities/constants`                                   | Not importable; removed with their components                                                                                  |
 
 The `SLDS`-prefixed aliases (`SLDSButton`, …) are still exported for every component that remains.
 

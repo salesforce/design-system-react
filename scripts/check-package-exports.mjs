@@ -13,10 +13,10 @@
  *
  * Negative: internals are not entry points. Every module under `utilities/`,
  * every module and folder under a `private/` folder in `components/`, every
- * `check-props` module, and `components/utilities/dialog` and `utility-icon`
- * (shared child components, not SLDS components) must fail to resolve for types (`bundler` and `node16`,
- * `import` and `require`), and `import()`/`require()` must throw
- * `ERR_PACKAGE_PATH_NOT_EXPORTED`.
+ * `check-props` module, and every module and folder under `components/utilities`
+ * (shared child components and helpers, not SLDS components) must fail to
+ * resolve for types (`bundler` and `node16`, `import` and `require`), and
+ * `import()`/`require()` must throw `ERR_PACKAGE_PATH_NOT_EXPORTED`.
  *
  * Type surface: every type a public value export's signature refers to (its
  * props and other parameters, followed through the types they reference) must
@@ -62,14 +62,12 @@ const subpaths = [
 
 // Internal subpaths that must NOT resolve: every source module under
 // `utilities/` (and its folders), every module and folder under a `private/`
-// folder in `components/`, every `check-props` module, and the internal
-// `components/utilities` folders below.
-// Shared child components that other components render. They are not SLDS
-// components in their own right, so the `exports` map blocks them.
-const INTERNAL_UTILITY_DIRS = [
-	'components/utilities/dialog',
-	'components/utilities/utility-icon',
-];
+// folder in `components/`, every `check-props` module, and every module and
+// folder under `components/utilities`. Those are shared child components and
+// helpers that other components use, not SLDS components in their own right,
+// so the `exports` map blocks the whole folder (`./components/utilities/*`),
+// with no allowlist.
+const INTERNAL_UTILITY_DIRS = ['components/utilities'];
 const blocked = new Set();
 for (const file of globSync('utilities/**/*.{js,jsx,ts,tsx}', {
 	cwd: root,

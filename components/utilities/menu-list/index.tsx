@@ -6,81 +6,17 @@
 // ## Dependencies
 
 // ### React
-import React, {
-	type ComponentType,
-	type ReactElement,
-	type ReactNode,
-} from 'react';
+import React from 'react';
 
 // ### classNames
 import classNames from 'classnames';
 
 // ## Children
-import ListItem, { type ListItemProps } from './item';
-import { type ListItemLabelProps } from './item-label';
+import ListItem from './item';
+import type { ListItemProps, MenuListProps } from '../../menu-list/types';
 
 // ## Constants
 import { LIST } from '../../../utilities/constants';
-
-type ListOption = { disabled?: boolean; value?: unknown } & Record<
-	string,
-	unknown
->;
-
-export interface MenuListProps {
-	/**
-	 * Determines whether or not to show a checkmark for selected items.
-	 */
-	checkmark?: boolean;
-	/**
-	 * CSS classes to be added to `<ul />`.
-	 */
-	className?: string;
-	/**
-	 * Used internally to determine the id that will be used for list items.
-	 */
-	getListItemId?: (index: number) => string;
-	/**
-	 * Used internally to pass references to the individual menu items back up for focusing / scrolling.
-	 */
-	itemRefs?: (listItem: HTMLLIElement | null, index: number) => void;
-	/**
-	 * If provided, this function will be used to render the contents of each menu item.
-	 */
-	itemRenderer?: ComponentType<ListItemLabelProps>;
-	/**
-	 * If provided, called to render the contents of each menu item. Takes precedence over `itemRenderer`.
-	 */
-	renderItemLabel?: (props: ListItemLabelProps) => ReactNode;
-	/**
-	 * Sets the height of the list based on the numeber of items.
-	 */
-	length?: null | '5' | '7' | '10' | 5 | 7 | 10;
-	/**
-	 * Triggered when a list item is selected (via mouse or keyboard).
-	 */
-	onSelect?: (index: number, event?: React.MouseEvent) => void;
-	/**
-	 * An array of items to render in the list.
-	 */
-	options?: ListOption[];
-	/**
-	 * The index of the currently selected item in the list.
-	 */
-	selectedIndex?: number;
-	/**
-	 * The indices of the currently selected items in the list (multi-select).
-	 */
-	selectedIndices?: number[];
-	/**
-	 * Accepts a `Tooltip` component to be used as the template for menu item tooltips that appear via the `tooltipContent` options object attribute.
-	 */
-	tooltipMenuItem?: ReactElement;
-	/**
-	 * The id of the element which triggered this list (in a menu context).
-	 */
-	triggerId?: string;
-}
 
 /**
  * Component description.

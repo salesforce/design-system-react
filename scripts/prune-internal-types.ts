@@ -2,8 +2,8 @@
  * Delete the internal `.d.ts` files that no public declaration needs.
  *
  * `tsc -p tsconfig.dts.json` emits a declaration for every source file in the
- * program, including all of `utilities/` and every `private/` folder. Those
- * folders are blocked in the package `exports` map, so they are not entry
+ * program, including all of `utilities/`, all of `components/utilities/` and
+ * every `private/` folder. Those folders are blocked in the package `exports` map, so they are not entry
  * points, but a public declaration may still import one by relative path (a
  * `displayName` constant from `utilities/constants`, a private subcomponent's
  * type). Those files have to stay for the public types to resolve. Every other
@@ -22,7 +22,8 @@ import { fileURLToPath } from 'url';
 import ts from 'typescript';
 import { isMain } from './is-main';
 
-const INTERNAL_RE = /^(utilities\/|.*\/private\/|.*check-props\.d\.ts$)/;
+const INTERNAL_RE =
+	/^(utilities\/|components\/utilities\/|.*\/private\/|.*check-props\.d\.ts$)/;
 
 /**
  * Delete the unneeded internal declarations under `typesRoot` (`dist/types`

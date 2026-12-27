@@ -12,6 +12,12 @@ import type { ReactElement, ReactNode, CSSProperties } from 'react';
 export type TriggerRender<P> = ReactElement | ((props: P) => ReactNode);
 
 /**
+ * A text direction: left-to-right (`'ltr'`) or right-to-left (`'rtl'`). The
+ * value of the `UNSAFE_DirectionSettings` context.
+ */
+export type Direction = 'ltr' | 'rtl';
+
+/**
  * Standard assistive text object for accessibility
  */
 export interface AssistiveText {
