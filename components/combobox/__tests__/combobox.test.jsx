@@ -1173,32 +1173,48 @@ describe('SLDSCombobox', () => {
 			}
 		});
 
-		it('keyboard: a header/footer row passed directly in options keeps its legacy onClick on Enter', () => {
-			const onClick = vi.fn();
-			const onSelectActionItem = vi.fn();
-			const onSelect = vi.fn();
-			const { container } = render(
-				<IconSettings iconPath="/assets/icons">
-					<Combobox
-						{...defaultProps}
-						multiple
-						events={{ onSelect, onSelectActionItem }}
-						options={[
-							{ id: 'legacy-footer', label: 'New', type: 'footer', onClick },
-						]}
-						selection={[]}
-					/>
-				</IconSettings>
-			);
-			const { input } = getNodes(container);
-			fireEvent.click(input);
-			fireEvent.keyDown(input, keyObjects.DOWN);
-			fireEvent.keyDown(input, keyObjects.ENTER);
+		it.each([
+			['mouse', 'header'],
+			['keyboard', 'header'],
+			['mouse', 'footer'],
+			['keyboard', 'footer'],
+		])(
+			'%s: a %s row passed directly in options calls onSelect and closes, not its onClick',
+			(method, type) => {
+				const row = { id: 'legacy', label: 'New', type, onClick: vi.fn() };
+				const onSelectActionItem = vi.fn();
+				const onSelect = vi.fn();
+				const onRequestClose = vi.fn();
+				const { container } = render(
+					<IconSettings iconPath="/assets/icons">
+						<Combobox
+							{...defaultProps}
+							multiple
+							events={{ onSelect, onSelectActionItem, onRequestClose }}
+							options={[row]}
+							selection={[]}
+						/>
+					</IconSettings>
+				);
+				const { input } = getNodes(container);
+				fireEvent.click(input);
+				if (method === 'mouse') {
+					fireEvent.click(
+						container.querySelector(`#${defaultProps.id}-listbox-option-legacy`)
+					);
+				} else {
+					fireEvent.keyDown(input, keyObjects.DOWN);
+					fireEvent.keyDown(input, keyObjects.ENTER);
+				}
 
-			expect(onClick).toHaveBeenCalledTimes(1);
-			expect(onSelect).not.toHaveBeenCalled();
-			expect(onSelectActionItem).not.toHaveBeenCalled();
-		});
+				expect(onSelect).toHaveBeenCalledTimes(1);
+				expect(onSelect.mock.calls[0][1]).toEqual({ selection: [row] });
+				expect(onRequestClose).toHaveBeenCalledTimes(1);
+				expect(onRequestClose.mock.calls[0][1]).toStrictEqual({});
+				expect(row.onClick).not.toHaveBeenCalled();
+				expect(onSelectActionItem).not.toHaveBeenCalled();
+			}
+		);
 
 		it.each(['mouse', 'keyboard'])(
 			'%s: an ordinary option with an `actionItem` key is still selected normally',

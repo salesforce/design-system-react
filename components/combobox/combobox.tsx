@@ -880,17 +880,9 @@ const Combobox: React.FC<ComboboxProps> = (props) => {
 				return;
 			}
 
-			// Legacy: `type: 'header' | 'footer'` rows passed directly in `options`
-			// keep their pre-v11 Enter behavior of calling `option.onClick`.
-			if (
-				activeOption &&
-				!isActionItemRow(activeOption) &&
-				(activeOption.type === 'header' || activeOption.type === 'footer')
-			) {
-				activeOption.onClick?.(event as unknown as React.MouseEvent);
-				return;
-			}
-
+			// A `type: 'header' | 'footer'` row passed directly in `options` goes
+			// through `handleSelect`, as a click does: `events.onSelect`, then a
+			// close request.
 			if (activeOption && getIsActiveOption()) {
 				handleSelect(event, {
 					option: activeOption,
