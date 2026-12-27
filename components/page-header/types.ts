@@ -3,6 +3,7 @@
 
 import type { ReactNode } from 'react';
 import type { ClassNameValue } from '../../types/common';
+import type { PageHeaderVariant } from './index';
 
 export interface PageHeaderInfoProps {
 	/**
@@ -16,7 +17,7 @@ export interface PageHeaderInfoProps {
 	/**
 	 * Variant passed down from page header
 	 */
-	variant?: string;
+	variant?: PageHeaderVariant;
 }
 
 export interface PageHeaderTitleProps {
