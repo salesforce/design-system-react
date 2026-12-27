@@ -3,20 +3,14 @@
 /* Licensed under BSD 3-Clause - see LICENSE.txt or git.io/sfdc-license */
 
 import React, { type CSSProperties } from 'react';
+import type { IconInlineData, IconInlineShape } from '../../icon';
 
 /**
- * Raw SVG shape data. Keys map to SVG child elements (`path`, `circle`,
- * `ellipse`, `g`), each holding a single attribute object or an array of them.
+ * Raw SVG shape data: the public `IconInlineData` type, so the type that
+ * consumers pass and the keys that this renderer reads cannot drift.
  * `viewBox` is pulled off separately when rendering the root `<svg>`.
  */
-export interface SvgData {
-	viewBox?: string;
-	path?: Record<string, unknown> | Record<string, unknown>[];
-	circle?: Record<string, unknown> | Record<string, unknown>[];
-	ellipse?: Record<string, unknown> | Record<string, unknown>[];
-	g?: SvgData | SvgData[];
-	[key: string]: unknown;
-}
+export type SvgData = IconInlineData;
 
 export interface SvgProps {
 	'aria-hidden'?: boolean | 'true' | 'false';
@@ -29,29 +23,23 @@ export interface SvgProps {
 class Svg extends React.Component<SvgProps> {
 	static displayName = 'Svg';
 
-	getPaths = (paths: Record<string, unknown> | Record<string, unknown>[]) => {
+	getPaths = (paths: IconInlineShape | IconInlineShape[]) => {
 		if (paths instanceof Array) {
 			return paths.map((item, index) => <path key={index} {...item} />);
 		}
 		return <path key="pathSVG" {...paths} />;
 	};
 
-	getCircles = (
-		circles: Record<string, unknown> | Record<string, unknown>[]
-	) => {
+	getCircles = (circles: IconInlineShape | IconInlineShape[]) => {
 		if (circles instanceof Array) {
 			return circles.map((item, index) => <circle key={index} {...item} />);
 		}
 		return <circle key="circleSVG" {...circles} />;
 	};
 
-	getEllipses = (
-		ellipses: Record<string, unknown> | Record<string, unknown>[]
-	) => {
+	getEllipses = (ellipses: IconInlineShape | IconInlineShape[]) => {
 		if (ellipses instanceof Array) {
-			return ellipses.map((item, index) => (
-				<ellipse key={index} {...item} />
-			));
+			return ellipses.map((item, index) => <ellipse key={index} {...item} />);
 		}
 		return <ellipse key="ellipseSVG" {...ellipses} />;
 	};

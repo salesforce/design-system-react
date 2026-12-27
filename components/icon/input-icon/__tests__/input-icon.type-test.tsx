@@ -31,3 +31,10 @@ export const clickableWithoutAssistiveText = (
 	// @ts-expect-error a clickable icon is a button and needs `assistiveText.icon`
 	<InputIcon name="clear" category="utility" onClick={() => {}} />
 );
+
+export const rtl = <InputIcon name="search" direction="rtl" />;
+
+export const badDirection = (
+	// @ts-expect-error `direction` is 'ltr' or 'rtl'
+	<InputIcon name="search" direction="up" />
+);

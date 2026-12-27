@@ -476,6 +476,7 @@ export type {
 } from './filter';
 export type {
 	IconInlineData,
+	IconInlineShape,
 	IconSvgProps,
 	IconColorVariant,
 	IconSize,
