@@ -4,9 +4,13 @@
 // Type-level regression tests, checked by `npm run typecheck`. Each
 // `@ts-expect-error` fails the build if the line below it stops erroring.
 
-import SimpleDataTable from '../index';
+import SimpleDataTable, {
+	type SimpleDataTableItem,
+	type SimpleDataTableRow,
+} from '../index';
 import SimpleDataTableColumn from '../column';
 import SimpleDataTableRowActions from '../row-actions';
+import type { SimpleDataTableCellProps } from '../cell';
 
 export const table = (
 	<SimpleDataTable
@@ -77,3 +81,88 @@ export const legacySortHandler = (
 		onSort={(data: { property: string }) => data.property}
 	/>
 );
+
+// The table is generic over the row type. An interface row works: the
+// row type needs no index signature.
+interface Row {
+	id: string;
+	name: string;
+}
+const rows: Row[] = [{ id: '1', name: 'Acme' }];
+
+export const typedRows = (
+	<SimpleDataTable
+		items={rows}
+		selectRows="checkbox"
+		selection={[]}
+		onRowChange={(_event, data) => {
+			const selection: Row[] = data.selection;
+			return selection.map((row) => row.name);
+		}}
+		renderSubHeadingRow={({ item }) => <tr>{item.name}</tr>}
+	>
+		<SimpleDataTableColumn<Row> label="Name" property="name" />
+	</SimpleDataTable>
+);
+
+export const typedSelectionData = (
+	<SimpleDataTable
+		items={rows}
+		selectRows="checkbox"
+		selection={rows}
+		// @ts-expect-error the selection has the row type, which has no `missing`
+		onRowChange={(_event, data) => data.selection[0].missing}
+	/>
+);
+
+export const explicitRowType = (
+	// @ts-expect-error `items` must have the given row type
+	<SimpleDataTable<Row> items={[{ id: '1' }]} />
+);
+
+export const typedColumnProperty = (
+	// @ts-expect-error `property` is a key of the row type
+	<SimpleDataTableColumn<Row> property="nam" />
+);
+
+export const typedRowActions = (
+	<SimpleDataTableRowActions<Row>
+		options={[{ label: 'Edit', value: 'edit' }]}
+		onAction={(_event, { item }) => item.name}
+	/>
+);
+
+export const typedRowActionsItem = (
+	<SimpleDataTableRowActions<Row>
+		// @ts-expect-error the item has the row type, which has no `missing`
+		onAction={(_event, { item }) => item.missing}
+	/>
+);
+
+export const TypedCell = ({ item }: SimpleDataTableCellProps<Row>) => (
+	<td>{item?.name}</td>
+);
+
+// Untyped rows and columns use `SimpleDataTableRow`, which allows any field.
+export const untypedRows = (
+	<SimpleDataTable
+		items={[{ id: '1', anything: 1 }]}
+		selectRows="radio"
+		selection={[]}
+		onRowChange={(_event, data) => data.selection[0].anything}
+	>
+		<SimpleDataTableColumn label="Anything" property="anything" />
+	</SimpleDataTable>
+);
+
+export const untypedRow: SimpleDataTableRow = { id: '1', anything: 1 };
+
+// `SimpleDataTableItem` has only the fields the table reads.
+export const item: SimpleDataTableItem = { id: '1', type: 'header-row' };
+
+// @ts-expect-error `SimpleDataTableItem` has no index signature
+export const itemWithField: SimpleDataTableItem = { id: '1', name: 'Acme' };
+
+export const readItemField = (value: SimpleDataTableItem) =>
+	// @ts-expect-error `SimpleDataTableItem` has no index signature
+	value.name;

@@ -9,7 +9,7 @@ import {
 	SimpleDataTableInteractiveLink,
 	type CheckboxChangeHandler,
 	type SimpleDataTableCellProps,
-	type SimpleDataTableItem,
+	type SimpleDataTableRow,
 } from '@salesforce/design-system-react';
 
 const InteractiveButton = SimpleDataTableInteractiveElement(Button);
@@ -63,7 +63,7 @@ const columns = [
 	</SimpleDataTableColumn>,
 ];
 
-const items: SimpleDataTableItem[] = [
+const items: SimpleDataTableRow[] = [
 	{
 		id: '8IKZHZZV80',
 		opportunityName: 'Cloudhub',

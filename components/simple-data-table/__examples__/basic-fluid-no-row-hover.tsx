@@ -3,7 +3,7 @@ import {
 	SimpleDataTableCell,
 	SimpleDataTableColumn,
 	type SimpleDataTableCellProps,
-	type SimpleDataTableItem,
+	type SimpleDataTableRow,
 } from '@salesforce/design-system-react';
 
 const CustomSimpleDataTableCell = ({
@@ -58,7 +58,7 @@ const columns = [
 	</SimpleDataTableColumn>,
 ];
 
-const items: SimpleDataTableItem[] = [
+const items: SimpleDataTableRow[] = [
 	{
 		id: '8IKZHZZV80',
 		opportunityName: 'Cloudhub',

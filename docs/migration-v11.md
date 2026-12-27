@@ -126,6 +126,29 @@ Column resizing is gone: `resizable`, `resizableOptions` and the `column-resizer
 
 Items need a string `id`: selection is matched by `id`, not by deep comparison.
 
+The table is generic over the row type, and `SimpleDataTableItem` has no index signature. Type your rows: `SimpleDataTable<MyRow>` infers `MyRow` from `items`, or use `SimpleDataTableRow` for untyped rows:
+
+```tsx
+type Account = SimpleDataTableItem & { name: string };
+
+const AccountCell = ({ item }: SimpleDataTableCellProps<Account>) => (
+	<SimpleDataTableCell>{item?.name}</SimpleDataTableCell>
+);
+
+<SimpleDataTable
+	items={accounts}
+	selectRows="checkbox"
+	selection={selection}
+	onRowChange={(event, data) => setSelection(data.selection)} // Account[]
+>
+	<SimpleDataTableColumn<Account> label="Name" property="name">
+		<AccountCell />
+	</SimpleDataTableColumn>
+</SimpleDataTable>;
+```
+
+Code that read extra keys from `SimpleDataTableItem` (`item.name`) fails to compile; type the item as your row type or as `SimpleDataTableRow`.
+
 ### Removed components
 
 These components and their subcomponents and `SLDS` aliases are gone. Build the replacement from the listed component or from the SLDS blueprint.
@@ -340,7 +363,7 @@ Props are discriminated unions on `variant`, `type` and similar switches. A prop
 
 Related type changes:
 
-- **No index signatures.** Item and option objects (`PillContainer` options, `SimpleDataTable` items and columns, `VerticalNavigation` items, `SplitViewListbox` items) reject unknown keys.
+- **No index signatures.** Item and option objects (`PillContainer` options, `SimpleDataTable` columns and `SimpleDataTableItem`, `VerticalNavigation` items, `SplitViewListbox` items) reject unknown keys.
 - **Numbers are numbers.** `tabIndex`, `maxLength` and `minLength` take numbers, not strings.
 - **Props types are type aliases.** Union props types can't be extended with `interface … extends`. Use an intersection: `type MyProps = ButtonProps & { … }`.
 - **Native attributes pass through.** `Button`, `Textarea` and others extend the matching React DOM attribute types, so `name`, `value`, `role` and `aria-*` take their React types.
@@ -465,11 +488,12 @@ Removed props are ignored at runtime, kept off the DOM, and log a development wa
 | `SimpleDataTable`                                                                                               | `onChange(selection, event)`                                                                                                 | `onRowChange(event, { selection })`, required with `selectRows`                                                                                                        | Breaking                                                      |
 | `SimpleDataTable`                                                                                               | `assistiveTextFor*` props (table and column)                                                                                 | The matching `assistiveText` key on the table                                                                                                                          | Breaking                                                      |
 | `SimpleDataTable`                                                                                               | Selection matched by deep comparison; `isSorted` flipped its own direction                                                   | Matched by `id`; columns render `sortDirection`, update it from `onSort`                                                                                               | Breaking (runtime)                                            |
-| `SimpleDataTable`                                                                                               | Extra keys on items, columns, `assistiveText`                                                                                | Rejected; item `type` is `'header-row'` or unset                                                                                                                       | Breaking                                                      |
+| `SimpleDataTable`                                                                                               | Extra keys on columns, `assistiveText`                                                                                       | Rejected; item `type` is `'header-row'` or unset; item keys come from the row type                                                                                     | Breaking                                                      |
 | `SimpleDataTable`                                                                                               | `resizable`, `resizableOptions`                                                                                              | Removed; set `fixedHeader`, `fixedLayout`, `keyboardNavigation`                                                                                                        | Breaking                                                      |
 | `SimpleDataTable`                                                                                               | `fixedLayout` added `slds-table_resizable-cols` and `role="grid"`                                                            | `role="grid"`/`"gridcell"` only with both `fixedLayout` and `keyboardNavigation`; no resizable class                                                                   | Breaking (runtime)                                            |
 | `SimpleDataTable`                                                                                               | `onRenderSubHeadingRow`                                                                                                      | `renderSubHeadingRow`                                                                                                                                                  | Deprecated                                                    |
 | `SimpleDataTable`                                                                                               | `onFixedHeaderResize`, `onToggleFixedHeaderListeners`                                                                        | No replacement (a `ResizeObserver` handles it)                                                                                                                         | Deprecated                                                    |
+| `SimpleDataTable`                                                                                               | `SimpleDataTableItem` with any keys                                                                                          | Rows typed by `items`: `SimpleDataTable<MyRow>`, or `SimpleDataTableRow`                                                                                               | Breaking                                                      |
 | `Slider`                                                                                                        | `defaultValue`                                                                                                               | `value` and `onChange` required                                                                                                                                        | Breaking                                                      |
 | `Slider`                                                                                                        | `classNameContainer`                                                                                                         | `className`                                                                                                                                                            | Deprecated                                                    |
 | `Slider`, `Textarea`                                                                                            | `label`, `errorText`                                                                                                         | `labels.label`; `labels.error` with `hasError`                                                                                                                         | Deprecated                                                    |

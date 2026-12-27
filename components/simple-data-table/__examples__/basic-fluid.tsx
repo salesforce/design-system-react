@@ -6,10 +6,22 @@ import {
 	type SimpleDataTableItem,
 } from '@salesforce/design-system-react';
 
+// The row type. The table infers it from `items`, and a column given it
+// checks `property` against its keys.
+type Opportunity = SimpleDataTableItem & {
+	opportunityName: string;
+	accountName: string;
+	closeDate: string;
+	stage: string;
+	confidence: string;
+	amount: string;
+	contact: string;
+};
+
 const CustomSimpleDataTableCell = ({
 	children,
 	...props
-}: SimpleDataTableCellProps) => (
+}: SimpleDataTableCellProps<Opportunity>) => (
 	<SimpleDataTableCell {...props}>
 		<a
 			href="#record"
@@ -23,7 +35,7 @@ const CustomSimpleDataTableCell = ({
 );
 
 const columns = [
-	<SimpleDataTableColumn
+	<SimpleDataTableColumn<Opportunity>
 		key="opportunity"
 		label="Opportunity Name"
 		property="opportunityName"
@@ -31,34 +43,46 @@ const columns = [
 		<CustomSimpleDataTableCell />
 	</SimpleDataTableColumn>,
 
-	<SimpleDataTableColumn
+	<SimpleDataTableColumn<Opportunity>
 		key="account-name"
 		label="Account Name"
 		property="accountName"
 	/>,
 
-	<SimpleDataTableColumn
+	<SimpleDataTableColumn<Opportunity>
 		key="close-date"
 		label="Close Date"
 		property="closeDate"
 	/>,
 
-	<SimpleDataTableColumn key="stage" label="Stage" property="stage" />,
+	<SimpleDataTableColumn<Opportunity>
+		key="stage"
+		label="Stage"
+		property="stage"
+	/>,
 
-	<SimpleDataTableColumn
+	<SimpleDataTableColumn<Opportunity>
 		key="confidence"
 		label="Confidence"
 		property="confidence"
 	/>,
 
-	<SimpleDataTableColumn key="amount" label="Amount" property="amount" />,
+	<SimpleDataTableColumn<Opportunity>
+		key="amount"
+		label="Amount"
+		property="amount"
+	/>,
 
-	<SimpleDataTableColumn key="contact" label="Contact" property="contact">
+	<SimpleDataTableColumn<Opportunity>
+		key="contact"
+		label="Contact"
+		property="contact"
+	>
 		<CustomSimpleDataTableCell />
 	</SimpleDataTableColumn>,
 ];
 
-const items: SimpleDataTableItem[] = [
+const items: Opportunity[] = [
 	{
 		id: '8IKZHZZV80',
 		opportunityName: 'Cloudhub',
