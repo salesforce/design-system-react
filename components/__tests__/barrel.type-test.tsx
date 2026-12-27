@@ -14,7 +14,7 @@ import {
 	Tree,
 	type ButtonProps,
 	type ComboboxProps,
-	type GlobalSettings,
+	type SettingsApi,
 	type SettingsAppElement,
 	type TooltipPosition,
 	type TreeProps,
@@ -28,7 +28,7 @@ export const treeNodes: TreeProps['nodes'] = [];
 export { Combobox, Tree };
 
 // `./tooltip` and `./progress-indicator` both export `TooltipPosition`; the
-// barrel resolves the collision explicitly so the name is not dropped.
+// barrel lists it once, so the name is not dropped.
 export const tooltipPosition: TooltipPosition = 'overflowBoundaryElement';
 
 // `Settings` sets the element that `Modal` hides from assistive technology.
@@ -38,7 +38,7 @@ export const setModalAppNode = (node: HTMLElement) =>
 	Settings.setAppElement(node);
 export const appElement: SettingsAppElement | undefined =
 	Settings.getAppElement();
-export const globalSettings: GlobalSettings = Settings;
+export const settingsApi: SettingsApi = Settings;
 
 // @ts-expect-error the app element is an element or a selector string
 export const numberAppElement = () => Settings.setAppElement(1);

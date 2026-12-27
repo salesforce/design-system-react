@@ -344,6 +344,7 @@ Related type changes:
 - **Numbers are numbers.** `tabIndex`, `maxLength` and `minLength` take numbers, not strings.
 - **Props types are type aliases.** Union props types can't be extended with `interface … extends`. Use an intersection: `type MyProps = ButtonProps & { … }`.
 - **Native attributes pass through.** `Button`, `Textarea` and others extend the matching React DOM attribute types, so `name`, `value`, `role` and `aria-*` take their React types.
+- **`Settings` is read-only.** Its methods are `readonly` in its type, `SettingsApi`, so `Settings.setAssetsPath = …` no longer type-checks. Call the methods instead.
 - **Children are typed.** Slots that take library components are typed with those components' props (`Tabs` children are `TabsPanel` elements, `Alert` `icon` is an `Icon` element). Parents match children by component, not by `displayName`, so a wrapper that copies a `displayName` is no longer recognized.
 
 ## Per-component changes

@@ -666,7 +666,7 @@ export type {
 	ScopedNotificationAssistiveText,
 	ScopedNotificationProps,
 } from './scoped-notification';
-export type { SettingsAppElement, GlobalSettings } from './settings';
+export type { SettingsAppElement, SettingsApi } from './settings';
 export type {
 	SetupAssistantStepToggleEventData,
 	StepToggleEventData,
