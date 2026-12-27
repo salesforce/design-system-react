@@ -311,6 +311,7 @@ under "Several components".
       unguarded and references `isInline`/`readOnlyMenuItemVisibleLength`; split the 1,576-line
       `combobox.tsx`; type `filter.js`/`add-subheadings.js`; `"${n} options selected"` is
       concatenated English.
+      **Partly done:** `filter` and `add-subheadings` are TypeScript, generic over the option type.
 
 - [x] `combobox` — typed callback `data` instead of `Record<string, unknown>`.
 
