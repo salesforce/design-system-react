@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [11.0.0-rc.4] - 2026-12-28
+
 ### Added
 
 - The package root exports every component's prop types and related types as type-only exports (`import { type ButtonProps, type ComboboxProps } from '@salesforce/design-system-react'`). No runtime values are added. `TooltipPosition` comes from `components/tooltip`
@@ -13,6 +15,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- `components/radio-button-group/radio` re-exports `components/radio-group/radio`, instead of a copy of the same code. Both paths import the same group `Radio`, so nothing changes for consumers
 - **BREAKING**: `SimpleDataTableInteractiveElement` and `SimpleDataTableInteractiveLink` are typed. They were `any`, so any prop type-checked. `SimpleDataTableInteractiveElement(Component)` returns a component with `Component`'s props (without `ref`) and `onFocus`, `onRequestFocus` and `tabIndex`. `SimpleDataTableInteractiveLink` takes the attributes of an `a` element, typed as the new `SimpleDataTableInteractiveLinkProps`. Runtime behavior is unchanged. A prop that the wrapped component or `a` does not accept no longer type-checks
 - **BREAKING**: `VisualPickerLink` is a function component. A `ref` gets the `<a>` element, not a class instance
 - **BREAKING**: `MenuDropdown` `multiple` and `value` are a union. With `multiple`, `value` is an array; without it, `value` is one option value. `onSelect` types `data.value` the same way, and `MenuDropdownSelectData` takes the value type as a parameter. A string `value` with `multiple`, or an array without it, is a compile error, and so is `multiple={someBoolean}` with a `value`: render the two cases separately. Runtime is unchanged
@@ -547,7 +550,8 @@ Tagged on GitHub but never published to npm; the publish job failed. 11.0.0-alph
 
 Release notes for the 0.10.x line are in [RELEASENOTES.md on the `0.10.x` branch](https://github.com/salesforce/design-system-react/blob/0.10.x/RELEASENOTES.md) and on [GitHub Releases](https://github.com/salesforce/design-system-react/releases).
 
-[Unreleased]: https://github.com/salesforce/design-system-react/compare/v11.0.0-rc.3...HEAD
+[Unreleased]: https://github.com/salesforce/design-system-react/compare/v11.0.0-rc.4...HEAD
+[11.0.0-rc.4]: https://github.com/salesforce/design-system-react/compare/v11.0.0-rc.3...v11.0.0-rc.4
 [11.0.0-rc.3]: https://github.com/salesforce/design-system-react/compare/v11.0.0-rc.2...v11.0.0-rc.3
 [11.0.0-rc.2]: https://github.com/salesforce/design-system-react/compare/v11.0.0-rc.1...v11.0.0-rc.2
 [11.0.0-rc.1]: https://github.com/salesforce/design-system-react/compare/v11.0.0-rc.0...v11.0.0-rc.1
