@@ -1,9 +1,9 @@
-import { File, Files, Icon } from '@salesforce/design-system-react';
+import { Files, FilesFile, Icon } from '@salesforce/design-system-react';
 
 export default function FilesLoading() {
 	return (
 		<Files id="files-loading-example">
-			<File
+			<FilesFile
 				id="file-without-title-loading"
 				hasNoVisibleTitle
 				labels={{
@@ -11,7 +11,7 @@ export default function FilesLoading() {
 				}}
 				isLoading
 			/>
-			<File
+			<FilesFile
 				id="file-with-title-loading"
 				icon={<Icon category="doctype" name="image" />}
 				isLoading

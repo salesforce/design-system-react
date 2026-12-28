@@ -6,7 +6,7 @@ import type { RadioGroupChangeHandler } from '../../../components/radio-group';
 import Radio from '../../../components/radio-button-group/radio';
 import ColorUtils from '../../../utilities/color';
 import {
-	WorkingColor,
+	ColorPickerWorkingColor,
 	ColorPickerAssistiveText,
 	ColorPickerLabels,
 } from '../types';
@@ -15,7 +15,7 @@ export interface HsvColorProps {
 	/** Assistive text for accessibility */
 	assistiveText: ColorPickerAssistiveText;
 	/** Current working color object */
-	color: WorkingColor;
+	color: ColorPickerWorkingColor;
 	/** Unique ID for the component */
 	id: string;
 	/** Labels for internationalization */
@@ -40,7 +40,7 @@ export interface HsvColorProps {
 	/** Callback for swatch toggle (working color vs transparent) */
 	onSwatchChange: RadioGroupChangeHandler;
 	/** Previous working color (fallback when transparent) */
-	previousColor: WorkingColor;
+	previousColor: ColorPickerWorkingColor;
 }
 
 const selectedStyle = {
@@ -116,7 +116,7 @@ const HsvColor: React.FC<HsvColorProps> = ({
 	// When working color is transparent: either use the previous color or default to black
 	const fallbackWorkingColor = previousColor.hex
 		? previousColor
-		: (ColorUtils.getNewColor({ hex: '#000000' }) as WorkingColor);
+		: (ColorUtils.getNewColor({ hex: '#000000' }) as ColorPickerWorkingColor);
 	const workingColor = isTransparent() ? fallbackWorkingColor : color;
 
 	const style = { border: 'none', borderRadius: 'unset' };

@@ -9,9 +9,9 @@ import {
 	IconSettingsContext,
 	type IconSettingsContextValue,
 } from '../../icon-settings/index';
-import type { InlineIconData, UtilityIconProps } from '../../icon';
+import type { IconInlineData, IconSvgProps } from '../../icon';
 
-export type { InlineIconData, UtilityIconProps };
+export type { IconInlineData, IconSvgProps };
 
 /**
  * Internal component that renders the `icon` prop's inline SVG data if given,
@@ -29,7 +29,7 @@ const UtilityIcon = ({
 	path,
 	direction,
 	...rest
-}: UtilityIconProps): React.ReactElement | null => {
+}: IconSvgProps): React.ReactElement | null => {
 	const context = useContext<IconSettingsContextValue>(IconSettingsContext);
 
 	const inlineData = icon;

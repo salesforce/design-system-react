@@ -66,7 +66,10 @@ export type ButtonType = 'button' | 'submit' | 'reset';
 /**
  * Icon position relative to label
  */
-export type IconPosition = 'left' | 'right';
+export type ButtonIconPosition = 'left' | 'right';
+
+/** @deprecated Use `ButtonIconPosition`. 11.0.0 removes `IconPosition`. */
+export type IconPosition = ButtonIconPosition;
 
 /**
  * Assistive text for button
@@ -105,7 +108,7 @@ export interface ButtonBaseProps extends Omit<
 	/** Direct path to icon sprite */
 	iconPath?: string;
 	/** Icon position */
-	iconPosition?: IconPosition;
+	iconPosition?: ButtonIconPosition;
 	/** Unique identifier */
 	id?: string;
 	/** Inverse colors for dark backgrounds */

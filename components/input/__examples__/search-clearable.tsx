@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Search } from '@salesforce/design-system-react';
+import { InputSearch } from '@salesforce/design-system-react';
 
 // `value` is controlled: keep it in state. The clear button shows while the
 // input has text. An `onSearch` handler makes the search icon a button.
@@ -8,7 +8,7 @@ const handleSearch = () => undefined;
 const SearchClearable = () => {
 	const [value, setValue] = useState('');
 	return (
-		<Search
+		<InputSearch
 			id="clearable-search"
 			placeholder="Search..."
 			assistiveText={{ label: 'Search' }}

@@ -1,5 +1,9 @@
 import { useState } from 'react';
-import { Search, Tree, type TreeNode } from '@salesforce/design-system-react';
+import {
+	InputSearch,
+	Tree,
+	type TreeNode,
+} from '@salesforce/design-system-react';
 
 type TreeNodeId = TreeNode['id'];
 
@@ -230,7 +234,7 @@ const Default = ({
 		<div>
 			{searchable ? (
 				<div>
-					<Search
+					<InputSearch
 						assistiveText={{ label: 'Search Tree' }}
 						id="example-search"
 						value={searchTerm}

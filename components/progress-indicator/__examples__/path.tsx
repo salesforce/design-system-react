@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import {
 	ProgressIndicator,
-	type ProgressStep,
-	type StepEventData,
+	type ProgressIndicatorStep,
+	type ProgressIndicatorStepEventData,
 } from '@salesforce/design-system-react';
 
-const stages: ProgressStep[] = [
+const stages: ProgressIndicatorStep[] = [
 	{ id: 0, label: 'Contacted' },
 	{ id: 1, label: 'Open' },
 	{ id: 2, label: 'Unqualified' },
@@ -19,7 +19,10 @@ const stages: ProgressStep[] = [
 export default function ProgressIndicatorPath() {
 	const [selectedStep, setSelectedStep] = useState(1);
 
-	const handleStepClick = (_event: unknown, data: StepEventData) => {
+	const handleStepClick = (
+		_event: unknown,
+		data: ProgressIndicatorStepEventData
+	) => {
 		setSelectedStep(Number(data.step.id));
 	};
 

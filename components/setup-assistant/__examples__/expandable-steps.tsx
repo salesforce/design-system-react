@@ -6,7 +6,7 @@ import {
 	ScopedNotification,
 	SetupAssistant,
 	SetupAssistantStep,
-	type ProgressStep,
+	type ProgressIndicatorStep,
 } from '@salesforce/design-system-react';
 
 const description =
@@ -24,8 +24,8 @@ const buildSubSteps = ({
 }: {
 	toggleChecked: boolean;
 	onToggle?: (checked: boolean) => void;
-	status?: ProgressStep['status'];
-}): ProgressStep[] => [
+	status?: ProgressIndicatorStep['status'];
+}): ProgressIndicatorStep[] => [
 	{
 		id: 'substep-0',
 		status,

@@ -7,7 +7,7 @@ import {
 	ScopedNotification,
 	SetupAssistant,
 	SetupAssistantStep,
-	type ProgressStep,
+	type ProgressIndicatorStep,
 } from '@salesforce/design-system-react';
 
 // Checkbox is controlled, so the toggle action keeps its own state.
@@ -31,7 +31,7 @@ const ToggleAction = ({
 
 // In a step whose sub-steps are all complete, no sub-step is current, so
 // `selectedStep` is an id that matches none of them.
-const subStepsComplete = (step: string): ProgressStep[] => [
+const subStepsComplete = (step: string): ProgressIndicatorStep[] => [
 	{
 		id: `step-${step}-substep0`,
 		status: 'completed',
@@ -55,7 +55,7 @@ const subStepsComplete = (step: string): ProgressStep[] => [
 	},
 ];
 
-const subStepsIncomplete = (step: string): ProgressStep[] => [
+const subStepsIncomplete = (step: string): ProgressIndicatorStep[] => [
 	{
 		id: `step-${step}-substep0`,
 		label: 'Turn on Lightning for all users.',
@@ -89,7 +89,7 @@ const HubExpandableSteps = () => {
 		setCompleted(next);
 	};
 
-	const stepTwoSubSteps: ProgressStep[] = [
+	const stepTwoSubSteps: ProgressIndicatorStep[] = [
 		{
 			id: 0,
 			status: completed[0] ? 'completed' : undefined,

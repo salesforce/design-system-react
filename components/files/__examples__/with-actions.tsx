@@ -1,6 +1,6 @@
 import {
-	File,
 	Files,
+	FilesFile,
 	Icon,
 	MenuDropdown,
 } from '@salesforce/design-system-react';
@@ -8,7 +8,7 @@ import {
 export default function FilesWithActions() {
 	return (
 		<Files>
-			<File
+			<FilesFile
 				id="file-1"
 				labels={{ title: 'Proposal.pdf' }}
 				icon={<Icon category="doctype" name="pdf" />}
