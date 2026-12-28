@@ -6,6 +6,18 @@
 	// without this it emits "ESLint was configured to run on <file> ... however
 	// that TSConfig does not include this file" parse errors.
 	"extends": "./tsconfig.json",
+	"compilerOptions": {
+		"types": ["node", "vite/client"],
+		// Recipes import the package name (see tsconfig.examples.json).
+		"paths": {
+			"~/*": ["./*"],
+			"@components/*": ["./components/*"],
+			"@utilities/*": ["./utilities/*"],
+			"@types/*": ["./types/*"],
+			"@salesforce/design-system-react": ["./components/index.ts"],
+			"@salesforce/design-system-react/components/*": ["./components/*"]
+		}
+	},
 	"include": [
 		"components/**/*",
 		"utilities/**/*",

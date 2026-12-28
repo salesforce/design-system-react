@@ -5,6 +5,7 @@ globalThis.IS_REACT_ACT_ENVIRONMENT = false;
 // Configure Modal to use #storybook-root for accessibility
 // This silences the "App element is not defined" warning
 import Settings from '../components/settings';
+import SimpleDataTableHighlightCell from '../components/simple-data-table/highlight-cell';
 import ThemedDocsContainer from './docs-container';
 import { themeDecorator } from './preview-decorator';
 import { DEFAULT_THEME } from './themes';
@@ -17,6 +18,48 @@ if (typeof document !== 'undefined') {
 		Settings.setAppElement(root);
 	});
 }
+
+// The dynamic code snippet of a control story names each element by its
+// `displayName`, such as `SLDSInput`. Apps import the component under its
+// module name (`import Input from '.../components/input'`), so show that.
+// Most names only drop the `SLDS` prefix; these differ from the import name.
+const IMPORT_NAMES = {
+	ComboboxWithClickOutside: 'Combobox',
+	DatepickerWithClickOutside: 'DatePicker',
+	SLDSFilesFile: 'File',
+	SLDSFilesMore: 'MoreFiles',
+	SLDSIconInput: 'InputIcon',
+	SLDSPopoverEditDialog: 'EditDialog',
+	SLDSPopoverTooltip: 'Tooltip',
+	SLDSWelcomeMatBadge: 'WelcomeMatInfoBadge',
+};
+// Components that share another component's `displayName`.
+const IMPORT_NAMES_BY_TYPE = new Map([
+	[SimpleDataTableHighlightCell, 'SimpleDataTableHighlightCell'],
+]);
+const SYMBOL_NAMES = {
+	'react.fragment': 'Fragment',
+	'react.suspense': 'Suspense',
+	'react.strict_mode': 'StrictMode',
+	'react.profiler': 'Profiler',
+};
+const jsxDisplayName = (element) => {
+	const { type } = element;
+	if (typeof type === 'string') return type;
+	if (typeof type === 'symbol') {
+		return SYMBOL_NAMES[type.description] ?? type.description ?? 'Component';
+	}
+	if (IMPORT_NAMES_BY_TYPE.has(type)) return IMPORT_NAMES_BY_TYPE.get(type);
+	const name =
+		type.displayName ??
+		type.render?.displayName ??
+		type.render?.name ??
+		type.type?.displayName ??
+		type.type?.name ??
+		(type.name && type.name !== '_default' ? type.name : undefined) ??
+		'Component';
+	return IMPORT_NAMES[name] ?? name.replace(/^SLDS(?=[A-Z])/, '');
+};
 
 /** @type { import('@storybook/react-vite').Preview } */
 const preview = {
@@ -79,8 +122,12 @@ const preview = {
 				date: /Date$/i,
 			},
 		},
+		jsx: { displayName: jsxDisplayName },
 		// Documentation configuration
 		docs: {
+			// A "Code" tab in the addon panel of every story (not the docs
+			// pages): the story's source, or a recipe's whole file.
+			codePanel: true,
 			toc: true,
 			// Light or dark docs blocks to match the Color Scheme toolbar.
 			container: ThemedDocsContainer,

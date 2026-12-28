@@ -11,59 +11,59 @@
 	"site-stories": [
 		{
 			"heading": "Base",
-			"path": "/__examples__/base.jsx"
+			"path": "/__examples__/base.tsx"
 		},
 		{
 			"heading": "Base: With subheader",
-			"path": "/__examples__/base-menu-subheader.jsx"
+			"path": "/__examples__/base-menu-subheader.tsx"
 		},
 		{
 			"heading": "Base: Inherit Menu Width",
-			"path": "/__examples__/base-inherit-menu-width.jsx"
+			"path": "/__examples__/base-inherit-menu-width.tsx"
 		},
 		{
 			"heading": "Base: Predefined options only",
-			"path": "/__examples__/base-predefined-options-only.jsx"
+			"path": "/__examples__/base-predefined-options-only.tsx"
 		},
 		{
 			"heading": "Base With Scroll",
-			"path": "/__examples__/base-with-scroll.jsx"
+			"path": "/__examples__/base-with-scroll.tsx"
 		},
 		{
 			"heading": "Base: With dialog",
-			"path": "/__examples__/dialog.jsx"
+			"path": "/__examples__/dialog.tsx"
 		},
 		{
 			"heading": "Inline single selection",
-			"path": "/__examples__/inline-single.jsx"
+			"path": "/__examples__/inline-single.tsx"
 		},
 		{
 			"heading": "Inline single selection invalid",
-			"path": "/__examples__/inline-single-invalid.jsx"
+			"path": "/__examples__/inline-single-invalid.tsx"
 		},
 		{
 			"heading": "Inline: Single Selection with Entity Selection",
-			"path": "/__examples__/inline-single-entity-combobox.jsx"
+			"path": "/__examples__/inline-single-entity-combobox.tsx"
 		},
 		{
 			"heading": "Inline: Single Selection with Search and Add Menu Items",
-			"path": "/__examples__/inline-single-search-add-entities.jsx"
+			"path": "/__examples__/inline-single-search-add-entities.tsx"
 		},
 		{
 			"heading": "Inline: Multiple Selection with Loading State (deprecated, use Base)",
-			"path": "/__examples__/inline-multiple-loading.jsx"
+			"path": "/__examples__/inline-multiple-loading.tsx"
 		},
 		{
 			"heading": "Read-only: Single Selection (Picklist)",
-			"path": "/__examples__/readonly-single.jsx"
+			"path": "/__examples__/readonly-single.tsx"
 		},
 		{
 			"heading": "Read-only: Multiple Selection (Picklist)",
-			"path": "/__examples__/readonly-multiple.jsx"
+			"path": "/__examples__/readonly-multiple.tsx"
 		},
 		{
 			"heading": "Required Input and Error State",
-			"path": "/__examples__/required-input-error-state.jsx"
+			"path": "/__examples__/required-input-error-state.tsx"
 		}
 	],
 	"url-slug": "comboboxes"

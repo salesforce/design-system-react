@@ -7,15 +7,15 @@
 	"site-stories": [
 		{
 			"heading": "Three Items",
-			"path": "/__examples__/three-items.jsx"
+			"path": "/__examples__/three-items.tsx"
 		},
 		{
 			"heading": "Default",
-			"path": "/__examples__/default.jsx"
+			"path": "/__examples__/default.tsx"
 		},
 		{
 			"heading": "With Navigation",
-			"path": "/__examples__/default-with-navigation.jsx"
+			"path": "/__examples__/default-with-navigation.tsx"
 		}
 	],
 	"url-slug": "carousel"

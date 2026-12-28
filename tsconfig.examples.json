@@ -1,0 +1,24 @@
+{
+	// The `.tsx` stories and `__examples__` recipes. The library config excludes
+	// `__docs__` and `__examples__`, so they get their own project;
+	// `npm run typecheck` runs it. `.jsx` stories and examples are not checked.
+	"extends": "./tsconfig.json",
+	"compilerOptions": {
+		"types": ["node", "vite/client"],
+		"paths": {
+			"~/*": ["./*"],
+			"@components/*": ["./components/*"],
+			"@utilities/*": ["./utilities/*"],
+			"@types/*": ["./types/*"],
+			"@salesforce/design-system-react": ["./components/index.ts"],
+			"@salesforce/design-system-react/components/*": ["./components/*"]
+		}
+	},
+	"include": [
+		"components/**/__docs__/*.stories.tsx",
+		"components/**/__examples__/*.tsx",
+		".storybook/*.ts",
+		"types/**/*"
+	],
+	"exclude": ["node_modules", "dist", ".tmp-npm"]
+}

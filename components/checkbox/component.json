@@ -11,19 +11,19 @@
 	"site-stories": [
 		{
 			"heading": "Default",
-			"path": "/__examples__/default.jsx"
+			"path": "/__examples__/default.tsx"
 		},
 		{
 			"heading": "Error State",
-			"path": "/__examples__/error.jsx"
+			"path": "/__examples__/error.tsx"
 		},
 		{
 			"heading": "Toggle",
-			"path": "/__examples__/toggle.jsx"
+			"path": "/__examples__/toggle.tsx"
 		},
 		{
 			"heading": "Grouped with Tri-State",
-			"path": "/__examples__/grouped-with-tristate.jsx"
+			"path": "/__examples__/grouped-with-tristate.tsx"
 		}
 	],
 	"url-slug": "checkboxes"

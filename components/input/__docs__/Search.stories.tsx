@@ -1,27 +1,38 @@
 /* Copyright (c) 2015-present, salesforce.com, inc. All rights reserved */
 /* Licensed under BSD 3-Clause - see LICENSE.txt or git.io/sfdc-license */
 
-import { useState } from 'react';
-import type { Meta, StoryObj } from '@storybook/react-vite';
-import { action } from 'storybook/actions';
+import type { Decorator, Meta, StoryObj } from '@storybook/react-vite';
+import { useArgs } from 'storybook/preview-api';
+import { fn } from 'storybook/test';
 
 import Search from '../search';
 import IconSettings from '../../icon-settings';
+import { recipeParameters } from '../../../.storybook/recipe';
+import SearchClearableExample from '../__examples__/search-clearable';
+import searchClearableSource from '../__examples__/search-clearable?raw';
+import SearchControlledExample from '../__examples__/search-controlled';
+import searchControlledSource from '../__examples__/search-controlled?raw';
 
-const meta: Meta<typeof Search> = {
-	title: 'Components/Input/Search',
+// Decorators are typed constants: an inline one makes `satisfies Meta` infer
+// `never` for union props.
+const iconSettingsDecorator: Decorator = (Story) => (
+	<IconSettings iconPath="/assets/icons">
+		<div className="slds-p-around_medium" style={{ maxWidth: '400px' }}>
+			<Story />
+		</div>
+	</IconSettings>
+);
+
+const meta = {
+	title: 'Components/Search',
+	// The sidebar shows a Controls icon; recipe stories swap it for a code icon.
+	tags: ['controls'],
 	component: Search,
-	tags: ['autodocs'],
-	decorators: [
-		(Story) => (
-			<IconSettings iconPath="/assets/icons">
-				<div className="slds-p-around_medium" style={{ maxWidth: '400px' }}>
-					<Story />
-				</div>
-			</IconSettings>
-		),
-	],
+	decorators: [iconSettingsDecorator],
+	args: { onChange: fn(), onSearch: fn() },
 	argTypes: {
+		onChange: { control: false },
+		onSearch: { control: false },
 		clearable: {
 			control: 'boolean',
 		},
@@ -29,10 +40,23 @@ const meta: Meta<typeof Search> = {
 			control: 'boolean',
 		},
 	},
-};
+	// `value` is controlled: a change updates the story's `value` arg.
+	render: function Render(args) {
+		const [, updateArgs] = useArgs();
+		return (
+			<Search
+				{...args}
+				onChange={(event, data) => {
+					updateArgs({ value: data.value });
+					args.onChange?.(event, data);
+				}}
+			/>
+		);
+	},
+} satisfies Meta<typeof Search>;
 
 export default meta;
-type Story = StoryObj<typeof Search>;
+type Story = StoryObj<typeof meta>;
 
 // Base search
 export const Base: Story = {
@@ -40,30 +64,14 @@ export const Base: Story = {
 		id: 'base-search',
 		placeholder: 'Search Salesforce',
 		assistiveText: { label: 'Search' },
-		onSearch: action('search'),
 	},
 };
 
 // With clearable button
 export const Clearable: Story = {
-	render: () => {
-		const ClearableExample = () => {
-			const [value, setValue] = useState('');
-			return (
-				<Search
-					id="clearable-search"
-					placeholder="Search..."
-					assistiveText={{ label: 'Search' }}
-					value={value}
-					onChange={(event, data) => setValue(data.value)}
-					clearable={value.length > 0}
-					onClear={() => setValue('')}
-					onSearch={action('search')}
-				/>
-			);
-		};
-		return <ClearableExample />;
-	},
+	render: () => <SearchClearableExample />,
+	tags: ['!controls', 'recipe'],
+	parameters: recipeParameters(searchClearableSource),
 };
 
 // With label
@@ -72,7 +80,6 @@ export const WithLabel: Story = {
 		id: 'labeled-search',
 		label: 'Search Contacts',
 		placeholder: 'Enter name or email',
-		onSearch: action('search'),
 	},
 };
 
@@ -83,55 +90,23 @@ export const Disabled: Story = {
 		placeholder: 'Search disabled',
 		assistiveText: { label: 'Search' },
 		disabled: true,
+		onSearch: undefined,
 	},
 };
 
 // With controlled value
 export const Controlled: Story = {
-	render: () => {
-		const ControlledExample = () => {
-			const [value, setValue] = useState('');
-			const [results, setResults] = useState<string[]>([]);
+	render: () => <SearchControlledExample />,
+	tags: ['!controls', 'recipe'],
+	parameters: recipeParameters(searchControlledSource),
+};
 
-			const handleSearch = () => {
-				if (value.trim()) {
-					setResults([
-						`Result 1 for "${value}"`,
-						`Result 2 for "${value}"`,
-						`Result 3 for "${value}"`,
-					]);
-				}
-			};
-
-			const handleClear = () => {
-				setValue('');
-				setResults([]);
-			};
-
-			return (
-				<div>
-					<Search
-						id="controlled-search"
-						placeholder="Search and press Enter"
-						assistiveText={{ label: 'Search' }}
-						value={value}
-						onChange={(event, data) => setValue(data.value)}
-						clearable={value.length > 0}
-						onClear={handleClear}
-						onSearch={handleSearch}
-					/>
-					{results.length > 0 && (
-						<ul className="slds-m-top_small slds-list_dotted">
-							{results.map((result, index) => (
-								<li key={index} className="slds-item">
-									{result}
-								</li>
-							))}
-						</ul>
-					)}
-				</div>
-			);
-		};
-		return <ControlledExample />;
+// Moved from search/SearchInput.stories.jsx, which shared this title.
+export const Standard: Story = {
+	args: {
+		assistiveText: { label: 'Search' },
+		id: 'search-standard',
+		placeholder: 'Search',
+		name: 'search-input',
 	},
 };

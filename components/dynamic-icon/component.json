@@ -7,31 +7,31 @@
 	"site-stories": [
 		{
 			"heading": "Ellie",
-			"path": "/__examples__/ellie.jsx"
+			"path": "/__examples__/ellie.tsx"
 		},
 		{
 			"heading": "Eq",
-			"path": "/__examples__/eq.jsx"
+			"path": "/__examples__/eq.tsx"
 		},
 		{
 			"heading": "Score",
-			"path": "/__examples__/score.jsx"
+			"path": "/__examples__/score.tsx"
 		},
 		{
 			"heading": "Strength",
-			"path": "/__examples__/strength.jsx"
+			"path": "/__examples__/strength.tsx"
 		},
 		{
 			"heading": "Trend",
-			"path": "/__examples__/trend.jsx"
+			"path": "/__examples__/trend.tsx"
 		},
 		{
 			"heading": "Typing",
-			"path": "/__examples__/typing.jsx"
+			"path": "/__examples__/typing.tsx"
 		},
 		{
 			"heading": "Waffle",
-			"path": "/__examples__/waffle.jsx"
+			"path": "/__examples__/waffle.tsx"
 		}
 	],
 	"url-slug": "dynamic-icon"
