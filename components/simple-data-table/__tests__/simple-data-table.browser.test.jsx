@@ -1,11 +1,13 @@
-import { render } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import { describe, it, expect } from 'vitest';
+import { userEvent } from 'vitest/browser';
 
 import SimpleDataTable from '../';
 import SimpleDataTableColumn from '../column';
 import SimpleDataTableRowActions from '../row-actions';
 import Dropdown from '../../menu-dropdown';
 import IconSettings from '../../icon-settings';
+import { expectNoAxeViolations, notActEnvironment } from '../../__tests__/axe';
 
 // Served by Vite from node_modules, so the sprite loads instead of 404ing
 const iconPath = '/node_modules/@salesforce-ux/design-system/assets/icons';
@@ -158,4 +160,40 @@ describe('SLDSSimpleDataTable rounded corners (browser)', () => {
 		expect(radius(inner[0])[0]).toBe('0px');
 		expect(radius(inner[1])).toEqual(['0px', '0px', '0px', '0px']);
 	});
+});
+
+// axe on an open row-actions menu, with real SLDS CSS. The table puts the
+// MenuDropdown in a cell and, in a fixed layout, makes the cell part of a grid,
+// so the MenuDropdown test does not cover this markup. A closed menu isn't
+// rendered.
+describe('SLDSSimpleDataTable row actions accessibility (browser)', () => {
+	notActEnvironment();
+
+	it.each([
+		['fluid layout', {}],
+		['fixed layout', { fixedLayout: true }],
+	])(
+		'%s: has no axe violations while a row-actions menu is open',
+		async (name, props) => {
+			render(
+				<IconSettings iconPath={iconPath}>
+					<SimpleDataTable id="row-actions" items={items} {...props}>
+						<SimpleDataTableColumn key="name" label="Name" property="name" />
+						<SimpleDataTableColumn key="stage" label="Stage" property="stage" />
+						<SimpleDataTableRowActions
+							options={[
+								{ id: 0, label: 'Add to Group', value: '1' },
+								{ id: 1, label: 'Publish', value: '2' },
+							]}
+							dropdown={<Dropdown length="7" />}
+						/>
+					</SimpleDataTable>
+				</IconSettings>
+			);
+			const [trigger] = screen.getAllByRole('button', { name: 'Actions' });
+			await userEvent.click(trigger);
+			expect(await screen.findByRole('menu')).toBeInTheDocument();
+			await expectNoAxeViolations();
+		}
+	);
 });
