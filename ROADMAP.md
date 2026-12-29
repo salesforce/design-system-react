@@ -1,23 +1,25 @@
 # v11 Roadmap
 
 > **Status: release candidate.** v11 (React 19, TypeScript, SLDS 2) is published under the
-> `rc` npm tag; the latest release is `11.0.0-rc.3`. The stable 0.10.x line
+> `rc` npm tag; the latest release is `11.0.0-rc.4`. The stable 0.10.x line
 > stays on the `latest` tag and the [`0.10.x` branch](https://github.com/salesforce/design-system-react/tree/0.10.x).
 > See [CHANGELOG.md](CHANGELOG.md) for what each release changed.
 
-## Status Snapshot (2026-10-11)
+## Status Snapshot (2026-12-29)
 
-| Area              | State                                     | Notes                                                                                                                                     |
-| ----------------- | ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| Component sources | **TypeScript**                            | `components/utilities/dialog/index.jsx` is the last `.jsx` source; the rest of the `.jsx` files are sample data                           |
-| Positioning       | **`@floating-ui/dom`**                    | `popper.js` is gone; `computeFloatingData` in `utilities/dialog` still reshapes Floating UI output into the old popper shape              |
-| TypeScript        | **`tsc --noEmit` clean**, `strict: true`  | `.d.ts` files are generated into `dist/types`                                                                                             |
-| Storybook         | **10**, CSF stories                       | 2 component folders have no story: `grid`, `menu-list`                                                                                    |
-| Tests             | **48 Vitest files**                       | jsdom `unit` project plus a Playwright `browser` project; story HTML snapshots cover non-portal stories in a top-level `__docs__/` folder |
-| Lint              | **0 errors / 0 warnings**                 | `npm run lint` fails on any error or warning (`--max-warnings=0`)                                                                         |
-| Toolchain         | Vite 8, Vitest 4, ESLint 10, Storybook 10 | Node.js 24 (`.nvmrc`)                                                                                                                     |
-| SLDS 2 CSS        | **npm peer dependency**                   | `@salesforce-ux/design-system-2` is a peer (npm 7+/pnpm 8+ install it; Yarn users add it); consumers import the CSS (see the README)      |
-| Publishing        | **GitHub Release → npm, `alpha` tag**     | `.github/workflows/npm-publish.yml`; alpha.3 and alpha.4 published from it                                                                |
+| Area              | State                                     | Notes                                                                                                                                                                                            |
+| ----------------- | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Component sources | **TypeScript**                            | `components/utilities/dialog/index.jsx` is the last `.jsx` source; the rest of the `.jsx` files are sample data                                                                                  |
+| Positioning       | **`@floating-ui/dom`**                    | `popper.js` is gone; `computeFloatingData` in `utilities/dialog` still reshapes Floating UI output into the old popper shape                                                                     |
+| TypeScript        | **`tsc --noEmit` clean**, `strict: true`  | `.d.ts` files are generated into `dist/types`                                                                                                                                                    |
+| Storybook         | **10**, CSF stories                       | 54 story files, all `.tsx`; 2 component folders have no story: `grid`, `menu-list`                                                                                                               |
+| Tests             | **115 Vitest files, 4,654 tests**         | 87 jsdom `unit`, 18 Playwright `browser` and 10 Node `scripts` files, plus 41 type-test files that `tsc` checks; story HTML snapshots cover non-portal stories in a top-level `__docs__/` folder |
+| Lint              | **0 errors / 0 warnings**                 | `npm run lint` fails on any error or warning (`--max-warnings=0`)                                                                                                                                |
+| Toolchain         | Vite 8, Vitest 4, ESLint 10, Storybook 10 | Node.js 24 (`.nvmrc`)                                                                                                                                                                            |
+| SLDS 2 CSS        | **npm peer dependency**                   | `@salesforce-ux/design-system-2` is a peer (npm 7+/pnpm 8+ install it; Yarn users add it); consumers import the CSS (see the README)                                                             |
+| Publishing        | **GitHub Release → npm, `rc` tag**        | `.github/workflows/npm-publish.yml`; rc.0 to rc.4 published from it; 0.10.x stays on `latest`                                                                                                    |
+
+Counts: `npx vitest run` (files and tests), `fd 'type-test\.tsx$'` (type tests), `npm view @salesforce/design-system-react dist-tags` (publishing).
 
 ## Prioritized Plan
 
