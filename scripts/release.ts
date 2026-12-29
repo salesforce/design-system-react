@@ -29,9 +29,18 @@
  *
  * `publishConfig.tag` is kept in step with the version: `alpha` / `beta` / `rc`
  * for prereleases, removed for stable releases (so they publish as `latest`).
+ *
+ * The version in the ROADMAP.md banner ("the latest release is `<version>`")
+ * is updated too. A branch without that sentence (such as 0.10.x) is skipped.
  */
 import { execFileSync } from 'child_process';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'fs';
+import {
+	existsSync,
+	mkdtempSync,
+	readFileSync,
+	rmSync,
+	writeFileSync,
+} from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
 import { fileURLToPath } from 'url';
@@ -40,6 +49,7 @@ import { generateReleaseSection, releasePrSummary } from './changelog.ts';
 const root = fileURLToPath(new URL('..', import.meta.url));
 const pkgPath = `${root}package.json`;
 const changelogPath = `${root}CHANGELOG.md`;
+const roadmapPath = `${root}ROADMAP.md`;
 const REPO = 'salesforce/design-system-react';
 const SEMVER = /^\d+\.\d+\.\d+(-([a-z]+)\.\d+)?$/;
 
@@ -191,7 +201,34 @@ const readBaseChangelog = () => {
 	}
 };
 
+// ROADMAP.md: the banner names the latest release. Only the version changes;
+// edit the status and the npm tag in the banner by hand (for example at GA).
+const ROADMAP_BANNER = /(the latest release is `)([^`]+)(`)/;
+const updateRoadmap = (roadmap: string) => {
+	const match = roadmap.match(ROADMAP_BANNER);
+	if (!match) return undefined;
+	return {
+		from: match[2],
+		roadmap: roadmap.replace(ROADMAP_BANNER, `$1${version}$3`),
+	};
+};
+const noBanner =
+	'ROADMAP.md has no "the latest release is" banner; not updating it';
+
 if (dryRun) {
+	const baseRoadmap = git(
+		'ls-tree',
+		'--name-only',
+		`origin/${base}`,
+		'ROADMAP.md'
+	)
+		? updateRoadmap(git('show', `origin/${base}:ROADMAP.md`))
+		: undefined;
+	step(
+		baseRoadmap
+			? `ROADMAP.md banner: latest release \`${baseRoadmap.from}\` -> \`${version}\``
+			: noBanner
+	);
 	const generated = generateChangelog(readBaseChangelog());
 	if (generated) {
 		const start = generated.changelog.indexOf(`## [${version}]`);
@@ -237,14 +274,20 @@ try {
 			'CHANGELOG.md has no ## [Unreleased] heading; not generating a section'
 		);
 
+	const roadmap = existsSync(roadmapPath)
+		? updateRoadmap(readFileSync(roadmapPath, 'utf8'))
+		: undefined;
+	if (roadmap) writeFileSync(roadmapPath, roadmap.roadmap);
+	else console.log(noBanner);
+
 	const changed = git('diff', '--name-only').split('\n');
-	const allowed = ['package.json', 'CHANGELOG.md'];
+	const allowed = ['package.json', 'CHANGELOG.md', 'ROADMAP.md'];
 	if (
 		!changed.includes('package.json') ||
 		changed.some((f) => !allowed.includes(f))
 	)
 		throw new Error(
-			`expected package.json (and CHANGELOG.md) to change, got: ${changed.join(', ')}`
+			`expected package.json (and CHANGELOG.md, ROADMAP.md) to change, got: ${changed.join(', ')}`
 		);
 
 	const log = git('log', '--oneline', `${lastTag}..origin/${base}`);
@@ -269,6 +312,13 @@ try {
 					'Review the generated `CHANGELOG.md` section in this PR before merging. Edit the text here, not in the source PRs.',
 					'',
 					releasePrSummary(generated.collected),
+				]
+			: []),
+		...(roadmap && !distTag
+			? [
+					'',
+					'This is a stable release: update the status and the npm tag in the `ROADMAP.md` banner by hand. The release script changed only the version.',
+					'',
 				]
 			: []),
 		`Changes since \`${lastTag}\`:`,

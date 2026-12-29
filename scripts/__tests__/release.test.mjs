@@ -371,6 +371,87 @@ describe('release script', () => {
 		);
 	});
 
+	describe('ROADMAP.md banner', () => {
+		const banner = (version) =>
+			[
+				'# v11 Roadmap',
+				'',
+				'> **Status: release candidate.** v11 is published under the',
+				`> \`rc\` npm tag; the latest release is \`${version}\`. The stable 0.10.x line`,
+				'> stays on the `latest` tag.',
+				'',
+			].join('\n');
+		const seedRoadmap = (text) => {
+			writeFileSync(join(work, 'ROADMAP.md'), text);
+			git('add', '-A');
+			git('commit', '-m', 'docs: roadmap baseline');
+			git('push', 'origin', 'master');
+		};
+
+		it('updates the version in the banner and nothing else', () => {
+			seedRoadmap(banner('11.0.0-alpha.3'));
+
+			const r = release('next');
+			expect(r.status, r.stderr).toBe(0);
+			const branch = 'chore/release-11.0.0-alpha.4';
+			git('fetch', 'origin', branch);
+			expect(
+				git('diff', '--name-only', 'origin/master', `origin/${branch}`)
+					.split('\n')
+					.sort()
+			).toEqual(['ROADMAP.md', 'package.json']);
+			expect(git('show', `origin/${branch}:ROADMAP.md`)).toBe(
+				banner('11.0.0-alpha.4').trim()
+			);
+			expect(readFileSync(env.GH_BODY_FILE, 'utf8')).not.toContain(
+				'banner by hand'
+			);
+		});
+
+		it('asks for the status and tag to be edited by hand for a stable release', () => {
+			seedRoadmap(banner('11.0.0-alpha.3'));
+
+			const r = release('11.0.0');
+			expect(r.status, r.stderr).toBe(0);
+			git('fetch', 'origin', 'chore/release-11.0.0');
+			expect(git('show', 'origin/chore/release-11.0.0:ROADMAP.md')).toContain(
+				'the latest release is `11.0.0`'
+			);
+			expect(readFileSync(env.GH_BODY_FILE, 'utf8')).toContain(
+				'update the status and the npm tag in the `ROADMAP.md` banner by hand'
+			);
+		});
+
+		it('skips a ROADMAP.md without the banner', () => {
+			seedRoadmap('# Roadmap\n\nNo banner here.\n');
+
+			const r = release('next');
+			expect(r.status, r.stderr).toBe(0);
+			expect(r.stdout).toContain('ROADMAP.md has no "the latest release is"');
+			const branch = 'chore/release-11.0.0-alpha.4';
+			git('fetch', 'origin', branch);
+			expect(
+				git('diff', '--name-only', 'origin/master', `origin/${branch}`)
+			).toBe('package.json');
+		});
+
+		it('skips a branch with no ROADMAP.md', () => {
+			const r = release('next');
+			expect(r.status, r.stderr).toBe(0);
+			expect(r.stdout).toContain('ROADMAP.md has no "the latest release is"');
+		});
+
+		it('--dry-run prints the banner change', () => {
+			seedRoadmap(banner('11.0.0-alpha.3'));
+
+			const r = release('next', '--dry-run');
+			expect(r.status, r.stderr).toBe(0);
+			expect(r.stdout).toContain(
+				'[dry-run] ROADMAP.md banner: latest release `11.0.0-alpha.3` -> `11.0.0-alpha.4`'
+			);
+		});
+	});
+
 	it('accepts an explicit version and sets the matching dist-tag', () => {
 		const r = release('11.0.0-beta.1');
 		expect(r.status, r.stderr).toBe(0);
