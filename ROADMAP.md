@@ -1466,7 +1466,8 @@ open-state axe test, the keyboard test and the screen-reader check. A script mak
 
 **Agent screen-reader check** (VoiceOver with Safari, driven by an agent):
 
-- [ ] Create the check tool, `npm run a11y:screen-reader`
+- [x] Create the check tool, `npm run a11y:screen-reader`
+      ([docs/screen-reader-checks.md](docs/screen-reader-checks.md))
 - [ ] Run it for the components with an open-state axe test and the five above: `accordion`,
       `color-picker`, `combobox`, `date-picker`, `expandable-section`, `menu-dropdown`, `modal`,
       `popover`, `tooltip`, `tree`, `input`, `filter`, `button-group`, `simple-data-table` and

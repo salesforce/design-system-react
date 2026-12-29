@@ -327,3 +327,6 @@ $RECYCLE.BIN/
 # Vitest browser-mode failure screenshots (regenerated on failing runs)
 **/__tests__/__screenshots__/
 .vitest-attachments/
+
+# Screen-reader check logs (npm run a11y:screen-reader)
+screen-reader-results/
