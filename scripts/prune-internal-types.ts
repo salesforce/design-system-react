@@ -18,8 +18,9 @@
  */
 import { globSync, rmSync } from 'fs';
 import { join } from 'path';
-import { fileURLToPath, pathToFileURL } from 'url';
+import { fileURLToPath } from 'url';
 import ts from 'typescript';
+import { isMain } from './is-main';
 
 const INTERNAL_RE = /^(utilities\/|.*\/private\/|.*check-props\.d\.ts$)/;
 
@@ -75,4 +76,4 @@ const main = () => {
 	);
 };
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) main();
+if (isMain(import.meta.url)) main();
