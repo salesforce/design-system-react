@@ -18,6 +18,7 @@ Never run bare `npm test` — it starts Vitest in watch mode and will not exit.
 | `npm run test:snapshots` | Story HTML snapshot suite only (~3s)                                           |
 | `npm run api:check`      | Fail if the committed public API snapshot in `api/` is stale (~2s)             |
 | `npm run api:update`     | Regenerate `api/` from the emitted `.d.ts`                                     |
+| `npm run api:compat`     | Classify type changes vs. `origin/master` as breaking or additive (advisory)   |
 | `npm run test:packed`    | Install the `npm pack` tarball into ESM, CJS and TS consumers (~10s)           |
 | `npm run test:ci`        | Everything CI runs: typecheck, test, API snapshot, build, packed install, lint |
 
@@ -39,6 +40,7 @@ Run `npm run test:ci` before requesting review. A husky pre-push hook runs `test
 - **Agents: don't edit `CHANGELOG.md` in a PR.** Write the entry in the `### Changelog` section of the PR body, under `#### Added`, `Changed`, `Deprecated`, `Removed`, `Fixed` or `Security` (see [docs/PULL_REQUEST_TEMPLATE.md](docs/PULL_REQUEST_TEMPLATE.md)). The release PR writes the file from the merged PR bodies (`scripts/changelog.ts`), so stacked PRs don't conflict on it. To change an entry that is already in `[Unreleased]`, add a `#### Release notes` item; the release PR lists it as a to-do.
 - **Types are the contract.** Runtime PropTypes were removed in the TypeScript migration; the generated `.d.ts` files are what consumers get.
 - **The public types are snapshotted in `api/`.** It holds the `.d.ts` that `npm run build` emits for every file the `package.json` `exports` map publishes, with comments stripped. Files the map blocks with `null` (`utilities/`, `private/` folders, `check-props`) are left out unless a public type references them. `test:ci` runs `npm run api:check`, so CI fails on every PR whose public types differ from `api/`. If you change a public type, run `npm run api:update`, review the `api/` diff (it is the change consumers see), and commit it in the same PR. A removed or renamed export, a narrowed or newly required prop, or reordered callback parameters is breaking: use `!` and a `BREAKING CHANGE:` footer. A dependency upgrade (TypeScript, `@types/*`) can change `api/` too; update it in that PR.
+- **Breaking type changes are labelled, not blocked.** The `API compatibility (advisory)` workflow (`.github/workflows/api-compat.yml`) runs `scripts/api-compat.ts` on every PR. It compares the types with the PR's base branch and labels each change 🔴 breaking, 🟠 possibly breaking or 🟢 additive. It reports in one PR comment, on the `api/` diff and in the job summary, and warns when a breaking change has no `!` / `BREAKING CHANGE:`. Its check turns red on a 🔴 change, but it is not a required check, so it never blocks a merge in 11.x. Run it locally with `npm run api:compat` (add `-- --base <ref>` for another base).
 - **Restoring or mirroring existing behavior** (stories lost in a rewrite, parity with another implementation): build the inventory from git (`git show <old-ref>:<path>`, `git log --follow`), not from memory, and list the before/after set in the PR description.
 
 ## Git and pull requests
@@ -48,6 +50,7 @@ Run `npm run test:ci` before requesting review. A husky pre-push hook runs `test
 - **Keep lint/format-only changes in their own commit** (`style:`), separate from the `fix:`/`feat:` commit, so the functional diff is reviewable.
 - **Rebase on `master` and resolve conflicts before requesting review.**
 - Fill in [docs/PULL_REQUEST_TEMPLATE.md](docs/PULL_REQUEST_TEMPLATE.md). For bug fixes, state the root cause, not just the symptom, and add a regression test.
+- **Report public type changes in the PR description.** Run `npm run api:compat -- --pr` (add `--base <ref>` for a non-`master` base) and paste its output, unedited, into the template's "Public type changes" section. Then add a sentence for maintainers: for 🔴, the migration (what consumers change); for each 🟠, whether it breaks real usage and why; for ⚪/🟢 with a `!` commit, where the non-type break is (behavior, markup). A 🔴 with no `!` / `BREAKING CHANGE:` means fix the commits or explain why the checker is wrong. Don't drop the section.
 - **Reviewing a contributor's bug fix:** when the author is not a maintainer, follow the [`bugfix-sweep` skill](.claude/skills/bugfix-sweep/SKILL.md). It searches the codebase for the same bug and offers a separate draft PR that adds the other places to `ROADMAP.md`.
 
 ## Releasing
