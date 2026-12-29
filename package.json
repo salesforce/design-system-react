@@ -207,7 +207,7 @@
     "globals": "^17.11.0",
     "husky": "^9.1.7",
     "js-beautify": "^1.15.4",
-    "jsdom": "^30.0.0",
+    "jsdom": "^31.3.0",
     "lint-staged": "^17.5.0",
     "playwright": "^1.63.0",
     "prettier": "^3.2.5",
