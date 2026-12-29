@@ -1424,6 +1424,22 @@ once.
 
 - [ ] `components/input/__docs__/search/SearchInput.stories.jsx`
 
+**LLM-docs eval coverage:** the eval (`npm run eval:llm-docs`) has 5 tasks, which use 8 of
+the 53 components in `dist/llms/components/` (Combobox, Modal, Button, Input, Checkbox,
+MenuDropdown, IconSettings, SimpleDataTable). A docs gap in any other component is not
+measured.
+
+- [ ] Add one task per component: a `prompt.md` with the visible contract, a `reference.tsx`
+      from the component's `__examples__`, and a `check.test.tsx` that queries by role and
+      name. `--reference` must pass for every task, so CI checks the new tasks too.
+- [ ] Run the full set with a flag (for example `--suite all`) before GA and when a
+      component's stories or types change. Keep the 5-task headline as is, so its score
+      compares across releases. Estimate from the first run (2026-12-29): Sonnet costs about
+      $0.06 a run with docs, so 53 tasks × 3 trials × 2 contexts is about $10.
+- [ ] Report the turns and paged reads (`Read` with `offset`) per component. Many paged reads
+      show that an agent had to search a large `.examples.md` file, which is a docs fix even
+      when the task passes.
+
 **Story/feature gaps vs. SLDS 2** — from the component-by-component comparison in
 [`docs/superpowers/specs/2026-08-07-slds2-vs-react-comparison.md`](docs/superpowers/specs/2026-08-07-slds2-vs-react-comparison.md).
 Ordered by leverage; skip anything filed "Legacy Components" upstream.
