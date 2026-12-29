@@ -376,7 +376,7 @@
   },
   "components/split-view/listbox.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 8
+      "count": 7
     }
   },
   "components/split-view/private/list-item-with-content.tsx": {
