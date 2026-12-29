@@ -23,6 +23,9 @@ import { fileURLToPath } from 'url';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 const SCRIPT = fileURLToPath(new URL('../release.ts', import.meta.url));
+const CHANGELOG_SCRIPT = fileURLToPath(
+	new URL('../changelog.ts', import.meta.url)
+);
 // The throwaway repos have no node_modules, so run the script with this repo's tsx.
 const TSX = fileURLToPath(
 	new URL('../../node_modules/.bin/tsx', import.meta.url)
@@ -35,6 +38,9 @@ case "$1 $2" in
     printf '%s\\n' "$@" > "$GH_ARGS_FILE"
     cat > "$GH_BODY_FILE"
     echo "https://github.com/salesforce/design-system-react/pull/1"
+    exit 0 ;;
+  "pr view")
+    cat "$GH_PR_DIR/$3.json"
     exit 0 ;;
 esac
 echo "unexpected gh call: $*" >&2
@@ -99,6 +105,7 @@ beforeEach(() => {
 	mkdirSync(origin, { recursive: true });
 	mkdirSync(join(work, 'scripts'), { recursive: true });
 	mkdirSync(join(tmp, 'bin'));
+	mkdirSync(join(tmp, 'prs'));
 
 	writeFileSync(join(tmp, 'bin', 'gh'), GH_STUB);
 	chmodSync(join(tmp, 'bin', 'gh'), 0o755);
@@ -108,6 +115,7 @@ beforeEach(() => {
 		PATH: `${join(tmp, 'bin')}:${process.env.PATH}`,
 		GH_ARGS_FILE: join(tmp, 'gh-args.txt'),
 		GH_BODY_FILE: join(tmp, 'gh-body.txt'),
+		GH_PR_DIR: join(tmp, 'prs'),
 		GIT_CONFIG_GLOBAL: '/dev/null',
 		GIT_CONFIG_SYSTEM: '/dev/null',
 		GIT_AUTHOR_NAME: 'Test',
@@ -121,6 +129,7 @@ beforeEach(() => {
 	git('config', 'commit.gpgsign', 'false');
 	git('remote', 'add', 'origin', origin);
 	copyFileSync(SCRIPT, join(work, 'scripts', 'release.ts'));
+	copyFileSync(CHANGELOG_SCRIPT, join(work, 'scripts', 'changelog.ts'));
 	git('add', '-A');
 	seedMaster(BASE_PACKAGE);
 });
@@ -178,6 +187,118 @@ describe('release script', () => {
 		expect(r.stdout).toContain('pull/1');
 		expect(r.stdout).toContain(
 			'gh release create v11.0.0-alpha.4 --target master --generate-notes --prerelease'
+		);
+	});
+
+	it('writes the CHANGELOG.md section from the merged PR bodies', () => {
+		writeFileSync(
+			join(work, 'CHANGELOG.md'),
+			[
+				'# Changelog',
+				'',
+				'## [Unreleased]',
+				'',
+				'### Fixed',
+				'',
+				'- A fix already on master',
+				'',
+				'[Unreleased]: https://github.com/salesforce/design-system-react/compare/v11.0.0-alpha.3...HEAD',
+				'',
+			].join('\n')
+		);
+		git('add', '-A');
+		git('commit', '-m', 'docs: changelog baseline');
+		// A merged PR with a Changelog section, and one without.
+		for (const [n, branch] of [
+			[41, 'fix/a'],
+			[42, 'feat/b'],
+		]) {
+			git('switch', '-c', branch);
+			writeFileSync(join(work, `${branch.replace('/', '-')}.txt`), 'x\n');
+			git('add', '-A');
+			git('commit', '-m', `change ${n}`);
+			git('switch', 'master');
+			git(
+				'merge',
+				'--no-ff',
+				branch,
+				'-m',
+				`Merge pull request #${n} from salesforce/${branch}`
+			);
+		}
+		git('push', 'origin', 'master');
+		const prJson = (number, title, body) =>
+			writeFileSync(
+				join(env.GH_PR_DIR, `${number}.json`),
+				JSON.stringify({
+					number,
+					title,
+					body,
+					url: `https://github.com/salesforce/design-system-react/pull/${number}`,
+				})
+			);
+		prJson(
+			41,
+			'fix: a',
+			'### Changelog\n\n#### Fixed\n\n- `Combobox`: closes on a click outside\n\n#### Release notes\n\n- Amend the Search entry\n'
+		);
+		prJson(42, 'feat: add a widget', 'No section.');
+		// A PR that edited CHANGELOG.md itself adds nothing.
+		git('switch', '-c', 'docs/c');
+		writeFileSync(
+			join(work, 'CHANGELOG.md'),
+			readFileSync(join(work, 'CHANGELOG.md'), 'utf8').replace(
+				'- A fix already on master',
+				'- A fix already on master\n- Written in the file by #43'
+			)
+		);
+		git('commit', '-am', 'docs: edit the changelog');
+		git('switch', 'master');
+		git(
+			'merge',
+			'--no-ff',
+			'docs/c',
+			'-m',
+			'Merge pull request #43 from salesforce/docs/c'
+		);
+		git('push', 'origin', 'master');
+		prJson(
+			43,
+			'fix: c',
+			'### Changelog\n\n#### Fixed\n\n- Duplicate of the file entry\n'
+		);
+
+		const dry = release('next', '--dry-run');
+		expect(dry.status, dry.stderr).toBe(0);
+		expect(dry.stdout).toContain('## [11.0.0-alpha.4] - ');
+		expect(git('ls-remote', '--heads', 'origin', 'chore/release-*')).toBe('');
+
+		const r = release('next');
+		expect(r.status, r.stderr).toBe(0);
+		const branch = 'chore/release-11.0.0-alpha.4';
+		git('fetch', 'origin', branch);
+		expect(
+			git('diff', '--name-only', 'origin/master', `origin/${branch}`)
+				.split('\n')
+				.sort()
+		).toEqual(['CHANGELOG.md', 'package.json']);
+
+		const changelog = git('show', `origin/${branch}:CHANGELOG.md`);
+		expect(changelog).toMatch(
+			/## \[Unreleased\]\n\n## \[11\.0\.0-alpha\.4\] - \d{4}-\d{2}-\d{2}\n\n### Added\n\n- Add a widget \(\[#42\]\)\n\n### Fixed\n\n- A fix already on master\n- Written in the file by #43\n- `Combobox`: closes on a click outside \(\[#41\]\)/
+		);
+		expect(changelog).toContain(
+			'[Unreleased]: https://github.com/salesforce/design-system-react/compare/v11.0.0-alpha.4...HEAD\n[11.0.0-alpha.4]: https://github.com/salesforce/design-system-react/compare/v11.0.0-alpha.3...v11.0.0-alpha.4\n[#41]: https://github.com/salesforce/design-system-react/pull/41'
+		);
+
+		const body = readFileSync(env.GH_BODY_FILE, 'utf8');
+		expect(body).toContain('- [ ] #41: Amend the Search entry');
+		expect(body).toContain('no `### Changelog` section): #42.');
+		expect(body).toContain('already in [Unreleased]: #43.');
+		expect(changelog).toContain('- Written in the file by #43');
+		expect(changelog).not.toContain('Duplicate of the file entry');
+		expect(r.stdout).toContain(
+			'gh release create v11.0.0-alpha.4 --target master --notes-file <(npx tsx scripts/changelog.ts --section 11.0.0-alpha.4) --prerelease'
 		);
 	});
 
