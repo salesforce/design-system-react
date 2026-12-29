@@ -163,11 +163,32 @@ describe('the tool-call audit', () => {
 				content: [
 					{
 						type: 'tool_use',
+						id: 'leak',
 						name: 'Read',
 						input: { file_path: '/repo/AGENTS.md' },
 					},
 					{ type: 'tool_use', name: 'Grep', input: { path: '../repo' } },
 					{ type: 'tool_use', name: 'Bash', input: { command: 'ls' } },
+					{
+						type: 'tool_use',
+						id: 'refused',
+						name: 'Read',
+						input: { file_path: '/dev/null' },
+					},
+				],
+			},
+		}),
+		JSON.stringify({
+			type: 'user',
+			message: {
+				content: [
+					{ type: 'tool_result', tool_use_id: 'leak', content: '# Agent' },
+					{
+						type: 'tool_result',
+						tool_use_id: 'refused',
+						is_error: true,
+						content: '/dev/null is outside the working directory.',
+					},
 				],
 			},
 		}),
@@ -175,22 +196,27 @@ describe('the tool-call audit', () => {
 
 	it('lists the tool calls in the stream', () => {
 		const events = parseStreamJson(stream);
-		expect(events).toHaveLength(3);
-		expect(toolUses(events).map((use) => use.name)).toEqual([
-			'Read',
-			'Glob',
-			'Read',
-			'Grep',
-			'Bash',
+		expect(events).toHaveLength(4);
+		expect(toolUses(events).map((use) => [use.name, use.denied])).toEqual([
+			['Read', false],
+			['Glob', false],
+			['Read', false],
+			['Grep', false],
+			['Bash', false],
+			['Read', true],
 		]);
 	});
 
 	it('flags paths outside the workspace and tools the eval does not allow', () => {
-		expect(pathsOutside(toolUses(parseStreamJson(stream)), '/ws')).toEqual([
-			'Read /repo/AGENTS.md',
-			'Grep ../repo',
-			'Bash (a tool the eval does not allow)',
-		]);
+		expect(pathsOutside(toolUses(parseStreamJson(stream)), '/ws')).toEqual({
+			leaked: [
+				'Read /repo/AGENTS.md',
+				'Grep ../repo',
+				'Bash (a tool the eval does not allow)',
+			],
+			// The CLI refused this call, so the run read nothing outside.
+			denied: ['Read /dev/null'],
+		});
 	});
 });
 

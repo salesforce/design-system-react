@@ -202,12 +202,17 @@ async function answer(
 		result.model = run.model;
 		if (run.error) result.notes.push(run.error);
 		const outside = pathsOutside(run.tools, workspace);
-		if (outside.length) {
-			result.notes.push(`left the workspace: ${outside.join('; ')}`);
+		if (outside.leaked.length) {
+			result.notes.push(`left the workspace: ${outside.leaked.join('; ')}`);
+		}
+		if (outside.denied.length) {
+			result.notes.push(
+				`tried to leave the workspace (refused): ${outside.denied.join('; ')}`
+			);
 		}
 		const code = extractTsx(run.reply);
 		if (!code) result.notes.push('no tsx block in the reply');
-		if (code && !outside.length) {
+		if (code && !outside.leaked.length) {
 			writeFileSync(join(out, 'Solution.tsx'), code);
 			result.answered = true;
 		}
