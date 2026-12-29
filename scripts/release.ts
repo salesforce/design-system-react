@@ -3,7 +3,7 @@
  * origin/<base> (default master), commit, push, and open the PR.
  *
  * Usage:
- *   tsx scripts/release.ts <version | next [--rc]> [--base <branch>] [--dry-run]
+ *   tsx scripts/release.ts <version | next [--rc]> [--base <branch>] [--eval] [--dry-run]
  *
  *   <version>        Explicit version, e.g. 11.0.0-alpha.4 or 11.0.0
  *   next             Increment the trailing number of the current prerelease
@@ -16,6 +16,11 @@
  *                    11.0.0-rc.N -> 11.0.0-rc.N+1. Promote an rc to stable with
  *                    an explicit version (11.0.0).
  *   --base <branch>  Release from this branch instead of master, e.g. 0.10.x.
+ *   --eval           Before the push, run the LLM-docs eval on the release
+ *                    branch (`npm run eval:llm-docs -- --build`: Sonnet, paid,
+ *                    about $5 and 10-20 minutes) and put its score in the PR
+ *                    body. If the eval cannot run, the release stops before
+ *                    the push. Without the flag, no model is called.
  *   --dry-run        Print what would happen; change nothing.
  *
  * This stops at the PR. After it merges, create the GitHub Release
@@ -26,7 +31,9 @@
  * for prereleases, removed for stable releases (so they publish as `latest`).
  */
 import { execFileSync } from 'child_process';
-import { readFileSync, writeFileSync } from 'fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'fs';
+import { tmpdir } from 'os';
+import { join } from 'path';
 import { fileURLToPath } from 'url';
 import { generateReleaseSection, releasePrSummary } from './changelog.ts';
 
@@ -44,13 +51,14 @@ interface PackageJson {
 const args = process.argv.slice(2);
 const dryRun = args.includes('--dry-run');
 const rc = args.includes('--rc');
+const runEval = args.includes('--eval');
 const baseIndex = args.indexOf('--base');
 const base = baseIndex === -1 ? 'master' : args[baseIndex + 1];
 const [input] = args.filter(
 	(a, i) => !a.startsWith('--') && (baseIndex === -1 || i !== baseIndex + 1)
 );
 const USAGE =
-	'usage: tsx scripts/release.ts <version | next [--rc]> [--base <branch>] [--dry-run]';
+	'usage: tsx scripts/release.ts <version | next [--rc]> [--base <branch>] [--eval] [--dry-run]';
 
 const run = (
 	cmd: string,
@@ -87,6 +95,8 @@ git('fetch', 'origin', base);
 // Read the current version from origin/<base>, not the working branch.
 const basePkg = JSON.parse(git('show', `origin/${base}:package.json`));
 const current = basePkg.version;
+if (runEval && !basePkg.scripts?.['eval:llm-docs'])
+	fail(`--eval needs the eval:llm-docs script, which ${base} does not have`);
 
 let version = input;
 if (input === 'next') {
@@ -122,7 +132,44 @@ const title = `chore(release): update version to ${version}`;
 const originalBranch = git('rev-parse', '--abbrev-ref', 'HEAD');
 
 step(`${current} -> ${version} (dist-tag: ${distTag ?? 'latest'})`);
-step(`branch ${branch} from origin/${base}, commit "${title}", push, open PR`);
+step(
+	`branch ${branch} from origin/${base}, commit "${title}", ${runEval ? 'run the LLM-docs eval, ' : ''}push, open PR`
+);
+
+interface EvalSummary {
+	model: string;
+	summaries: {
+		context: string;
+		runs: number;
+		passed: number;
+		costUsd: number;
+	}[];
+}
+
+/** Run the LLM-docs eval on the release branch; its score for the PR body. */
+const llmDocsEval = (): string[] => {
+	const dir = mkdtempSync(join(tmpdir(), 'release-eval-'));
+	const file = join(dir, 'summary.json');
+	try {
+		execFileSync(
+			'npm',
+			['run', '--silent', 'eval:llm-docs', '--', '--build', '--json', file],
+			{ cwd: root, stdio: 'inherit' }
+		);
+		const summary: EvalSummary = JSON.parse(readFileSync(file, 'utf8'));
+		const score = (context: string, label: string) => {
+			const found = summary.summaries.find((s) => s.context === context);
+			return found ? [`${found.passed}/${found.runs} ${label}`] : [];
+		};
+		const cost = summary.summaries.reduce((total, s) => total + s.costUsd, 0);
+		return [
+			'',
+			`LLM-docs eval (\`npm run eval:llm-docs\`, ${summary.model}): ${[...score('llms', 'with the docs'), ...score('none', 'with no docs')].join(', ')} ($${cost.toFixed(2)}).`,
+		];
+	} finally {
+		rmSync(dir, { recursive: true, force: true });
+	}
+};
 
 // CHANGELOG.md: turn [Unreleased] into this version's section, with the
 // entries from the PRs merged since the last tag (see scripts/changelog.ts).
@@ -202,6 +249,7 @@ try {
 
 	const log = git('log', '--oneline', `${lastTag}..origin/${base}`);
 	git('commit', '-am', title);
+	const evalLines = runEval ? llmDocsEval() : [];
 	git('push', '-u', 'origin', branch);
 
 	const body = [
@@ -213,6 +261,7 @@ try {
 		'After this merges, create the GitHub Release `v' +
 			version +
 			'` to publish.',
+		...evalLines,
 		'',
 		...(generated
 			? [
