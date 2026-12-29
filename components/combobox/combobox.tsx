@@ -302,7 +302,9 @@ interface ComboboxBaseProps {
 	/**
 	 * Selected options. Controlled: `events.onSelect` and
 	 * `events.onRequestRemoveSelectedOption` report the requested selection;
-	 * update `selection` to accept it.
+	 * update `selection` to accept it. `ComboboxOption['label']` is
+	 * `string | ComboboxOptionLabelRenderer`, so check
+	 * `typeof option.label === 'string'` before you render a label as text.
 	 */
 	selection: ComboboxOption[];
 	/** Callback to get selected listbox ref */
