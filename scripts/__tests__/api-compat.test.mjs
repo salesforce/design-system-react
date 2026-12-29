@@ -345,6 +345,14 @@ export default Widget;
 			expect(runWith().status).toBe(0);
 		});
 
+		it('accepts the space form and rejects a missing verdict', () => {
+			change((t) => t.replace("'small' | 'medium' | 'large'", "'small'"));
+			expect(runWith('--fail-on', 'breaking').status).toBe(1);
+			const bare = runWith('--fail-on');
+			expect(bare.status).toBe(2);
+			expect(bare.stderr).toContain('--fail-on must be one of');
+		});
+
 		it('exits 0 on an additive change', () => {
 			change((t) =>
 				t.replace('label?: string;', 'label?: string;\n\tnote?: string;')

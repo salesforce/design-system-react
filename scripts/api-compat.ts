@@ -25,7 +25,7 @@
  *   --pr        Print a "Public type changes" section to paste into the PR
  *               description: one 🔴/🟠/🟢 headline, then changes grouped by
  *               what a maintainer has to do about them.
- *   --fail-on=breaking | --fail-on=possibly-breaking
+ *   --fail-on=breaking | --fail-on=possibly-breaking (or `--fail-on <verdict>`)
  *               Exit 1 after reporting if any finding is that verdict or
  *               worse. Without it, exit 0. A crash always exits 0 with a
  *               warning, so a failed check always means a real finding.
@@ -117,9 +117,11 @@ const option = (name: string): string | undefined => {
 
 /** Verdicts from worst to least; `--fail-on` fails on its verdict and worse. */
 const FAIL_ON: Verdict[] = ['breaking', 'possibly-breaking'];
-const failOnArg = args
-	.find((a) => a.startsWith('--fail-on='))
-	?.slice('--fail-on='.length);
+// `--fail-on=breaking` or `--fail-on breaking`. A bare `--fail-on` is an
+// error, not a silent "off".
+const failOnArg = args.includes('--fail-on')
+	? (option('--fail-on') ?? '')
+	: args.find((a) => a.startsWith('--fail-on='))?.slice('--fail-on='.length);
 const failOn = FAIL_ON.find((v) => v === failOnArg);
 if (failOnArg !== undefined && !failOn) {
 	// eslint-disable-next-line no-console
