@@ -13884,6 +13884,49 @@ exports[`Story HTML snapshots > SimpleDataTable > JoinedWithPageHeaderStory 1`] 
 </div>"
 `;
 
+exports[`Story HTML snapshots > SimpleDataTable > Sortable 1`] = `
+"<div class="slds-p-around_medium">
+  <table class="slds-table slds-table_fixed-layout slds-table_resizable-cols slds-table_bordered" id="SimpleDataTableExample-sortable">
+    <thead class="" style="border-radius:inherit">
+      <tr class="slds-line-height_reset" style="border-radius:inherit">
+        <th id="SimpleDataTableExample-sortable-name-th" aria-label="Opportunity Name" aria-sort="ascending" class="slds-is-sortable slds-is-sorted slds-is-sorted_asc" scope="col" style="border-start-start-radius:inherit"><a href="#" class="slds-th__action slds-text-link_reset" role="button"><span class="slds-assistive-text">Sort by: </span><span class="slds-truncate" title="Opportunity Name">Opportunity Name</span><span><svg class="slds-is-sortable__icon slds-icon slds-icon_x-small slds-icon-text-default" aria-hidden="true">
+                <use href="/assets/icons/utility-sprite/svg/symbols.svg#arrowdown"></use>
+              </svg></span><span class="slds-assistive-text" aria-atomic="true">Sorted Ascending</span></a></th>
+        <th id="SimpleDataTableExample-sortable-stage-th" aria-label="Stage" aria-sort="none" class="slds-is-sortable" scope="col" style="border-start-end-radius:inherit"><a href="#" class="slds-th__action slds-text-link_reset" role="button"><span class="slds-assistive-text">Sort by: </span><span class="slds-truncate" title="Stage">Stage</span><span><svg class="slds-is-sortable__icon slds-icon slds-icon_x-small slds-icon-text-default" aria-hidden="true">
+                <use href="/assets/icons/utility-sprite/svg/symbols.svg#arrowdown"></use>
+              </svg></span></a></th>
+      </tr>
+    </thead>
+    <tbody style="border-radius:inherit">
+      <tr class="">
+        <th class="" data-label="Opportunity Name">
+          <div class="slds-truncate" title="Anypoint Upgrade">Anypoint Upgrade</div>
+        </th>
+        <td class="" data-label="Stage">
+          <div class="slds-truncate" title="Prospecting">Prospecting</div>
+        </td>
+      </tr>
+      <tr class="">
+        <th class="" data-label="Opportunity Name">
+          <div class="slds-truncate" title="Cloudhub Renewal">Cloudhub Renewal</div>
+        </th>
+        <td class="" data-label="Stage">
+          <div class="slds-truncate" title="Negotiation">Negotiation</div>
+        </td>
+      </tr>
+      <tr class="" style="border-radius:inherit">
+        <th class="" data-label="Opportunity Name" style="border-end-start-radius:inherit">
+          <div class="slds-truncate" title="Mobile Rollout">Mobile Rollout</div>
+        </th>
+        <td class="" data-label="Stage" style="border-end-end-radius:inherit">
+          <div class="slds-truncate" title="Closed Won">Closed Won</div>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>"
+`;
+
 exports[`Story HTML snapshots > Slider > Base 1`] = `
 "<div class="slds-p-around_medium" style="max-width:400px">
   <section>

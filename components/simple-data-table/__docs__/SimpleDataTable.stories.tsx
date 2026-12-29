@@ -4,6 +4,8 @@ import SimpleDataTable from '../index';
 import { recipeParameters } from '../../../.storybook/recipe';
 import BasicFluidExample from '../__examples__/basic-fluid';
 import basicFluidSource from '../__examples__/basic-fluid?raw';
+import SortableExample from '../__examples__/sortable';
+import sortableSource from '../__examples__/sortable?raw';
 import BasicFluidStripedExample from '../__examples__/basic-fluid-striped';
 import basicFluidStripedSource from '../__examples__/basic-fluid-striped?raw';
 import BasicFluidNoRowHoverExample from '../__examples__/basic-fluid-no-row-hover';
@@ -60,6 +62,12 @@ export const BasicFluidLayoutDefault: RecipeStory = {
 	tags: ['!controls', 'recipe'],
 	render: () => <BasicFluidExample />,
 	parameters: recipeParameters(basicFluidSource),
+};
+
+export const Sortable: RecipeStory = {
+	tags: ['!controls', 'recipe'],
+	render: () => <SortableExample />,
+	parameters: recipeParameters(sortableSource),
 };
 
 export const BasicFluidLayoutStriped: RecipeStory = {

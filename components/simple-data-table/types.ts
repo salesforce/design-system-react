@@ -268,7 +268,7 @@ export interface SimpleDataTableColumnProps {
 	items?: SimpleDataTableItem[];
 	/** Search term */
 	search?: string;
-	/** Fixed layout mode */
+	/** Set by `SimpleDataTable` from its own `fixedLayout`. Set `fixedLayout` on the table, not here. */
 	fixedLayout?: boolean;
 	/** Table ID */
 	id?: string;
@@ -283,7 +283,7 @@ export interface SimpleDataTableCellProps {
 	children?: ReactNode;
 	/** Class names to be added to the cell */
 	className?: string | string[] | Record<string, boolean>;
-	/** Fixed layout mode */
+	/** Set by `SimpleDataTable` from its own `fixedLayout`. Set `fixedLayout` on the table, not here. */
 	fixedLayout?: boolean;
 	/** The item from items which represents this row */
 	item?: SimpleDataTableItem;

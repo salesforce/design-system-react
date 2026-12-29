@@ -141,6 +141,12 @@ export const Base: RecipeStory = {
 	parameters: recipeParameters(comboboxBaseSource),
 };
 
+export const ReadonlySingle: RecipeStory = {
+	tags: ['!controls', 'recipe'],
+	render: () => <ComboboxReadonlySingleExample />,
+	parameters: recipeParameters(comboboxReadonlySingleSource),
+};
+
 export const BaseWithMenuSubheader: RecipeStory = {
 	tags: ['!controls', 'recipe'],
 	render: () => <ComboboxBaseWithMenuSubheaderExample />,
@@ -207,12 +213,6 @@ export const InlineMultipleLoading: RecipeStory = {
 	tags: ['!controls', 'recipe'],
 	render: () => <ComboboxInlineMultipleLoadingExample />,
 	parameters: deprecatedRecipeParameters(comboboxInlineMultipleLoadingSource),
-};
-
-export const ReadonlySingle: RecipeStory = {
-	tags: ['!controls', 'recipe'],
-	render: () => <ComboboxReadonlySingleExample />,
-	parameters: recipeParameters(comboboxReadonlySingleSource),
 };
 
 export const ReadonlySingleWithSelection: RecipeStory = {
