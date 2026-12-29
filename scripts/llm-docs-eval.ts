@@ -5,6 +5,7 @@
  *   npm run eval:llm-docs                       # Sonnet, 3 trials, docs and no-docs runs
  *   npm run eval:llm-docs -- --write            # also record the result in the docs and README
  *   npm run eval:llm-docs -- --reference        # grade the reference answers (no model; runs in CI)
+ *   npm run release-pr -- next --eval           # run it on the release branch, score in the PR body
  *   npm run eval:llm-docs -- --model opus --tasks modal-confirm --trials 1 --context llms
  *
  * Each task in `scripts/llm-docs-eval/tasks/<id>/` has a `prompt.md`, a
@@ -16,8 +17,8 @@
  *
  * The answers, transcripts and `summary.json` stay in `.tmp-llm-eval/<run>/`.
  * The run needs a current `dist/` (`npm run build`, or pass `--build`).
- * Agent runs cost money and are run by hand before each release; only
- * `--reference` runs in CI.
+ * Agent runs cost money. Run them by hand, or with `release-pr --eval`,
+ * before a release; only `--reference` runs in CI.
  */
 import { execFileSync, spawnSync } from 'child_process';
 import {
@@ -469,10 +470,9 @@ async function main() {
 		date: new Date().toISOString().slice(0, 10),
 		model: options.reference ? 'reference' : models.join(', ') || options.model,
 	};
-	writeFileSync(
-		join(runDir, 'summary.json'),
-		`${JSON.stringify({ ...meta, options, summaries, results }, null, '\t')}\n`
-	);
+	const summaryJson = `${JSON.stringify({ ...meta, options, summaries, results }, null, '\t')}\n`;
+	writeFileSync(join(runDir, 'summary.json'), summaryJson);
+	if (options.json) writeFileSync(options.json, summaryJson);
 	log(`\nResults: ${relative(ROOT, join(runDir, 'summary.json'))}`);
 
 	if (options.write) {

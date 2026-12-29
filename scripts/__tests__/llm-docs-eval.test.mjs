@@ -62,6 +62,8 @@ describe('parseArgs', () => {
 				'0.5',
 				'--concurrency',
 				'2',
+				'--json',
+				'/tmp/summary.json',
 			])
 		).toEqual({
 			...DEFAULT_OPTIONS,
@@ -73,6 +75,7 @@ describe('parseArgs', () => {
 			build: true,
 			maxBudgetUsd: 0.5,
 			concurrency: 2,
+			json: '/tmp/summary.json',
 		});
 	});
 
