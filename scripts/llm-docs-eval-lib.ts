@@ -25,6 +25,8 @@ export interface Options {
 	concurrency: number;
 	/** Passed to `claude --max-budget-usd`, for each agent run */
 	maxBudgetUsd: number;
+	/** Also write `summary.json` to this path (`release-pr --eval` reads it) */
+	json: string | null;
 }
 
 export const DEFAULT_OPTIONS: Options = {
@@ -37,6 +39,7 @@ export const DEFAULT_OPTIONS: Options = {
 	build: false,
 	concurrency: 3,
 	maxBudgetUsd: 1,
+	json: null,
 };
 
 const isContext = (value: string): value is Context =>
@@ -86,6 +89,12 @@ export function parseArgs(argv: string[]): Options {
 					);
 				}
 				options.contexts = contexts.filter(isContext);
+				break;
+			}
+			case '--json': {
+				const file = value();
+				if (!file) throw new Error('--json needs a file path');
+				options.json = file;
 				break;
 			}
 			case '--reference':
