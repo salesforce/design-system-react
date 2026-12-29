@@ -1,0 +1,43 @@
+name: API compatibility (advisory)
+
+# Classifies each public type change against the PR's base branch as breaking,
+# possibly breaking or additive (scripts/api-compat.ts). Advisory: this is not
+# a required check, so it never blocks a merge. It turns red only on a
+# breaking change, and reports through annotations on the api/ diff, the job
+# summary, and one PR comment that it updates on each push (skipped for fork
+# PRs, whose token can't comment). A crash stays green with a warning.
+# The blocking check is `api:check` in `test:ci` (ci.yml).
+
+on:
+  # Every pull request, whatever its base, as in ci.yml.
+  pull_request:
+
+concurrency:
+  group: api-compat-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  api-compat:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # The classifier compares against the merge base with the PR's base branch.
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.19.0'
+          cache: 'npm'
+      - name: Install dependencies
+        run: npm ci
+      - name: Classify public type changes
+        run: npm run --silent api:compat -- --fail-on=breaking
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          API_COMPAT_COMMENT: ${{ github.event.pull_request.head.repo.fork && '0' || '1' }}
+          GH_TOKEN: ${{ github.token }}
