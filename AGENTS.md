@@ -17,6 +17,7 @@ Never run bare `npm test` — it starts Vitest in watch mode and will not exit.
 | `npm run build`          | Type-check, library build, `.d.ts`, entry shims                                |
 | `npm run test:snapshots` | Story HTML snapshot suite only (~3s)                                           |
 | `npm run test:packed`    | Install the `npm pack` tarball into ESM, CJS and TS consumers (~10s)           |
+| `npm run eval:llm-docs`  | Agent writes 5 tasks from `dist/llms/` only; graded pass rate (paid, by hand)  |
 | `npm run test:ci`        | Everything CI runs: typecheck, test, build, packed install, lint               |
 
 Run `npm run test:ci` before requesting review. A husky pre-push hook runs `test:snapshots` and blocks the push if snapshots are stale.
@@ -55,6 +56,8 @@ Run `npm run test:ci` before requesting review. A husky pre-push hook runs `test
 - **Reviewing a contributor's bug fix:** when the author is not a maintainer, follow the [`bugfix-sweep` skill](.claude/skills/bugfix-sweep/SKILL.md). It searches the codebase for the same bug and offers a separate draft PR that adds the other places to `ROADMAP.md`.
 
 ## Releasing
+
+Before you cut a release, run `npm run eval:llm-docs -- --build`. It runs the LLM-docs eval (`scripts/llm-docs-eval.ts`, a paid agent run of about $5 with Sonnet) and prints the pass rate with and without the docs. When a task fails, read the transcripts in `.tmp-llm-eval/<run>/` to find the docs gap.
 
 Maintainers: `npm run release-pr -- next` (or an explicit version such as `11.0.0-alpha.4`) bumps `package.json` on `chore/release-<version>` cut from `origin/master`, commits, pushes, and opens the PR (add `--dry-run` to preview). It also turns `## [Unreleased]` in `CHANGELOG.md` into the `## [<version>] - <date>` section, with the entries from the `### Changelog` sections of the PRs merged since the last tag. A PR with no section gets an entry from its title (`feat`, `fix`, `perf` or `!`). The release PR body lists those PRs and any `Release notes` to-dos. Review and edit the section in the release PR before you merge it. Once it merges, create the GitHub Release with `gh release create v<version> --target master --notes-file <(npx tsx scripts/changelog.ts --section <version>)` (add `--prerelease` for alpha/beta/rc), which triggers `.github/workflows/npm-publish.yml` to publish to npm. See `scripts/release.ts` and `scripts/changelog.ts` for details.
 
