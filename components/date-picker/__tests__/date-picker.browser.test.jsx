@@ -396,3 +396,54 @@ describe('DatePicker accessibility (browser)', () => {
 		await expectNoAxeViolations(calendar);
 	});
 });
+
+// jsdom neither moves focus on Tab nor synthesizes a click from Enter on a
+// focused button, so the keyboard path to the calendar button needs a browser.
+describe('Datepicker calendar button keyboard access (browser)', () => {
+	const renderDatePicker = (props = {}) =>
+		render(
+			<IconSettings iconPath="/assets/icons">
+				<Datepicker
+					labels={{ label: 'Date' }}
+					value={null}
+					onChange={() => {}}
+					{...props}
+				/>
+			</IconSettings>
+		);
+
+	const getCalendarButton = () =>
+		document.body.querySelector('button.slds-input__icon');
+
+	it('puts the calendar button in the Tab order after the input', async () => {
+		renderDatePicker();
+
+		await userEvent.tab();
+		expect(document.activeElement).toBe(
+			document.body.querySelector('input.slds-input')
+		);
+
+		await userEvent.tab();
+		expect(document.activeElement).toBe(getCalendarButton());
+		// WebKit skips a `<button>` on Tab without an explicit tabindex, which
+		// Chromium does not, so assert the attribute too.
+		expect(getCalendarButton()).toHaveAttribute('tabindex', '0');
+	});
+
+	it('opens the calendar from the keyboard on the calendar button', async () => {
+		const onRequestOpen = vi.fn();
+		renderDatePicker({ onRequestOpen });
+
+		await userEvent.tab();
+		await userEvent.tab();
+		await userEvent.keyboard('{Enter}');
+
+		await vi.waitFor(() => {
+			expect(document.body.querySelector('.slds-datepicker')).toBeTruthy();
+		});
+		expect(onRequestOpen).toHaveBeenCalledWith(
+			expect.anything(),
+			expect.objectContaining({ trigger: 'icon-click' })
+		);
+	});
+});
