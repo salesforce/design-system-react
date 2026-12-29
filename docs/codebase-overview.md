@@ -687,6 +687,13 @@ Every Storybook story (except portal-rendered ones, which can't be server-render
 
 `components/__tests__/conformance.test.jsx` renders every export from `components/index` and checks it against the [DOM Node & Ref Conventions](#dom-node--ref-conventions): `data-*`/`aria-*` props reach the DOM, `className`, `style` and `ref` land on the outermost element, and a consumer `onClick` runs alongside the component's own click handling. A new export fails the suite until it has a fixture there. A component that doesn't meet a check yet is listed in that file's `exemptions` with the reason, and an exemption that starts passing fails too, so remove it when you fix the component.
 
+```bash
+npm run api:check          # Fail if the public API snapshot in api/ is stale
+npm run api:update         # Regenerate it after an intentional type change
+```
+
+The public TypeScript API is snapshotted in `api/` (`scripts/api-report.ts`): the `.d.ts` that `npm run build` emits (`tsc`, the internal-type prune, and the node16 `.js` specifiers) for every file the `package.json` `exports` map publishes, comments stripped, one file per component. Files the map blocks with `null` (`utilities/`, `private/` folders, `check-props`, `components/utilities/dialog` and `utility-icon`) appear only when a public type references them. `test:ci` (so the CI `verify` job, on every pull request) and the pre-push hook run `api:check`, the same way they check the story HTML snapshots. Review the `api/` diff like the story snapshot diff: it is the type change consumers will see.
+
 ---
 
 ## Accessibility
@@ -857,6 +864,8 @@ Consumers should know what a minor or patch release can and cannot change. The r
 - Markup and DOM-structure changes, _provided_ every `getByRole` and `getByLabelText` query still resolves the same way, and any externally exposed `ref` still resolves to an equivalent element. This is also why [Ref Typing](#compatibility--support) matters: a ref typed to the wrong element makes "equivalent element" ambiguous.
 - Anything neither query can see: wrapper elements, element order inside a role, class names other than the styling hooks above, `id` values, and default visible text.
 - Results of `getByText`, `getByPlaceholderText`, `getByDisplayValue`, `getByAltText`, `getByTitle`, `getByTestId` and `container.querySelector`. These are not part of the contract; write consumer tests with role and label queries.
+
+The committed `api/` snapshot (see [Running Tests](#running-tests)) makes the type-level rows of this taxonomy visible in every PR diff. Defaults and styling hooks aren't expressed in types, so they still need review.
 
 This is the concrete version of the backward-compatibility policy under [Deprecation Warnings](#deprecation-warnings): that section covers the _process_ (console warnings, major-version bump); this taxonomy covers _what counts_.
 
