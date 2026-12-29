@@ -45,6 +45,13 @@ Run `npm run test:ci` before requesting review. A husky pre-push hook runs `test
 - **Keep lint/format-only changes in their own commit** (`style:`), separate from the `fix:`/`feat:` commit, so the functional diff is reviewable.
 - **Rebase on `master` and resolve conflicts before requesting review.**
 - Fill in [docs/PULL_REQUEST_TEMPLATE.md](docs/PULL_REQUEST_TEMPLATE.md). For bug fixes, state the root cause, not just the symptom, and add a regression test.
+- **Label runtime changes `needs code review`.** A PR changes runtime code when the JavaScript that ships to consumers changes. That is:
+  - library source in `components/`, `utilities/` or `types/` whose output is different when you remove the types (ignore formatting)
+  - a shipped file that is deleted, moved or renamed, because consumers can deep-import it
+  - `package.json` `exports`, `dependencies` or `peerDependencies`, and shipped CSS
+
+  Add the label when you open the PR (`gh pr create --draft --label "needs code review"`), or with `gh pr edit <n> --add-label "needs code review"` when a later commit adds a runtime change. A PR that changes only types, tests, stories, examples, docs, scripts or CI gets no label; say "type-only" in the description if the diff touches source files. A maintainer reads every line of a labeled PR and removes the label after that review. Agents don't remove it.
+
 - **Reviewing a contributor's bug fix:** when the author is not a maintainer, follow the [`bugfix-sweep` skill](.claude/skills/bugfix-sweep/SKILL.md). It searches the codebase for the same bug and offers a separate draft PR that adds the other places to `ROADMAP.md`.
 
 ## Releasing
