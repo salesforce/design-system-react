@@ -1,5 +1,3 @@
-Fixes #
-
 ### Additional description
 
 <!--
