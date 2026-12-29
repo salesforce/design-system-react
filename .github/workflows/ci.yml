@@ -3,8 +3,9 @@ name: CI
 on:
   push:
     branches: [master, main]
+  # Every pull request, whatever its base, so PRs inside a stack run the
+  # same gates (story and API snapshots included) before they reach master.
   pull_request:
-    branches: [master, main, 'feat/**']
   # The merge queue runs the required `verify` check on the queued merge
   # commit. Without this trigger, a queued PR waits for a check that never runs.
   merge_group:
