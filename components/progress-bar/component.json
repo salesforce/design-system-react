@@ -7,27 +7,27 @@
 	"site-stories": [
 		{
 			"heading": "Default",
-			"path": "/__examples__/default.jsx"
+			"path": "/__examples__/default.tsx"
 		},
 		{
 			"heading": "Descriptive",
-			"path": "/__examples__/descriptive.jsx"
+			"path": "/__examples__/descriptive.tsx"
 		},
 		{
 			"heading": "Success",
-			"path": "/__examples__/color.jsx"
+			"path": "/__examples__/color.tsx"
 		},
 		{
 			"heading": "Circular Radius",
-			"path": "/__examples__/radius.jsx"
+			"path": "/__examples__/radius.tsx"
 		},
 		{
 			"heading": "Thickness Variants",
-			"path": "/__examples__/thickness.jsx"
+			"path": "/__examples__/thickness.tsx"
 		},
 		{
 			"heading": "Vertical",
-			"path": "/__examples__/vertical.jsx"
+			"path": "/__examples__/vertical.tsx"
 		}
 	],
 	"url-slug": "progress-bars"

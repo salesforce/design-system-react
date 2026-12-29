@@ -667,6 +667,7 @@ const Input = forwardRef<HTMLDivElement, InputProps>(
 					aria-describedby={describedby}
 					aria-expanded={ariaExpanded}
 					aria-haspopup={ariaHaspopup}
+					aria-invalid={errorText ? true : undefined}
 					aria-owns={ariaOwns}
 					aria-required={ariaRequired}
 					autoComplete={autoComplete}

@@ -3,10 +3,12 @@ import react from '@vitejs/plugin-react';
 import { playwright } from '@vitest/browser-playwright';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { packageSourceAlias } from './package-source-alias';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 const aliasEntries = [
+	...packageSourceAlias,
 	{ find: '~', replacement: path.resolve(__dirname, './') },
 	{ find: '@components', replacement: path.resolve(__dirname, './components') },
 	{ find: '@utilities', replacement: path.resolve(__dirname, './utilities') },

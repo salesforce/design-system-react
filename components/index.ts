@@ -101,7 +101,9 @@ export { default as Modal } from './modal';
 export { default as SLDSModal } from './modal';
 export { default as MoreFiles } from './files/more-files';
 export { default as SLDSMoreFiles } from './files/more-files';
+/** @deprecated The root `Navigation` export is deprecated. Use `VerticalNavigation`. 11.0.0 removes the export. */
 export { default as Navigation } from './vertical-navigation';
+/** @deprecated The root `SLDSNavigation` export is deprecated. Use `SLDSVerticalNavigation`. 11.0.0 removes the export. */
 export { default as SLDSNavigation } from './vertical-navigation';
 export { default as PageHeader } from './page-header';
 export { default as SLDSPageHeader } from './page-header';
@@ -121,7 +123,9 @@ export { default as PillContainer } from './pill-container';
 export { default as SLDSPillContainer } from './pill-container';
 export { default as Popover } from './popover';
 export { default as SLDSPopover } from './popover';
+/** @deprecated The root `PopoverTooltip` export is deprecated. Use `Tooltip`. 11.0.0 removes the export. */
 export { default as PopoverTooltip } from './tooltip';
+/** @deprecated The root `SLDSPopoverTooltip` export is deprecated. Use `SLDSTooltip`. 11.0.0 removes the export. */
 export { default as SLDSPopoverTooltip } from './tooltip';
 export { default as PortalSettings } from './portal-settings';
 export { default as SLDSPortalSettings } from './portal-settings';
@@ -194,8 +198,12 @@ export { default as SLDSTrialBarButton } from './trial-bar/button';
 export { default as TrialBarDropdown } from './trial-bar/dropdown';
 export { default as SLDSTrialBarDropdown } from './trial-bar/dropdown';
 export { default as UNSAFE_DirectionSettings } from './utilities/UNSAFE_direction';
-export { default as UtilityIcon } from './utilities/utility-icon';
-export { default as SLDSUtilityIcon } from './utilities/utility-icon';
+/** @deprecated The root `UtilityIcon` export is deprecated. Use `Icon`. 11.0.0 removes the export, not the internal component. */
+// eslint-disable-next-line local/no-deprecated -- re-exports the deprecated `UtilityIcon` until 11.0
+export { default as UtilityIcon } from './utilities/utility-icon/deprecated';
+/** @deprecated The root `UtilityIcon` export is deprecated. Use `Icon`. 11.0.0 removes the export, not the internal component. */
+// eslint-disable-next-line local/no-deprecated -- re-exports the deprecated `UtilityIcon` until 11.0
+export { default as SLDSUtilityIcon } from './utilities/utility-icon/deprecated';
 export { default as VerticalNavigation } from './vertical-navigation';
 export { default as SLDSVerticalNavigation } from './vertical-navigation';
 export { default as VisualPicker } from './visual-picker';
@@ -238,7 +246,8 @@ export type * from './button';
 export type * from './button-group';
 export type * from './icon/button-icon';
 export type * from './button-stateful';
-export type * from './card';
+// Named, so the root leaves out the `idSuffixes` value.
+export type { CardProps } from './card';
 export type * from './card/empty';
 export type * from './card/filter';
 export type * from './carousel';
@@ -247,7 +256,27 @@ export type * from './color-picker';
 export type * from './combobox';
 export type * from './date-picker';
 export type * from './docked-composer';
-export type * from './menu-dropdown';
+// Named, so the root leaves out the `DropdownNubbinPositions`, `ListItem` and
+// `ListItemLabel` values.
+export type {
+	MenuDropdownProps,
+	MenuDropdownOption,
+	MenuDropdownItemOption,
+	MenuDropdownHeaderOption,
+	MenuDropdownDividerOption,
+	MenuDropdownOptionIcon,
+	DropdownNubbinPosition,
+	MenuDropdownRenderMenuItemData,
+	MenuDropdownSelectData,
+	MenuDropdownOpenData,
+	MenuDropdownOpenEvent,
+	MenuDropdownCloseData,
+	MenuDropdownCloseEvent,
+	MenuDropdownRequestOpenData,
+	MenuDropdownRequestCloseData,
+	MenuDropdownValue,
+	MenuDropdownTriggerProps,
+} from './menu-dropdown';
 export type * from './menu-dropdown/button-trigger';
 export type * from './dynamic-icon';
 export type * from './popover/edit-dialog';
@@ -307,7 +336,6 @@ export type * from './trial-bar';
 export type * from './trial-bar/button';
 export type * from './trial-bar/dropdown';
 export type * from './utilities/UNSAFE_direction';
-export type * from './utilities/utility-icon';
 export type * from './visual-picker';
 export type * from './visual-picker/link';
 export type * from './welcome-mat';

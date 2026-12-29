@@ -1,11 +1,9 @@
 /* Copyright (c) 2015-present, salesforce.com, inc. All rights reserved */
 /* Licensed under BSD 3-Clause - see LICENSE.txt or git.io/sfdc-license */
 
-import React, { useEffect, type CSSProperties } from 'react';
+import React, { useEffect, type CSSProperties, type SVGProps } from 'react';
 import classNames from '../../utilities/class-names';
-import UtilityIcon, {
-	type InlineIconData,
-} from '../utilities/utility-icon/index';
+import UtilityIcon from '../utilities/utility-icon/index';
 import IconBackgrounds from '../../utilities/product-tokens/icon-backgrounds';
 import { ICON } from '../../utilities/constants';
 import checkProps from './check-props';
@@ -16,6 +14,46 @@ import type { IconCategory } from '../../types/common';
  * Icon color variant types
  */
 export type { IconCategory };
+
+/**
+ * Shape of inline SVG icon data passed to the `icon` prop
+ */
+export interface IconInlineData {
+	viewBox?: string;
+	path?: Record<string, string> | Array<Record<string, string>>;
+	g?: Record<string, unknown> | Array<Record<string, unknown>>;
+	circle?: Record<string, string> | Array<Record<string, string>>;
+	ellipse?: Record<string, string> | Array<Record<string, string>>;
+	[key: string]: unknown;
+}
+
+/** @deprecated Use `IconInlineData`. 11.0.0 removes `InlineIconData`. */
+export type InlineIconData = IconInlineData;
+
+/**
+ * Props of the `svg` that `Icon`, `InputIcon` and `ButtonIcon` render.
+ */
+export interface IconSvgProps extends Omit<SVGProps<SVGSVGElement>, 'name'> {
+	/** Assistive text for accessibility (not used directly, passed through) */
+	assistiveText?: Record<string, string>;
+	/** Icon category */
+	category?: IconCategory;
+	/** Custom SVG icon data */
+	icon?: IconInlineData;
+	/** Name of the icon */
+	name?: string;
+	/** Direct path to the icon sprite */
+	path?: string;
+	/** Text direction for RTL support */
+	direction?: string;
+	/** CSS class name */
+	className?: string;
+	/** Inline styles */
+	style?: CSSProperties;
+}
+
+/** @deprecated Use `IconSvgProps`. 11.0.0 removes `UtilityIconProps`. */
+export type UtilityIconProps = IconSvgProps;
 
 export type IconColorVariant =
 	'base' | 'default' | 'error' | 'light' | 'warning' | 'success';
@@ -59,7 +97,7 @@ export interface IconProps {
 	/** Styles for the container span */
 	containerStyle?: CSSProperties;
 	/** Custom SVG icon data */
-	icon?: InlineIconData;
+	icon?: IconInlineData;
 	/** Invert colors for dark backgrounds */
 	inverse?: boolean;
 	/** Name of the icon */

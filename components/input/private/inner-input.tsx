@@ -76,6 +76,8 @@ export interface InnerInputProps {
 	'aria-expanded'?: boolean;
 	/** Indicates the input has a popup */
 	'aria-haspopup'?: AriaAttributes['aria-haspopup'];
+	/** Whether the value fails validation */
+	'aria-invalid'?: boolean;
 	/** ID of element(s) that label this input */
 	'aria-labelledby'?: string;
 	/** ID of element(s) owned by this input */
@@ -183,6 +185,7 @@ interface AriaPropsResult {
 	'aria-describedby'?: string;
 	'aria-expanded'?: boolean;
 	'aria-haspopup'?: AriaAttributes['aria-haspopup'];
+	'aria-invalid'?: boolean;
 	'aria-labelledby'?: string;
 	'aria-owns'?: string;
 	'aria-required'?: boolean;
@@ -199,6 +202,7 @@ const InnerInput = ({
 	'aria-describedby': ariaDescribedby,
 	'aria-expanded': ariaExpanded,
 	'aria-haspopup': ariaHaspopup,
+	'aria-invalid': ariaInvalid,
 	'aria-labelledby': ariaLabelledby,
 	'aria-owns': ariaOwns,
 	'aria-required': ariaRequired,
@@ -253,6 +257,7 @@ const InnerInput = ({
 		'aria-describedby': ariaDescribedby,
 		'aria-expanded': ariaExpanded,
 		'aria-haspopup': ariaHaspopup,
+		'aria-invalid': ariaInvalid,
 		'aria-labelledby': ariaLabelledby,
 		'aria-owns': ariaOwns,
 		'aria-required': ariaRequired,

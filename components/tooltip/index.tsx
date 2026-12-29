@@ -20,7 +20,7 @@ import React, {
 import classNames from 'classnames';
 
 import EventUtil from '../../utilities/event';
-import { useControllableState } from '../../utilities/hooks';
+import { useClickOutside, useControllableState } from '../../utilities/hooks';
 import { POPOVER_TOOLTIP } from '../../utilities/constants';
 import { renderTrigger } from '../../utilities/merge-props';
 import type { TriggerRender } from '../../types/common';
@@ -380,8 +380,10 @@ const Tooltip = ({
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, []); // Only run on mount
 
-	// Cleanup on unmount
+	// Cleanup on unmount. Clear the flag on mount: StrictMode unmounts and
+	// mounts again, and a flag left `true` would block every open and close.
 	useEffect(() => {
+		isUnmountingRef.current = false;
 		return () => {
 			isUnmountingRef.current = true;
 			if (tooltipTimeoutRef.current) {
@@ -447,7 +449,7 @@ const Tooltip = ({
 		[onRequestClose, setIsOpen]
 	);
 
-	// Called by the Dialog on click outside, Tab and unmount
+	// Called by the Dialog on Tab and unmount
 	const handleDialogClose = useCallback(
 		(
 			event?: KeyboardEvent<HTMLElement>,
@@ -458,10 +460,23 @@ const Tooltip = ({
 			if (data?.componentWillUnmount) {
 				return;
 			}
-			requestClose(event, event ? 'blur' : 'clickOutside');
+			requestClose(event, 'blur');
 		},
 		[requestClose]
 	);
+
+	// Request a close on a mousedown outside the trigger and an inline tooltip. A tooltip
+	// in a portal carries the `ignore-react-onclickoutside` class instead.
+	const handleClickOutside = useCallback(
+		(event: globalThis.MouseEvent | TouchEvent) => {
+			clearTooltipTimeout();
+			requestClose(event as unknown as MouseEvent<HTMLElement>, 'clickOutside');
+		},
+		[requestClose]
+	);
+	useClickOutside(triggerRef, handleClickOutside, {
+		enabled: !isDisabled && isOpen,
+	});
 
 	const handleDialogMouseLeave = useCallback(
 		(event: MouseEvent) => {

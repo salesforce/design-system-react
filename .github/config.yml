@@ -1,34 +1,57 @@
 # Configuration for new-issue-welcome - https://github.com/behaviorbot/new-issue-welcome
 
 # Comment to be posted to on first time issues
-newIssueWelcomeComment: >
-  Thanks for opening your first issue! :wave: 
+newIssueWelcomeComment: |
+  Thanks for opening your first issue! :wave:
 
-  If you have found this library helpful, please star it. A maintainer will try to respond within 7 days. If you haven’t heard anything by then, please bump this thread.
+  A maintainer will try to respond within 7 days. If you haven't heard back by then, please comment on this thread.
+
+  To help us act on it, please include:
+
+  - The version you use: 11.x (`@rc`) or 0.10.x (`@latest`).
+  - For a bug, the steps to reproduce it or a code sample. A story from the [Storybook site](https://opensource.salesforce.com/design-system-react/) is a good starting point.
+  - Whether you plan to work on it. For a new component or prop, propose the props first. See the [codebase overview](https://github.com/salesforce/design-system-react/blob/master/docs/codebase-overview.md).
+
+  Some topics belong somewhere else:
+
+  - SLDS markup or CSS: [salesforce-ux/design-system](https://github.com/salesforce-ux/design-system/issues).
+  - Security issues: do not use a public issue. Follow [SECURITY.md](https://github.com/salesforce/design-system-react/blob/master/SECURITY.md).
+
+  If this library helps you, please star the repository. :star:
 
 # Configuration for new-pr-welcome - https://github.com/behaviorbot/new-pr-welcome
 
 # Comment to be posted to on PRs from first time contributors in your repository
-newPRWelcomeComment: >
-  Thanks for opening this pull request! :100: 
-    
-  This is a community-driven project, and we can't do it without your participation. Please check out our [contributing guidelines](https://github.com/salesforce/design-system-react/blob/master/CONTRIBUTING.md) and review the Contributor Checklist if you haven't already, to make sure everything is squared away. CircleCI will take about 10 minutes to run through the same items that are on the Contributor checklist with a pass/fail check below. Please fix any issues that cause CircleCI to fail or ask for clarification--we try, but sometimes the errors can be unclear.
+newPRWelcomeComment: |
+  Thanks for opening this pull request! :100:
 
-  A maintainer will try to respond within 7 days. If you haven’t heard anything by then, please bump this thread. To ensure codebase quality, large code line changes may take more than 2 weeks to review, but may take longer depending on the number of pull requests in the queue. Feel free to ask for a status update at any time--you won't be bothering anyone.
+  This is a community-driven project, and we can't do it without you. Before you ask for a review, please check these items:
 
-  Once feedback has been given, please reply to the feedback giver once the feedback on been addressed, so that they can continue the review.
+  - Sign the CLA. A bot comments with instructions.
+  - Fill in the pull request template. For a bug fix, state the root cause and add a regression test.
+  - Run `npm run test:ci`. It runs the same typecheck, tests, build, packed install and lint as the GitHub Actions `CI` workflow. Lint must show 0 errors and 0 warnings.
+  - If you changed a story or the rendered markup, run `npm test -- --run -u` and commit the snapshot changes.
+  - Use [conventional commits](https://www.conventionalcommits.org/) (`fix:`, `feat:`, `docs:` …). A breaking change needs `!` and a `BREAKING CHANGE:` footer.
+  - Rebase on `master`.
 
-  If you need a release while you are waiting for a code review, you can publish a built tag to your own fork. See directions in the [release README](https://github.com/salesforce/design-system-react/blob/master/docs/release.md#release-to-your-own-fork).
+  [CONTRIBUTING.md](https://github.com/salesforce/design-system-react/blob/master/CONTRIBUTING.md) explains the setup, and the [codebase overview](https://github.com/salesforce/design-system-react/blob/master/docs/codebase-overview.md) explains the conventions. If you use an AI coding agent, point it at [AGENTS.md](https://github.com/salesforce/design-system-react/blob/master/AGENTS.md).
+
+  Chromatic visual tests do not run automatically on pull requests from forks. A maintainer adds the `run-chromatic` label after reviewing the changes. Each new push removes the label, so a maintainer adds it again for each update.
+
+  A maintainer will try to respond within 7 days. If you haven't heard back by then, please comment on this thread. Large changes can take 2 weeks or more to review, depending on the queue. Feel free to ask for a status update at any time. You won't be bothering anyone.
+
+  After you address feedback, please reply to the reviewer so they can continue the review.
 
 # Configuration for first-pr-merge - https://github.com/behaviorbot/first-pr-merge
 
 # Comment to be posted to on pull requests merged by a first time user
-firstPRMergeComment: >
-  Congrats on merging your first pull request to Design System React! :tada:
+firstPRMergeComment: |
+  Congrats on your first merged pull request to Design System React! :tada:
 
-  If you have a moment, please fill out [this five question survey](https://docs.google.com/forms/d/e/1FAIpQLSdolT6RHVtWJCprIsGHg0TLcXNDDEA4RyTjf2Y-TcwMxNbaxw/viewform), we would appreciate it.
+  Thank you for helping make the user experience better for Salesforce's customers, partners, product specialists and employees. We look forward to working with you again.
 
-  On behalf of Salesforce's customers, partners, product specialists and employees, we would like offer sincere thanks and appreciation for helping make our user experience better. We look forward to working with you more in the future.
+  If you have a moment, please fill out [this five-question survey](https://docs.google.com/forms/d/e/1FAIpQLSdolT6RHVtWJCprIsGHg0TLcXNDDEA4RyTjf2Y-TcwMxNbaxw/viewform). It helps us improve the contributor experience.
 
   **This definitely calls for a high five!**
-  ![Alt High Five](https://media.giphy.com/media/lcYFNTaz4U9jy/giphy.gif)
+
+  ![High five](https://media.giphy.com/media/lcYFNTaz4U9jy/giphy.gif)

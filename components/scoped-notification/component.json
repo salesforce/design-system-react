@@ -7,19 +7,19 @@
 	"site-stories": [
 		{
 			"heading": "Base",
-			"path": "/__examples__/base.jsx"
+			"path": "/__examples__/base.tsx"
 		},
 		{
 			"heading": "Light",
-			"path": "/__examples__/light.jsx"
+			"path": "/__examples__/light.tsx"
 		},
 		{
 			"heading": "Dark",
-			"path": "/__examples__/dark.jsx"
+			"path": "/__examples__/dark.tsx"
 		},
 		{
 			"heading": "With Custom Icon",
-			"path": "/__examples__/custom-icon.jsx"
+			"path": "/__examples__/custom-icon.tsx"
 		}
 	],
 	"url-slug": "scoped-notifications"

@@ -84,6 +84,63 @@ Wire any deprecated prop, unrepresentable-by-types constraint, or `"prototype"`-
 
 Set the story `title` to `Components/<classKey>`, using the `classKey` from the component's `component.json` (for example `Components/ButtonGroup`). Prop warnings link to the component's Storybook docs page by that name (see [Deprecation Warnings](#deprecation-warnings)), and `scripts/__tests__/storybook-doc-links.test.mjs` fails if a title does not match.
 
+#### Writing stories
+
+The stories are three things at once: the Storybook demo, the story HTML snapshots, and the examples in the LLM docs (`npm run build:llm-docs`, `dist/llms/components/<name>.md`). Write them so that each one works for all three. Button, ColorPicker and Modal follow this convention; use them as the reference.
+
+A story file has two kinds of story:
+
+- **Control stories** set only `args`. They drive the Controls panel, and the LLM docs write each one as one line of JSX under `### Variants`.
+- **Recipe stories** render a typed `__examples__/<recipe>.tsx` file: a function component with its own state and handlers. Storybook shows that file as the story's code, with no Controls tab (args do not reach it), and the LLM docs show the file as it is.
+
+```tsx
+import type { Decorator, Meta, StoryObj } from '@storybook/react-vite';
+import { fn } from 'storybook/test';
+import IconSettings from '../../icon-settings';
+import Button from '../../button';
+import { recipeParameters } from '../../../.storybook/recipe';
+import BaseNeutralExample from '../__examples__/base-neutral';
+import baseNeutralSource from '../__examples__/base-neutral?raw';
+
+const iconSettingsDecorator: Decorator = (Story) => (
+	<IconSettings iconPath="/assets/icons">
+		<Story />
+	</IconSettings>
+);
+
+const meta = {
+	title: 'Components/Button',
+	tags: ['controls'],
+	component: Button,
+	decorators: [iconSettingsDecorator],
+	args: { onClick: fn() },
+	argTypes: { onClick: { control: false } },
+} satisfies Meta<typeof Button>;
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+// A control story
+export const Brand: Story = { args: { label: 'Brand', variant: 'brand' } };
+
+// A recipe story
+export const BaseNeutral: Story = {
+	render: () => <BaseNeutralExample />,
+	tags: ['!controls', 'recipe'],
+	parameters: recipeParameters(baseNeutralSource),
+};
+```
+
+- **Tag the kind of story.** The meta has `tags: ['controls']`, and each recipe story has `tags: ['!controls', 'recipe']`. The sidebar shows an icon for each kind (`.storybook/manager.js`), in line with the icon of the component's Overview (docs) page, and its tag filter can show one kind only. Write the tags in the story object: the Storybook indexer reads them statically, so a helper that returns them does not work.
+- **Type the meta with `satisfies Meta<typeof X>`**, and the stories with `StoryObj<typeof meta>`. Then `tsc` checks each `args` value against the props.
+- **Make each decorator a typed `Decorator` constant.** An inline decorator in a `satisfies Meta` object makes the args of a component with a union props type infer as `never`.
+- **Use `fn()` for callbacks, and set `{ control: false }` on them** in `argTypes`. The LLM docs leave out `fn()` args.
+- **Keep a controlled prop in sync with `useArgs`** (from `storybook/preview-api`) in a meta `render` that returns `<X {...args} />`, as ColorPicker does. If the meta `render` wraps the component (Modal renders a trigger button), the LLM docs show only the recipes.
+- **A recipe imports from the package root** (`import { Button, type ButtonProps } from '@salesforce/design-system-react'`), not from `~/components` or a relative path, so an app can copy it without changes. Use a subpath (`@salesforce/design-system-react/components/<name>`) only for a module that the root does not export. Storybook, Vitest and `tsconfig.examples.json` resolve those paths to the source.
+- **A recipe has no Storybook code and no app setup.** It does not use `IconSettings` (a decorator gives it) or call `Settings.setAppElement` (the app does that once; see the quick start in `docs/llms-rules.md`).
+- **List each recipe the docs site shows** in the `site-stories` of `component.json`. `components/__tests__/site-stories.test.js` fails if a path does not exist.
+- **Props that are not in the props type** (for example `data-*`) go in the JSX of a story `render`, not in `args`.
+- `npm run typecheck` checks the `.tsx` stories and recipes with `tsconfig.examples.json`. The `.jsx` story files are not checked; convert one to this convention when you substantially change it.
+
 ### 7. Export and verify
 
 - Add the export to `index.tsx`.
@@ -605,6 +662,7 @@ describe('Button', () => {
 - Keyboard interactions work
 - ARIA attributes are present
 - Focus management is correct
+- axe passes in the open or expanded state (see [Automated Accessibility Assertions](#automated-accessibility-assertions))
 
 A breaking change should always cause at least one test to fail — if it wouldn't, add a test for it.
 
@@ -622,6 +680,8 @@ npm run test:coverage       # Run once with coverage
 ```
 
 Every Storybook story (except portal-rendered ones, which can't be server-rendered) is also rendered into an HTML snapshot (`components/__tests__/__snapshots__/story-snapshots.test.jsx.snap`), so stories are test fixtures as well as documentation. A run filtered to one component's folder does not include that suite — finish with an unfiltered run.
+
+`components/__tests__/conformance.test.jsx` renders every export from `components/index` and checks it against the [DOM Node & Ref Conventions](#dom-node--ref-conventions): `data-*`/`aria-*` props reach the DOM, `className`, `style` and `ref` land on the outermost element, and a consumer `onClick` runs alongside the component's own click handling. A new export fails the suite until it has a fixture there. A component that doesn't meet a check yet is listed in that file's `exemptions` with the reason, and an exemption that starts passing fails too, so remove it when you fix the component.
 
 ---
 
@@ -673,7 +733,13 @@ When a component composes others (e.g. a component rendering `Icon` internally, 
 
 ### Automated Accessibility Assertions
 
-Manual ARIA guidelines and keyboard-pattern review (above) catch source-shape problems, but they can't prove that rendered ARIA relationships (`aria-controls`, `aria-activedescendant`, roving `tabindex`) actually resolve correctly once the DOM is rendered — composition and portals can put the rendered DOM in a different tree than the source JSX. Rendered-DOM accessibility assertions (e.g. `axe`/`jest-axe`/`vitest-axe`) should run as part of a component's test suite in addition to manual review.
+Manual ARIA guidelines and keyboard-pattern review (above) catch source-shape problems, but they can't prove that rendered ARIA relationships (`aria-controls`, `aria-activedescendant`, roving `tabindex`) actually resolve correctly once the DOM is rendered — composition and portals can put the rendered DOM in a different tree than the source JSX. Rendered-DOM accessibility assertions should run as part of a component's test suite in addition to manual review.
+
+**Run axe on the open or expanded state.** A component that opens, expands or discloses content (a menu, listbox, popover, tooltip, dialog, calendar, accordion panel, tree branch) needs a `*.browser.test.jsx` test that renders it open and calls `expectNoAxeViolations()` from `components/__tests__/axe.ts`. The browser project loads the real SLDS stylesheet, so visibility, target size and contrast are real. A closed state proves little: the popup isn't rendered, and axe exempts `aria-expanded="false"` from `aria-controls`. Story snapshots render closed, which is how a combobox with no `aria-controls` shipped (#3289).
+
+- `expectNoAxeViolations(context?, { rules })` checks `document.body` by default, so portaled content is included. It runs the rulesets the Storybook a11y addon runs, without the page-level rules (`region`, `landmark-one-main`, `page-has-heading-one`), and waits until any Dialog has been positioned.
+- Call `notActEnvironment()` at the top of the `describe` for components that position through Dialog (menus, popovers, tooltips, the calendar), as `popover.browser.test.jsx` does; Floating UI's update resolves outside act().
+- Disable a rule for one test only, through `rules`, with a comment saying why. Acceptable reasons are an SLDS blueprint DSR must follow (say which) or an axe false positive (say what axe misreads). Prefer narrowing `context` to turning a rule off for the whole render.
 
 ### Non-Accessible Contributions
 
@@ -738,19 +804,19 @@ const buttonClass = classNames('slds-button', {
 
 DSR follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html) from 11.0.0 on. The [Breaking-Change Taxonomy](#breaking-change-taxonomy) below defines what counts as breaking.
 
-| Release   | May contain                                                                                                                                                                                                |
-| --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Major** | Any API or behavior break as defined by the taxonomy, and removal of anything deprecated in an earlier minor.                                                                                              |
-| **Minor** | Additions (components, props, callback data, exported types, entry points), deprecations, and layout or visual changes, including bumps of the `@salesforce-ux/design-system-2` stylesheet DSR depends on. |
-| **Patch** | Fixes only: bugs, accessibility and security fixes that leave every documented contract in place.                                                                                                          |
+| Release   | May contain                                                                                                                                                                                                                   |
+| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Major** | Any API or behavior break as defined by the taxonomy, and removal of anything deprecated in an earlier minor.                                                                                                                 |
+| **Minor** | Additions (components, props, callback data, exported types, entry points), deprecations, and layout or visual changes, including bumps of the `@salesforce-ux/design-system-2` devDependency DSR develops and tests against. |
+| **Patch** | Fixes only: bugs, accessibility and security fixes that leave every documented contract in place.                                                                                                                             |
 
 **Deprecation.** Anything deprecated during the 11.0.0 release candidates works only in those releases: 11.0.0 removes it. After 11.0.0, a deprecated prop, value, callback shape or component keeps working for at least one minor release before a major removes it. Each deprecation:
 
-- is listed under `### Deprecated` in [CHANGELOG.md](../CHANGELOG.md), with its replacement and the release that removes it (11.0.0 for an RC deprecation, otherwise the next major);
+- is listed under `#### Deprecated` in the PR body's `### Changelog` section (the release PR copies it to `### Deprecated` in [CHANGELOG.md](../CHANGELOG.md)), with its replacement and the release that removes it (11.0.0 for an RC deprecation, otherwise the next major);
 - logs a one-time development warning through `utilities/warning/deprecated-property.js` (see [Deprecation Warnings](#deprecation-warnings)), and nothing in production builds;
 - is marked `@deprecated` in `types.ts`, so editors flag it in the generated `.d.ts`.
 
-**CHANGELOG.** Every release has a section in [CHANGELOG.md](../CHANGELOG.md), in [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format. The section an entry sits under gives its level: `Added` and `Deprecated` are minor, `Fixed` is patch, `Removed` is major, and `Changed` is minor unless it starts with **BREAKING**. A **BREAKING** entry needs a major after 11.0.0 (during the 11.0.0 prereleases, any `alpha`/`beta`/`rc` can carry one) and says what to change.
+**CHANGELOG.** Every release has a section in [CHANGELOG.md](../CHANGELOG.md), in [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format. The section an entry sits under gives its level: `Added` and `Deprecated` are minor, `Fixed` is patch, `Removed` is major, and `Changed` is minor unless it starts with **BREAKING**. A **BREAKING** entry needs a major after 11.0.0 (during the 11.0.0 prereleases, any `alpha`/`beta`/`rc` can carry one) and says what to change. Pull requests don't edit the file: each PR writes its entries in the `### Changelog` section of its body (see [the PR template](PULL_REQUEST_TEMPLATE.md)), and `npm run release-pr` writes the release's section from the merged PRs (`scripts/changelog.ts`). Review that section in the release PR.
 
 **Fix forward.** There are no long-lived maintenance branches for 11.x. Security, accessibility and bug fixes land on `master` and ship in the next patch or minor of the current major. This works because of the rules above and the [testing-query contract](#breaking-change-taxonomy): nothing is removed or renamed within 11, and role- and label-based tests keep passing, so upgrading to the latest 11.x is the way to get fixes. Consumers who want to control when changes arrive should:
 
@@ -778,7 +844,7 @@ Consumers should know what a minor or patch release can and cannot change. The r
 - Changing a callback signature: argument order, the event object, or the shape of the data object.
 - Narrowing an exported type: removing a union member, making an optional field required, or changing a generic.
 - Removing or renaming a public entry point (a subpath in the `exports` map: `.`, `./components`, `./components/<name>`) or a named export from one. `utilities/` and `private/` are not entry points, so changing them is never breaking.
-- Raising the minimum version of a peer dependency (`react`, `react-dom`, `@salesforce-ux/design-system`).
+- Raising the minimum version of a peer dependency (`react`, `react-dom`, `@salesforce-ux/design-system`, `@salesforce-ux/design-system-2`). The `@salesforce-ux/design-system-2` peer range stays wide (`^2.264.1`): its minimum is raised within `^2` only when DSR markup needs newer SLDS classes, and that is a major, so routine SLDS refreshes bump only the devDependency.
 - Removing or renaming a styling hook (a `className*` target or documented SLDS class consumers style against).
 - Adding a default value to a prop that was previously required or had no default, if it changes rendered output for existing callers (see [Boolean Props & Defaults](#boolean-props--defaults)).
 

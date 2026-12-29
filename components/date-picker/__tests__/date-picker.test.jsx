@@ -1,4 +1,4 @@
-import { Component, useState } from 'react';
+import { Component, createRef, useState } from 'react';
 import { render, fireEvent, waitFor } from '@testing-library/react';
 import { describe, it, expect, vi } from 'vitest';
 
@@ -933,6 +933,20 @@ describe('SLDSDatepicker', () => {
 		});
 	});
 
+	describe('ref', () => {
+		it('forwards ref to the outermost element', () => {
+			const ref = createRef();
+			const { container } = render(
+				<IconSettings iconPath="/assets/icons">
+					<Datepicker {...defaultProps} ref={ref} />
+				</IconSettings>
+			);
+
+			expect(ref.current).not.toBeNull();
+			expect(ref.current).toBe(container.firstElementChild);
+		});
+	});
+
 	describe('Disabled', () => {
 		it('onOpen is not called when disabled', () => {
 			const triggerClicked = vi.fn();
@@ -1350,6 +1364,32 @@ describe('DatePicker: required `onChange`', () => {
 		expect(requiredWarnings()).toHaveLength(0);
 		render(<Datepicker value={null} />);
 		expect(requiredWarnings()).toHaveLength(1);
+
+		consoleError.mockRestore();
+	});
+});
+
+describe('DatePicker: deprecated input props', () => {
+	const deprecationWarnings = (consoleError) =>
+		consoleError.mock.calls
+			.map((call) => call.join(' '))
+			.filter((m) => m.includes('will be removed from'));
+
+	it('warns about `required` when it is passed, not when `onFocus` is', () => {
+		const consoleError = vi
+			.spyOn(console, 'error')
+			.mockImplementation(() => {});
+
+		render(<Datepicker value={null} onChange={() => {}} required />);
+		const requiredWarnings = deprecationWarnings(consoleError);
+		expect(requiredWarnings).toHaveLength(1);
+		expect(requiredWarnings[0]).toContain('`required`');
+
+		consoleError.mockClear();
+		render(<Datepicker value={null} onChange={() => {}} onFocus={() => {}} />);
+		const focusWarnings = deprecationWarnings(consoleError);
+		expect(focusWarnings).toHaveLength(1);
+		expect(focusWarnings[0]).toContain('`onFocus`');
 
 		consoleError.mockRestore();
 	});

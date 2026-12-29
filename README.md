@@ -2,8 +2,8 @@
 
 ### Accessible, localization-friendly, presentational React components
 
-> **📦 You are reading the docs for v11, which is in alpha.**
-> v11 is a rewrite for React 19, TypeScript, and SLDS 2. Install it with the `@alpha` tag; a plain `npm install` still gives you the stable 0.10.x release.
+> **📦 You are reading the docs for v11, which is at the release-candidate stage.**
+> v11 is a rewrite for React 19, TypeScript, and SLDS 2. Install it with the `@rc` tag; a plain `npm install` still gives you the stable 0.10.x release.
 > Using 0.10.x? See the [0.10.x README](https://github.com/salesforce/design-system-react/tree/0.10.x#readme) and the [0.10.x documentation site](https://design-system-react-site.herokuapp.com).
 > The remaining v11 work is tracked in [ROADMAP.md](ROADMAP.md).
 
@@ -11,10 +11,10 @@
 
 | npm tag   | Version | Branch                                                                    | React   | Styles                                    | Docs                                                                                                                                               |
 | --------- | ------- | ------------------------------------------------------------------------- | ------- | ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `@alpha`  | 11.x    | [`master`](https://github.com/salesforce/design-system-react)             | ^19.2   | SLDS 2 (`@salesforce-ux/design-system-2`) | This README, [CHANGELOG.md](CHANGELOG.md)                                                                                                          |
+| `@rc`     | 11.x    | [`master`](https://github.com/salesforce/design-system-react)             | ^19.2   | SLDS 2 (`@salesforce-ux/design-system-2`) | This README, [CHANGELOG.md](CHANGELOG.md)                                                                                                          |
 | `@latest` | 0.10.x  | [`0.10.x`](https://github.com/salesforce/design-system-react/tree/0.10.x) | >= 16.8 | SLDS 1 (`@salesforce-ux/design-system`)   | [0.10.x README](https://github.com/salesforce/design-system-react/tree/0.10.x#readme), [docs site](https://design-system-react-site.herokuapp.com) |
 
-`@alpha` points to v11 pre-releases. Use `@latest` for the latest stable release. Releases and their notes are listed on the [GitHub Releases](https://github.com/salesforce/design-system-react/releases) page.
+`@rc` points to the latest 11.0.0 release candidate. Use `@latest` for the latest stable release. The older `@alpha` tag stays on 11.0.0-alpha.11 and gets no more releases. Releases and their notes are listed on the [GitHub Releases](https://github.com/salesforce/design-system-react/releases) page.
 
 v11 is not a drop-in upgrade from 0.10.x: some components were removed or renamed, and many props changed. The [migration guide](docs/migration-v11.md) maps each 0.10.x pattern to its v11 replacement; [CHANGELOG.md](CHANGELOG.md) has the full list.
 
@@ -31,20 +31,20 @@ From 11.0.0 on, releases follow the [Versioning & Support Policy](docs/codebase-
 ## Install
 
 ```bash
-npm install @salesforce/design-system-react@alpha
+npm install @salesforce/design-system-react@rc
 ```
 
-Without the `@alpha` tag, npm installs 0.10.x. Alpha releases can include breaking changes between versions, so consider pinning the exact version you tested against.
+Without the `@rc` tag, npm installs 0.10.x. Release candidates can still include breaking changes before 11.0.0: props deprecated during the RCs are removed in 11.0.0. Pin the exact version you tested against (for example, `11.0.0-rc.3`), and move off deprecated props before you upgrade to 11.0.0.
 
-npm 7 and later also installs the peer dependencies: `react`, `react-dom`, and `@salesforce-ux/design-system`, which provides the icons. The stylesheet package, `@salesforce-ux/design-system-2`, is a regular dependency.
+npm 7 and later, and pnpm 8 and later, also install the peer dependencies: `react`, `react-dom`, `@salesforce-ux/design-system`, which provides the icons, and `@salesforce-ux/design-system-2`, which provides the stylesheet. Yarn doesn't install peers; add the stylesheet package yourself with `yarn add @salesforce-ux/design-system-2` (and React and the icons package if you don't have them).
 
 ### Troubleshooting `ERESOLVE` errors
 
 - **`Found: react@18…`**: v11 requires React 19.2 or later. Upgrade React, or stay on 0.10.x.
-- **`Found: @salesforce-ux/design-system@…`**: 11.0.0-alpha.4 and earlier pin this peer dependency to exactly `2.25.0-alpha.2`, so a project that already has another version fails to install. Later releases accept any 2.x version from `2.25.0-alpha.2` on. On an affected version, install with `--legacy-peer-deps`. That flag also skips automatic peer installs, so add React yourself:
+- **`Found: @salesforce-ux/design-system@…`**: 11.0.0-alpha.4 and earlier pin this peer dependency to exactly `2.25.0-alpha.2`, so a project that already has another version fails to install. 11.0.0-alpha.5 and later, including every `@rc` release, accept any 2.x version from `2.25.0-alpha.2` on, so the fix is to install `@rc`. If you must stay on an affected version, install it with `--legacy-peer-deps`. That flag also skips automatic peer installs, so add React yourself:
 
   ```bash
-  npm install @salesforce/design-system-react@alpha react@^19.2.0 react-dom@^19.2.0 --legacy-peer-deps
+  npm install @salesforce/design-system-react@11.0.0-alpha.4 react@^19.2.0 react-dom@^19.2.0 --legacy-peer-deps
   ```
 
 ## Requirements
@@ -136,7 +136,7 @@ See [docs/lint-deprecated-props.md](docs/lint-deprecated-props.md).
 
 The components render SLDS markup but don't ship CSS. Add an SLDS 2 stylesheet from
 [`@salesforce-ux/design-system-2`](https://www.npmjs.com/package/@salesforce-ux/design-system-2),
-which installs with this package. Cosmos is the default theme. If your bundler handles CSS
+a peer dependency of this package. Cosmos is the default theme. If your bundler handles CSS
 imports (Vite, webpack, and so on), import it once at your app's entry point:
 
 ```tsx
@@ -267,7 +267,7 @@ Please read [CONTRIBUTING.md](CONTRIBUTING.md) before submitting pull requests.
 ## Got Feedback?
 
 - **Questions**: Post on [StackOverflow](https://stackoverflow.com/questions/tagged/design-system-react) with the `design-system-react` tag
-- **Bugs**: Create a [GitHub Issue](https://github.com/salesforce/design-system-react/issues). Please include the package version and whether you're on `@alpha` or `@latest`.
+- **Bugs**: Create a [GitHub Issue](https://github.com/salesforce/design-system-react/issues). Please include the package version and whether you're on `@rc` or `@latest`.
 
 ## License
 

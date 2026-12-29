@@ -42,7 +42,10 @@ jobs:
       # TypeScript consumers and import every entry point.
       - name: Packed install
         run: npm run test:packed
+      # npm trusted publishing: npm >= 11.5.1 (Node 24.19.0 ships 11.17.0)
+      # exchanges the `id-token: write` OIDC token for a short-lived publish
+      # token and adds a provenance statement automatically. There is no
+      # NPM_TOKEN fallback. The trusted publisher on npmjs.com names this
+      # repository and this workflow file; rename the file and publishing breaks.
       - name: Publish
         run: npm publish --access public
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

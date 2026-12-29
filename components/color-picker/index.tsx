@@ -6,13 +6,18 @@ export type {
 	ColorPickerVariantProps,
 } from './color-picker';
 export type {
-	WorkingColor,
+	ColorPickerWorkingColor,
 	ColorPickerAssistiveText,
 	ColorPickerLabels,
 	ColorPickerChangeHandler,
 	ColorPickerEvents,
 	ColorPickerRequestCloseData,
 	ColorPickerRequestCloseTrigger,
+	ColorPickerHSV,
+	ColorPickerRGB,
+	ColorPickerErrors,
+	// Deprecated names; 11.0.0 removes them.
+	WorkingColor,
 	HSV,
 	RGB,
 	ColorErrors,

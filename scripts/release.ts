@@ -28,9 +28,11 @@
 import { execFileSync } from 'child_process';
 import { readFileSync, writeFileSync } from 'fs';
 import { fileURLToPath } from 'url';
+import { generateReleaseSection, releasePrSummary } from './changelog.ts';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const pkgPath = `${root}package.json`;
+const changelogPath = `${root}CHANGELOG.md`;
 const REPO = 'salesforce/design-system-react';
 const SEMVER = /^\d+\.\d+\.\d+(-([a-z]+)\.\d+)?$/;
 
@@ -121,7 +123,44 @@ const originalBranch = git('rev-parse', '--abbrev-ref', 'HEAD');
 
 step(`${current} -> ${version} (dist-tag: ${distTag ?? 'latest'})`);
 step(`branch ${branch} from origin/${base}, commit "${title}", push, open PR`);
-if (dryRun) process.exit(0);
+
+// CHANGELOG.md: turn [Unreleased] into this version's section, with the
+// entries from the PRs merged since the last tag (see scripts/changelog.ts).
+const lastTag = `v${current}`;
+const generateChangelog = (changelog: string) =>
+	generateReleaseSection({
+		changelog,
+		range: `${lastTag}..origin/${base}`,
+		version,
+		previousVersion: current,
+		date: new Date().toISOString().slice(0, 10),
+		cwd: root,
+	});
+const readBaseChangelog = () => {
+	try {
+		return git('show', `origin/${base}:CHANGELOG.md`);
+	} catch {
+		return '';
+	}
+};
+
+if (dryRun) {
+	const generated = generateChangelog(readBaseChangelog());
+	if (generated) {
+		const start = generated.changelog.indexOf(`## [${version}]`);
+		const end = generated.changelog.indexOf('\n## ', start + 1);
+		step(
+			`CHANGELOG.md section:\n\n${generated.changelog.slice(start, end === -1 ? undefined : end).trim()}\n`
+		);
+		const summary = releasePrSummary(generated.collected);
+		if (summary) step(summary);
+	} else {
+		step(
+			'CHANGELOG.md has no ## [Unreleased] heading; not generating a section'
+		);
+	}
+	process.exit(0);
+}
 
 git('switch', '-c', branch, '--no-track', `origin/${base}`);
 try {
@@ -144,11 +183,23 @@ try {
 	}
 	writeFileSync(pkgPath, `${JSON.stringify(next, null, indent)}\n`);
 
-	const changed = git('diff', '--name-only');
-	if (changed !== 'package.json')
-		throw new Error(`expected only package.json to change, got: ${changed}`);
+	const generated = generateChangelog(readBaseChangelog());
+	if (generated) writeFileSync(changelogPath, generated.changelog);
+	else
+		console.log(
+			'CHANGELOG.md has no ## [Unreleased] heading; not generating a section'
+		);
 
-	const lastTag = `v${current}`;
+	const changed = git('diff', '--name-only').split('\n');
+	const allowed = ['package.json', 'CHANGELOG.md'];
+	if (
+		!changed.includes('package.json') ||
+		changed.some((f) => !allowed.includes(f))
+	)
+		throw new Error(
+			`expected package.json (and CHANGELOG.md) to change, got: ${changed.join(', ')}`
+		);
+
 	const log = git('log', '--oneline', `${lastTag}..origin/${base}`);
 	git('commit', '-am', title);
 	git('push', '-u', 'origin', branch);
@@ -163,6 +214,14 @@ try {
 			version +
 			'` to publish.',
 		'',
+		...(generated
+			? [
+					'',
+					'Review the generated `CHANGELOG.md` section in this PR before merging. Edit the text here, not in the source PRs.',
+					'',
+					releasePrSummary(generated.collected),
+				]
+			: []),
 		`Changes since \`${lastTag}\`:`,
 		'',
 		'```',
@@ -188,8 +247,11 @@ try {
 		{ input: body }
 	);
 	console.log(`\nOpened ${url}`);
+	const notes = generated
+		? `--notes-file <(npx tsx scripts/changelog.ts --section ${version})`
+		: '--generate-notes';
 	console.log(
-		`After it merges: gh release create v${version} --target ${base} --generate-notes${distTag ? ' --prerelease' : ''}`
+		`After it merges: gh release create v${version} --target ${base} ${notes}${distTag ? ' --prerelease' : ''}`
 	);
 } finally {
 	git('switch', originalBranch);

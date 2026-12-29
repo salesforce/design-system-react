@@ -17,31 +17,31 @@
 	"site-stories": [
 		{
 			"heading": "Default",
-			"path": "/__examples__/default.jsx"
+			"path": "/__examples__/default.tsx"
 		},
 		{
 			"heading": "Cropped",
-			"path": "/__examples__/crops.jsx"
+			"path": "/__examples__/crops.tsx"
 		},
 		{
 			"heading": "Loading",
-			"path": "/__examples__/loading.jsx"
+			"path": "/__examples__/loading.tsx"
 		},
 		{
 			"heading": "No Title",
-			"path": "/__examples__/no-title.jsx"
+			"path": "/__examples__/no-title.tsx"
 		},
 		{
 			"heading": "With External Icon",
-			"path": "/__examples__/with-external-icon.jsx"
+			"path": "/__examples__/with-external-icon.tsx"
 		},
 		{
 			"heading": "No Image",
-			"path": "/__examples__/no-image.jsx"
+			"path": "/__examples__/no-image.tsx"
 		},
 		{
 			"heading": "Actions",
-			"path": "/__examples__/actions.jsx"
+			"path": "/__examples__/actions.tsx"
 		}
 	],
 	"url-slug": "files"

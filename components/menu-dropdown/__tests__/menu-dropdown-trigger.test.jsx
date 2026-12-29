@@ -108,9 +108,13 @@ describe('MenuDropdown trigger', () => {
 	});
 
 	it('does not remount custom content on every render', () => {
+		// Count mounts across the rerender: StrictMode mounts the content a
+		// second time on the first render, so compare before and after.
 		const onMount = vi.fn();
 		const CustomContent = () => {
-			useEffect(onMount, []);
+			useEffect(() => {
+				onMount();
+			}, []);
 			return <div id="custom-content">Custom</div>;
 		};
 		const { container, getByRole, rerender } = renderDropdown(
@@ -119,6 +123,7 @@ describe('MenuDropdown trigger', () => {
 		);
 		fireEvent.click(getByRole('button', { name: 'Dropdown label' }));
 		expect(container.querySelector('#custom-content')).toBeInTheDocument();
+		const mountsBeforeRerender = onMount.mock.calls.length;
 
 		rerender(
 			<IconSettings iconPath="/assets/icons">
@@ -128,6 +133,6 @@ describe('MenuDropdown trigger', () => {
 			</IconSettings>
 		);
 		expect(container.querySelector('#custom-content')).toBeInTheDocument();
-		expect(onMount).toHaveBeenCalledTimes(1);
+		expect(onMount).toHaveBeenCalledTimes(mountsBeforeRerender);
 	});
 });

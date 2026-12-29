@@ -2,47 +2,101 @@
 
 All notable changes to this project are documented in this file.
 
-The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html). v11 is in alpha and published under the `alpha` npm tag; breaking changes can land in any `11.0.0-alpha.*` release. The section an entry is under gives its level: `Added` and `Deprecated` are minor, `Fixed` is patch, `Removed` is major, and `Changed` is minor unless the entry starts with **BREAKING**. See the [Versioning & Support Policy](docs/codebase-overview.md#versioning--support-policy). The stable 0.10.x line is maintained on the [`0.10.x` branch](https://github.com/salesforce/design-system-react/tree/0.10.x).
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html). v11 is at the release-candidate stage and is published under the `rc` npm tag. A release candidate can still have breaking changes before 11.0.0: props deprecated during the `11.0.0-rc.*` releases are removed in 11.0.0, so pin the exact version and move to the replacements before you upgrade. The section an entry is under gives its level: `Added` and `Deprecated` are minor, `Fixed` is patch, `Removed` is major, and `Changed` is minor unless the entry starts with **BREAKING**. See the [Versioning & Support Policy](docs/codebase-overview.md#versioning--support-policy). The stable 0.10.x line is maintained on the [`0.10.x` branch](https://github.com/salesforce/design-system-react/tree/0.10.x).
 
 ## [Unreleased]
+
+## [11.0.0-rc.4] - 2026-12-29
+
+### Added
+
+- The package root exports every component's prop types and related types as type-only exports (`import { type ButtonProps, type ComboboxProps } from '@salesforce/design-system-react'`). No runtime values are added. `TooltipPosition` comes from `components/tooltip`
+- Types for `Settings` (`GlobalSettings`, `SettingsAppElement`), so `Settings.setAppElement()` type-checks with an element or a selector string. `settings` is now TypeScript
+
+### Changed
+
+- `components/radio-button-group/radio` re-exports `components/radio-group/radio`, instead of a copy of the same code. Both paths import the same group `Radio`, so nothing changes for consumers
+- **BREAKING**: `SimpleDataTableInteractiveElement` and `SimpleDataTableInteractiveLink` are typed. They were `any`, so any prop type-checked. `SimpleDataTableInteractiveElement(Component)` returns a component with `Component`'s props (without `ref`) and `onFocus`, `onRequestFocus` and `tabIndex`. `SimpleDataTableInteractiveLink` takes the attributes of an `a` element, typed as the new `SimpleDataTableInteractiveLinkProps`. Runtime behavior is unchanged. A prop that the wrapped component or `a` does not accept no longer type-checks
+- **BREAKING**: `VisualPickerLink` is a function component. A `ref` gets the `<a>` element, not a class instance
+- **BREAKING**: `MenuDropdown` `multiple` and `value` are a union. With `multiple`, `value` is an array; without it, `value` is one option value. `onSelect` types `data.value` the same way, and `MenuDropdownSelectData` takes the value type as a parameter. A string `value` with `multiple`, or an array without it, is a compile error, and so is `multiple={someBoolean}` with a `value`: render the two cases separately. Runtime is unchanged
+- **BREAKING**: `MenuDropdown` requires `options` or `children` (or both) in its types. A menu with neither already logged a development warning
+- **BREAKING**: `Toast` `assistiveText.closeButton` is a `string`. It is the close button's `title` and assistive text, so a node rendered as `[object Object]`
+- **BREAKING**: `Popover` `onRequestClose` types `event` as `PopoverRequestCloseEvent`, which includes the native `MouseEvent` and `TouchEvent` that a click outside passes. It was typed as a React event, so reading `event.nativeEvent` type-checked and got `undefined`. `PopoverRequestCloseEvent` is exported from `components/popover`. A handler that types `event` as a React event only no longer type-checks
+- **BREAKING**: `SplitViewListbox` `className` takes `string | string[] | Record<string, boolean>`, like `SplitView`. It took `unknown[] | Record<string, unknown> | string`
+- **BREAKING**: `Settings.setAppElement` takes `string | HTMLElement` (`null` and `undefined` are still ignored), and `Settings.getAppElement` returns `string | HTMLElement | undefined`. Both were typed `any`, so any argument type-checked and the return value needed no narrowing. Runtime is unchanged
+- **BREAKING**: `Input` accepts `inlineEditTrigger` only with `isStatic`, the only pattern that renders it. `Search` and `CardFilter` no longer accept `isStatic` or `inlineEditTrigger`: a static field has no input to search or filter
+- **BREAKING**: `Search` takes `label` for a visible label, or `assistiveText.label`, not both, as `Input` does. `SearchProps` left `label` out, though `Search` renders it. `SearchProps` is now a union: setting both no longer type-checks, and an `interface` can't extend it (use `type MyProps = SearchProps & { … }`)
+- **BREAKING**: `@salesforce-ux/design-system-2` is a peer dependency (`^2.264.1`) instead of a regular dependency. DSR's code never imports it; your app imports its stylesheet, and that import only resolved through npm hoisting, so it failed under pnpm strict mode and Yarn PnP. npm 7+ and pnpm 8+ install it automatically. Yarn users run `yarn add @salesforce-ux/design-system-2`. Its minimum is raised only when DSR markup needs newer SLDS classes, and only in a major
+
+### Deprecated
+
+- Type names without their component's prefix. Each new name is the same type, and the old name is a deprecated alias. Removal: 11.0.0. `Button`: `IconPosition` → `ButtonIconPosition`. `ColorPicker`: `WorkingColor` → `ColorPickerWorkingColor`, `HSV` → `ColorPickerHSV`, `RGB` → `ColorPickerRGB`, `ColorErrors` → `ColorPickerErrors`. `DynamicIcon`: `ScorePolarity`, `StrengthLevel` and `TrendDirection` → `DynamicIconScorePolarity`, `DynamicIconStrengthLevel` and `DynamicIconTrendDirection`. `Icon`: `InlineIconData` → `IconInlineData`, `UtilityIconProps` → `IconSvgProps`. `PageHeaderControl`: `ControlProps` → `PageHeaderControlProps`. `ProgressIndicator`: `ProgressStep`, `ProgressStepStatus` and `StepEventData` → `ProgressIndicatorStep`, `ProgressIndicatorStepStatus` and `ProgressIndicatorStepEventData`. `SetupAssistant`: `StepToggleEventData` → `SetupAssistantStepToggleEventData`. `SetupAssistantStep`: `StepProps`, `StepAssistiveText`, `StepToggleData` and `StepInjectedProps` → `SetupAssistantStepProps`, `SetupAssistantStepAssistiveText`, `SetupAssistantStepToggleData` and `SetupAssistantStepInjectedProps`
+- The root `Navigation` and `PopoverTooltip` exports, and their `SLDSNavigation` and `SLDSPopoverTooltip` twins. Each one is the same component as its replacement. Removal from the package root: 11.0.0. `Navigation` → `VerticalNavigation`, `PopoverTooltip` → `Tooltip`, `SLDSNavigation` → `SLDSVerticalNavigation`, `SLDSPopoverTooltip` → `SLDSTooltip`. The subpath imports do not change
+- The root `UtilityIcon` and `SLDSUtilityIcon` exports. Removal from the package root: 11.0.0. `UtilityIcon` stays the internal `svg` that `Icon`, `InputIcon` and `ButtonIcon` render, not an SLDS component. It still renders and logs a one-time development warning. Use `Icon`: `<UtilityIcon category="utility" name="close" />` becomes `<Icon category="utility" name="close" />`. `UtilityIconProps` and `InlineIconData` now come from `components/icon`
+
+### Fixed
+
+- `Tree` with `searchTerm`, `SimpleDataTableHighlightCell` and `Highlighter` render their highlights in an app: they threw "Objects are not valid as a React child". Their `react-highlighter-ts` dependency hard-depends on React 17, so npm installed a nested React 17 under it whose elements React 19 rejects; the repo's own `overrides` hid this, since they do not apply to a consumer's install. The dependency is removed; the highlighter renders the same `<mark>` markup itself
+- `Highlighter` with a `search` and element children that hold two equal strings (such as `<span>a<b>-</b>a</span>`) no longer logs React's "Encountered two children with the same key" warning. Each string's highlight was keyed by its text; it is keyed by its position now
+- Types resolve under `moduleResolution: node16` and `nodenext`. Every relative import in the published `.d.ts` files lacked a file extension, which those modes require of an ES module, so imports from the package silently typed as `any` (or failed without `skipLibCheck`); and a CommonJS consumer's `require` resolved ES module types, an error for every import. The declarations now import by explicit `.js` path, and the `require` condition resolves `.d.cts` twins that import `.cjs`
+- The `log` export type-checks: its declaration typed the options object as `Function`, so the published `.d.ts` failed to compile without `skipLibCheck` and accepted no options. Its options are now typed and optional
+- The file subpaths `components/menu-list/list`, `list-item` and `list-item-label`, `components/radio-group/radio`, `components/SLDSSettings`, `components/simple-data-table/simple-data-table`, `components/utilities/text-content`, `components/utilities/truncate/by-length` and `truncate/index`, and `components/utilities/deprecated-warning/index` load at runtime. They shipped types but no JS: nothing in the build imports these alias modules, so they were never emitted. Every public file under `components/` is now a build entry, and `npm run test:packed` imports each one from the packed tarball
+- `Tree`: clicking an item before the tree has focus calls `onSelect` once. The focus from the mouse press also selected it, so a parent that applied each request selected and then deselected the item
+- `Radio`: Space calls `onChange` once. It was called for the `keydown` and again for the input's `change`, and a stateful parent could undo a deselect between the two calls
+- `MenuDropdown`: Enter or Space in a menu opened by mouse, before an arrow key focuses an item, no longer calls `onSelect` with `{ option: undefined, optionIndex: -1 }` and closes the menu
+- `DatePicker`: the `required` deprecation warning is logged when `required` is set, and points to the `input` prop. It was logged for `onFocus` instead
+- No `title="[object Object]"` or `alt="[object Object]"` when a label is JSX: `Alert` and `Toast` set the close button's `title` only when `assistiveText.closeButton` is a string, `PillContainer` sets the pill, icon and avatar titles only when `option.label` is a string, and `CarouselItem` uses an empty image `alt` when `heading` isn't a string
+- `PillContainer` shows `option.title` as the pill's title again. The v11 rewrite passed it to a prop the pill never read
+
+### Removed
+
+- Unused dependencies `lodash.isdate` and `react-contenteditable` (used only by `ExpressionFormula`, which the v11 rewrite removed). Nothing in DSR imported them, so this is not breaking; if your app imports either directly, declare it in your own `package.json`
+- **BREAKING**: `ProgressRing`: the `THEME_OPTIONS` constant, which nothing used. Pass the `theme` strings (`'active'`, `'warning'`, `'expired'`, `'complete'`), typed as `ProgressRingTheme`
+- **BREAKING**: `components/utilities/utility-icon` and `components/utilities/dialog` are no longer importable. They are shared child components, not SLDS components. Imports fail with `ERR_PACKAGE_PATH_NOT_EXPORTED`. Use `Icon` instead of `UtilityIcon`, and `Popover` or `Tooltip` instead of `Dialog`
+
+## [11.0.0-rc.3] - 2026-12-18
+
+### Fixed
+
+- `Tooltip`: Escape closes the tooltip at once, not after `hoverCloseDelay`, and other keys reach the trigger's ancestors. The keydown handler stopped every key's propagation and checked for Escape only inside a timeout ([#3378](https://github.com/salesforce/design-system-react/pull/3378))
+- `SetupAssistantStep` with `isExpandable`: the icon and heading toggle buttons set `aria-expanded` to the step's open state, so a screen reader can tell whether the step is open. Both set `aria-controls` but not `aria-expanded` ([#3379](https://github.com/salesforce/design-system-react/pull/3379))
+
+## [11.0.0-rc.2] - 2026-12-05
 
 ### Added
 
 - [Migration guide](docs/migration-v11.md) from 0.10.x to v11: platform changes, the cross-cutting prop patterns with before and after snippets, and a per-component table. Its snippets are type-checked, so the guide fails `npm run typecheck` if it drifts from the types
 - Docs for LLM agents, generated from the `.d.ts` files and examples: `dist/llms/llms.txt` (an [llmstxt.org](https://llmstxt.org/) index), `dist/llms/llms-full.txt`, and `dist/llms/components/<name>.md` with each component's import lines, props table (required, allowed values, deprecated props and their replacements) and examples. They ship in the package, so an agent in a consumer repo can read `node_modules/@salesforce/design-system-react/dist/llms/llms.txt`, and are published with Storybook to GitHub Pages
 - JSDoc on every public prop in the published `.d.ts`, including `labels` and `assistiveText` members (with their English defaults) and the `(event, data)` shape of callbacks. Types and behavior are unchanged. `npm run check:prop-docs`, part of `test:ci`, keeps it complete
-- [Versioning & Support Policy](docs/codebase-overview.md#versioning--support-policy): what a major, minor and patch can change, how long a deprecation lasts, and fix-forward support for 11.x (no long-lived maintenance branches; use `~11.y.0` and the `rc` dist-tag to control upgrades)
-- `npm run release-pr -- next --rc` (maintainers): moves `11.0.0-alpha.N` or `-beta.N` to `11.0.0-rc.0`, and `rc.N` to `rc.N+1`
-- Docs: [Catch deprecated props with ESLint](docs/lint-deprecated-props.md), with the `@typescript-eslint/no-deprecated` config for consumer repos (also in the README). Deprecated props still compile; the rule turns a use into a lint error that names the replacement
-- Types used in public prop signatures are exported by name, so they can be named without a deep import: `TriggerRender`, `ChildrenOf` and `IconCategory` from the root; `TriggerRender` from `components/tooltip` and `components/menu-dropdown`; `IconCategory` from `components/icon`; `ComboboxOptionIcon`, `ComboboxOptionLabelRenderer`, `ComboboxActionOptionFields` and `ComboboxMenuRenderMenuItemData` from `components/combobox`; `CarouselItemProps` from `components/carousel`; `SplitViewListItem` from `components/split-view/listbox`; and `PageHeaderInfoProps`, `PageHeaderTitleProps`, `PageHeaderDetailRowProps` and `PageHeaderDetailBlockProps` from `components/page-header`
 
 ### Changed
 
 - Deprecation warnings and `@deprecated` JSDoc name 11.0.0 as the release that removes the prop, not "the next major version". Props deprecated during the 11.0.0 release candidates work only in those releases. The [Versioning & Support Policy](docs/codebase-overview.md#versioning--support-policy) says so, and its minor-release deprecation window starts at 11.0.0
-- `MenuDropdown` with `tooltipMenuItem`, `Tooltip` with `hasAnchoredNubbin`, and `File` with `moreActionsDropdown` no longer render a `<style>` element, so they work under a Content-Security-Policy without `'unsafe-inline'` in `style-src`. They use SLDS markup instead, and need no extra stylesheet: a tooltip menu item's link is now the `li`'s direct child (the tooltip renders next to it and opens on hover and focus), the anchored tooltip doesn't add the dialog's `slds-nubbin_*` class, and the file more-actions dropdown adds `slds-button_last`. The anchored nubbin's color now follows the SLDS 2 tooltip background hook, falling back to the old `#16325c`
-- The [Breaking-Change Taxonomy](docs/codebase-overview.md#breaking-change-taxonomy) also lists callback signatures, exported type narrowing, entry points and peer dependency minimums as breaking
-- **BREAKING**: `RadioGroup` and `RadioButtonGroup` `onChange` type `event` as `RadioChangeEvent` (`ChangeEvent | MouseEvent | KeyboardEvent` on the input), and `Radio`'s adds `MouseEvent`. The events are unchanged: deselecting a checked `deselectable` radio passes the `click`, and Enter (or Space to deselect) passes the `keydown`, but `onChange` was typed as always getting a `ChangeEvent`. A handler annotated `(event: ChangeEvent) => …` no longer type-checks; read the selection from `data.value`
-- **BREAKING**: `MenuDropdown` `onClick` types `event` as `MouseEvent | KeyboardEvent`. Enter, Space, Up or Down on the trigger opens the menu and calls `onClick` with that `keydown` event, which was typed as a `MouseEvent`. A handler annotated `(event: MouseEvent) => …` no longer type-checks
-- `ColorPicker`: under SLDS 2, the HSV picker's border and shadow and the swatch borders and no-color pattern read SLDS 2 hooks (`--slds-g-color-border-2`, `--slds-g-color-neutral-base-50`, `--slds-g-color-on-surface-3`, `--slds-g-color-surface-1`, `--slds-g-color-error-1`), so they follow the theme. The previous values are the `var()` fallbacks, so SLDS 1 looks the same. Swatch colors are unchanged
-- **BREAKING**: `VisualPickerLink` is a function component. A `ref` gets the `<a>` element, not a class instance
-- **BREAKING**: `MenuDropdown` `multiple` and `value` are a union. With `multiple`, `value` is an array; without it, `value` is one option value. `onSelect` types `data.value` the same way, and `MenuDropdownSelectData` takes the value type as a parameter. A string `value` with `multiple`, or an array without it, is a compile error, and so is `multiple={someBoolean}` with a `value`: render the two cases separately. Runtime is unchanged
-- **BREAKING**: `MenuDropdown` requires `options` or `children` (or both) in its types. A menu with neither already logged a development warning
-- **BREAKING**: `Toast` `assistiveText.closeButton` is a `string`. It is the close button's `title` and assistive text, so a node rendered as `[object Object]`
-- **BREAKING**: `SplitViewListbox` `className` takes `string | string[] | Record<string, boolean>`, like `SplitView`. It took `unknown[] | Record<string, unknown> | string`
-- **BREAKING**: `Input` accepts `inlineEditTrigger` only with `isStatic`, the only pattern that renders it. `Search` and `CardFilter` no longer accept `isStatic` or `inlineEditTrigger`: a static field has no input to search or filter
 
 ### Deprecated
 
 - `@deprecated` tags in the types for props that already warned at runtime: `DatePicker` `required`, `onBlur`, `onFocus` and `onKeyDown` (set them on your own `Input` in `input`), `PanelFilterGroup` `assistiveTextCloseFilterPanel` (use `assistiveText.closeButton`) and `ScopedNotification` `iconName` (pass an `Icon` to `icon`). Editors and `@typescript-eslint/no-deprecated` now flag them; behavior is unchanged
+
+## [11.0.0-rc.1] - 2026-11-24
+
+### Added
+
+- Docs: [Catch deprecated props with ESLint](docs/lint-deprecated-props.md), with the `@typescript-eslint/no-deprecated` config for consumer repos (also in the README). Deprecated props still compile; the rule turns a use into a lint error that names the replacement
+
+### Changed
+
+- `MenuDropdown` with `tooltipMenuItem`, `Tooltip` with `hasAnchoredNubbin`, and `File` with `moreActionsDropdown` no longer render a `<style>` element, so they work under a Content-Security-Policy without `'unsafe-inline'` in `style-src`. They use SLDS markup instead, and need no extra stylesheet: a tooltip menu item's link is now the `li`'s direct child (the tooltip renders next to it and opens on hover and focus), the anchored tooltip doesn't add the dialog's `slds-nubbin_*` class, and the file more-actions dropdown adds `slds-button_last`. The anchored nubbin's color now follows the SLDS 2 tooltip background hook, falling back to the old `#16325c`
+- **BREAKING**: `RadioGroup` and `RadioButtonGroup` `onChange` type `event` as `RadioChangeEvent` (`ChangeEvent | MouseEvent | KeyboardEvent` on the input), and `Radio`'s adds `MouseEvent`. The events are unchanged: deselecting a checked `deselectable` radio passes the `click`, and Enter (or Space to deselect) passes the `keydown`, but `onChange` was typed as always getting a `ChangeEvent`. A handler annotated `(event: ChangeEvent) => …` no longer type-checks; read the selection from `data.value`
+- **BREAKING**: `MenuDropdown` `onClick` types `event` as `MouseEvent | KeyboardEvent`. Enter, Space, Up or Down on the trigger opens the menu and calls `onClick` with that `keydown` event, which was typed as a `MouseEvent`. A handler annotated `(event: MouseEvent) => …` no longer type-checks
+- `ColorPicker`: under SLDS 2, the HSV picker's border and shadow and the swatch borders and no-color pattern read SLDS 2 hooks (`--slds-g-color-border-2`, `--slds-g-color-neutral-base-50`, `--slds-g-color-on-surface-3`, `--slds-g-color-surface-1`, `--slds-g-color-error-1`), so they follow the theme. The previous values are the `var()` fallbacks, so SLDS 1 looks the same. Swatch colors are unchanged
+
+### Deprecated
+
 - `File.injectMoreActionsStyles()`. It returns `null`, and `File` no longer calls it
 - `Icon` `productTheme`, the `ProductTheme` type and `utilities/product-tokens/icon-backgrounds`. Removal: before 11.0.0. The eight product brand colors aren't SLDS 2 theme values, and several fail WCAG AA contrast. `productTheme` still sets the background color and logs a one-time development warning. Set the color yourself: `<Icon productTheme="sales-cloud" />` becomes `<Icon style={{ backgroundColor: '#00857d' }} />`, or a class you own
 
 ### Fixed
 
-- `Tree` with `searchTerm`, `SimpleDataTableHighlightCell` and `Highlighter` render their highlights in an app: they threw "Objects are not valid as a React child". Their `react-highlighter-ts` dependency hard-depends on React 17, so npm installed a nested React 17 under it whose elements React 19 rejects; the repo's own `overrides` hid this, since they do not apply to a consumer's install. The dependency is removed; the highlighter renders the same `<mark>` markup itself
-- Types resolve under `moduleResolution: node16` and `nodenext`. Every relative import in the published `.d.ts` files lacked a file extension, which those modes require of an ES module, so imports from the package silently typed as `any` (or failed without `skipLibCheck`); and a CommonJS consumer's `require` resolved ES module types, an error for every import. The declarations now import by explicit `.js` path, and the `require` condition resolves `.d.cts` twins that import `.cjs`
-- The `log` export type-checks: its declaration typed the options object as `Function`, so the published `.d.ts` failed to compile without `skipLibCheck` and accepted no options. Its options are now typed and optional
-- The file subpaths `components/menu-list/list`, `list-item` and `list-item-label`, `components/radio-group/radio`, `components/SLDSSettings`, `components/simple-data-table/simple-data-table`, `components/utilities/text-content`, `components/utilities/truncate/by-length` and `truncate/index`, and `components/utilities/deprecated-warning/index` load at runtime. They shipped types but no JS: nothing in the build imports these alias modules, so they were never emitted. Every public file under `components/` is now a build entry, and `npm run test:packed` imports each one from the packed tarball
 - `ColorPicker` no longer passes the deprecated `checked` to its swatch `Radio`s. The `RadioGroup` `value` already set it, so nothing changes at runtime. `File` styles its loading spinner without `Spinner`'s deprecated `containerStyle`
 - Examples and stories use no deprecated props: accordion `base-open` passes the panel's event to its handler instead of `window.event`, builder-header labels its edit dialog by a heading id (the old value was not an element id), radio groups derive their error id, and setup-assistant marks steps with `status: 'completed'`
 - `SimpleDataTable`: the fixed-header border and radius hooks have SLDS 1 fallbacks (`rgb(221, 219, 218)`, `0.25rem`), so the border shows without SLDS 2 loaded
@@ -51,8 +105,22 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - **BREAKING**: `Tabs`: `styles/tabs/tab.css`, the opt-in disabled-tab stylesheet that 0.10.x told consumers to import (`import 'css-loader!/node_modules/design-system-react/styles/tabs/tab.css'`). v11 publishes only `dist`, so that import already fails; the source file is now gone too. It overrode SLDS classes (`slds-tabs_*__link`, `slds-has-focus`) with a hardcoded color. A disabled tab still gets `slds-disabled` and `aria-disabled="true"` and can't be selected, but SLDS 2 doesn't style it differently from an enabled tab. Remove the import, and style `.slds-disabled` tabs in your own CSS if you need a visual cue
 - `Icon`: the stale bundled inline SLDS icon data (`icons/`), which was never active at runtime. Icons render from `IconSettings` sprites, or from inline data passed to `icon`
+
+## [11.0.0-rc.0] - 2026-11-18
+
+### Added
+
+- [Versioning & Support Policy](docs/codebase-overview.md#versioning--support-policy): what a major, minor and patch can change, how long a deprecation lasts, and fix-forward support for 11.x (no long-lived maintenance branches; use `~11.y.0` and the `rc` dist-tag to control upgrades)
+- `npm run release-pr -- next --rc` (maintainers): moves `11.0.0-alpha.N` or `-beta.N` to `11.0.0-rc.0`, and `rc.N` to `rc.N+1`
+- Types used in public prop signatures are exported by name, so they can be named without a deep import: `TriggerRender`, `ChildrenOf` and `IconCategory` from the root; `TriggerRender` from `components/tooltip` and `components/menu-dropdown`; `IconCategory` from `components/icon`; `ComboboxOptionIcon`, `ComboboxOptionLabelRenderer`, `ComboboxActionOptionFields` and `ComboboxMenuRenderMenuItemData` from `components/combobox`; `CarouselItemProps` from `components/carousel`; `SplitViewListItem` from `components/split-view/listbox`; and `PageHeaderInfoProps`, `PageHeaderTitleProps`, `PageHeaderDetailRowProps` and `PageHeaderDetailBlockProps` from `components/page-header`
+
+### Changed
+
+- The [Breaking-Change Taxonomy](docs/codebase-overview.md#breaking-change-taxonomy) also lists callback signatures, exported type narrowing, entry points and peer dependency minimums as breaking
+
+### Removed
+
 - **BREAKING**: `utilities/*` and `components/*/private/*` are no longer importable; they were never public API. Imports outside `exports` fail with `ERR_PACKAGE_PATH_NOT_EXPORTED`, and TypeScript no longer resolves their types. The `check-props` modules are blocked too. The 0.10.x deep imports most likely in use are `utilities/key-code` (`KEYS`), `utilities/date`, `utilities/event` and `utilities/index`. To migrate, copy the helper into your app, or use the platform equivalent (`event.key` instead of `KEYS` key codes). This also covers the `useClickOutside`, `useControllableState` and `useLatestRef` hooks in `utilities/hooks`, which are internal. Public entry points are the root (`.` and `./components`) and `./components/<name>`, including documented subcomponent files such as `components/accordion/panel`
-- **BREAKING**: `ProgressRing`: the `THEME_OPTIONS` constant, which nothing used. Pass the `theme` strings (`'active'`, `'warning'`, `'expired'`, `'complete'`), typed as `ProgressRingTheme`
 
 ## [11.0.0-alpha.11] - 2026-11-13
 
@@ -482,7 +550,12 @@ Tagged on GitHub but never published to npm; the publish job failed. 11.0.0-alph
 
 Release notes for the 0.10.x line are in [RELEASENOTES.md on the `0.10.x` branch](https://github.com/salesforce/design-system-react/blob/0.10.x/RELEASENOTES.md) and on [GitHub Releases](https://github.com/salesforce/design-system-react/releases).
 
-[Unreleased]: https://github.com/salesforce/design-system-react/compare/v11.0.0-alpha.11...HEAD
+[Unreleased]: https://github.com/salesforce/design-system-react/compare/v11.0.0-rc.4...HEAD
+[11.0.0-rc.4]: https://github.com/salesforce/design-system-react/compare/v11.0.0-rc.3...v11.0.0-rc.4
+[11.0.0-rc.3]: https://github.com/salesforce/design-system-react/compare/v11.0.0-rc.2...v11.0.0-rc.3
+[11.0.0-rc.2]: https://github.com/salesforce/design-system-react/compare/v11.0.0-rc.1...v11.0.0-rc.2
+[11.0.0-rc.1]: https://github.com/salesforce/design-system-react/compare/v11.0.0-rc.0...v11.0.0-rc.1
+[11.0.0-rc.0]: https://github.com/salesforce/design-system-react/compare/v11.0.0-alpha.11...v11.0.0-rc.0
 [11.0.0-alpha.11]: https://github.com/salesforce/design-system-react/compare/v11.0.0-alpha.10...v11.0.0-alpha.11
 [11.0.0-alpha.10]: https://github.com/salesforce/design-system-react/compare/v11.0.0-alpha.9...v11.0.0-alpha.10
 [11.0.0-alpha.9]: https://github.com/salesforce/design-system-react/compare/v11.0.0-alpha.8...v11.0.0-alpha.9
