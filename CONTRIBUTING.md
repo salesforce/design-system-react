@@ -178,7 +178,8 @@ describe('MyComponent', () => {
 - Test all props
 - Test user interactions (click, keyboard, focus)
 - Test accessibility (ARIA attributes)
-- Aim for 90%+ coverage
+- Aim for 90%+ coverage; CI fails below the floor in `vitest.config.ts` (see [Coverage Expectations](docs/codebase-overview.md#coverage-expectations))
+- Add or update a test in `scripts/__tests__/` for each script you add or change
 - Story HTML snapshots updated and reviewed whenever stories or rendered markup change
 
 ## Code Style

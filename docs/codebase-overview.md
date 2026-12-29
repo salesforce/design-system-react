@@ -303,7 +303,7 @@ Components not in a `private` folder are considered public API and fall within t
 
 ### Other Top-Level Directories
 
-- `scripts/` - Build and release tooling. New scripts are TypeScript (`.ts`, run with `tsx`, type-checked by `tsconfig.scripts.json`); older `.mjs`/`.js` ones are converted when substantially changed
+- `scripts/` - Build and release tooling. New scripts are TypeScript (`.ts`, run with `tsx`, type-checked by `tsconfig.scripts.json`); older `.mjs`/`.js` ones are converted when substantially changed. Each script has a test in `scripts/__tests__/` (see [Coverage Expectations](#coverage-expectations))
 - `styles/` - Supplemental styles; use sparingly, prefer SLDS classes (see [SLDS Alignment](#slds-alignment))
 - `utilities/` - Shared, non-component helpers (DOM/event helpers, ID generation, dev-only prop warnings — see [Deprecation Warnings](#deprecation-warnings))
 
@@ -668,7 +668,11 @@ A breaking change should always cause at least one test to fail — if it wouldn
 
 ### Coverage Expectations
 
-Aim for 90%+ test coverage per component, checked via the coverage summary from `npm run test:coverage`. High coverage doesn't guarantee correct logic, but low coverage is a reliable signal of insufficient testing. Components should also be able to render without a DOM available — guard any `document`/`window` access accordingly.
+Aim for 90%+ test coverage per component, checked via the coverage summary from `npm run test:coverage`. The coverage number counts the runtime code in `components/` and `utilities/`, including files that no test loads. `npm run test:ci` fails when a metric is below its floor in `coverage.thresholds` (`vitest.config.ts`), and CI prints each metric and its floor in the job summary. Add tests to stay above the floor. Raise the floor when coverage goes up. Lower it only in a PR that removes tested code, and say why in the PR body. A run filtered to some test files covers only part of the code, so `--coverage` on a filtered run fails the floor; check the floor with an unfiltered run.
+
+Scripts and lint rules are not in the coverage number, but they need tests too. Every script in `scripts/` needs a test in `scripts/__tests__/`, and every rule in `eslint-rules/` needs a test in `eslint-rules/__tests__/`. When you add or change a script, add or update its test in the same PR.
+
+High coverage doesn't guarantee correct logic, but low coverage is a reliable signal of insufficient testing. Components should also be able to render without a DOM available — guard any `document`/`window` access accordingly.
 
 ### Running Tests
 
