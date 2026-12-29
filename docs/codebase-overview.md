@@ -739,6 +739,7 @@ Manual ARIA guidelines and keyboard-pattern review (above) catch source-shape pr
 
 - `expectNoAxeViolations(context?, { rules })` checks `document.body` by default, so portaled content is included. It runs the rulesets the Storybook a11y addon runs, without the page-level rules (`region`, `landmark-one-main`, `page-has-heading-one`), and waits until any Dialog has been positioned.
 - Call `notActEnvironment()` at the top of the `describe` for components that position through Dialog (menus, popovers, tooltips, the calendar), as `popover.browser.test.jsx` does; Floating UI's update resolves outside act().
+- [Accessibility coverage](accessibility-coverage.md) lists, for each component, the open-state axe test, the keyboard test and the screen-reader check. After you add an axe test, run `npm run docs:a11y-coverage` to update it; a test in `scripts/__tests__/a11y-coverage.test.mjs` fails when the page is out of date.
 - Disable a rule for one test only, through `rules`, with a comment saying why. Acceptable reasons are an SLDS blueprint DSR must follow (say which) or an axe false positive (say what axe misreads). Prefer narrowing `context` to turning a rule off for the whole render.
 
 ### Non-Accessible Contributions

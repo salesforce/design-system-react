@@ -15,6 +15,7 @@
     "build": "tsc --noEmit && vite build && npm run build:types && npm run build:llm-docs && npm run build:shims && npm run build:node16-types && npm run test:exports",
     "build:types": "tsc -p tsconfig.dts.json && tsx scripts/prune-internal-types.ts",
     "build:llm-docs": "tsx scripts/generate-llm-docs.ts",
+    "docs:a11y-coverage": "tsx scripts/a11y-coverage.ts",
     "build:shims": "node scripts/generate-entry-shims.mjs",
     "build:node16-types": "tsx scripts/emit-node16-types.ts",
     "test:exports": "node scripts/check-package-exports.mjs",

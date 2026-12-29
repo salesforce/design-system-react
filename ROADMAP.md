@@ -1451,6 +1451,58 @@ enhancement issues, not story fill-ins:
 - [ ] `date-picker` — date-**range** selection (SLDS 2 is a dual single/range picker; React is single-only).
 - [ ] `input` — native `type` variants (checkbox / toggle / range / color / file).
 
+### P2 — Accessibility coverage
+
+[`docs/accessibility-coverage.md`](docs/accessibility-coverage.md) lists, for each component, the
+open-state axe test, the keyboard test and the screen-reader check. A script makes the page
+(`npm run docs:a11y-coverage`), and a test fails when it is out of date. Milestone: 11.0.0-rc.7.
+
+**Open-state axe tests** for the components that open or expand and have none (the "Gap" column):
+
+- [ ] `input` (field-level help tooltip), `filter`, `button-group` (more-actions menu),
+      `simple-data-table` (row actions) and `breadcrumb` (overflow menu)
+- [ ] `builder-header`, `docked-composer`, `files`, `progress-indicator`, `setup-assistant`,
+      `split-view`, `trial-bar` and `welcome-mat`, and `EditDialog` (in `popover`)
+
+**Agent screen-reader check** (VoiceOver with Safari, driven by an agent):
+
+- [ ] Create the check tool, `npm run a11y:screen-reader`
+- [ ] Run it for the components with an open-state axe test and the five above: `accordion`,
+      `color-picker`, `combobox`, `date-picker`, `expandable-section`, `menu-dropdown`, `modal`,
+      `popover`, `tooltip`, `tree`, `input`, `filter`, `button-group`, `simple-data-table` and
+      `breadcrumb`
+- [ ] Run it for the other components that open or expand: `EditDialog`, `welcome-mat`,
+      `builder-header`, `trial-bar`, `files`, `progress-indicator`, `setup-assistant`,
+      `split-view` and `docked-composer`
+
+**Manual screen-reader check** (a person, with VoiceOver and Safari). Record each check in
+[`docs/accessibility-screen-reader-checks.json`](docs/accessibility-screen-reader-checks.json)
+with your GitHub login as `by`:
+
+- [ ] `accordion`
+- [ ] `breadcrumb`
+- [ ] `builder-header`
+- [ ] `button-group`
+- [ ] `color-picker`
+- [ ] `combobox`
+- [ ] `date-picker`
+- [ ] `docked-composer`
+- [ ] `expandable-section`
+- [ ] `files`
+- [ ] `filter`
+- [ ] `input`
+- [ ] `menu-dropdown`
+- [ ] `modal`
+- [ ] `popover` (and `EditDialog`)
+- [ ] `progress-indicator`
+- [ ] `setup-assistant`
+- [ ] `simple-data-table`
+- [ ] `split-view`
+- [ ] `tooltip`
+- [ ] `tree`
+- [ ] `trial-bar`
+- [ ] `welcome-mat`
+
 ### P3 — Cleanup
 
 - [ ] Convert `components/utilities/dialog/index.jsx` to `.tsx`, and drop the
