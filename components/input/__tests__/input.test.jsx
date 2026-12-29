@@ -633,6 +633,40 @@ describe('SLDSInput', () => {
 			expect(onSearch).toHaveBeenCalledTimes(1);
 		});
 
+		it('calls both a consumer onKeyDown and onSearch on Enter', () => {
+			const onSearch = vi.fn();
+			const onKeyDown = vi.fn();
+			const { getByRole } = render(
+				<IconSettings iconPath="/assets/icons">
+					<Search
+						assistiveText={{ label: 'Search' }}
+						onKeyDown={onKeyDown}
+						onSearch={onSearch}
+					/>
+				</IconSettings>
+			);
+			fireEvent.keyDown(getByRole('textbox'), { key: 'Enter' });
+			expect(onKeyDown).toHaveBeenCalledTimes(1);
+			expect(onSearch).toHaveBeenCalledTimes(1);
+		});
+
+		it('calls only a consumer onKeyDown on other keys', () => {
+			const onSearch = vi.fn();
+			const onKeyDown = vi.fn();
+			const { getByRole } = render(
+				<IconSettings iconPath="/assets/icons">
+					<Search
+						assistiveText={{ label: 'Search' }}
+						onKeyDown={onKeyDown}
+						onSearch={onSearch}
+					/>
+				</IconSettings>
+			);
+			fireEvent.keyDown(getByRole('textbox'), { key: 'a' });
+			expect(onKeyDown).toHaveBeenCalledTimes(1);
+			expect(onSearch).not.toHaveBeenCalled();
+		});
+
 		it('ignores the Enter that commits an IME composition', () => {
 			const onSearch = vi.fn();
 			const input = renderSearch(onSearch);
