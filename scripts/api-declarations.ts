@@ -1,6 +1,7 @@
 /*
- * Used by `api-report.ts` (the committed `api/` snapshot): building the
- * declarations consumers get and deciding which of them are public.
+ * Shared by `api-report.ts` (the committed `api/` snapshot) and
+ * `api-compat.ts` (the breaking-change classifier): building the declarations
+ * consumers get and deciding which of them are public.
  */
 import { spawnSync } from 'child_process';
 import { existsSync, readdirSync, readFileSync } from 'fs';
