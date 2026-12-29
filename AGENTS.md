@@ -42,6 +42,7 @@ Run `npm run test:ci` before requesting review. A husky pre-push hook runs `test
 ## Git and pull requests
 
 - **Maintainers:** push branches to `salesforce/design-system-react`, not a personal fork. Chromatic runs on push, so fork PRs get no visual review. External contributors fork as described in CONTRIBUTING.md.
+- **Dependabot PRs open as drafts** (`.github/workflows/dependabot-draft.yml`), so Chromatic does not build them; CI still runs. Mark one ready for review to get a Chromatic build. Updates are grouped in `.github/dependabot.yml`.
 - **Conventional commits** are enforced by commitlint (`fix:`, `feat:`, `docs:`, `chore:`, `test:`, `style:`, …). Public API removals or renames are breaking: use `!` and a `BREAKING CHANGE:` footer.
 - **Keep lint/format-only changes in their own commit** (`style:`), separate from the `fix:`/`feat:` commit, so the functional diff is reviewable.
 - **Rebase on `master` and resolve conflicts before requesting review.**
