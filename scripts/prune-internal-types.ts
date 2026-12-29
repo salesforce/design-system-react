@@ -18,46 +18,61 @@
  */
 import { globSync, rmSync } from 'fs';
 import { join } from 'path';
-import { fileURLToPath } from 'url';
+import { fileURLToPath, pathToFileURL } from 'url';
 import ts from 'typescript';
-
-const root = fileURLToPath(new URL('..', import.meta.url));
-const typesRoot = join(root, 'dist/types/');
 
 const INTERNAL_RE = /^(utilities\/|.*\/private\/|.*check-props\.d\.ts$)/;
 
-const all = globSync('**/*.d.ts', { cwd: typesRoot });
-const publicFiles = all
-	.filter((file) => file.startsWith('components/') && !INTERNAL_RE.test(file))
-	.map((file) => join(typesRoot, file));
+/**
+ * Delete the unneeded internal declarations under `typesRoot` (`dist/types`
+ * in the build; a temp dir for `api-report.ts`). Returns how many were
+ * removed and how many were kept.
+ */
+export const pruneInternalTypes = (
+	typesRoot: string
+): { removed: number; kept: number } => {
+	const rootDir = join(typesRoot, '/');
+	const all = globSync('**/*.d.ts', { cwd: rootDir });
+	const publicFiles = all
+		.filter((file) => file.startsWith('components/') && !INTERNAL_RE.test(file))
+		.map((file) => join(rootDir, file));
 
-const program = ts.createProgram(publicFiles, {
-	module: ts.ModuleKind.Preserve,
-	moduleResolution: ts.ModuleResolutionKind.Bundler,
-	jsx: ts.JsxEmit.ReactJSX,
-	noEmit: true,
-	skipLibCheck: true,
-	types: [],
-});
-const needed = new Set(
-	program
-		.getSourceFiles()
-		.map((sourceFile) => sourceFile.fileName)
-		.filter((file) => file.startsWith(typesRoot))
-		.map((file) => file.slice(typesRoot.length))
-);
+	const program = ts.createProgram(publicFiles, {
+		module: ts.ModuleKind.Preserve,
+		moduleResolution: ts.ModuleResolutionKind.Bundler,
+		jsx: ts.JsxEmit.ReactJSX,
+		noEmit: true,
+		skipLibCheck: true,
+		types: [],
+	});
+	const needed = new Set(
+		program
+			.getSourceFiles()
+			.map((sourceFile) => sourceFile.fileName)
+			.filter((file) => file.startsWith(rootDir))
+			.map((file) => file.slice(rootDir.length))
+	);
 
-let removed = 0;
-for (const file of all) {
-	if (!INTERNAL_RE.test(file) || needed.has(file)) continue;
-	rmSync(join(typesRoot, file));
-	rmSync(join(typesRoot, `${file}.map`), { force: true });
-	removed += 1;
-}
+	let removed = 0;
+	for (const file of all) {
+		if (!INTERNAL_RE.test(file) || needed.has(file)) continue;
+		rmSync(join(rootDir, file));
+		rmSync(join(rootDir, `${file}.map`), { force: true });
+		removed += 1;
+	}
+	const kept = all.filter(
+		(file) => INTERNAL_RE.test(file) && needed.has(file)
+	).length;
+	return { removed, kept };
+};
 
-// eslint-disable-next-line no-console
-console.log(
-	`prune-internal-types: removed ${removed} internal declaration(s); kept ${
-		all.filter((file) => INTERNAL_RE.test(file) && needed.has(file)).length
-	} that public declarations import.`
-);
+const main = () => {
+	const root = fileURLToPath(new URL('..', import.meta.url));
+	const { removed, kept } = pruneInternalTypes(join(root, 'dist/types'));
+	// eslint-disable-next-line no-console
+	console.log(
+		`prune-internal-types: removed ${removed} internal declaration(s); kept ${kept} that public declarations import.`
+	);
+};
+
+if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) main();

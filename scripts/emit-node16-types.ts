@@ -97,9 +97,16 @@ export const withExtension = (
 	return undefined;
 };
 
-const main = () => {
-	const root = fileURLToPath(new URL('..', import.meta.url));
-	const typesRoot = join(root, 'dist/types');
+/**
+ * Rewrite every `.d.ts` under `typesRoot` (`dist/types` in the build) to
+ * explicit `.js` specifiers and write its `.d.cts` twin. Returns the number of
+ * files and the relative imports that name no declaration file (`label`
+ * prefixes each, as `<file>: '<specifier>'`).
+ */
+export const emitNode16Types = (
+	typesRoot: string,
+	label: (file: string) => string = (file) => file
+): { count: number; unresolved: string[] } => {
 	const files = globSync('**/*.d.ts', { cwd: typesRoot }).map((file) =>
 		join(typesRoot, file)
 	);
@@ -111,7 +118,7 @@ const main = () => {
 			rewriteRelativeSpecifiers(source, (specifier) => {
 				const replacement = withExtension(specifier, fromDir, extension);
 				if (replacement === undefined && extension === '.js') {
-					unresolved.push(`${file.slice(root.length)}: '${specifier}'`);
+					unresolved.push(`${label(file)}: '${specifier}'`);
 				}
 				return replacement;
 			});
@@ -122,6 +129,15 @@ const main = () => {
 			rewrite('.cjs').replace(/\n\/\/# sourceMappingURL=.*\n?$/, '\n')
 		);
 	}
+	return { count: files.length, unresolved };
+};
+
+const main = () => {
+	const root = fileURLToPath(new URL('..', import.meta.url));
+	const { count, unresolved } = emitNode16Types(
+		join(root, 'dist/types'),
+		(file) => file.slice(root.length)
+	);
 	if (unresolved.length) {
 		console.error(
 			`emit-node16-types: ${unresolved.length} relative import(s) name no declaration file:\n` +
@@ -130,7 +146,7 @@ const main = () => {
 		process.exit(1);
 	}
 	console.log(
-		`emit-node16-types: added explicit extensions to ${files.length} declaration(s) and wrote their .d.cts twins.`
+		`emit-node16-types: added explicit extensions to ${count} declaration(s) and wrote their .d.cts twins.`
 	);
 };
 
