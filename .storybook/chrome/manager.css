@@ -11,6 +11,7 @@
 :root {
 	--dsr-chrome-bg: #fff;
 	--dsr-chrome-navy: #03234d;
+	--dsr-chrome-text: #2e3338; /* Storybook light theme textColor */
 	--dsr-chrome-heading: #032d60;
 	--dsr-chrome-brand: #0176d3;
 	--dsr-chrome-brand-dark: #014486;
@@ -30,6 +31,7 @@
 html[data-dsr-scheme='dark'] {
 	--dsr-chrome-bg: #242424;
 	--dsr-chrome-navy: #e5e5e5;
+	--dsr-chrome-text: #e5e5e5;
 	--dsr-chrome-heading: #d8e6fe;
 	--dsr-chrome-brand: #7cb1fe;
 	--dsr-chrome-brand-dark: #a8cbff;
@@ -42,6 +44,7 @@ html[data-dsr-scheme='dark'] {
 	html[data-dsr-scheme='system'] {
 		--dsr-chrome-bg: #242424;
 		--dsr-chrome-navy: #e5e5e5;
+		--dsr-chrome-text: #e5e5e5;
 		--dsr-chrome-heading: #d8e6fe;
 		--dsr-chrome-brand: #7cb1fe;
 		--dsr-chrome-brand-dark: #a8cbff;
@@ -111,89 +114,153 @@ html[data-dsr-scheme='dark'] {
 	color: var(--dsr-chrome-navy);
 }
 
+/* The sidebar is a tree of rows: `.sidebar-subheading` for a section
+   ("Components"), `.sidebar-item` for everything else. Each row has
+   `data-level` (1 = top), `data-nodetype` and `data-selected`. Storybook
+   paints a row's hover, focus and selection on its `::before`. Rules that
+   must beat Storybook's own row rules add `[data-nodetype]`, which every row
+   has, for the extra specificity. */
+
 /* Section headers ("COMPONENTS"), like the site's nav section labels. */
-.sidebar-subheading {
+.sidebar-subheading[data-nodetype] {
 	color: var(--dsr-chrome-muted);
-	letter-spacing: 0.08em;
 }
 
-.sidebar-subheading button {
-	color: inherit;
+/* Set the section apart from "Get started" above it. The tree is
+   virtualized: each row is in its own fixed-height slot with an inline
+   `top`, so a margin or padding on a row cannot move the rows below it.
+   Move the slots instead: the header's 16px, every row under it 20px (the
+   only level-1 rows are "Get started" and the header). The tree gets the
+   extra 20px at the bottom, so the last row is not cut off. */
+#storybook-explorer-tree [role='treegrid'] {
+	padding-bottom: 20px;
+}
+
+#storybook-explorer-tree [role='presentation']:has(> .sidebar-subheading) {
+	translate: 0 16px;
+}
+
+#storybook-explorer-tree
+	[role='presentation']:has(> .sidebar-item:not([data-level='1'])) {
+	translate: 0 20px;
+}
+
+.sidebar-subheading [role='gridcell'] > div > span,
+[data-testid='sticky-overlay']
+	[data-sticky-item-id='components']
+	> span:not([data-testid], [role]) {
 	font-family: var(--dsr-chrome-font);
 	font-size: 11px;
 	font-weight: 700;
-	letter-spacing: inherit;
+	letter-spacing: 1.28px;
 	text-transform: uppercase;
+}
+
+/* While the tree scrolls, Storybook pins a copy of the section header to the
+   top of the sidebar (the sticky overlay). Give it the header's color and
+   label position. "components" is the section's id, from its title. */
+[data-testid='sticky-overlay'] [data-sticky-item-id='components'] {
+	padding-inline-start: 5px;
+	gap: 3px;
+	color: var(--dsr-chrome-muted);
+}
+
+/* The header only collapses its section: no hover fill or color change. */
+.sidebar-subheading[data-nodetype]:hover {
+	color: var(--dsr-chrome-muted);
+}
+
+.sidebar-subheading[data-nodetype]:hover::before {
+	background: transparent;
 }
 
 /* Nav items */
 .sidebar-item {
 	border-radius: 4px;
-	color: var(--dsr-chrome-navy);
 	font-family: var(--dsr-chrome-font);
+}
+
+/* Storybook colors the text blue on hover; keep the text color and only
+   show the hover fill, as the site's nav does. */
+.sidebar-item[data-nodetype]:hover {
+	color: var(--dsr-chrome-text);
 }
 
 /* Hide Storybook's component, docs and story icons. The docs and typed
    story rows draw their icon in the label instead, before the name (see
-   .storybook/manager.js). The folder icons stay. */
+   .storybook/manager.js). */
 .sidebar-item svg[type='component'],
-.sidebar-item svg[type='document'],
+.sidebar-item svg[type='docs'],
 .sidebar-item svg[type='story'] {
 	display: none;
 }
 
-/* Center the 8px expand caret on the text (its wrapper is top-aligned with
-   a 2px offset). */
-.sidebar-item > button {
-	align-items: center;
+/* A component row shows its icon at rest and its expand chevron on hover
+   only. The icon is hidden above, so always show the chevron instead. */
+.sidebar-item[data-nodetype] [slot='chevron'] .static-only {
+	display: none;
 }
 
-.sidebar-item > button > div:first-child {
-	margin-top: 0;
+.sidebar-item[data-nodetype] [slot='chevron'] .hover-only {
+	display: flex;
 }
 
-/* Story and docs rows under a component: Storybook indents the link 40px
-   (+18px per extra level) through a depth-computed padding. Indent it 25px
-   instead. The padding is on the link, so its focus ring stays inside the
-   row. CSS cannot read the depth, so a nested component's rows (Input >
-   Search, the only one) are listed here and keep the 18px step. */
-.sidebar-item[data-parent-id] > a {
-	padding-left: 25px !important;
+/* Hide the tree's vertical indent guides. */
+.sidebar-item [data-indent-line] {
+	display: none;
 }
 
-.sidebar-item[data-parent-id='components-input-search'] > a {
-	padding-left: 43px !important;
+/* Row content: less start padding than Storybook's, and a smaller gap after
+   the chevron, to keep the site's label positions. */
+.sidebar-subheading [role='gridcell'] > div,
+.sidebar-item [role='gridcell'] > div {
+	padding-inline-start: 5px;
 }
 
-.sidebar-item[data-parent-id] > a > div:first-child {
-	margin-left: 0;
+.sidebar-subheading [slot='chevron'] + span,
+.sidebar-item [slot='chevron'] + span {
+	margin-inline-start: 3px;
 }
 
-.sidebar-item:hover {
-	background: var(--dsr-chrome-hover);
+/* Indent: Storybook pads each row by 20px per level. Component rows line up
+   with the section header's chevron instead, and story and docs rows indent
+   one step under the component name. */
+.sidebar-item[data-level='2'][data-nodetype] {
+	padding-inline-start: 0;
 }
 
-.sidebar-item[data-selected='true'],
-.sidebar-item[data-selected='true']:hover {
+.sidebar-item[data-level='3'][data-nodetype] {
+	padding-inline-start: 20px;
+}
+
+.sidebar-item[data-selected='true'] {
 	/* Storybook paints the selection solid blue; use the site's light tint. */
-	background: var(--dsr-chrome-hover) !important;
+	background: var(--dsr-chrome-hover);
 	box-shadow: inset 3px 0 0 var(--dsr-chrome-brand);
 	/* Square left corners so the accent bar is a straight edge, not curved. */
 	border-top-left-radius: 0;
 	border-bottom-left-radius: 0;
 }
 
-.sidebar-item[data-selected='true'],
-.sidebar-item[data-selected='true'] a,
-.sidebar-item[data-selected='true'] svg {
-	color: var(--dsr-chrome-brand-dark) !important;
+.sidebar-item[data-nodetype][data-selected='true']::before,
+.sidebar-item[data-nodetype][data-selected='true']:hover::before {
+	background: transparent;
+}
+
+.sidebar-item[data-nodetype][data-selected='true'],
+.sidebar-item[data-nodetype][data-selected='true'] svg {
+	color: var(--dsr-chrome-brand-dark);
 	font-weight: 700;
 }
 
-/* First-level links (no parent, e.g. "Get started") stay bold when not
-   selected, so they read as top-level entries next to the section headings. */
-.sidebar-item:not([data-parent-id]) > a {
+/* Top-level rows (e.g. "Get started") stay bold when not selected, so they
+   read as top-level entries next to the section headings. */
+.sidebar-item[data-level='1'] {
 	font-weight: 700;
+}
+
+.sidebar-item[data-level='1'] [role='gridcell'] > div {
+	padding-inline-start: 4px;
 }
 
 /* "Open context menu" button: Storybook paints a hover fill plus a 5px
