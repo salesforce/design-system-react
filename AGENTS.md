@@ -47,6 +47,7 @@ Run `npm run test:ci` before requesting review. A husky pre-push hook runs `test
 - **Conventional commits** are enforced by commitlint (`fix:`, `feat:`, `docs:`, `chore:`, `test:`, `style:`, …). Public API removals or renames are breaking: use `!` and a `BREAKING CHANGE:` footer.
 - **Keep lint/format-only changes in their own commit** (`style:`), separate from the `fix:`/`feat:` commit, so the functional diff is reviewable.
 - **Rebase on `master` and resolve conflicts before requesting review.**
+- **Merge with the merge queue.** "Merge when ready" adds a PR that targets `master` to the queue, which runs `verify` on the merged result and squashes it. A stacked PR is the exception: a repository admin merges it with the ruleset bypass and "Create a merge commit", so `master` keeps the stack's commits. Wait for `verify` first, because the bypass skips it.
 - Fill in [docs/PULL_REQUEST_TEMPLATE.md](docs/PULL_REQUEST_TEMPLATE.md). For bug fixes, state the root cause, not just the symptom, and add a regression test.
 - **Label runtime changes `needs code review`.** A PR changes runtime code when the JavaScript that ships to consumers changes. That is:
   - library source in `components/`, `utilities/` or `types/` whose output is different when you remove the types (ignore formatting)
