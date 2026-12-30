@@ -13,7 +13,7 @@
 | Tests      | Vitest `unit` (jsdom), `browser` (Playwright) and `scripts` (Node) projects; story HTML snapshots; type tests |
 | Coverage   | `npm run test:ci` fails below `coverage.thresholds` in `vitest.config.ts`; CI prints each metric              |
 | Lint       | 0 errors and 0 warnings (`--max-warnings=0`)                                                                  |
-| Toolchain  | Node.js 24, Vite 8, Vitest 4, ESLint 10, Storybook 10                                                         |
+| Toolchain  | Node.js 24, Vite 8, Vitest 4, ESLint 10, Storybook 11                                                         |
 | SLDS 2 CSS | `@salesforce-ux/design-system-2` is a peer dependency; consumers import the CSS (see the README)              |
 | Publishing | GitHub Release → npm (`.github/workflows/npm-publish.yml`); v11 on `rc`, 0.10.x on `latest`                   |
 
@@ -1490,6 +1490,13 @@ is below `coverage.thresholds` in `vitest.config.ts`.
       The four components that forward their own deprecated `onKeyPress` to React's carry an
       inline disable.
       **Done in #3311** (11.0.0-rc.1).
+- [ ] Storybook: move from builder docgen (`features.docgenServer: false` and
+      `typescript.reactDocgen` in `.storybook/main.ts`) to server docgen before Storybook 12,
+      which removes builder docgen. Then remove `react-docgen-typescript` and
+      `@joshwooding/vite-plugin-react-docgen-typescript`. Blocker: server docgen fills the Code
+      panel from the story source (the stories file's imports, `fn()`, `updateArgs`), not the
+      JSX that `parameters.jsx` in `.storybook/preview.js` builds from the args. Find a way to
+      keep a clean snippet for control stories first.
 - [ ] 11.0 GA: remove every deprecated prop and its warning, along with the `onKeyPress`
       inline disables.
   - Remove the root `UtilityIcon` and `SLDSUtilityIcon` exports and delete

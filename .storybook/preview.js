@@ -70,7 +70,6 @@ const preview = {
 	globalTypes: {
 		themeName: {
 			description: 'SLDS 2 design token theme',
-			defaultValue: DEFAULT_THEME,
 			toolbar: {
 				title: 'Theme',
 				icon: 'photo',
@@ -84,7 +83,6 @@ const preview = {
 		},
 		theme: {
 			description: 'Color scheme for the theme',
-			defaultValue: 'light',
 			toolbar: {
 				title: 'Color Scheme',
 				icon: 'circlehollow',
@@ -97,11 +95,8 @@ const preview = {
 			},
 		},
 	},
+	initialGlobals: { themeName: DEFAULT_THEME, theme: 'light' },
 	parameters: {
-		// Get started first (and the default landing story), then components.
-		options: {
-			storySort: { order: ['Get started', 'Components'] },
-		},
 		// Accessibility addon configuration (axe rulesets, modeled on SLDS 2).
 		a11y: {
 			context: '#storybook-root',
@@ -126,9 +121,6 @@ const preview = {
 		jsx: { displayName: jsxDisplayName },
 		// Documentation configuration
 		docs: {
-			// A "Code" tab in the addon panel of every story (not the docs
-			// pages): the story's source, or a recipe's whole file.
-			codePanel: true,
 			toc: true,
 			// Light or dark docs blocks to match the Color Scheme toolbar.
 			container: ThemedDocsContainer,

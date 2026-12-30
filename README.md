@@ -257,7 +257,7 @@ npx playwright install chromium   # for the real-browser test project
 
 - **Build**: [Vite](https://vite.dev/)
 - **Testing**: [Vitest](https://vitest.dev/) + [React Testing Library](https://testing-library.com/react), with a Playwright-driven browser project
-- **Documentation**: [Storybook 10](https://storybook.js.org/)
+- **Documentation**: [Storybook 11](https://storybook.js.org/)
 - **Language**: TypeScript (strict mode)
 
 ## Accessibility

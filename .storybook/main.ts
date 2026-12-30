@@ -36,11 +36,20 @@ const config: StorybookConfig = {
 		'@storybook/addon-docs',
 	],
 
+	// Get started first (and the default landing story), then components.
+	storySorts: [{ order: ['Get started', 'Components'] }],
+
 	// The story kinds of the typed stories (see .storybook/manager.js), listed
 	// in the sidebar tag filter.
 	tags: { controls: {}, recipe: {} },
 
 	features: {
+		// Builder docgen (react-docgen-typescript, below), not Storybook 11's
+		// server docgen. Server docgen also moves the Code panel snippet to the
+		// story source (imports, `fn()`, `updateArgs`), in place of the JSX that
+		// `parameters.jsx` in preview.js builds from the args. Builder docgen is
+		// removed in Storybook 12; see ROADMAP.md.
+		docgenServer: false,
 		// Hide Storybook's "Get started" onboarding checklist in the sidebar.
 		sidebarOnboardingChecklist: false,
 	},
