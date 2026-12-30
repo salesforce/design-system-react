@@ -41,28 +41,9 @@ export default ListItemLabel;
 // ── components/utilities/menu-list/item (internal; referenced by public types) ──
 import React from "react";
 import type { ListItemProps } from "../../menu-list/types.js";
-declare class ListItem extends React.Component<ListItemProps, {
-    isTooltipOpen: boolean;
-}> {
-    state: {
-        isTooltipOpen: boolean;
-    };
-    static displayName: string;
-    static defaultProps: Partial<ListItemProps>;
-    getLabel: () => string | number | bigint | boolean | React.JSX.Element | Iterable<React.ReactNode> | Promise<string | number | bigint | boolean | Iterable<React.ReactNode> | React.ReactElement<unknown, string | React.JSXElementConstructor<any>> | React.ReactPortal | null | undefined> | null | undefined;
-    getIcon: (position: "left" | "right") => React.JSX.Element | null;
-    handleClick: (event: React.MouseEvent) => void;
-    handleMouseDown: (event: React.MouseEvent) => void;
-    anchor: HTMLAnchorElement | null;
-    saveAnchor: (node: HTMLAnchorElement | null) => void;
-    handleTooltipOpen: () => void;
-    handleTooltipClose: () => void;
-    getTooltip: () => {
-        describedBy: string | undefined;
-        element: React.ReactElement<Record<string, unknown>, string | React.JSXElementConstructor<any>>;
-    } | null;
-    render(): React.JSX.Element;
-}
+declare const ListItem: ((props: Partial<ListItemProps>) => React.JSX.Element) & {
+    displayName?: string;
+};
 export default ListItem;
 
 // ── components/utilities/truncate/by-length (internal; referenced by public types) ──

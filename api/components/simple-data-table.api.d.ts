@@ -40,95 +40,10 @@ export default SimpleDataTableHighlightCell;
 
 // ── @salesforce/design-system-react/components/simple-data-table ──
 import React from "react";
-import { type ModeType } from "./private/mode.js";
-import type { SimpleDataTableProps, SimpleDataTableItem, SimpleDataTableRow as SimpleDataTableDefaultRow, SimpleDataTableLoadMoreData } from "./types.js";
-interface SimpleDataTableState {
-    activeCell: {
-        rowIndex: number;
-        columnIndex: number;
-    };
-    activeElement: string | null;
-    mode: ModeType;
-    tableHasFocus: boolean;
-    allowKeyboardNavigation?: boolean;
-}
-declare const createItemMatcher: (list: readonly SimpleDataTableItem[]) => (item: SimpleDataTableItem) => boolean;
-declare class SimpleDataTable<T extends SimpleDataTableItem = SimpleDataTableDefaultRow> extends React.Component<SimpleDataTableProps<T>, SimpleDataTableState> {
-    static displayName: string;
-    static defaultProps: {
-        assistiveText: {
-            actionsHeader: string;
-            columnSort: string;
-            columnSortedAscending: string;
-            columnSortedDescending: string;
-            selectAllRows: string;
-            selectRow: string;
-            selectRowGroup: string;
-            loadingMore: string;
-        };
-        hasMore: boolean;
-        loadMoreOffset: number;
-    };
-    generatedId: string;
-    headerRefs: {
-        action: (HTMLElement | null)[];
-        column: (HTMLElement | null)[];
-        select: (HTMLElement | null)[];
-    };
-    scrollerRef: HTMLElement | null;
-    resizeObserver?: ResizeObserver;
-    interactiveElements: Record<number, Record<number, string[]>>;
-    interactiveElementsItems?: SimpleDataTableProps<T>["items"];
-    tableRef?: HTMLTableElement | null;
-    constructor(props: SimpleDataTableProps<T>);
-    componentDidMount(): void;
-    componentDidUpdate(_prevProps: SimpleDataTableProps<T>, prevState: SimpleDataTableState): void;
-    componentWillUnmount(): void;
-    getId(): string;
-    getFirstInteractiveElement(rowIndex: number, columnIndex: number): string | null;
-    getTableContext: import("memoize-one").MemoizedFn<(state: SimpleDataTableState, isKeyboardNavigation: boolean | undefined, isGrid: boolean) => {
-        isGrid: boolean;
-        activeCell: {
-            rowIndex: number;
-            columnIndex: number;
-        };
-        activeElement: string | null;
-        mode: ModeType;
-        tableHasFocus: boolean;
-        changeActiveCell: (rowIndex: number, columnIndex: number) => void;
-        changeActiveElement: (activeElement: string | null) => void;
-        handleKeyDown: (event: React.KeyboardEvent) => void;
-        registerInteractiveElement: (rowIndex: number, columnIndex: number, elementId: string) => void;
-        allowKeyboardNavigation: boolean;
-        setAllowKeyboardNavigation: (allowKeyboardNavigation: boolean) => void;
-    }>;
-    getSelectionMatcher: import("memoize-one").MemoizedFn<typeof createItemMatcher>;
-    getDisabledSelectionMatcher: import("memoize-one").MemoizedFn<typeof createItemMatcher>;
-    requestSelection: (event: React.SyntheticEvent, selection: T[]) => void;
-    handleToggleAll: (e: React.SyntheticEvent, { checked }: {
-        checked: boolean;
-    }) => void;
-    handleRowToggle: (item: T, selected: boolean, e: React.SyntheticEvent) => void;
-    resizeFixedHeaders: (event?: Event) => void;
-    loadMoreIfNeeded: (event: Event | undefined, fallbackTrigger?: SimpleDataTableLoadMoreData["trigger"]) => void;
-    toggleFixedHeaderListeners: (attach: boolean) => void;
-    getInteractiveElements(): Record<number, Record<number, string[]>>;
-    changeActiveCell(rowIndex: number, columnIndex: number): void;
-    changeActiveElement(activeElement: string | null): void;
-    handleKeyDown(event: React.KeyboardEvent): void;
-    handleKeyDownUp(): void;
-    handleKeyDownDown(): void;
-    handleKeyDownLeft(): void;
-    getCellCount(): number;
-    handleKeyDownRight(): void;
-    handleKeyDownEnter(): void;
-    handleKeyDownEscape(): void;
-    moveNext(event: React.KeyboardEvent, rowIndex: number, columnIndex: number): void;
-    handleNextActionable(event: React.KeyboardEvent): string | null;
-    handleKeyTabPress(event: React.KeyboardEvent): void;
-    registerInteractiveElement(rowIndex: number, columnIndex: number, elementId: string): void;
-    render(): React.JSX.Element;
-}
+import type { SimpleDataTableProps, SimpleDataTableItem, SimpleDataTableRow as SimpleDataTableDefaultRow } from "./types.js";
+declare const SimpleDataTable: (<T extends SimpleDataTableItem = SimpleDataTableDefaultRow>(props: SimpleDataTableProps<T>) => React.JSX.Element) & {
+    displayName?: string;
+};
 export default SimpleDataTable;
 export type { SimpleDataTableItem, SimpleDataTableRow, SimpleDataTableSelection, SimpleDataTableColumnConfig, SimpleDataTableAssistiveText, SimpleDataTableSortData, SimpleDataTableLoadMoreData, SimpleDataTableRowActionData, SimpleDataTableRowChangeData, SimpleDataTableToggleAllData, SimpleDataTableRenderSubHeadingRowData, SimpleDataTableRowChangeHandler, SimpleDataTableSelectableProps, SimpleDataTableNonSelectableProps, SimpleDataTableBaseProps, SimpleDataTableProps, SimpleDataTableColumnProps, SimpleDataTableRowActionsProps, SimpleDataTableInteractiveElementProps, SimpleDataTableInteractiveLinkProps, SimpleDataTableInteractiveElementOptions, } from "./types.js";
 
@@ -143,14 +58,6 @@ import type { SimpleDataTableInteractiveElementProps, SimpleDataTableInteractive
 export type { SimpleDataTableInteractiveLinkProps };
 declare const SimpleDataTableInteractiveLink: ComponentType<SimpleDataTableInteractiveLinkProps & SimpleDataTableInteractiveElementProps>;
 export default SimpleDataTableInteractiveLink;
-
-// ── components/simple-data-table/private/mode (internal; referenced by public types) ──
-declare const Mode: Readonly<{
-    NAVIGATION: "navigation";
-    ACTIONABLE: "actionable";
-}>;
-export type ModeType = (typeof Mode)[keyof typeof Mode];
-export default Mode;
 
 // ── @salesforce/design-system-react/components/simple-data-table/row-actions ──
 import React from "react";
