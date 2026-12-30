@@ -1451,6 +1451,21 @@ enhancement issues, not story fill-ins:
 - [ ] `date-picker` — date-**range** selection (SLDS 2 is a dual single/range picker; React is single-only).
 - [ ] `input` — native `type` variants (checkbox / toggle / range / color / file).
 
+**Coverage floor:** `npm run test:ci` fails when coverage of `components/` and `utilities/`
+is below `coverage.thresholds` in `vitest.config.ts`.
+
+- [ ] Raise the coverage floor after the release-candidate deprecations are removed. The floor
+      (lines 89, statements 89, functions 86, branches 81) is the lower of master and the
+      #3412 branch, because #3412 deletes tested code. When #3412 is on master, run
+      `npm run test:coverage`, round each metric down to a whole number, and set
+      `coverage.thresholds` to it.
+- [ ] Test or delete the runtime files at 0% coverage, for example
+      `components/utilities/truncate/index.tsx`, `utilities/tabbable.js`, `utilities/dom.js`
+      and `utilities/warning/url-exists.js`. Raise the floor after each one.
+- [ ] Add tests for the scripts that have none: `scripts/prune-internal-types.ts`,
+      `scripts/vitest-console-reporter.ts`, `scripts/generate-entry-shims.mjs` and
+      `scripts/command-line-utilities.js`.
+
 ### P3 — Cleanup
 
 - [ ] Convert `components/utilities/dialog/index.jsx` to `.tsx`, and drop the
