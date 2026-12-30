@@ -255,6 +255,7 @@ Maintainers and contributors use AI coding agents (for example, Claude Code) to 
 - **An agent writes a draft.** It follows [AGENTS.md](AGENTS.md), which lists the commands and the mistakes agents make most often in this repo.
 - **A human reviews each diff.** The person who opens the PR reads every line before they ask for a review. A maintainer reviews each external contribution to runtime code before it merges, and reads every line of a PR labeled `needs code review` ([AGENTS.md](AGENTS.md#git-and-pull-requests) says which PRs get the label). The reviewer checks the design and the behavior, not only that the tests pass.
 - **The gates must pass.** A PR cannot merge to `master` until the `CI` workflow passes. It runs `npm run test:ci`: the type check, the jsdom and real-browser tests, the story HTML snapshots, the build, the prop-doc check, the packed-install test and lint. Lint and unexpected console output both have a budget of 0.
+- **A maintainer checks the visual changes.** Before a PR that changes rendered output merges, a maintainer runs Chromatic and reviews each visual change. Chromatic builds non-draft PRs from branches in this repo. For a PR from a fork, the maintainer adds the `run-chromatic` label.
 
 Examples where review changed agent output:
 
