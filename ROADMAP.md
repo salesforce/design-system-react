@@ -5,22 +5,25 @@
 > stays on the `latest` tag and the [`0.10.x` branch](https://github.com/salesforce/design-system-react/tree/0.10.x).
 > See [CHANGELOG.md](CHANGELOG.md) for what each release changed.
 
-## Status Snapshot (2026-12-29)
+## Status Snapshot (2026-12-30)
 
-| Area              | State                                                             | Notes                                                                                                                                                                                            |
-| ----------------- | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Component sources | **TypeScript**                                                    | `components/utilities/dialog/index.jsx` is the last `.jsx` source; the rest of the `.jsx` files are sample data                                                                                  |
-| Positioning       | **`@floating-ui/dom`**                                            | `popper.js` is gone; `computeFloatingData` in `utilities/dialog` still reshapes Floating UI output into the old popper shape                                                                     |
-| TypeScript        | **`tsc --noEmit` clean**, `strict: true`                          | `.d.ts` files are generated into `dist/types`                                                                                                                                                    |
-| Storybook         | **10**, CSF stories                                               | 54 story files, all `.tsx`; 2 component folders have no story: `grid`, `menu-list`                                                                                                               |
-| Tests             | **115 Vitest files, 4,654 tests**                                 | 87 jsdom `unit`, 18 Playwright `browser` and 10 Node `scripts` files, plus 41 type-test files that `tsc` checks; story HTML snapshots cover non-portal stories in a top-level `__docs__/` folder |
-| Coverage          | **Floor: lines 89%, statements 89%, functions 86%, branches 81%** | `components/` and `utilities/`, every file; `npm run test:ci` fails below `coverage.thresholds` in `vitest.config.ts`, and CI prints each metric in the job summary                              |
-| Lint              | **0 errors / 0 warnings**                                         | `npm run lint` fails on any error or warning (`--max-warnings=0`)                                                                                                                                |
-| Toolchain         | Vite 8, Vitest 4, ESLint 10, Storybook 10                         | Node.js 24 (`.nvmrc`)                                                                                                                                                                            |
-| SLDS 2 CSS        | **npm peer dependency**                                           | `@salesforce-ux/design-system-2` is a peer (npm 7+/pnpm 8+ install it; Yarn users add it); consumers import the CSS (see the README)                                                             |
-| Publishing        | **GitHub Release → npm, `rc` tag**                                | `.github/workflows/npm-publish.yml`; rc.0 to rc.4 published from it; 0.10.x stays on `latest`                                                                                                    |
+| Area       | State                                                                                                         |
+| ---------- | ------------------------------------------------------------------------------------------------------------- |
+| Sources    | TypeScript, `strict: true`; `components/utilities/dialog/index.jsx` is the last `.jsx` source                 |
+| Tests      | Vitest `unit` (jsdom), `browser` (Playwright) and `scripts` (Node) projects; story HTML snapshots; type tests |
+| Coverage   | `npm run test:ci` fails below `coverage.thresholds` in `vitest.config.ts`; CI prints each metric              |
+| Lint       | 0 errors and 0 warnings (`--max-warnings=0`)                                                                  |
+| Toolchain  | Node.js 24, Vite 8, Vitest 4, ESLint 10, Storybook 10                                                         |
+| SLDS 2 CSS | `@salesforce-ux/design-system-2` is a peer dependency; consumers import the CSS (see the README)              |
+| Publishing | GitHub Release → npm (`.github/workflows/npm-publish.yml`); v11 on `rc`, 0.10.x on `latest`                   |
 
-Counts: `npx vitest run` (files and tests), `fd 'type-test\.tsx$'` (type tests), `npm run test:coverage` (coverage), `npm view @salesforce/design-system-react dist-tags` (publishing).
+`npm run release-pr` updates the date above and the counts below.
+
+<!-- release-pr:counts -->
+
+**Counts at `11.0.0-rc.4`:** 54 component story files; 119 Vitest files (87 jsdom `unit`, 20 Playwright `browser`, 12 Node `scripts`); 41 type-test files.
+
+<!-- /release-pr:counts -->
 
 ## Prioritized Plan
 
