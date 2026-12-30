@@ -29,17 +29,30 @@
  *
  * `publishConfig.tag` is kept in step with the version: `alpha` / `beta` / `rc`
  * for prereleases, removed for stable releases (so they publish as `latest`).
+ *
+ * ROADMAP.md is updated too: the banner version ("the latest release is
+ * `<version>`"), the Status Snapshot date and its counts line (see
+ * scripts/roadmap-snapshot.ts). A branch without the banner (such as 0.10.x)
+ * is skipped.
  */
 import { execFileSync } from 'child_process';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'fs';
+import {
+	existsSync,
+	mkdtempSync,
+	readFileSync,
+	rmSync,
+	writeFileSync,
+} from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
 import { fileURLToPath } from 'url';
 import { generateReleaseSection, releasePrSummary } from './changelog.ts';
+import { updateRoadmap } from './roadmap-snapshot.ts';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const pkgPath = `${root}package.json`;
 const changelogPath = `${root}CHANGELOG.md`;
+const roadmapPath = `${root}ROADMAP.md`;
 const REPO = 'salesforce/design-system-react';
 const SEMVER = /^\d+\.\d+\.\d+(-([a-z]+)\.\d+)?$/;
 
@@ -174,13 +187,14 @@ const llmDocsEval = (): string[] => {
 // CHANGELOG.md: turn [Unreleased] into this version's section, with the
 // entries from the PRs merged since the last tag (see scripts/changelog.ts).
 const lastTag = `v${current}`;
+const today = new Date().toISOString().slice(0, 10);
 const generateChangelog = (changelog: string) =>
 	generateReleaseSection({
 		changelog,
 		range: `${lastTag}..origin/${base}`,
 		version,
 		previousVersion: current,
-		date: new Date().toISOString().slice(0, 10),
+		date: today,
 		cwd: root,
 	});
 const readBaseChangelog = () => {
@@ -191,7 +205,32 @@ const readBaseChangelog = () => {
 	}
 };
 
+// ROADMAP.md: the script updates the banner version, the snapshot date and
+// the counts. Edit the status and the npm tag by hand (for example at GA).
+const lines = (out: string) => out.split('\n').filter(Boolean);
+const roadmapUpdate = (roadmap: string, files: string[]) =>
+	updateRoadmap(roadmap, { version, date: today, files });
+const noBanner =
+	'ROADMAP.md has no "the latest release is" banner; not updating it';
+
 if (dryRun) {
+	const baseRoadmap = git(
+		'ls-tree',
+		'--name-only',
+		`origin/${base}`,
+		'ROADMAP.md'
+	)
+		? roadmapUpdate(
+				git('show', `origin/${base}:ROADMAP.md`),
+				lines(git('ls-tree', '-r', '--name-only', `origin/${base}`))
+			)
+		: undefined;
+	step(
+		baseRoadmap
+			? `ROADMAP.md banner: latest release \`${baseRoadmap.from}\` -> \`${version}\``
+			: noBanner
+	);
+	if (baseRoadmap?.counts) step(`ROADMAP.md counts: ${baseRoadmap.counts}`);
 	const generated = generateChangelog(readBaseChangelog());
 	if (generated) {
 		const start = generated.changelog.indexOf(`## [${version}]`);
@@ -237,14 +276,20 @@ try {
 			'CHANGELOG.md has no ## [Unreleased] heading; not generating a section'
 		);
 
+	const roadmap = existsSync(roadmapPath)
+		? roadmapUpdate(readFileSync(roadmapPath, 'utf8'), lines(git('ls-files')))
+		: undefined;
+	if (roadmap) writeFileSync(roadmapPath, roadmap.roadmap);
+	else console.log(noBanner);
+
 	const changed = git('diff', '--name-only').split('\n');
-	const allowed = ['package.json', 'CHANGELOG.md'];
+	const allowed = ['package.json', 'CHANGELOG.md', 'ROADMAP.md'];
 	if (
 		!changed.includes('package.json') ||
 		changed.some((f) => !allowed.includes(f))
 	)
 		throw new Error(
-			`expected package.json (and CHANGELOG.md) to change, got: ${changed.join(', ')}`
+			`expected package.json (and CHANGELOG.md, ROADMAP.md) to change, got: ${changed.join(', ')}`
 		);
 
 	const log = git('log', '--oneline', `${lastTag}..origin/${base}`);
@@ -269,6 +314,13 @@ try {
 					'Review the generated `CHANGELOG.md` section in this PR before merging. Edit the text here, not in the source PRs.',
 					'',
 					releasePrSummary(generated.collected),
+				]
+			: []),
+		...(roadmap && !distTag
+			? [
+					'',
+					'This is a stable release: update the status and the npm tag in the `ROADMAP.md` banner and the Publishing row by hand. The release script changed only the version, the snapshot date and the counts.',
+					'',
 				]
 			: []),
 		`Changes since \`${lastTag}\`:`,
