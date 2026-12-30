@@ -4,10 +4,10 @@ import { useState } from 'react';
 import {
 	SimpleDataTable,
 	SimpleDataTableColumn,
-	type SimpleDataTableItem,
+	type SimpleDataTableRow,
 } from '@salesforce/design-system-react';
 
-const initial: SimpleDataTableItem[] = [
+const initial: SimpleDataTableRow[] = [
 	{ id: '1', name: 'Initech', revenue: '300' },
 	{ id: '2', name: 'Acme', revenue: '100' },
 	{ id: '3', name: 'Globex', revenue: '200' },
