@@ -150,3 +150,13 @@ export const removedHeaderOnClick: ComboboxOption = {
 	// @ts-expect-error 11.0.0 removed `onClick` on header and footer options; use `events.onSelectActionItem`
 	onClick: () => {},
 };
+
+export const removedInlineListboxMultiple = (
+	// @ts-expect-error 11.0.0 removed `inline-listbox` with `multiple`; use `variant="base"`
+	<Combobox
+		variant="inline-listbox"
+		multiple
+		options={options}
+		selection={[]}
+	/>
+);

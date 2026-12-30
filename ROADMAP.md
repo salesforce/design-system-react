@@ -1442,19 +1442,19 @@ enhancement issues, not story fill-ins:
       `@typescript-eslint/no-deprecated` replaced the custom rule.
 - [x] 11.0 GA: remove every deprecated prop and its warning, along with the `onKeyPress`
       inline disables. Done in 11.0.0: each removed prop is ignored, kept off the DOM, and
-      warns once through `sunsetProperty`. Combobox `options[].type` and `variant="inline-listbox"`
-      with `multiple` stay deprecated.
+      warns once through `sunsetProperty`. Combobox `options[].type` stays deprecated.
   - Remove the root `UtilityIcon` and `SLDSUtilityIcon` exports and delete
     `components/utilities/utility-icon/deprecated.tsx` and
     `utilities/warning/export-is-deprecated.ts` (if nothing else uses it). Keep
     `components/utilities/utility-icon/index.tsx`: `Icon`, `InputIcon` and
     `ButtonIcon` render it.
-- [ ] `combobox` — remove `variant="inline-listbox"` with `multiple` in the next major
-      (deprecated in v11, warns once; use `variant="base"` with `multiple`). SLDS deprecated the
-      inline listbox, it puts the selected pills before the input for screen readers, and its
-      pill listbox has no accessible name (axe `aria-input-field-name`). Remove
-      `renderInlineMultiple`, its `slds-has-inline-listbox` usage, the `InlineMultiple` stories
-      and examples, and `SelectedListBox`'s `containerRole`/`containerAriaOrientation`.
+- [x] `combobox` — remove `variant="inline-listbox"` with `multiple` (deprecated in the v11
+      release candidates; use `variant="base"` with `multiple`). SLDS deprecated the inline
+      listbox, it put the selected pills before the input for screen readers, and its pill
+      listbox had no accessible name (axe `aria-input-field-name`). **Done in 11.0.0** (#3412):
+      it renders as `variant="base"` and warns once through `sunsetProperty`. `renderInlineMultiple`,
+      the `InlineMultiple` stories and examples, and `SelectedListBox`'s `containerRole` and
+      `containerAriaOrientation` are gone.
 
 ## Done since the 2026-08-11 snapshot
 

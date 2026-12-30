@@ -307,12 +307,22 @@ interface ComboboxBaseProps {
  */
 export type ComboboxVariantProps =
 	| {
+			/** Listbox variants. Defaults to `base`. */
+			variant?: 'base' | 'readonly';
+			/** Assistive text for accessibility */
+			assistiveText?: ComboboxAssistiveText;
+			/** Menu options */
+			options: ComboboxOption[];
+			popover?: never;
+	  }
+	| {
 			/**
-			 * Listbox variants. Defaults to `base`. `inline-listbox` with
-			 * `multiple` is deprecated (SLDS deprecated the inline listbox):
-			 * use `base` with `multiple`, which lists the selections after the input.
+			 * The selection replaces the input text. Single-select only: with
+			 * `multiple`, use `base`, which lists the selections after the input.
 			 */
-			variant?: 'base' | 'inline-listbox' | 'readonly';
+			variant: 'inline-listbox';
+			/** `inline-listbox` is single-select. 11.0.0 removed `multiple`. */
+			multiple?: false;
 			/** Assistive text for accessibility */
 			assistiveText?: ComboboxAssistiveText;
 			/** Menu options */
@@ -405,9 +415,13 @@ const Combobox: React.FC<ComboboxProps> = (props) => {
 		selectedListboxRef: selectedListboxRefCallback,
 		tooltipMenuItemDisabled,
 		value,
-		variant = 'base',
+		variant: variantProp = 'base',
 		renderMenuItem: renderMenuItemProp,
 	} = props;
+	// 11.0.0 removed `inline-listbox` with `multiple` (check-props warns), so
+	// it renders and behaves as `base`.
+	const variant =
+		multiple && variantProp === 'inline-listbox' ? 'base' : variantProp;
 
 	// Merge with defaults
 	const assistiveText = assign({}, defaultAssistiveText, assistiveTextProp);
@@ -1459,125 +1473,6 @@ const Combobox: React.FC<ComboboxProps> = (props) => {
 		</div>
 	);
 
-	const renderInlineMultiple = () => (
-		<div className="slds-form-element__control">
-			<div
-				className={classNames('slds-combobox_container', {
-					'slds-has-inline-listbox': selection.length,
-				})}
-			>
-				{selection.length ? (
-					<SelectedListBox
-						activeOption={activeSelectedOption as SelectedListBoxOption}
-						activeOptionIndex={activeSelectedOptionIndex}
-						assistiveText={
-							assistiveText as unknown as {
-								removePill?: string;
-								selectedListboxLabel?: string;
-								[key: string]: unknown;
-							}
-						}
-						containerRole="listbox"
-						containerAriaOrientation="horizontal"
-						listboxRole="group"
-						listboxAriaOrientation={null}
-						events={{
-							onBlurPill: handleBlurPill,
-							onPillFocus: handlePillFocus as (
-								event: React.FocusEvent,
-								data: { index: number; option: SelectedListBoxOption }
-							) => void,
-							onRequestFocus: handleRequestFocusSelectedListbox as (
-								event: unknown,
-								data: { ref: HTMLElement | null }
-							) => void,
-							onRequestFocusOnNextPill: handleNavigateSelectedListbox as (
-								event: React.SyntheticEvent,
-								data: { direction: 'next' | 'previous' }
-							) => void,
-							onRequestFocusOnPreviousPill: handleNavigateSelectedListbox as (
-								event: React.SyntheticEvent,
-								data: { direction: 'next' | 'previous' }
-							) => void,
-							onRequestRemove: handleRemoveSelectedOption as (
-								event:
-									React.MouseEvent | React.KeyboardEvent | React.SyntheticEvent,
-								data: { index?: number; option: SelectedListBoxOption }
-							) => void,
-						}}
-						id={`${getId()}-selected-listbox`}
-						labels={labels}
-						selectedListboxRef={setSelectedListboxRefCallback}
-						selection={selection as SelectedListBoxOption[]}
-						listboxHasFocus={listboxHasFocus}
-						multiselectable={multiple}
-					/>
-				) : null}
-				<div
-					className={classNames(
-						'slds-combobox',
-						'slds-dropdown-trigger',
-						'slds-dropdown-trigger_click',
-						'ignore-react-onclickoutside',
-						{
-							'slds-is-open': getIsOpen(),
-							'slds-has-error': errorText,
-						},
-						className
-					)}
-				>
-					<InnerInput
-						aria-autocomplete="list"
-						{...getComboboxAriaProps('listbox', getListboxControlsId())}
-						aria-activedescendant={
-							activeOption
-								? `${getId()}-listbox-option-${activeOption.id}`
-								: undefined
-						}
-						aria-describedby={getErrorId()}
-						autoComplete="off"
-						className="slds-combobox__input"
-						containerProps={{
-							className: 'slds-combobox__form-element',
-							role: 'none',
-						}}
-						hasSpinner={hasInputSpinner}
-						iconRight={
-							<InputIcon
-								category="utility"
-								name="search"
-								title={labels.inputIconTitle}
-							/>
-						}
-						disabled={isInputDisabled}
-						id={getId()}
-						onFocus={handleInputFocus}
-						onBlur={handleInputBlur}
-						onKeyDown={handleKeyDown}
-						inputRef={setInputRefCallback}
-						onClick={(event: React.MouseEvent) => requestOpen(event)}
-						onChange={handleInnerInputChange}
-						placeholder={labels.placeholder}
-						readOnly={!!(predefinedOptionsOnly && activeOption)}
-						required={required}
-						value={
-							predefinedOptionsOnly
-								? getOptionLabel(activeOption) || value
-								: value
-						}
-						{...userDefinedInputProps}
-					/>
-					{getDialog({ menuRenderer: renderMenu() })}
-					{errorText && (
-						<div id={getErrorId()} className="slds-form-element__help">
-							{errorText}
-						</div>
-					)}
-				</div>
-			</div>
-		</div>
-	);
-
 	const renderInlineSingle = () => {
 		const selectedIcon = selection[0]?.icon;
 		const iconLeft =
@@ -1949,7 +1844,7 @@ const Combobox: React.FC<ComboboxProps> = (props) => {
 			single: renderBase,
 		},
 		'inline-listbox': {
-			multiple: renderInlineMultiple,
+			multiple: renderBase,
 			single: renderInlineSingle,
 		},
 		popover: {

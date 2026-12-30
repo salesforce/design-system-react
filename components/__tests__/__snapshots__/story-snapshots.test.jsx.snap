@@ -3425,60 +3425,6 @@ exports[`Story HTML snapshots > Combobox > Dialog 1`] = `
 </div>"
 `;
 
-exports[`Story HTML snapshots > Combobox > InlineMultiple 1`] = `
-"<div class="slds-p-around_medium">
-  <div>
-    <div class="slds-form-element"><label class="slds-form-element__label" for="inline-multiple">Accounts</label>
-      <div class="slds-form-element__control">
-        <div class="slds-combobox_container">
-          <div class="slds-combobox slds-dropdown-trigger slds-dropdown-trigger_click ignore-react-onclickoutside">
-            <div class="slds-combobox__form-element slds-input-has-icon slds-input-has-icon_right" role="none"><input autoComplete="off" class="slds-input slds-combobox__input" id="inline-multiple" placeholder="Search Accounts" role="combobox" type="text" aria-autocomplete="list" aria-expanded="false" aria-haspopup="listbox" value="" /><svg class="slds-input__icon slds-icon-text-default" style="pointer-events:none" aria-hidden="true" title="">
-                <use href="/assets/icons/utility-sprite/svg/symbols.svg#search"></use>
-              </svg></div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>"
-`;
-
-exports[`Story HTML snapshots > Combobox > InlineMultipleLoading 1`] = `
-"<div class="slds-p-around_medium">
-  <div>
-    <div class="slds-form-element"><label class="slds-form-element__label" for="inline-multiple-loading">Search</label>
-      <div class="slds-form-element__control">
-        <div class="slds-combobox_container">
-          <div class="slds-combobox slds-dropdown-trigger slds-dropdown-trigger_click ignore-react-onclickoutside">
-            <div class="slds-combobox__form-element slds-input-has-icon slds-input-has-icon_right" role="none"><input autoComplete="off" class="slds-input slds-combobox__input" id="inline-multiple-loading" placeholder="Search Salesforce" role="combobox" type="text" aria-autocomplete="list" aria-expanded="false" aria-haspopup="listbox" value="" /><svg class="slds-input__icon slds-icon-text-default" style="pointer-events:none" aria-hidden="true" title="">
-                <use href="/assets/icons/utility-sprite/svg/symbols.svg#search"></use>
-              </svg></div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>"
-`;
-
-exports[`Story HTML snapshots > Combobox > InlineMultipleLoadingLLM 1`] = `
-"<div class="slds-p-around_medium">
-  <div>
-    <div class="slds-form-element"><label class="slds-form-element__label" for="combobox-unique-id">Search</label>
-      <div class="slds-form-element__control">
-        <div class="slds-combobox_container">
-          <div class="slds-combobox slds-dropdown-trigger slds-dropdown-trigger_click ignore-react-onclickoutside">
-            <div class="slds-combobox__form-element slds-input-has-icon slds-input-has-icon_right" role="none"><input autoComplete="off" class="slds-input slds-combobox__input" id="combobox-unique-id" placeholder="Search Salesforce" role="combobox" type="text" aria-autocomplete="list" aria-expanded="false" aria-haspopup="listbox" value="" /><svg class="slds-input__icon slds-icon-text-default" style="pointer-events:none" aria-hidden="true" title="">
-                <use href="/assets/icons/utility-sprite/svg/symbols.svg#search"></use>
-              </svg></div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>"
-`;
-
 exports[`Story HTML snapshots > Combobox > InlineSingle 1`] = `
 "<div class="slds-p-around_medium">
   <div>

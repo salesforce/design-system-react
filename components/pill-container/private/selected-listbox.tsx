@@ -47,10 +47,6 @@ export interface SelectedListBoxProps {
 		[key: string]: unknown;
 	};
 	className?: unknown[] | Record<string, unknown> | string;
-	containerRole?: string;
-	containerAriaOrientation?: string | null;
-	listboxRole?: string;
-	listboxAriaOrientation?: string | null;
 	events: {
 		onBlurPill?: () => void;
 		onClickPill?: (
@@ -156,8 +152,6 @@ const getIcon = (option: SelectedListBoxOption): ReactNode => {
 };
 
 const SelectedListBox = ({
-	listboxAriaOrientation = 'horizontal',
-	listboxRole = 'listbox',
 	renderAtSelectionLength = 1,
 	selection = [],
 	isPillContainer,
@@ -165,8 +159,6 @@ const SelectedListBox = ({
 	id,
 	selectedListboxRef,
 	style,
-	containerRole,
-	containerAriaOrientation,
 	isInline,
 	assistiveText,
 	activeOptionIndex,
@@ -177,7 +169,7 @@ const SelectedListBox = ({
 	multiselectable,
 }: SelectedListBoxProps) =>
 	selection.length >= renderAtSelectionLength ? (
-		<div // eslint-disable-line jsx-a11y/role-supports-aria-props
+		<div
 			className={
 				classNames(
 					{
@@ -195,14 +187,6 @@ const SelectedListBox = ({
 				}
 			}}
 			style={style}
-			// Remove role and aria-orientation after slds-has-inline-listbox is deprecated in Combobox
-			role={containerRole}
-			aria-multiselectable={
-				multiselectable && containerRole === 'listbox' ? true : undefined
-			}
-			aria-orientation={
-				containerAriaOrientation as React.AriaAttributes['aria-orientation']
-			}
 		>
 			<ul
 				className={classNames('slds-listbox', {
@@ -211,13 +195,9 @@ const SelectedListBox = ({
 					'slds-p-top_xxx-small': !isInline,
 				})}
 				aria-label={assistiveText?.selectedListboxLabel}
-				role={listboxRole}
-				aria-multiselectable={
-					multiselectable && listboxRole === 'listbox' ? true : undefined
-				}
-				aria-orientation={
-					listboxAriaOrientation as React.AriaAttributes['aria-orientation']
-				}
+				role="listbox"
+				aria-multiselectable={multiselectable || undefined}
+				aria-orientation="horizontal"
 			>
 				{selection.map((option, renderIndex) => {
 					const hasTabIndex = renderIndex === activeOptionIndex;

@@ -237,10 +237,6 @@ const documentationSiteLiveExamples = {
 			path: require('raw-loader!@salesforce/design-system-react/components/combobox/__examples__/inline-single-search-add-entities.tsx'),
 		},
 		{
-			heading: 'Inline: Multiple Selection with Loading State (deprecated, use Base)',
-			path: require('raw-loader!@salesforce/design-system-react/components/combobox/__examples__/inline-multiple-loading.tsx'),
-		},
-		{
 			heading: 'Read-only: Single Selection (Picklist)',
 			path: require('raw-loader!@salesforce/design-system-react/components/combobox/__examples__/readonly-single.tsx'),
 		},

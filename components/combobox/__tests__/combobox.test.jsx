@@ -180,11 +180,6 @@ const getNodes = (container) => ({
 // test that asserts the warning
 const silenceDeprecation = () =>
 	vi.spyOn(console, 'error').mockImplementation(() => {});
-const silenceInlineListboxMultiple = (props) => {
-	if (props.variant === 'inline-listbox' && props.multiple) {
-		silenceDeprecation();
-	}
-};
 
 describe('SLDSCombobox', () => {
 	afterEach(() => {
@@ -261,7 +256,7 @@ describe('SLDSCombobox', () => {
 			expect(pills[2]).toHaveAttribute('tabindex', '-1');
 		});
 
-		it('inline-listbox multiple: container is the aria-multiselectable listbox and inner list is a group', () => {
+		it('inline-listbox multiple renders as base multiple: the pills follow the input', () => {
 			silenceDeprecation();
 			const { container } = render(
 				<DemoComponent
@@ -274,22 +269,17 @@ describe('SLDSCombobox', () => {
 					]}
 				/>
 			);
-			const listboxContainer = container.querySelector(
-				`#${defaultProps.id}-selected-listbox`
-			);
+			const { selectedListbox, input } = getNodes(container);
 
-			expect(listboxContainer).toHaveAttribute('role', 'listbox');
-			expect(listboxContainer).toHaveAttribute('aria-multiselectable', 'true');
-
-			const group = listboxContainer.querySelector('.slds-listbox');
-			expect(group).toHaveAttribute('role', 'group');
-			expect(group).not.toHaveAttribute('aria-multiselectable');
-
-			const pills = listboxContainer.querySelectorAll('[role="option"]');
-			expect(pills).toHaveLength(3);
-			pills.forEach((pill) => {
-				expect(pill).toHaveAttribute('aria-selected', 'true');
-			});
+			expect(selectedListbox).toHaveAttribute('role', 'listbox');
+			expect(selectedListbox).toHaveAttribute('aria-multiselectable', 'true');
+			expect(
+				container.querySelector('.slds-has-inline-listbox')
+			).not.toBeInTheDocument();
+			expect(
+				input.compareDocumentPosition(selectedListbox) &
+					Node.DOCUMENT_POSITION_FOLLOWING
+			).toBeTruthy();
 		});
 
 		it('single selection does not mark the listbox aria-multiselectable', () => {
@@ -700,14 +690,9 @@ describe('SLDSCombobox', () => {
 			['base', {}],
 			['base multiple', { multiple: true }],
 			['inline-listbox', { variant: 'inline-listbox' }],
-			[
-				'inline-listbox multiple',
-				{ variant: 'inline-listbox', multiple: true },
-			],
 			['readonly', { variant: 'readonly' }],
 			['readonly multiple', { variant: 'readonly', multiple: true }],
 		])('%s: disables the input and keeps the menu closed', (name, props) => {
-			silenceInlineListboxMultiple(props);
 			const { container } = render(
 				<DemoComponent {...props} disabled isOpen options={accounts} />
 			);
@@ -755,8 +740,8 @@ describe('SLDSCombobox', () => {
 		});
 	});
 
-	describe('deprecated inline-listbox multiple', () => {
-		it('warns once for inline-listbox with multiple, recommending base', () => {
+	describe('removed inline-listbox multiple', () => {
+		it('warns once that inline-listbox with multiple is removed, naming base', () => {
 			const consoleError = vi
 				.spyOn(console, 'error')
 				.mockImplementation(() => {});
@@ -765,9 +750,10 @@ describe('SLDSCombobox', () => {
 				checkProps('Combobox', props, {});
 				checkProps('Combobox', props, {});
 				const warnings = consoleError.mock.calls.filter(([message]) =>
-					String(message).includes('`inline-listbox`')
+					String(message).includes('inline-listbox')
 				);
 				expect(warnings).toHaveLength(1);
+				expect(String(warnings[0][0])).toContain('End-of-Life');
 				expect(String(warnings[0][0])).toContain('`variant="base"`');
 			} finally {
 				consoleError.mockRestore();
@@ -784,7 +770,7 @@ describe('SLDSCombobox', () => {
 			try {
 				checkProps('Combobox', props, {});
 				const warnings = consoleError.mock.calls.filter(([message]) =>
-					String(message).includes('`inline-listbox`')
+					String(message).includes('inline-listbox')
 				);
 				expect(warnings).toHaveLength(0);
 			} finally {
@@ -892,10 +878,6 @@ describe('SLDSCombobox', () => {
 			['base', {}],
 			['base multiple', { multiple: true }],
 			['inline-listbox', { variant: 'inline-listbox' }],
-			[
-				'inline-listbox multiple',
-				{ variant: 'inline-listbox', multiple: true },
-			],
 			['readonly', { variant: 'readonly' }],
 			['readonly multiple', { variant: 'readonly', multiple: true }],
 		];
@@ -903,7 +885,6 @@ describe('SLDSCombobox', () => {
 		it.each(listboxVariants)(
 			'%s: points at the rendered listbox while open',
 			(name, props) => {
-				silenceInlineListboxMultiple(props);
 				const { container } = render(<DemoComponent {...props} isOpen />);
 				const { combobox } = getNodes(container);
 				const controlsId = combobox.getAttribute('aria-controls');
@@ -918,7 +899,6 @@ describe('SLDSCombobox', () => {
 		it.each(listboxVariants)(
 			'%s: is absent while closed or disabled',
 			(name, props) => {
-				silenceInlineListboxMultiple(props);
 				const { container, rerender } = render(<DemoComponent {...props} />);
 				expect(getNodes(container).combobox).not.toHaveAttribute(
 					'aria-controls'

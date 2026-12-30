@@ -85,11 +85,7 @@ const takesFocusOnMount = {
 
 // Stories that demonstrate a deprecated API on purpose, and the warning each
 // is expected to print.
-const expectedWarnings = {
-	'Combobox > InlineMultiple': /`inline-listbox`, for prop `variant`/,
-	'Combobox > InlineMultipleLoading': /`inline-listbox`, for prop `variant`/,
-	'Combobox > InlineMultipleLoadingLLM': /`inline-listbox`, for prop `variant`/,
-};
+const expectedWarnings = {};
 
 // Exported components no story renders, with a fixture for each.
 const extraFixtures = {

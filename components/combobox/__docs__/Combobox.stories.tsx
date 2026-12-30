@@ -18,14 +18,10 @@ import ComboboxWithCustomInputComponentExample from '../__examples__/with-custom
 import comboboxWithCustomInputComponentSource from '../__examples__/with-custom-input-component?raw';
 import ComboboxInlineSingleExample from '../__examples__/inline-single-recipe';
 import comboboxInlineSingleSource from '../__examples__/inline-single-recipe?raw';
-import ComboboxInlineMultipleExample from '../__examples__/inline-multiple';
-import comboboxInlineMultipleSource from '../__examples__/inline-multiple?raw';
 import ComboboxSearchAndAddEntitiesExample from '../__examples__/search-and-add-entities';
 import comboboxSearchAndAddEntitiesSource from '../__examples__/search-and-add-entities?raw';
 import ComboboxControlledOpenStateExample from '../__examples__/controlled-open-state';
 import comboboxControlledOpenStateSource from '../__examples__/controlled-open-state?raw';
-import ComboboxInlineMultipleLoadingExample from '../__examples__/inline-multiple-loading-recipe';
-import comboboxInlineMultipleLoadingSource from '../__examples__/inline-multiple-loading-recipe?raw';
 import ComboboxReadonlySingleExample from '../__examples__/readonly-single-recipe';
 import comboboxReadonlySingleSource from '../__examples__/readonly-single-recipe?raw';
 import ComboboxReadonlySingleWithSelectionExample from '../__examples__/readonly-single-with-selection';
@@ -82,8 +78,6 @@ import InlineSingleEntityComboboxExample from '../__examples__/inline-single-ent
 import inlineSingleEntityComboboxSource from '../__examples__/inline-single-entity-combobox?raw';
 import InlineSingleSearchAddEntitiesExample from '../__examples__/inline-single-search-add-entities';
 import inlineSingleSearchAddEntitiesSource from '../__examples__/inline-single-search-add-entities?raw';
-import InlineMultipleLoadingExample from '../__examples__/inline-multiple-loading';
-import inlineMultipleLoadingSource from '../__examples__/inline-multiple-loading?raw';
 import ReadonlySingleExample from '../__examples__/readonly-single';
 import readonlySingleSource from '../__examples__/readonly-single?raw';
 import ReadonlyMultipleExample from '../__examples__/readonly-multiple';
@@ -118,22 +112,6 @@ export default meta;
 // The meta does not set the required props, so the recipes (which take no
 // args) use this type.
 type RecipeStory = StoryObj<typeof Combobox>;
-
-// SLDS deprecated the inline listbox, so these recipes say so in the docs.
-const deprecatedInline = {
-	description: {
-		story:
-			'Deprecated: SLDS deprecated the inline listbox, and it puts the selections before the input for screen reader users. Use `variant="base"` with `multiple`, which lists them after the input.',
-	},
-};
-
-const deprecatedRecipeParameters = (code: string) => {
-	const parameters = recipeParameters(code);
-	return {
-		...parameters,
-		docs: { ...parameters.docs, ...deprecatedInline },
-	};
-};
 
 export const Base: RecipeStory = {
 	tags: ['!controls', 'recipe'],
@@ -183,13 +161,6 @@ export const InlineSingle: RecipeStory = {
 	parameters: recipeParameters(comboboxInlineSingleSource),
 };
 
-export const InlineMultiple: RecipeStory = {
-	name: 'Inline Multiple (deprecated)',
-	tags: ['!controls', 'recipe'],
-	render: () => <ComboboxInlineMultipleExample />,
-	parameters: deprecatedRecipeParameters(comboboxInlineMultipleSource),
-};
-
 export const SearchAndAddEntities: RecipeStory = {
 	tags: ['!controls', 'recipe'],
 	render: () => <ComboboxSearchAndAddEntitiesExample />,
@@ -200,13 +171,6 @@ export const ControlledOpenState: RecipeStory = {
 	tags: ['!controls', 'recipe'],
 	render: () => <ComboboxControlledOpenStateExample />,
 	parameters: recipeParameters(comboboxControlledOpenStateSource),
-};
-
-export const InlineMultipleLoading: RecipeStory = {
-	name: 'Inline Multiple Loading (deprecated)',
-	tags: ['!controls', 'recipe'],
-	render: () => <ComboboxInlineMultipleLoadingExample />,
-	parameters: deprecatedRecipeParameters(comboboxInlineMultipleLoadingSource),
 };
 
 export const ReadonlySingle: RecipeStory = {
@@ -379,13 +343,6 @@ export const InlineSingleSearchAddEntities: RecipeStory = {
 	tags: ['!controls', 'recipe'],
 	render: () => <InlineSingleSearchAddEntitiesExample />,
 	parameters: recipeParameters(inlineSingleSearchAddEntitiesSource),
-};
-
-export const InlineMultipleLoadingLLM: RecipeStory = {
-	name: 'Inline Multiple Loading (LLM)',
-	tags: ['!controls', 'recipe'],
-	render: () => <InlineMultipleLoadingExample />,
-	parameters: recipeParameters(inlineMultipleLoadingSource),
 };
 
 export const ReadonlySingleLLM: RecipeStory = {
