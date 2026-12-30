@@ -10,7 +10,7 @@ export default addSubheadings;
 // ── @salesforce/design-system-react/components/combobox/combobox ──
 import React, { type ReactNode, type ReactElement } from "react";
 import type { ComboboxOption, ComboboxItemOption, ComboboxDeselectOption, ComboboxMenuRenderMenuItemData, ComboboxOptionIcon } from "./types.js";
-import { type PopoverProps } from "../popover/index.js";
+import { type PopoverProps, type PopoverRequestCloseTrigger } from "../popover/index.js";
 import type { InputProps } from "../input/index.js";
 import type { TooltipProps } from "../tooltip/index.js";
 export interface ComboboxAssistiveText {
@@ -35,16 +35,23 @@ export interface ComboboxLabels {
     optionDisabledTooltipLabel?: string;
     inputIconTitle?: string;
 }
+export type ComboboxOpenData = object;
+export type ComboboxCloseData = object;
+export type ComboboxFocusData = object;
+export type ComboboxRequestOpenData = object;
+export type ComboboxRequestCloseData = {
+    trigger?: PopoverRequestCloseTrigger;
+};
 export interface ComboboxEvents {
     onBlur?: (event: React.FocusEvent) => void;
     onChange?: (event: React.ChangeEvent<HTMLInputElement>, data: {
         value: string;
     }) => void;
-    onClose?: (event: React.SyntheticEvent | undefined, data: Record<string, unknown>) => void;
-    onFocus?: (event: React.FocusEvent, data: Record<string, unknown>) => void;
-    onOpen?: (event: React.SyntheticEvent | undefined, data: Record<string, unknown>) => void;
-    onRequestClose?: (event: React.SyntheticEvent, data: Record<string, unknown>) => void;
-    onRequestOpen?: (event: React.SyntheticEvent | undefined, data: Record<string, unknown>) => void;
+    onClose?: (event: React.SyntheticEvent | undefined, data: ComboboxCloseData) => void;
+    onFocus?: (event: React.FocusEvent, data: ComboboxFocusData) => void;
+    onOpen?: (event: React.SyntheticEvent | undefined, data: ComboboxOpenData) => void;
+    onRequestClose?: (event: React.SyntheticEvent, data: ComboboxRequestCloseData) => void;
+    onRequestOpen?: (event: React.SyntheticEvent | undefined, data: ComboboxRequestOpenData) => void;
     onRequestRemoveSelectedOption?: (event: React.SyntheticEvent, data: {
         selection: ComboboxOption[];
     }) => void;
@@ -144,7 +151,7 @@ export default filter;
 // ── @salesforce/design-system-react/components/combobox ──
 import type React from "react";
 import { type ComboboxProps } from "./combobox.js";
-export type { ComboboxProps, ComboboxActionItem, ComboboxAssistiveText, ComboboxLabels, ComboboxEvents, ComboboxRenderMenuItemData, } from "./combobox.js";
+export type { ComboboxProps, ComboboxActionItem, ComboboxAssistiveText, ComboboxLabels, ComboboxEvents, ComboboxRenderMenuItemData, ComboboxOpenData, ComboboxCloseData, ComboboxFocusData, ComboboxRequestOpenData, ComboboxRequestCloseData, } from "./combobox.js";
 export type { ComboboxOption, ComboboxItemOption, ComboboxSeparatorOption, ComboboxActionOption, ComboboxActionOptionFields, ComboboxDeselectOption, ComboboxOptionIcon, ComboboxOptionLabelRenderer, ComboboxMenuRenderMenuItemData, } from "./types.js";
 declare const _default: React.FC<ComboboxProps>;
 export default _default;
