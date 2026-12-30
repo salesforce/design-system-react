@@ -2,7 +2,7 @@
 	// The LLM-docs eval's answers and test setup (`scripts/llm-docs-eval/`),
 	// checked against the source; `npm run typecheck` runs it. The
 	// `check.test.tsx` files import `./Solution`, which exists only in the run
-	// folder, so `npm run eval:llm-docs -- --reference` checks them. The `types-`
+	// folder, so `npm run eval:llm-docs -- --self-test` checks them. The `types-`
 	// rejects are meant to fail tsc.
 	"extends": "./tsconfig.json",
 	"compilerOptions": {

@@ -16,8 +16,8 @@ export interface Options {
 	/** Task ids to run; all tasks when `null` */
 	tasks: string[] | null;
 	contexts: Context[];
-	/** Grade each task's `reference.tsx`, with no model */
-	reference: boolean;
+	/** Test the eval itself, with no model: grade the reference and reject answers */
+	selfTest: boolean;
 	/** Add the result to `docs/llm-docs-eval.md` and `README.md` */
 	write: boolean;
 	/** Run `npm run build` first */
@@ -34,7 +34,7 @@ export const DEFAULT_OPTIONS: Options = {
 	trials: 3,
 	tasks: null,
 	contexts: ['llms', 'none'],
-	reference: false,
+	selfTest: false,
 	write: false,
 	build: false,
 	concurrency: 3,
@@ -97,8 +97,8 @@ export function parseArgs(argv: string[]): Options {
 				options.json = file;
 				break;
 			}
-			case '--reference':
-				options.reference = true;
+			case '--self-test':
+				options.selfTest = true;
 				break;
 			case '--write':
 				options.write = true;
@@ -110,9 +110,9 @@ export function parseArgs(argv: string[]): Options {
 				throw new Error(`unknown argument "${flag}"`);
 		}
 	}
-	if (options.reference && options.write) {
+	if (options.selfTest && options.write) {
 		throw new Error(
-			'--write records an agent run; it does not take --reference'
+			'--write records an agent run; it does not take --self-test'
 		);
 	}
 	return options;

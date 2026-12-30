@@ -86,8 +86,8 @@ describe('parseArgs', () => {
 		expect(() => parseArgs(['--context', 'llms,full'])).toThrow('--context');
 	});
 
-	it('does not record a reference run', () => {
-		expect(() => parseArgs(['--reference', '--write'])).toThrow('--write');
+	it('does not record a self-test run', () => {
+		expect(() => parseArgs(['--self-test', '--write'])).toThrow('--write');
 	});
 });
 

@@ -4,7 +4,7 @@
  *
  *   npm run eval:llm-docs                       # Sonnet, 3 trials, docs and no-docs runs
  *   npm run eval:llm-docs -- --write            # also record the result in the docs and README
- *   npm run eval:llm-docs -- --reference        # grade the reference answers (no model; runs in CI)
+ *   npm run eval:llm-docs -- --self-test        # test the tasks and graders (no model; runs in CI)
  *   npm run release-pr -- next --eval           # run it on the release branch, score in the PR body
  *   npm run eval:llm-docs -- --model opus --tasks modal-confirm --trials 1 --context llms
  *
@@ -15,15 +15,15 @@
  * type-checks (`tsc`, strict), its task's jsdom tests pass with no console
  * output, and it uses no deprecated API (`@typescript-eslint/no-deprecated`).
  *
- * `--reference` grades each `reference.tsx`, which must pass, and each
+ * `--self-test` grades each `reference.tsx`, which must pass, and each
  * `rejects/<check>-<name>.tsx`, a bad answer that the named check (`types`,
  * `tests` or `deprecated`) must fail. It also type-checks the
- * `check.test.tsx` files. It reuses `.tmp-llm-eval/reference/`.
+ * `check.test.tsx` files. It reuses `.tmp-llm-eval/self-test/`.
  *
  * The answers, transcripts and `summary.json` stay in `.tmp-llm-eval/<run>/`.
  * The run needs a current `dist/` (`npm run build`, or pass `--build`).
  * Agent runs cost money. Run them by hand, or with `release-pr --eval`,
- * before a release; only `--reference` runs in CI.
+ * before a release; only `--self-test` runs in CI.
  */
 import { execFileSync, spawnSync } from 'child_process';
 import {
@@ -84,9 +84,9 @@ interface Job {
 	trial: number;
 	/** The answer folder, relative to the run folder */
 	dir: string;
-	/** Reference mode: the answer file to grade (default `reference.tsx`) */
+	/** Self-test mode: the answer file to grade (default `reference.tsx`) */
 	source?: string;
-	/** Reference mode: a reject answer, which must fail this check */
+	/** Self-test mode: a reject answer, which must fail this check */
 	expect?: Check;
 }
 
@@ -123,7 +123,7 @@ function checkDist() {
 
 /**
  * The run folder, with the package linked in as a consumer app has it. Agent
- * runs get a new folder each time. The reference run (`reuse`) clears and
+ * runs get a new folder each time. The self-test run (`reuse`) clears and
  * reuses one folder, so CI and local runs do not pile up. `rmSync` removes the
  * package link and does not follow it.
  */
@@ -300,7 +300,7 @@ function gradeTests(runDir: string, results: Map<string, TrialResult>) {
 }
 
 /**
- * Reference mode: type-check each task's `check.test.tsx` against its
+ * Self-test mode: type-check each task's `check.test.tsx` against its
  * reference answer. The checks import `./Solution`, which exists only in the
  * run folder, so `npm run typecheck` cannot cover them.
  */
@@ -330,7 +330,7 @@ function typeCheckChecks(runDir: string, dirs: string[]) {
 	}
 }
 
-/** Reference mode: the reject answers in `tasks/<task>/rejects/`. */
+/** Self-test mode: the reject answers in `tasks/<task>/rejects/`. */
 function rejectJobs(task: string): Job[] {
 	const dir = join(TASKS_DIR, task, 'rejects');
 	if (!existsSync(dir)) return [];
@@ -452,13 +452,13 @@ async function main() {
 	}
 	const tasks = options.tasks ?? allTasks;
 
-	const label = options.reference
-		? 'reference'
+	const label = options.selfTest
+		? 'self-test'
 		: options.model.replace(/[^\w.-]+/g, '-');
-	const runDir = makeRunDir(label, options.reference);
+	const runDir = makeRunDir(label, options.selfTest);
 	log(`Run folder: ${relative(ROOT, runDir)}`);
 
-	const jobs: Job[] = options.reference
+	const jobs: Job[] = options.selfTest
 		? tasks.flatMap((task): Job[] => [
 				{
 					task,
@@ -485,13 +485,13 @@ async function main() {
 	);
 	const byDir = new Map<string, TrialResult>();
 	let done = 0;
-	const auth = options.reference
+	const auth = options.selfTest
 		? { file: null, remove: () => {} }
 		: writeAuthSettings();
 	try {
 		await pool(
 			jobs,
-			options.reference ? jobs.length : options.concurrency,
+			options.selfTest ? jobs.length : options.concurrency,
 			async (job) => {
 				const result = await answer(job, runDir, {
 					model: options.model,
@@ -502,7 +502,7 @@ async function main() {
 				});
 				byDir.set(job.dir, result);
 				done += 1;
-				if (!options.reference) {
+				if (!options.selfTest) {
 					log(
 						`[${done}/${jobs.length}] ${job.dir}: ${result.answered ? 'answered' : 'no answer'} ($${result.costUsd.toFixed(2)}, ${result.turns} turns)${result.notes.length ? ` – ${result.notes[0]}` : ''}`
 					);
@@ -530,7 +530,7 @@ async function main() {
 		const result = byDir.get(job.dir);
 		return !job.expect && result ? [result] : [];
 	});
-	if (options.reference) {
+	if (options.selfTest) {
 		typeCheckChecks(
 			runDir,
 			jobs.filter((job) => !job.expect).map((job) => job.dir)
@@ -551,7 +551,7 @@ async function main() {
 	const meta = {
 		version: pkg.version,
 		date: new Date().toISOString().slice(0, 10),
-		model: options.reference ? 'reference' : models.join(', ') || options.model,
+		model: options.selfTest ? 'reference' : models.join(', ') || options.model,
 	};
 	const rejectResults = rejects.map(({ job, expect, result }) => ({
 		dir: job.dir,
@@ -589,7 +589,7 @@ async function main() {
 		log('Updated docs/llm-docs-eval.md and README.md.');
 	}
 
-	if (options.reference) {
+	if (options.selfTest) {
 		const failed = results.filter((result) => !passed(result));
 		if (failed.length) {
 			log(
