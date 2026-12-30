@@ -14,15 +14,17 @@ export default List;
 
 // ── @salesforce/design-system-react/components/menu-list/types ──
 import type { ComponentType, MouseEvent, ReactElement, ReactNode } from "react";
+import type { ClassNameValue } from "../../types/common.js";
+import type { MenuDropdownOption } from "../menu-dropdown/menu-dropdown.js";
 export interface ListItemLabelProps {
-    data?: Record<string, unknown>;
+    data?: MenuDropdownOption;
     icon?: ReactNode;
     index?: number;
     inverted?: boolean;
     isSelected?: boolean;
     label?: string;
     checkmark?: boolean;
-    value?: unknown;
+    value?: MenuDropdownOption["value"] | null;
 }
 export interface MenuListIconConfig {
     category?: string;
@@ -30,9 +32,9 @@ export interface MenuListIconConfig {
 }
 export interface ListItemProps {
     "aria-disabled"?: boolean;
-    className?: unknown[] | Record<string, unknown> | string;
+    className?: ClassNameValue;
     checkmark?: boolean;
-    data?: Record<string, unknown>;
+    data?: MenuDropdownOption;
     disabled?: boolean;
     divider?: "top" | "bottom";
     groupedBy?: string;
@@ -51,13 +53,9 @@ export interface ListItemProps {
     rightIcon?: MenuListIconConfig;
     tooltipContent?: ReactNode | string;
     tooltipTemplate?: ReactElement;
-    type?: string;
-    value?: unknown;
+    type?: MenuDropdownOption["type"] | "link";
+    value?: MenuDropdownOption["value"] | null;
 }
-export type ListOption = {
-    disabled?: boolean;
-    value?: unknown;
-} & Record<string, unknown>;
 export interface MenuListProps {
     checkmark?: boolean;
     className?: string;
@@ -67,7 +65,7 @@ export interface MenuListProps {
     renderItemLabel?: (props: ListItemLabelProps) => ReactNode;
     length?: null | "5" | "7" | "10" | 5 | 7 | 10;
     onSelect?: (index: number, event?: MouseEvent) => void;
-    options?: ListOption[];
+    options?: MenuDropdownOption[];
     selectedIndex?: number;
     selectedIndices?: number[];
     tooltipMenuItem?: ReactElement;

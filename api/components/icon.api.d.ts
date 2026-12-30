@@ -4,11 +4,12 @@
 import React from "react";
 import type { IconInlineData } from "../index.js";
 import { BUTTON_ICON } from "../../../utilities/constants.js";
+import type { ClassNameValue } from "../../../types/common.js";
 export interface ButtonIconProps {
     category?: "action" | "custom" | "doctype" | "standard" | "utility";
     hint?: boolean;
     icon?: IconInlineData;
-    className?: unknown[] | Record<string, unknown> | string;
+    className?: ClassNameValue;
     inverse?: boolean;
     name?: string;
     path?: string;
@@ -25,15 +26,16 @@ export default ButtonIcon;
 import React, { type CSSProperties, type SVGProps } from "react";
 import { ICON } from "../../utilities/constants.js";
 import type { IconCategory } from "../../types/common.js";
+import type { Direction } from "../utilities/UNSAFE_direction/index.js";
 export type { IconCategory };
-export interface IconInlineData {
+export type IconInlineShape = Record<string, unknown>;
+export type IconInlineData = {
     viewBox?: string;
-    path?: Record<string, string> | Array<Record<string, string>>;
-    g?: Record<string, unknown> | Array<Record<string, unknown>>;
-    circle?: Record<string, string> | Array<Record<string, string>>;
-    ellipse?: Record<string, string> | Array<Record<string, string>>;
-    [key: string]: unknown;
-}
+    path?: IconInlineShape | IconInlineShape[];
+    circle?: IconInlineShape | IconInlineShape[];
+    ellipse?: IconInlineShape | IconInlineShape[];
+    g?: IconInlineData | IconInlineData[];
+};
 export type InlineIconData = IconInlineData;
 export interface IconSvgProps extends Omit<SVGProps<SVGSVGElement>, "name"> {
     assistiveText?: Record<string, string>;
@@ -41,7 +43,7 @@ export interface IconSvgProps extends Omit<SVGProps<SVGSVGElement>, "name"> {
     icon?: IconInlineData;
     name?: string;
     path?: string;
-    direction?: string;
+    direction?: Direction;
     className?: string;
     style?: CSSProperties;
 }
@@ -77,6 +79,7 @@ export default Icon;
 import React, { type ButtonHTMLAttributes, type CSSProperties, type MouseEvent, type SVGProps } from "react";
 import type { IconCategory } from "../../../types/common.js";
 import type { IconInlineData } from "../index.js";
+import type { Direction } from "../../utilities/UNSAFE_direction/index.js";
 import { ICON_INPUT } from "../../../utilities/constants.js";
 interface InputIconBaseProps {
     category?: IconCategory;
@@ -96,7 +99,7 @@ export interface InputIconClickableProps extends InputIconBaseProps, Omit<Button
 export interface InputIconDecorativeProps extends InputIconBaseProps, Omit<SVGProps<SVGSVGElement>, "name" | "path" | "onClick"> {
     assistiveText?: Record<string, string>;
     icon?: IconInlineData;
-    direction?: string;
+    direction?: Direction;
     className?: string;
     style?: CSSProperties;
     onClick?: undefined;

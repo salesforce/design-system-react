@@ -2,8 +2,9 @@
 
 // ── @salesforce/design-system-react/components/alert/container ──
 import React, { type ReactNode } from "react";
+import type { ClassNameValue } from "../../types/common.js";
 export interface AlertContainerProps {
-    className?: unknown[] | Record<string, unknown> | string;
+    className?: ClassNameValue;
     children?: ReactNode;
 }
 declare class AlertContainer extends React.Component<AlertContainerProps> {
