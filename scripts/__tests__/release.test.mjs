@@ -137,6 +137,75 @@ beforeEach(() => {
 afterEach(() => rmSync(tmp, { recursive: true, force: true }));
 
 describe('release script', () => {
+	describe('--eval', () => {
+		const BRANCH = 'chore/release-11.0.0-alpha.4';
+		/** Put an `eval:llm-docs` stub on master that writes `summary` to --json. */
+		const seedEval = (exitCode = 0) => {
+			writeFileSync(
+				join(work, 'scripts', 'fake-eval.mjs'),
+				[
+					"import { execFileSync } from 'child_process';",
+					"import { writeFileSync } from 'fs';",
+					'const args = process.argv.slice(2);',
+					`const pushed = execFileSync('git', ['ls-remote', 'origin', '${BRANCH}'], { encoding: 'utf8' }).trim();`,
+					"writeFileSync('eval-args.json', JSON.stringify({ args, pushed: Boolean(pushed) }));",
+					`if (${exitCode}) process.exit(${exitCode});`,
+					"writeFileSync(args[args.indexOf('--json') + 1], JSON.stringify({ model: 'claude-sonnet-5-5', summaries: [",
+					"  { context: 'llms', runs: 15, passed: 12, costUsd: 2.5 },",
+					"  { context: 'none', runs: 15, passed: 4, costUsd: 1.25 },",
+					']}));',
+				].join('\n')
+			);
+			writeFileSync(join(work, '.gitignore'), 'eval-args.json\n');
+			writePackage({
+				...BASE_PACKAGE,
+				scripts: {
+					...BASE_PACKAGE.scripts,
+					'eval:llm-docs': 'node scripts/fake-eval.mjs',
+				},
+			});
+			git('add', '-A');
+			git('commit', '-m', 'test: add the eval stub');
+			git('push', 'origin', 'master');
+		};
+		const evalCall = () =>
+			JSON.parse(readFileSync(join(work, 'eval-args.json'), 'utf8'));
+
+		it('runs the eval before the push and puts the score in the PR body', () => {
+			seedEval();
+			const r = release('next', '--eval');
+			expect(r.status, r.stderr).toBe(0);
+			expect(evalCall()).toMatchObject({ pushed: false });
+			expect(evalCall().args.slice(0, 2)).toEqual(['--build', '--json']);
+			expect(readFileSync(env.GH_BODY_FILE, 'utf8')).toContain(
+				'LLM-docs eval (`npm run eval:llm-docs`, claude-sonnet-5-5): 12/15 with the docs, 4/15 with no docs ($3.75).'
+			);
+		});
+
+		it('stops before the push when the eval fails', () => {
+			seedEval(1);
+			const r = release('next', '--eval');
+			expect(r.status).not.toBe(0);
+			expect(git('ls-remote', 'origin', BRANCH)).toBe('');
+			expect(git('branch', '--show-current')).toBe('master');
+		});
+
+		it('refuses a base branch with no eval script', () => {
+			const r = release('next', '--eval');
+			expect(r.status).not.toBe(0);
+			expect(r.stderr).toContain('--eval needs the eval:llm-docs script');
+		});
+
+		it('runs no eval without the flag', () => {
+			seedEval();
+			expect(release('next').status).toBe(0);
+			expect(() => evalCall()).toThrow();
+			expect(readFileSync(env.GH_BODY_FILE, 'utf8')).not.toContain(
+				'LLM-docs eval'
+			);
+		});
+	});
+
 	it('bumps a prerelease on a branch from origin/master, pushes it, and opens the PR', () => {
 		// Start on an unrelated branch with unpushed work to prove the release
 		// is cut from origin/master and the original branch is restored.

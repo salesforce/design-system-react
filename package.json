@@ -29,15 +29,16 @@
     "test:coverage": "vitest run --coverage",
     "lint": "eslint . --max-warnings=0 --format ./scripts/eslint-github-formatter.cjs",
     "lint:fix": "eslint . --fix && prettier --write \"**/*.{js,jsx,ts,tsx}\"",
-    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.type-tests.json && tsc --noEmit -p tsconfig.examples.json && tsc --noEmit -p tsconfig.scripts.json",
-    "test:ci": "npm run typecheck && npm run test -- --run --update=none && npm run build && npm run check:prop-docs && npm run test:packed && npm run lint",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.type-tests.json && tsc --noEmit -p tsconfig.examples.json && tsc --noEmit -p tsconfig.scripts.json && tsc --noEmit -p tsconfig.llm-eval.json",
+    "test:ci": "npm run typecheck && npm run test -- --run --update=none && npm run build && npm run eval:llm-docs -- --self-test && npm run check:prop-docs && npm run test:packed && npm run lint",
     "start": "npm run dev",
     "storybook": "storybook dev -p 6007",
     "build-storybook": "storybook build",
     "prepack": "npm run build",
     "prepare": "husky",
     "release-pr": "tsx scripts/release.ts",
-    "docs-latest": "tsx scripts/docs-latest.ts"
+    "docs-latest": "tsx scripts/docs-latest.ts",
+    "eval:llm-docs": "tsx scripts/llm-docs-eval.ts"
   },
   "lint-staged": {
     "*.{js,jsx,ts,tsx}": [
