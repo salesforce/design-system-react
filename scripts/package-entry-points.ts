@@ -48,17 +48,16 @@ export const componentFileSubpaths = (root: string): string[] =>
 type ExportsMap = Record<string, unknown>;
 
 /**
- * The `exports` target for `subpath` (`./components/x`), with Node's
+ * The `exports` key that `subpath` (`./components/x`) matches, with Node's
  * precedence: an exact key wins, then the pattern key with the longest prefix
- * before its `*`, then the longest key. `null` means the subpath is blocked;
- * `undefined` means no key matches.
+ * before its `*`, then the longest key. `undefined` means no key matches.
  */
-export const matchExport = (
+export const matchExportKey = (
 	exportsMap: ExportsMap,
 	subpath: string
-): unknown => {
+): string | undefined => {
 	if (!subpath.includes('*') && Object.hasOwn(exportsMap, subpath)) {
-		return exportsMap[subpath];
+		return subpath;
 	}
 	let best: string | undefined;
 	for (const key of Object.keys(exportsMap)) {
@@ -81,7 +80,20 @@ export const matchExport = (
 			}
 		}
 	}
-	return best === undefined ? undefined : exportsMap[best];
+	return best;
+};
+
+/**
+ * The `exports` target for `subpath` (`./components/x`); see
+ * `matchExportKey`. `null` means the subpath is blocked; `undefined` means no
+ * key matches.
+ */
+export const matchExport = (
+	exportsMap: ExportsMap,
+	subpath: string
+): unknown => {
+	const key = matchExportKey(exportsMap, subpath);
+	return key === undefined ? undefined : exportsMap[key];
 };
 
 /**

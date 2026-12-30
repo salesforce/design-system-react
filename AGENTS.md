@@ -16,11 +16,13 @@ Never run bare `npm test` — it starts Vitest in watch mode and will not exit.
 | `npm test -- --run -u`   | Same, and regenerate story HTML snapshots                                      |
 | `npm run build`          | Type-check, library build, `.d.ts`, entry shims                                |
 | `npm run test:snapshots` | Story HTML snapshot suite only (~3s)                                           |
+| `npm run api:check`      | Fail if the committed public API snapshot in `api/` is stale (~2s)             |
+| `npm run api:update`     | Regenerate `api/` from the emitted `.d.ts`                                     |
 | `npm run test:packed`    | Install the `npm pack` tarball into ESM, CJS and TS consumers (~10s)           |
 | `npm run eval:llm-docs`  | Agent writes 5 tasks from `dist/llms/` only; graded pass rate (paid, local)    |
-| `npm run test:ci`        | Everything CI runs: typecheck, test, build, packed install, lint               |
+| `npm run test:ci`        | Everything CI runs: typecheck, test, API snapshot, build, packed install, lint |
 
-Run `npm run test:ci` before requesting review. A husky pre-push hook runs `test:snapshots` and blocks the push if snapshots are stale.
+Run `npm run test:ci` before requesting review. A husky pre-push hook runs `test:snapshots` and `api:check` and blocks the push if either snapshot is stale.
 
 ## Things that are easy to miss
 
@@ -38,6 +40,7 @@ Run `npm run test:ci` before requesting review. A husky pre-push hook runs `test
 - **No `as` casts in library code.** `@typescript-eslint/consistent-type-assertions` (`assertionStyle: 'never'`; `as const` is allowed) is an error in `components/` and `utilities/` source. Casts hid real bugs, such as a ReactNode cast to `string` that rendered an "[object Object]" tooltip. Narrow with a type guard, annotate, or use `satisfies`. The casts that predate the rule are listed in `eslint-suppressions.json`; don't add entries. When you remove one, run `npx eslint . --prune-suppressions`. If a cast is truly unavoidable, use an `eslint-disable-next-line` comment that says why.
 - **Agents: don't edit `CHANGELOG.md` in a PR.** Write the entry in the `### Changelog` section of the PR body, under `#### Added`, `Changed`, `Deprecated`, `Removed`, `Fixed` or `Security` (see [docs/PULL_REQUEST_TEMPLATE.md](docs/PULL_REQUEST_TEMPLATE.md)). The release PR writes the file from the merged PR bodies (`scripts/changelog.ts`), so stacked PRs don't conflict on it. To change an entry that is already in `[Unreleased]`, add a `#### Release notes` item; the release PR lists it as a to-do.
 - **Types are the contract.** Runtime PropTypes were removed in the TypeScript migration; the generated `.d.ts` files are what consumers get.
+- **The public types are snapshotted in `api/`.** It holds the `.d.ts` that `npm run build` emits for every file the `package.json` `exports` map publishes, with comments stripped. Files the map blocks with `null` (`utilities/`, `private/` folders, `check-props`) are left out unless a public type references them. `test:ci` runs `npm run api:check`, so CI fails on every PR whose public types differ from `api/`. If you change a public type, run `npm run api:update`, review the `api/` diff (it is the change consumers see), and commit it in the same PR. A removed or renamed export, a narrowed or newly required prop, or reordered callback parameters is breaking: use `!` and a `BREAKING CHANGE:` footer. A dependency upgrade (TypeScript, `@types/*`) can change `api/` too; update it in that PR. The `.api.d.ts` files are a review report, not compiled TypeScript (each one joins several modules), so no tsconfig may include `api/`.
 - **Restoring or mirroring existing behavior** (stories lost in a rewrite, parity with another implementation): build the inventory from git (`git show <old-ref>:<path>`, `git log --follow`), not from memory, and list the before/after set in the PR description.
 
 ## Git and pull requests
