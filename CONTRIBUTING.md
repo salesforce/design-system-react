@@ -10,6 +10,7 @@ Thank you for your interest in contributing! This guide will help you get starte
 - [Testing](#testing)
 - [Code Style](#code-style)
 - [Pull Request Process](#pull-request-process)
+- [How we use AI](#how-we-use-ai)
 
 ## Setup
 
@@ -213,7 +214,7 @@ npm run lint:fix
 
 ### Before Submitting
 
-Run `npm run test:ci` to do steps 1–4 in one go. A pre-push hook also checks story snapshots.
+Run `npm run test:ci` to do steps 1–4 in one go. It also checks the prop docs and installs the packed package into test consumers. A pre-push hook also checks story snapshots.
 
 1. **Run linting**: `npm run lint`
 2. **Run type check**: `npm run typecheck`
@@ -247,6 +248,22 @@ Keep lint/format-only changes in a separate `style:` commit from functional chan
 1. Maintainers will review your PR
 2. Address any feedback
 3. Once approved, your PR will be merged
+
+## How we use AI
+
+Maintainers and contributors use AI coding agents (for example, Claude Code) to write much of the code in this repo. The agent's output is a draft. The project's rules decide what merges, not the agent.
+
+- **An agent writes a draft.** It follows [AGENTS.md](AGENTS.md), which lists the commands and the mistakes agents make most often in this repo.
+- **A human reviews each diff.** The person who opens the PR reads every line before they ask for a review. A maintainer reviews each external contribution to runtime code before it merges, and reads every line of a PR labeled `needs code review` ([AGENTS.md](AGENTS.md#git-and-pull-requests) says which PRs get the label). The reviewer checks the design and the behavior, not only that the tests pass.
+- **The gates must pass.** A PR cannot merge to `master` until the `CI` workflow passes. It runs `npm run test:ci`: the type check, the jsdom and real-browser tests, the story HTML snapshots, the build, the prop-doc check, the packed-install test and lint. Lint and unexpected console output both have a budget of 0.
+- **A maintainer checks the visual changes.** Before a PR that changes rendered output merges, a maintainer runs Chromatic and reviews each visual change. Chromatic builds non-draft PRs from branches in this repo. For a PR from a fork, the maintainer adds the `run-chromatic` label.
+
+Examples where review changed agent output:
+
+- [Add path type and shade variant to progress-indicator (#3244)](https://github.com/salesforce/design-system-react/pull/3244): a second reviewer found 12 problems, such as markup that did not match the SLDS Path blueprint. One follow-up commit fixed them.
+- [Flip the sort arrow only with slds-is-sorted_asc (#3278)](https://github.com/salesforce/design-system-react/pull/3278): review found that agent changes drew the sort arrow down in both directions. The fix states the root cause and adds a regression test.
+
+When a review finds a mistake that agents can repeat, we add a rule to `AGENTS.md` or a lint rule, so the gate catches it next time.
 
 ## Accessibility
 
