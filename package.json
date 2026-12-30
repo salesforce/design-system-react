@@ -174,7 +174,7 @@
     "@salesforce-ux/design-system-2": "^2.264.1",
     "@storybook/addon-a11y": "^10.5.10",
     "@storybook/addon-docs": "^10.5.10",
-    "@storybook/addon-links": "^10.5.10",
+    "@storybook/addon-links": "^11.1.0",
     "@storybook/react-vite": "^10.5.10",
     "@testing-library/dom": "^10.4.1",
     "@testing-library/jest-dom": "^7.0.0",
