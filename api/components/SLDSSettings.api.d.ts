@@ -2,5 +2,5 @@
 
 // ── @salesforce/design-system-react/components/SLDSSettings ──
 import settings from "./settings.js";
-export type { GlobalSettings, SettingsAppElement } from "./settings.js";
+export type { SettingsApi, SettingsAppElement } from "./settings.js";
 export default settings;
