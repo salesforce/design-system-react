@@ -6,6 +6,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [11.0.0-rc.5] - 2026-12-30
+
+### Fixed
+
+- `Popover` with `openOn="hover"`: the `hoverCloseDelay` timer was not cleared on unmount, so `onRequestClose` fired after the popover was gone. Two `mouseleave` events in a row also leaked the first timer. Both timers are cleared now ([#3426])
+- `Search`: an `onKeyDown` prop replaced the Enter handler, so `onSearch` never fired on Enter. It now calls `onKeyDown`, then the Enter handler ([#3426])
+- `MediaObject` with `figure={0}` (or another falsy number) no longer renders the text "0" in a figure element. It renders no figure, as in 0.10.x. ([#3426])
+- `Filter`: the default name of the remove button read "Remove Filter: [object Object] ..." when `property` or `predicate` was an element. It now uses only the text of those props, and reads "Remove Filter" when there is none ([#3427])
+- `BuilderHeaderToolbar`: the button-group wrappers and the actions wrapper set `aria-label` on a `div` with no role, which is not allowed. They now have `role="group"` ([#3427])
+- `SplitViewListbox`: the sorted header set `aria-sort` on a `span`, which is not allowed (axe `aria-allowed-attr`). The attribute is removed; the sort direction is still in the assistive text ([#3427])
+- `Datepicker` calendar button is in the Tab order in Safari. It had no `tabindex`, and WebKit skips such a button, so keyboard users could not reach it. ([#3425])
+
 ## [11.0.0-rc.4] - 2026-12-29
 
 ### Added
@@ -550,7 +562,11 @@ Tagged on GitHub but never published to npm; the publish job failed. 11.0.0-alph
 
 Release notes for the 0.10.x line are in [RELEASENOTES.md on the `0.10.x` branch](https://github.com/salesforce/design-system-react/blob/0.10.x/RELEASENOTES.md) and on [GitHub Releases](https://github.com/salesforce/design-system-react/releases).
 
-[Unreleased]: https://github.com/salesforce/design-system-react/compare/v11.0.0-rc.4...HEAD
+[Unreleased]: https://github.com/salesforce/design-system-react/compare/v11.0.0-rc.5...HEAD
+[11.0.0-rc.5]: https://github.com/salesforce/design-system-react/compare/v11.0.0-rc.4...v11.0.0-rc.5
+[#3426]: https://github.com/salesforce/design-system-react/pull/3426
+[#3427]: https://github.com/salesforce/design-system-react/pull/3427
+[#3425]: https://github.com/salesforce/design-system-react/pull/3425
 [11.0.0-rc.4]: https://github.com/salesforce/design-system-react/compare/v11.0.0-rc.3...v11.0.0-rc.4
 [11.0.0-rc.3]: https://github.com/salesforce/design-system-react/compare/v11.0.0-rc.2...v11.0.0-rc.3
 [11.0.0-rc.2]: https://github.com/salesforce/design-system-react/compare/v11.0.0-rc.1...v11.0.0-rc.2
