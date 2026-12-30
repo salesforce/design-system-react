@@ -1497,9 +1497,9 @@ is below `coverage.thresholds` in `vitest.config.ts`.
     `utilities/warning/export-is-deprecated.ts` (if nothing else uses it). Keep
     `components/utilities/utility-icon/index.tsx`: `Icon`, `InputIcon` and
     `ButtonIcon` render it.
-- [ ] `combobox` — remove `variant="inline-listbox"` with `multiple` in the next major
-      (deprecated in v11, warns once and names 12.0.0; use `variant="base"` with `multiple`).
-      SLDS deprecated the inline listbox, it puts the selected pills before the input for
+- [ ] `combobox` — remove `variant="inline-listbox"` with `multiple` in 11.0.0, with the other
+      release-candidate deprecations (#3412). It is deprecated in the 11.0.0 release candidates
+      and warns once; use `variant="base"` with `multiple`. SLDS deprecated the inline listbox, it puts the selected pills before the input for
       screen readers, and its pill listbox has no accessible name (axe
       `aria-input-field-name`). Remove
       `renderInlineMultiple`, its `slds-has-inline-listbox` usage, the `InlineMultiple` stories

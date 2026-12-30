@@ -4,11 +4,7 @@ declare function deprecatedProperty(
 	oldProp: string,
 	newProp?: string,
 	comment?: string,
-	silenceDeprecatedPropertyWarning?: boolean,
-	options?: {
-		/** The release that removes the prop. Defaults to `REMOVAL_VERSION`. */
-		removalVersion?: string;
-	}
+	silenceDeprecatedPropertyWarning?: boolean
 ): void;
 
 export default deprecatedProperty;

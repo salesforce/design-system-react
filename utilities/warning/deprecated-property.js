@@ -19,8 +19,7 @@ if (process.env.NODE_ENV !== 'production') {
 		oldProp,
 		newProp,
 		comment,
-		silenceDeprecatedPropertyWarning,
-		{ removalVersion = REMOVAL_VERSION } = {} // release that removes the prop
+		silenceDeprecatedPropertyWarning
 	) {
 		const additionalComment = comment ? ` ${comment}` : '';
 		const newProperty = newProp ? `Use \`${newProp}\`` : '';
@@ -29,7 +28,7 @@ if (process.env.NODE_ENV !== 'production') {
 			/* eslint-disable max-len */
 			warning(
 				propValue === undefined,
-				`[Design System React] \`${oldProp}\` will be removed from ${control} in ${removalVersion}.${newPropertySentence}${additionalComment}`
+				`[Design System React] \`${oldProp}\` will be removed from ${control} in ${REMOVAL_VERSION}.${newPropertySentence}${additionalComment}`
 			);
 			/* eslint-enable max-len */
 			hasWarned[control + oldProp] = propValue !== undefined;
