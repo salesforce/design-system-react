@@ -172,7 +172,7 @@
     "@eslint/js": "^10.0.1",
     "@salesforce-ux/design-system": "2.25.0-alpha.2",
     "@salesforce-ux/design-system-2": "^2.264.1",
-    "@storybook/addon-a11y": "^10.5.10",
+    "@storybook/addon-a11y": "^11.1.0",
     "@storybook/addon-docs": "^10.5.10",
     "@storybook/addon-links": "^10.5.10",
     "@storybook/react-vite": "^10.5.10",
