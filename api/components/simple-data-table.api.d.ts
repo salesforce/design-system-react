@@ -2,13 +2,14 @@
 
 // ── @salesforce/design-system-react/components/simple-data-table/cell ──
 import React, { ReactNode } from "react";
-export interface SimpleDataTableCellProps {
+import type { SimpleDataTableItem, SimpleDataTableRow } from "./types.js";
+export interface SimpleDataTableCellProps<T extends SimpleDataTableItem = SimpleDataTableRow> {
     children?: ReactNode;
     className?: string | string[] | Record<string, boolean>;
     fixedLayout?: boolean;
-    item?: Record<string, unknown>;
+    item?: T;
     primaryColumn?: boolean;
-    property?: string;
+    property?: Extract<keyof NoInfer<T>, string>;
     title?: string;
     width?: string;
     label?: string;
@@ -19,15 +20,18 @@ export default SimpleDataTableCell;
 
 // ── @salesforce/design-system-react/components/simple-data-table/column ──
 import React from "react";
-import type { SimpleDataTableColumnProps } from "./types.js";
+import type { SimpleDataTableColumnProps, SimpleDataTableItem, SimpleDataTableRow } from "./types.js";
 export type { SimpleDataTableColumnProps };
-declare const SimpleDataTableColumn: React.FC<SimpleDataTableColumnProps>;
+declare const SimpleDataTableColumn: (<T extends SimpleDataTableItem = SimpleDataTableRow>(props: SimpleDataTableColumnProps<T>) => React.ReactNode) & {
+    displayName?: string;
+};
 export default SimpleDataTableColumn;
 
 // ── @salesforce/design-system-react/components/simple-data-table/highlight-cell ──
 import React, { ReactNode } from "react";
 import { SimpleDataTableCellProps } from "./cell.js";
-export interface SimpleDataTableHighlightCellProps extends SimpleDataTableCellProps {
+import type { SimpleDataTableItem, SimpleDataTableRow } from "./types.js";
+export interface SimpleDataTableHighlightCellProps<T extends SimpleDataTableItem = SimpleDataTableRow> extends SimpleDataTableCellProps<T> {
     children?: ReactNode;
     search?: string | RegExp;
 }
@@ -37,7 +41,7 @@ export default SimpleDataTableHighlightCell;
 // ── @salesforce/design-system-react/components/simple-data-table ──
 import React from "react";
 import { type ModeType } from "./private/mode.js";
-import type { SimpleDataTableProps, SimpleDataTableItem, SimpleDataTableLoadMoreData } from "./types.js";
+import type { SimpleDataTableProps, SimpleDataTableItem, SimpleDataTableRow as SimpleDataTableDefaultRow, SimpleDataTableLoadMoreData } from "./types.js";
 interface SimpleDataTableState {
     activeCell: {
         rowIndex: number;
@@ -48,8 +52,8 @@ interface SimpleDataTableState {
     tableHasFocus: boolean;
     allowKeyboardNavigation?: boolean;
 }
-declare const createItemMatcher: (list: SimpleDataTableItem[]) => (item: SimpleDataTableItem) => boolean;
-declare class SimpleDataTable extends React.Component<SimpleDataTableProps, SimpleDataTableState> {
+declare const createItemMatcher: (list: readonly SimpleDataTableItem[]) => (item: SimpleDataTableItem) => boolean;
+declare class SimpleDataTable<T extends SimpleDataTableItem = SimpleDataTableDefaultRow> extends React.Component<SimpleDataTableProps<T>, SimpleDataTableState> {
     static displayName: string;
     static defaultProps: {
         assistiveText: {
@@ -74,11 +78,11 @@ declare class SimpleDataTable extends React.Component<SimpleDataTableProps, Simp
     scrollerRef: HTMLElement | null;
     resizeObserver?: ResizeObserver;
     interactiveElements: Record<number, Record<number, string[]>>;
-    interactiveElementsItems?: SimpleDataTableProps["items"];
+    interactiveElementsItems?: SimpleDataTableProps<T>["items"];
     tableRef?: HTMLTableElement | null;
-    constructor(props: SimpleDataTableProps);
+    constructor(props: SimpleDataTableProps<T>);
     componentDidMount(): void;
-    componentDidUpdate(_prevProps: SimpleDataTableProps, prevState: SimpleDataTableState): void;
+    componentDidUpdate(_prevProps: SimpleDataTableProps<T>, prevState: SimpleDataTableState): void;
     componentWillUnmount(): void;
     getId(): string;
     getFirstInteractiveElement(rowIndex: number, columnIndex: number): string | null;
@@ -100,11 +104,11 @@ declare class SimpleDataTable extends React.Component<SimpleDataTableProps, Simp
     }>;
     getSelectionMatcher: import("memoize-one").MemoizedFn<typeof createItemMatcher>;
     getDisabledSelectionMatcher: import("memoize-one").MemoizedFn<typeof createItemMatcher>;
-    requestSelection: (event: React.SyntheticEvent, selection: SimpleDataTableItem[]) => void;
+    requestSelection: (event: React.SyntheticEvent, selection: T[]) => void;
     handleToggleAll: (e: React.SyntheticEvent, { checked }: {
         checked: boolean;
     }) => void;
-    handleRowToggle: (item: SimpleDataTableItem, selected: boolean, e: React.SyntheticEvent) => void;
+    handleRowToggle: (item: T, selected: boolean, e: React.SyntheticEvent) => void;
     resizeFixedHeaders: (event?: Event) => void;
     loadMoreIfNeeded: (event: Event | undefined, fallbackTrigger?: SimpleDataTableLoadMoreData["trigger"]) => void;
     toggleFixedHeaderListeners: (attach: boolean) => void;
@@ -126,7 +130,7 @@ declare class SimpleDataTable extends React.Component<SimpleDataTableProps, Simp
     render(): React.JSX.Element;
 }
 export default SimpleDataTable;
-export type { SimpleDataTableItem, SimpleDataTableSelection, SimpleDataTableColumnConfig, SimpleDataTableAssistiveText, SimpleDataTableSortData, SimpleDataTableLoadMoreData, SimpleDataTableRowActionData, SimpleDataTableRowChangeData, SimpleDataTableToggleAllData, SimpleDataTableRenderSubHeadingRowData, SimpleDataTableRowChangeHandler, SimpleDataTableSelectableProps, SimpleDataTableNonSelectableProps, SimpleDataTableBaseProps, SimpleDataTableProps, SimpleDataTableColumnProps, SimpleDataTableRowActionsProps, SimpleDataTableInteractiveElementProps, SimpleDataTableInteractiveLinkProps, SimpleDataTableInteractiveElementOptions, } from "./types.js";
+export type { SimpleDataTableItem, SimpleDataTableRow, SimpleDataTableSelection, SimpleDataTableColumnConfig, SimpleDataTableAssistiveText, SimpleDataTableSortData, SimpleDataTableLoadMoreData, SimpleDataTableRowActionData, SimpleDataTableRowChangeData, SimpleDataTableToggleAllData, SimpleDataTableRenderSubHeadingRowData, SimpleDataTableRowChangeHandler, SimpleDataTableSelectableProps, SimpleDataTableNonSelectableProps, SimpleDataTableBaseProps, SimpleDataTableProps, SimpleDataTableColumnProps, SimpleDataTableRowActionsProps, SimpleDataTableInteractiveElementProps, SimpleDataTableInteractiveLinkProps, SimpleDataTableInteractiveElementOptions, } from "./types.js";
 
 // ── @salesforce/design-system-react/components/simple-data-table/interactive-element ──
 import { ComponentType } from "react";
@@ -150,10 +154,12 @@ export default Mode;
 
 // ── @salesforce/design-system-react/components/simple-data-table/row-actions ──
 import React from "react";
-import type { SimpleDataTableRowActionsProps } from "./types.js";
+import type { SimpleDataTableItem, SimpleDataTableRow, SimpleDataTableRowActionsProps } from "./types.js";
 export type { SimpleDataTableRowActionsProps };
-declare const _default: React.FC<SimpleDataTableRowActionsProps>;
-export default _default;
+declare const PublicRowActions: (<T extends SimpleDataTableItem = SimpleDataTableRow>(props: SimpleDataTableRowActionsProps<T>) => React.ReactNode) & {
+    displayName?: string;
+};
+export default PublicRowActions;
 
 // ── @salesforce/design-system-react/components/simple-data-table/simple-data-table ──
 export { default } from "./index.js";
@@ -169,17 +175,17 @@ export * from "./types.js";
 import { ReactElement, ReactNode, CSSProperties, SyntheticEvent, AnchorHTMLAttributes } from "react";
 import type { MenuDropdownOption, MenuDropdownProps } from "../menu-dropdown/index.js";
 import type { ChildrenOf } from "../../types/common.js";
-export interface SimpleDataTableItem {
+export type SimpleDataTableItem = {
     id: string;
     classNameRow?: string;
     type?: "header-row";
     headerId?: string;
-    [key: string]: unknown;
-}
-export type SimpleDataTableSelection = SimpleDataTableItem;
-export interface SimpleDataTableColumnConfig {
-    Cell: React.ComponentType<SimpleDataTableCellProps>;
-    props: SimpleDataTableColumnProps;
+};
+export type SimpleDataTableRow = SimpleDataTableItem & Record<string, unknown>;
+export type SimpleDataTableSelection<T extends SimpleDataTableItem = SimpleDataTableRow> = T;
+export interface SimpleDataTableColumnConfig<T extends SimpleDataTableItem = SimpleDataTableRow> {
+    Cell: React.ComponentType<SimpleDataTableCellProps<T>>;
+    props: SimpleDataTableColumnProps<T>;
 }
 export interface SimpleDataTableAssistiveText {
     actionsHeader?: string;
@@ -198,49 +204,49 @@ export interface SimpleDataTableSortData {
 export interface SimpleDataTableLoadMoreData {
     trigger: "scroll" | "resize" | "update";
 }
-export interface SimpleDataTableRowActionData {
-    item: SimpleDataTableItem;
+export interface SimpleDataTableRowActionData<T extends SimpleDataTableItem = SimpleDataTableRow> {
+    item: T;
     option: MenuDropdownOption;
 }
-export interface SimpleDataTableRowChangeData {
-    selection: SimpleDataTableItem[];
+export interface SimpleDataTableRowChangeData<T extends SimpleDataTableItem = SimpleDataTableRow> {
+    selection: T[];
 }
 export interface SimpleDataTableToggleAllData {
     checked: boolean;
 }
-export interface SimpleDataTableRenderSubHeadingRowData {
+export interface SimpleDataTableRenderSubHeadingRowData<T extends SimpleDataTableItem = SimpleDataTableRow> {
     assistiveText: SimpleDataTableAssistiveText;
     classNameRow?: string;
     columns: SimpleDataTableColumnConfig[];
     id: string;
-    item: SimpleDataTableItem;
+    item: T;
     tableId: string;
 }
-export type SimpleDataTableRowChangeHandler = (event: SyntheticEvent, data: SimpleDataTableRowChangeData) => void;
-export interface SimpleDataTableSelectableProps {
+export type SimpleDataTableRowChangeHandler<T extends SimpleDataTableItem = SimpleDataTableRow> = (event: SyntheticEvent, data: SimpleDataTableRowChangeData<T>) => void;
+export interface SimpleDataTableSelectableProps<T extends SimpleDataTableItem = SimpleDataTableRow> {
     selectRows: true | "checkbox" | "radio";
-    selection: SimpleDataTableItem[];
-    onRowChange: SimpleDataTableRowChangeHandler;
+    selection: readonly T[];
+    onRowChange: SimpleDataTableRowChangeHandler<T>;
 }
-export interface SimpleDataTableNonSelectableProps {
+export interface SimpleDataTableNonSelectableProps<T extends SimpleDataTableItem = SimpleDataTableRow> {
     selectRows?: false;
-    selection?: SimpleDataTableItem[];
-    onRowChange?: SimpleDataTableRowChangeHandler;
+    selection?: readonly T[];
+    onRowChange?: SimpleDataTableRowChangeHandler<T>;
 }
-export interface SimpleDataTableBaseProps {
+export interface SimpleDataTableBaseProps<T extends SimpleDataTableItem = SimpleDataTableRow> {
     assistiveText?: SimpleDataTableAssistiveText;
-    children?: ChildrenOf<SimpleDataTableColumnProps | SimpleDataTableRowActionsProps>;
+    children?: ChildrenOf<SimpleDataTableColumnProps<T> | SimpleDataTableRowActionsProps<T>>;
     className?: string | string[] | Record<string, boolean>;
     columnBordered?: boolean;
     fixedHeader?: boolean;
     fixedLayout?: boolean;
     hasMore?: boolean;
-    onRenderSubHeadingRow?: (data: SimpleDataTableRenderSubHeadingRowData & {
+    onRenderSubHeadingRow?: (data: SimpleDataTableRenderSubHeadingRowData<T> & {
         key: string;
     }) => ReactNode;
-    renderSubHeadingRow?: (data: SimpleDataTableRenderSubHeadingRowData) => ReactNode;
+    renderSubHeadingRow?: (data: SimpleDataTableRenderSubHeadingRowData<T>) => ReactNode;
     id?: string;
-    items: SimpleDataTableItem[];
+    items: readonly T[];
     isHeadless?: boolean;
     joined?: boolean;
     loadMoreOffset?: number;
@@ -257,7 +263,7 @@ export interface SimpleDataTableBaseProps {
         resizeHandler: (event?: Event) => void;
         scrollerRef: HTMLElement | null;
     }) => void;
-    disabledSelection?: SimpleDataTableItem[];
+    disabledSelection?: readonly T[];
     stacked?: boolean;
     stackedHorizontal?: boolean;
     striped?: boolean;
@@ -266,46 +272,46 @@ export interface SimpleDataTableBaseProps {
     unbufferedCell?: boolean;
     search?: string;
 }
-export type SimpleDataTableProps = SimpleDataTableBaseProps & (SimpleDataTableSelectableProps | SimpleDataTableNonSelectableProps);
-export interface SimpleDataTableColumnProps {
+export type SimpleDataTableProps<T extends SimpleDataTableItem = SimpleDataTableRow> = SimpleDataTableBaseProps<T> & (SimpleDataTableSelectableProps<T> | SimpleDataTableNonSelectableProps<T>);
+export interface SimpleDataTableColumnProps<T extends SimpleDataTableItem = SimpleDataTableRow> {
     children?: ReactElement;
     isDefaultSortDescending?: boolean;
     isSorted?: boolean;
     label?: string | ReactNode;
     primaryColumn?: boolean;
-    property?: string;
+    property?: Extract<keyof NoInfer<T>, string>;
     sortable?: boolean;
     sortDirection?: "desc" | "asc";
     title?: string;
     truncate?: boolean;
     width?: string;
-    items?: SimpleDataTableItem[];
+    items?: readonly T[];
     search?: string;
     fixedLayout?: boolean;
     id?: string;
 }
-export interface SimpleDataTableCellProps {
+export interface SimpleDataTableCellProps<T extends SimpleDataTableItem = SimpleDataTableRow> {
     children?: ReactNode;
     className?: string | string[] | Record<string, boolean>;
     fixedLayout?: boolean;
-    item?: SimpleDataTableItem;
+    item?: T;
     primaryColumn?: boolean;
-    property?: string;
+    property?: Extract<keyof NoInfer<T>, string>;
     title?: string;
     width?: string;
     label?: string;
     headerId?: string;
-    columns?: SimpleDataTableColumnConfig[];
+    columns?: SimpleDataTableColumnConfig<T>[];
     rowHeader?: boolean;
     id?: string;
 }
-export interface SimpleDataTableRowActionsProps {
+export interface SimpleDataTableRowActionsProps<T extends SimpleDataTableItem = SimpleDataTableRow> {
     assistiveText?: {
         icon?: string;
     };
     className?: string;
     noHint?: boolean;
-    onAction?: (event: SyntheticEvent, data: SimpleDataTableRowActionData) => void;
+    onAction?: (event: SyntheticEvent, data: SimpleDataTableRowActionData<T>) => void;
     options?: MenuDropdownProps["options"];
     dropdown?: ReactElement<Partial<MenuDropdownProps>>;
 }
@@ -377,7 +383,7 @@ export interface SimpleDataTableCellContext {
     rowIndex: number;
     columnIndex: number;
 }
-export interface SimpleDataTableHighlightCellProps extends SimpleDataTableCellProps {
+export interface SimpleDataTableHighlightCellProps<T extends SimpleDataTableItem = SimpleDataTableRow> extends SimpleDataTableCellProps<T> {
     search?: string;
 }
 export interface SimpleDataTableInteractiveElementProps {
