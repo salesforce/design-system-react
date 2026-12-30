@@ -62,8 +62,7 @@ Please complete for every pull request.
 - [ ] Change has adequate test coverage; bug fixes include a regression test.
 - [ ] Reviewed the affected Storybook stories and their a11y panels.
 - [ ] Rendered markup still conforms to [SLDS](https://www.lightningdesignsystem.com/) — check the story HTML snapshot diff (`components/__tests__/__snapshots__/story-snapshots.test.jsx.snap`).
-- [ ] **Public API types:** reviewed the `api/` diff. Removed/renamed exports, narrowed or newly required props, and reordered callback parameters are breaking.
-- [ ] **Public API / package surface:** if exports changed, the deep-import contract still holds (`@salesforce/design-system-react/components/<name>` and nested paths resolve for ESM, CJS, and types). Removing/renaming a public component or export is a **breaking change** → `feat!:`/`BREAKING CHANGE:` and a major version bump.
+- [ ] **Public API:** reviewed the `api/` diff, which shows the public types and the files the `exports` map publishes. A removed or renamed export or entry point, a narrowed or newly required prop, or reordered callback parameters is breaking: use `!` and a `BREAKING CHANGE:` footer.
 
 <!--
 Conventional-commit prefixes used by this repo: fix:, feat:, chore:, docs:,
