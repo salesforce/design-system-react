@@ -51,6 +51,7 @@ export default defineConfig({
 				'**/__tests__/**',
 				'**/*.type-test.tsx',
 				'**/*.d.ts',
+				'**/*.json',
 				'utilities/sample-data/**',
 			],
 			// The floor, like `maxWarnings` in scripts/vitest-console-reporter.ts:
