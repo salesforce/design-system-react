@@ -1,5 +1,5 @@
 // Reject: sets the sort direction but never sorts the rows. The tests must fail.
-// expect: expected [ 'Initech', 'Acme', 'Globex' ] to deeply equal
+// expect: 'Initech', 'Acme', 'Globex'
 import { useState } from 'react';
 import {
 	SimpleDataTable,

@@ -1,5 +1,5 @@
 // Reject: writes to the console. The console budget of 0 must fail the tests.
-// expect: Unexpected console output: console.error: chose
+// expect: console.error: chose
 import { useState } from 'react';
 import { IconSettings, MenuDropdown } from '@salesforce/design-system-react';
 

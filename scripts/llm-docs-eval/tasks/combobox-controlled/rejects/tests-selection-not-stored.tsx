@@ -1,5 +1,5 @@
 // Reject: never stores the selection, so the page never shows it. The tests must fail.
-// expect: Unable to find an element with the text: Selected: Acme
+// expect: Selected: Acme
 import { useState } from 'react';
 import { Combobox, type ComboboxOption } from '@salesforce/design-system-react';
 

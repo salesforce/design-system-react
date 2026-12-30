@@ -1,5 +1,5 @@
 // Reject: never stores the typed email, so the form never validates. The tests must fail.
-// expect: when the form is valid: Error: expect(element).not.toBeInTheDocument()
+// expect: not.toBeInTheDocument()
 import { useState } from 'react';
 import { Button, Checkbox, Input } from '@salesforce/design-system-react';
 

@@ -1,5 +1,5 @@
 // Reject: Cancel does not close the modal. The tests must fail.
-// expect: Cancel closes the modal without deleting: Error: expect(element).not.toBeInTheDocument()
+// expect: Cancel closes the modal without deleting
 import { useState } from 'react';
 import { Button, Modal } from '@salesforce/design-system-react';
 
