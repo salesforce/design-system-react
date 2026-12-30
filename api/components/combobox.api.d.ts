@@ -96,7 +96,7 @@ interface ComboboxBaseProps {
     entityCombobox?: ReactNode;
     errorText?: string;
     events?: ComboboxEvents;
-    fieldLevelHelpTooltip?: ReactNode;
+    fieldLevelHelpTooltip?: ReactElement<TooltipProps> | null;
     hasDeselect?: boolean;
     hasInputSpinner?: boolean;
     hasMenuSpinner?: boolean;
@@ -159,8 +159,8 @@ export type { ComboboxProps, ComboboxActionItem, ComboboxAssistiveText, Combobox
 export type { ComboboxOption, ComboboxItemOption, ComboboxSeparatorOption, ComboboxActionOption, ComboboxActionOptionFields, ComboboxDeselectOption, ComboboxOptionIcon, ComboboxOptionLabelRenderer, ComboboxMenuRenderMenuItemData, } from "./types.js";
 export type { ComboboxFilterArgs } from "./filter.js";
 export type { ComboboxAddSubheadingsArgs } from "./add-subheadings.js";
-declare const _default: React.FC<ComboboxProps>;
-export default _default;
+declare const ComboboxWithDirection: React.ComponentClass<ComboboxProps>;
+export default ComboboxWithDirection;
 
 // ── @salesforce/design-system-react/components/combobox/types ──
 import type { MouseEvent, ReactElement, ReactNode } from "react";

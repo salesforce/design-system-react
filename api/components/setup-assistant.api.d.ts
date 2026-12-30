@@ -33,7 +33,7 @@ declare namespace SetupAssistant {
 export default SetupAssistant;
 
 // ── @salesforce/design-system-react/components/setup-assistant/step ──
-import React, { type ReactNode, type SyntheticEvent } from "react";
+import React, { type ReactNode, type MouseEvent } from "react";
 import type { ClassNameValue } from "../../types/common.js";
 export interface SetupAssistantStepAssistiveText {
     expandStep?: string;
@@ -61,7 +61,7 @@ export interface SetupAssistantStepProps {
     onRenderAction?: () => ReactNode;
     onRenderContent?: () => ReactNode;
     onRenderFigure?: () => ReactNode;
-    onToggleIsOpen?: (event: SyntheticEvent, data: SetupAssistantStepToggleData) => void;
+    onToggleIsOpen?: (event: MouseEvent, data: SetupAssistantStepToggleData) => void;
     progress?: number;
     stepNumber?: number;
 }
@@ -70,5 +70,5 @@ export interface SetupAssistantStepInjectedProps {
     index?: number;
 }
 export type StepInjectedProps = SetupAssistantStepInjectedProps;
-declare const _default: React.ComponentType<SetupAssistantStepProps>;
-export default _default;
+declare const PublicStep: React.ComponentType<SetupAssistantStepProps>;
+export default PublicStep;

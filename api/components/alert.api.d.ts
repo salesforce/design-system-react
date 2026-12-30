@@ -20,7 +20,7 @@ import { type IconProps } from "../icon/index.js";
 import { ALERT } from "../../utilities/constants.js";
 export type AlertVariant = "error" | "info" | "offline" | "warning";
 export interface AlertAssistiveText {
-    closeButton?: ReactNode;
+    closeButton?: string;
 }
 export interface AlertLabels {
     heading?: ReactNode;

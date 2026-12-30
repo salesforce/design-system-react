@@ -14,7 +14,7 @@ export default List;
 
 // ── @salesforce/design-system-react/components/menu-list/types ──
 import type { ComponentType, MouseEvent, ReactElement, ReactNode } from "react";
-import type { ClassNameValue } from "../../types/common.js";
+import type { ClassNameValue, IconCategory } from "../../types/common.js";
 import type { MenuDropdownOption } from "../menu-dropdown/menu-dropdown.js";
 export interface ListItemLabelProps {
     data?: MenuDropdownOption;
@@ -27,7 +27,7 @@ export interface ListItemLabelProps {
     value?: MenuDropdownOption["value"] | null;
 }
 export interface MenuListIconConfig {
-    category?: string;
+    category?: IconCategory;
     name?: string;
 }
 export interface ListItemProps {
