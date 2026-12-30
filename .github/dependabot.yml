@@ -16,15 +16,16 @@ updates:
       security:
         applies-to: security-updates
         patterns: ['*']
-      # Storybook packages must move together.
+      # Storybook packages must move together, majors included: each
+      # @storybook/* package has a peer dependency on the same `storybook`
+      # version, so a lone major cannot install.
       storybook:
         patterns: ['storybook', '@storybook/*', 'eslint-plugin-storybook']
-        update-types: [minor, patch]
       # One weekly PR for the other dev-dependency minors and patches.
       dev-dependencies:
         dependency-type: development
         update-types: [minor, patch]
-    # Majors are not grouped: each gets its own PR and review.
+    # Other majors are not grouped: each gets its own PR and review.
 
   - package-ecosystem: github-actions
     directory: '/'
