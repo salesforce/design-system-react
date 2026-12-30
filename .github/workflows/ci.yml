@@ -5,6 +5,9 @@ on:
     branches: [master, main]
   pull_request:
     branches: [master, main, 'feat/**']
+  # The merge queue runs the required `verify` check on the queued merge
+  # commit. Without this trigger, a queued PR waits for a check that never runs.
+  merge_group:
 
 concurrency:
   group: ci-${{ github.ref }}
