@@ -214,7 +214,7 @@
     "prettier": "^3.2.5",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
-    "storybook": "^10.2.1",
+    "storybook": "^11.1.0",
     "tsx": "^4.23.15",
     "typescript": "npm:@typescript/typescript6@^6.0.2",
     "typescript-eslint": "^8.68.0",
