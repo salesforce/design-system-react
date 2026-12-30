@@ -10,6 +10,15 @@ export declare const DIRECTIONS: {
 declare const UNSAFE_DirectionSettings: import("react").Context<Direction>;
 export { UNSAFE_DirectionSettings as default };
 
+// ── components/utilities/highlighter (internal; referenced by public types) ──
+import type { HighlighterProps } from "../../../types/utilities.js";
+import { HIGHLIGHTER } from "../../../utilities/constants.js";
+declare function Highlighter(props: HighlighterProps): import("react").JSX.Element;
+declare namespace Highlighter {
+    export { HIGHLIGHTER as displayName };
+}
+export default Highlighter;
+
 // ── components/utilities/menu-list (internal; referenced by public types) ──
 import React from "react";
 import type { MenuListProps } from "../../menu-list/types.js";
@@ -55,6 +64,16 @@ declare class ListItem extends React.Component<ListItemProps, {
     render(): React.JSX.Element;
 }
 export default ListItem;
+
+// ── components/utilities/truncate/by-length (internal; referenced by public types) ──
+import type { TruncateByLengthOptions } from "../../../types/utilities.js";
+export default function truncateByLength({ inputString, maxLength, truncationChars, startingLength, }: TruncateByLengthOptions): string;
+
+// ── components/utilities/truncate (internal; referenced by public types) ──
+import { type ForwardRefExoticComponent, type RefAttributes } from "react";
+import type { TextTruncateProps } from "../../../types/utilities.js";
+declare const TextTruncate: ForwardRefExoticComponent<TextTruncateProps & RefAttributes<HTMLDivElement>>;
+export default TextTruncate;
 
 // ── components/utilities/utility-icon/deprecated (internal; referenced by public types) ──
 import React from "react";
