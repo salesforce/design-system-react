@@ -15,6 +15,11 @@
  * type-checks (`tsc`, strict), its task's jsdom tests pass with no console
  * output, and it uses no deprecated API (`@typescript-eslint/no-deprecated`).
  *
+ * `--reference` grades each `reference.tsx`, which must pass, and each
+ * `rejects/<check>-<name>.tsx`, a bad answer that the named check (`types`,
+ * `tests` or `deprecated`) must fail. It also type-checks the
+ * `check.test.tsx` files. It reuses `.tmp-llm-eval/reference/`.
+ *
  * The answers, transcripts and `summary.json` stay in `.tmp-llm-eval/<run>/`.
  * The run needs a current `dist/` (`npm run build`, or pass `--build`).
  * Agent runs cost money. Run them by hand, or with `release-pr --eval`,
@@ -69,12 +74,20 @@ const SITE = 'https://opensource.salesforce.com/design-system-react/';
 const PACKAGE = '@salesforce/design-system-react';
 const AGENT_TIMEOUT_MS = 10 * 60 * 1000;
 
+/** A check that a reject answer must fail (`tasks/<id>/rejects/<check>-<name>.tsx`) */
+const CHECKS = ['types', 'tests', 'deprecated'] as const;
+type Check = (typeof CHECKS)[number];
+
 interface Job {
 	task: string;
 	context: TrialResult['context'];
 	trial: number;
 	/** The answer folder, relative to the run folder */
 	dir: string;
+	/** Reference mode: the answer file to grade (default `reference.tsx`) */
+	source?: string;
+	/** Reference mode: a reject answer, which must fail this check */
+	expect?: Check;
 }
 
 const log = (message: string) => process.stderr.write(`${message}\n`);
@@ -108,10 +121,20 @@ function checkDist() {
 	}
 }
 
-/** The run folder, with the package linked in as a consumer app has it. */
-function makeRunDir(label: string): string {
+/**
+ * The run folder, with the package linked in as a consumer app has it. Agent
+ * runs get a new folder each time. The reference run (`reuse`) clears and
+ * reuses one folder, so CI and local runs do not pile up. `rmSync` removes the
+ * package link and does not follow it.
+ */
+function makeRunDir(label: string, reuse: boolean): string {
 	const stamp = new Date().toISOString().replace(/[:.]/g, '-');
-	const runDir = join(ROOT, '.tmp-llm-eval', `${stamp}-${label}`);
+	const runDir = join(
+		ROOT,
+		'.tmp-llm-eval',
+		reuse ? label : `${stamp}-${label}`
+	);
+	if (reuse) rmSync(runDir, { recursive: true, force: true });
 	mkdirSync(join(runDir, 'node_modules/@salesforce'), { recursive: true });
 	symlinkSync(ROOT, join(runDir, 'node_modules', PACKAGE), 'dir');
 	writeFileSync(
@@ -169,7 +192,10 @@ async function answer(
 	const taskDir = join(TASKS_DIR, job.task);
 
 	if (job.context === 'reference') {
-		copyFileSync(join(taskDir, 'reference.tsx'), join(out, 'Solution.tsx'));
+		copyFileSync(
+			job.source ?? join(taskDir, 'reference.tsx'),
+			join(out, 'Solution.tsx')
+		);
 		result.answered = true;
 		return result;
 	}
@@ -273,6 +299,61 @@ function gradeTests(runDir: string, results: Map<string, TrialResult>) {
 	}
 }
 
+/**
+ * Reference mode: type-check each task's `check.test.tsx` against its
+ * reference answer. The checks import `./Solution`, which exists only in the
+ * run folder, so `npm run typecheck` cannot cover them.
+ */
+function typeCheckChecks(runDir: string, dirs: string[]) {
+	const config = join(runDir, 'tsconfig.checks.json');
+	writeFileSync(
+		config,
+		`${JSON.stringify(
+			{
+				extends: './tsconfig.json',
+				compilerOptions: {
+					types: ['vitest/globals', '@testing-library/jest-dom/vitest'],
+				},
+				include: dirs.map((dir) => join(dir, 'check.test.tsx')),
+			},
+			null,
+			'\t'
+		)}\n`
+	);
+	const tsc = spawnSync(
+		join(ROOT, 'node_modules/.bin/tsc'),
+		['-p', config, '--pretty', 'false'],
+		{ cwd: runDir, encoding: 'utf8' }
+	);
+	if (tsc.status !== 0) {
+		throw new Error(`tsc failed in the checks:\n${tsc.stdout}${tsc.stderr}`);
+	}
+}
+
+/** Reference mode: the reject answers in `tasks/<task>/rejects/`. */
+function rejectJobs(task: string): Job[] {
+	const dir = join(TASKS_DIR, task, 'rejects');
+	if (!existsSync(dir)) return [];
+	return readdirSync(dir)
+		.filter((file) => file.endsWith('.tsx'))
+		.map((file) => {
+			const expect = CHECKS.find((check) => file.startsWith(`${check}-`));
+			if (!expect) {
+				throw new Error(
+					`${task}/rejects/${file}: name it <${CHECKS.join('|')}>-<name>.tsx`
+				);
+			}
+			return {
+				task,
+				context: 'reference',
+				trial: 1,
+				dir: join('rejects', task, file.replace(/\.tsx$/, '')),
+				source: join(dir, file),
+				expect,
+			};
+		});
+}
+
 async function gradeDeprecated(
 	runDir: string,
 	results: Map<string, TrialResult>
@@ -374,16 +455,19 @@ async function main() {
 	const label = options.reference
 		? 'reference'
 		: options.model.replace(/[^\w.-]+/g, '-');
-	const runDir = makeRunDir(label);
+	const runDir = makeRunDir(label, options.reference);
 	log(`Run folder: ${relative(ROOT, runDir)}`);
 
 	const jobs: Job[] = options.reference
-		? tasks.map((task) => ({
-				task,
-				context: 'reference',
-				trial: 1,
-				dir: join('reference', task, '1'),
-			}))
+		? tasks.flatMap((task): Job[] => [
+				{
+					task,
+					context: 'reference',
+					trial: 1,
+					dir: join('reference', task, '1'),
+				},
+				...rejectJobs(task),
+			])
 		: options.contexts.flatMap((context) =>
 				tasks.flatMap((task) =>
 					Array.from({ length: options.trials }, (_, index) => ({
@@ -399,7 +483,7 @@ async function main() {
 		join(EVAL_DIR, 'system-prompt.md'),
 		'utf8'
 	);
-	const results: TrialResult[] = [];
+	const byDir = new Map<string, TrialResult>();
 	let done = 0;
 	const auth = options.reference
 		? { file: null, remove: () => {} }
@@ -416,7 +500,7 @@ async function main() {
 					version: pkg.version,
 					settingsFile: auth.file,
 				});
-				results.push(result);
+				byDir.set(job.dir, result);
 				done += 1;
 				if (!options.reference) {
 					log(
@@ -429,29 +513,28 @@ async function main() {
 		auth.remove();
 	}
 
-	const answered = new Map(
-		jobs
-			.map(
-				(job) =>
-					[
-						job.dir,
-						results.find(
-							(result) =>
-								result.task === job.task &&
-								result.context === job.context &&
-								result.trial === job.trial
-						),
-					] as const
-			)
-			.filter((entry): entry is readonly [string, TrialResult] =>
-				Boolean(entry[1]?.answered)
-			)
-	);
+	const answered = new Map([...byDir].filter(([, result]) => result.answered));
 	if (answered.size) {
 		log('Grading: tsc, tests, deprecated APIs…');
 		gradeTypes(runDir, answered);
 		gradeTests(runDir, answered);
 		await gradeDeprecated(runDir, answered);
+	}
+
+	// Rejects show that the checks fail bad answers; they are not in the scores.
+	const rejects = jobs.flatMap((job) => {
+		const result = byDir.get(job.dir);
+		return job.expect && result ? [{ job, expect: job.expect, result }] : [];
+	});
+	const results = jobs.flatMap((job) => {
+		const result = byDir.get(job.dir);
+		return !job.expect && result ? [result] : [];
+	});
+	if (options.reference) {
+		typeCheckChecks(
+			runDir,
+			jobs.filter((job) => !job.expect).map((job) => job.dir)
+		);
 	}
 
 	results.sort((a, b) =>
@@ -470,7 +553,12 @@ async function main() {
 		date: new Date().toISOString().slice(0, 10),
 		model: options.reference ? 'reference' : models.join(', ') || options.model,
 	};
-	const summaryJson = `${JSON.stringify({ ...meta, options, summaries, results }, null, '\t')}\n`;
+	const rejectResults = rejects.map(({ job, expect, result }) => ({
+		dir: job.dir,
+		expect,
+		...result,
+	}));
+	const summaryJson = `${JSON.stringify({ ...meta, options, summaries, results, rejects: rejectResults }, null, '\t')}\n`;
 	writeFileSync(join(runDir, 'summary.json'), summaryJson);
 	if (options.json) writeFileSync(options.json, summaryJson);
 	log(`\nResults: ${relative(ROOT, join(runDir, 'summary.json'))}`);
@@ -510,6 +598,19 @@ async function main() {
 			process.exitCode = 1;
 		} else {
 			log(`\nAll ${results.length} reference answers pass.`);
+		}
+		const missed = rejects.filter(({ expect, result }) => result[expect]);
+		for (const { job, expect } of missed) {
+			log(`MISSED ${job.dir}: the ${expect} check passed a bad answer.`);
+		}
+		if (missed.length) {
+			process.exitCode = 1;
+		} else if (rejects.length) {
+			log(
+				`All ${rejects.length} reject answers fail their check (${rejects
+					.map(({ job, expect }) => `${job.task}: ${expect}`)
+					.join(', ')}).`
+			);
 		}
 	}
 }
