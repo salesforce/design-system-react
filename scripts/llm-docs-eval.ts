@@ -17,7 +17,9 @@
  *
  * `--self-test` grades each `reference.tsx`, which must pass, and each
  * `rejects/<check>-<name>.tsx`, a bad answer that the named check (`types`,
- * `tests` or `deprecated`) must fail. It also type-checks the
+ * `tests` or `deprecated`) must fail. Each reject has an `// expect: <text>`
+ * line, and a failure note from that check must contain the text, so a
+ * reject that fails for another reason does not count. It also type-checks the
  * `check.test.tsx` files. It reuses `.tmp-llm-eval/self-test/`.
  *
  * The answers, transcripts and `summary.json` stay in `.tmp-llm-eval/<run>/`.
@@ -49,16 +51,19 @@ import {
 	attributeTscErrors,
 	attributeVitestResults,
 	contextText,
+	expectedReason,
 	extractTsx,
 	formatRow,
 	insertRows,
 	parseArgs,
 	pathsOutside,
 	readmeLine,
+	rejectProblem,
 	renderTemplate,
 	replaceReadmeLine,
 	summarize,
 	passed,
+	type Check,
 	type Context,
 	type TrialResult,
 } from './llm-docs-eval-lib.ts';
@@ -74,9 +79,8 @@ const SITE = 'https://opensource.salesforce.com/design-system-react/';
 const PACKAGE = '@salesforce/design-system-react';
 const AGENT_TIMEOUT_MS = 10 * 60 * 1000;
 
-/** A check that a reject answer must fail (`tasks/<id>/rejects/<check>-<name>.tsx`) */
-const CHECKS = ['types', 'tests', 'deprecated'] as const;
-type Check = (typeof CHECKS)[number];
+/** The checks a reject answer can name (`tasks/<id>/rejects/<check>-<name>.tsx`) */
+const CHECKS = ['types', 'tests', 'deprecated'] as const satisfies Check[];
 
 interface Job {
 	task: string;
@@ -88,6 +92,8 @@ interface Job {
 	source?: string;
 	/** Self-test mode: a reject answer, which must fail this check */
 	expect?: Check;
+	/** Self-test mode: text that the reject's failure note must contain */
+	reason?: string;
 }
 
 const log = (message: string) => process.stderr.write(`${message}\n`);
@@ -343,13 +349,21 @@ function rejectJobs(task: string): Job[] {
 					`${task}/rejects/${file}: name it <${CHECKS.join('|')}>-<name>.tsx`
 				);
 			}
+			const source = join(dir, file);
+			const reason = expectedReason(readFileSync(source, 'utf8'));
+			if (!reason) {
+				throw new Error(
+					`${task}/rejects/${file}: add a \`// expect: <text>\` line with text from the failure it must cause`
+				);
+			}
 			return {
 				task,
 				context: 'reference',
 				trial: 1,
 				dir: join('rejects', task, file.replace(/\.tsx$/, '')),
-				source: join(dir, file),
+				source,
 				expect,
+				reason,
 			};
 		});
 }
@@ -524,7 +538,9 @@ async function main() {
 	// Rejects show that the checks fail bad answers; they are not in the scores.
 	const rejects = jobs.flatMap((job) => {
 		const result = byDir.get(job.dir);
-		return job.expect && result ? [{ job, expect: job.expect, result }] : [];
+		return job.expect && job.reason && result
+			? [{ job, expect: job.expect, reason: job.reason, result }]
+			: [];
 	});
 	const results = jobs.flatMap((job) => {
 		const result = byDir.get(job.dir);
@@ -553,9 +569,10 @@ async function main() {
 		date: new Date().toISOString().slice(0, 10),
 		model: options.selfTest ? 'reference' : models.join(', ') || options.model,
 	};
-	const rejectResults = rejects.map(({ job, expect, result }) => ({
+	const rejectResults = rejects.map(({ job, expect, reason, result }) => ({
 		dir: job.dir,
 		expect,
+		reason,
 		...result,
 	}));
 	const summaryJson = `${JSON.stringify({ ...meta, options, summaries, results, rejects: rejectResults }, null, '\t')}\n`;
@@ -599,15 +616,18 @@ async function main() {
 		} else {
 			log(`\nAll ${results.length} reference answers pass.`);
 		}
-		const missed = rejects.filter(({ expect, result }) => result[expect]);
-		for (const { job, expect } of missed) {
-			log(`MISSED ${job.dir}: the ${expect} check passed a bad answer.`);
+		const missed = rejects.flatMap(({ job, expect, reason, result }) => {
+			const problem = rejectProblem(expect, reason, result);
+			return problem ? [{ job, problem }] : [];
+		});
+		for (const { job, problem } of missed) {
+			log(`MISSED ${job.dir}: ${problem}`);
 		}
 		if (missed.length) {
 			process.exitCode = 1;
 		} else if (rejects.length) {
 			log(
-				`All ${rejects.length} reject answers fail their check (${rejects
+				`All ${rejects.length} reject answers fail their check for the expected reason (${rejects
 					.map(({ job, expect }) => `${job.task}: ${expect}`)
 					.join(', ')}).`
 			);

@@ -311,6 +311,39 @@ export interface TrialResult {
 export const passed = (result: TrialResult): boolean =>
 	result.answered && result.types && result.tests && result.deprecated;
 
+/** A check that a reject answer must fail */
+export type Check = 'types' | 'tests' | 'deprecated';
+
+/** The prefix of a check's notes in `TrialResult.notes` */
+const NOTE_PREFIX: Record<Check, string> = {
+	types: 'tsc: ',
+	tests: 'test: ',
+	deprecated: 'deprecated: ',
+};
+
+/** The reason a reject must fail with: its `// expect: <text>` comment. */
+export function expectedReason(source: string): string | null {
+	return source.match(/^\/\/ expect: (.+)$/m)?.[1]?.trim() || null;
+}
+
+/**
+ * Why a reject answer does not prove its check works, or null when it does.
+ * The check must fail it, with a note that contains the expected reason, so
+ * a reject that fails for another reason (a typo, say) is not counted.
+ */
+export function rejectProblem(
+	check: Check,
+	reason: string,
+	result: TrialResult
+): string | null {
+	if (result[check]) return `the ${check} check passed a bad answer`;
+	const notes = result.notes.filter((note) =>
+		note.startsWith(NOTE_PREFIX[check])
+	);
+	if (notes.some((note) => note.includes(reason))) return null;
+	return `the ${check} check failed it, but no note contains "${reason}": ${notes.map((note) => note.split('\n')[0]).join(' | ')}`;
+}
+
 export interface Summary {
 	context: TrialResult['context'];
 	runs: number;

@@ -1,4 +1,5 @@
 // Reject: uses the deprecated `footerClassName`. The deprecated-API check must fail.
+// expect: `footerClassName` is deprecated
 import { useState } from 'react';
 import { Button, Modal } from '@salesforce/design-system-react';
 

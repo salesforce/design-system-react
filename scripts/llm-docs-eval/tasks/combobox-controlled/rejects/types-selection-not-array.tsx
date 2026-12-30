@@ -1,4 +1,5 @@
 // Reject: passes one option, not an array, to `selection`. tsc must fail.
+// expect: Type 'ComboboxOption' is not assignable to type 'ComboboxOption[]'
 import { useState } from 'react';
 import { Combobox, type ComboboxOption } from '@salesforce/design-system-react';
 
