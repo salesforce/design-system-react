@@ -30,8 +30,10 @@
  * `publishConfig.tag` is kept in step with the version: `alpha` / `beta` / `rc`
  * for prereleases, removed for stable releases (so they publish as `latest`).
  *
- * The version in the ROADMAP.md banner ("the latest release is `<version>`")
- * is updated too. A branch without that sentence (such as 0.10.x) is skipped.
+ * ROADMAP.md is updated too: the banner version ("the latest release is
+ * `<version>`"), the Status Snapshot date and its counts line (see
+ * scripts/roadmap-snapshot.ts). A branch without the banner (such as 0.10.x)
+ * is skipped.
  */
 import { execFileSync } from 'child_process';
 import {
@@ -45,6 +47,7 @@ import { tmpdir } from 'os';
 import { join } from 'path';
 import { fileURLToPath } from 'url';
 import { generateReleaseSection, releasePrSummary } from './changelog.ts';
+import { updateRoadmap } from './roadmap-snapshot.ts';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const pkgPath = `${root}package.json`;
@@ -184,13 +187,14 @@ const llmDocsEval = (): string[] => {
 // CHANGELOG.md: turn [Unreleased] into this version's section, with the
 // entries from the PRs merged since the last tag (see scripts/changelog.ts).
 const lastTag = `v${current}`;
+const today = new Date().toISOString().slice(0, 10);
 const generateChangelog = (changelog: string) =>
 	generateReleaseSection({
 		changelog,
 		range: `${lastTag}..origin/${base}`,
 		version,
 		previousVersion: current,
-		date: new Date().toISOString().slice(0, 10),
+		date: today,
 		cwd: root,
 	});
 const readBaseChangelog = () => {
@@ -201,17 +205,11 @@ const readBaseChangelog = () => {
 	}
 };
 
-// ROADMAP.md: the banner names the latest release. Only the version changes;
-// edit the status and the npm tag in the banner by hand (for example at GA).
-const ROADMAP_BANNER = /(the latest release is `)([^`]+)(`)/;
-const updateRoadmap = (roadmap: string) => {
-	const match = roadmap.match(ROADMAP_BANNER);
-	if (!match) return undefined;
-	return {
-		from: match[2],
-		roadmap: roadmap.replace(ROADMAP_BANNER, `$1${version}$3`),
-	};
-};
+// ROADMAP.md: the script updates the banner version, the snapshot date and
+// the counts. Edit the status and the npm tag by hand (for example at GA).
+const lines = (out: string) => out.split('\n').filter(Boolean);
+const roadmapUpdate = (roadmap: string, files: string[]) =>
+	updateRoadmap(roadmap, { version, date: today, files });
 const noBanner =
 	'ROADMAP.md has no "the latest release is" banner; not updating it';
 
@@ -222,13 +220,17 @@ if (dryRun) {
 		`origin/${base}`,
 		'ROADMAP.md'
 	)
-		? updateRoadmap(git('show', `origin/${base}:ROADMAP.md`))
+		? roadmapUpdate(
+				git('show', `origin/${base}:ROADMAP.md`),
+				lines(git('ls-tree', '-r', '--name-only', `origin/${base}`))
+			)
 		: undefined;
 	step(
 		baseRoadmap
 			? `ROADMAP.md banner: latest release \`${baseRoadmap.from}\` -> \`${version}\``
 			: noBanner
 	);
+	if (baseRoadmap?.counts) step(`ROADMAP.md counts: ${baseRoadmap.counts}`);
 	const generated = generateChangelog(readBaseChangelog());
 	if (generated) {
 		const start = generated.changelog.indexOf(`## [${version}]`);
@@ -275,7 +277,7 @@ try {
 		);
 
 	const roadmap = existsSync(roadmapPath)
-		? updateRoadmap(readFileSync(roadmapPath, 'utf8'))
+		? roadmapUpdate(readFileSync(roadmapPath, 'utf8'), lines(git('ls-files')))
 		: undefined;
 	if (roadmap) writeFileSync(roadmapPath, roadmap.roadmap);
 	else console.log(noBanner);
@@ -317,7 +319,7 @@ try {
 		...(roadmap && !distTag
 			? [
 					'',
-					'This is a stable release: update the status and the npm tag in the `ROADMAP.md` banner by hand. The release script changed only the version.',
+					'This is a stable release: update the status and the npm tag in the `ROADMAP.md` banner and the Publishing row by hand. The release script changed only the version, the snapshot date and the counts.',
 					'',
 				]
 			: []),

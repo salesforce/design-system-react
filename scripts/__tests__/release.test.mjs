@@ -26,6 +26,9 @@ const SCRIPT = fileURLToPath(new URL('../release.ts', import.meta.url));
 const CHANGELOG_SCRIPT = fileURLToPath(
 	new URL('../changelog.ts', import.meta.url)
 );
+const ROADMAP_SCRIPT = fileURLToPath(
+	new URL('../roadmap-snapshot.ts', import.meta.url)
+);
 // The throwaway repos have no node_modules, so run the script with this repo's tsx.
 const TSX = fileURLToPath(
 	new URL('../../node_modules/.bin/tsx', import.meta.url)
@@ -130,6 +133,7 @@ beforeEach(() => {
 	git('remote', 'add', 'origin', origin);
 	copyFileSync(SCRIPT, join(work, 'scripts', 'release.ts'));
 	copyFileSync(CHANGELOG_SCRIPT, join(work, 'scripts', 'changelog.ts'));
+	copyFileSync(ROADMAP_SCRIPT, join(work, 'scripts', 'roadmap-snapshot.ts'));
 	git('add', '-A');
 	seedMaster(BASE_PACKAGE);
 });
@@ -371,7 +375,8 @@ describe('release script', () => {
 		);
 	});
 
-	describe('ROADMAP.md banner', () => {
+	describe('ROADMAP.md banner and snapshot', () => {
+		const today = new Date().toISOString().slice(0, 10);
 		const banner = (version) =>
 			[
 				'# v11 Roadmap',
@@ -379,6 +384,21 @@ describe('release script', () => {
 				'> **Status: release candidate.** v11 is published under the',
 				`> \`rc\` npm tag; the latest release is \`${version}\`. The stable 0.10.x line`,
 				'> stays on the `latest` tag.',
+				'',
+			].join('\n');
+		const snapshot = (date, counts) =>
+			[
+				`## Status Snapshot (${date})`,
+				'',
+				'| Area | State |',
+				'| ---- | ----- |',
+				'| Lint | 0 errors |',
+				'',
+				'<!-- release-pr:counts -->',
+				'',
+				counts,
+				'',
+				'<!-- /release-pr:counts -->',
 				'',
 			].join('\n');
 		const seedRoadmap = (text) => {
@@ -408,6 +428,34 @@ describe('release script', () => {
 			);
 		});
 
+		it('updates the snapshot date and counts from the files on the branch', () => {
+			for (const file of [
+				'components/button/__docs__/button.stories.tsx',
+				'components/button/__tests__/button.test.jsx',
+				'components/button/__tests__/button.browser.test.jsx',
+				'utilities/__tests__/tabbable.test.ts',
+				'components/button/button.type-test.tsx',
+			]) {
+				mkdirSync(join(work, file, '..'), { recursive: true });
+				writeFileSync(join(work, file), '\n');
+			}
+			seedRoadmap(
+				`${banner('11.0.0-alpha.3')}\n${snapshot('2026-01-01', 'old counts')}`
+			);
+
+			const r = release('next');
+			expect(r.status, r.stderr).toBe(0);
+			const branch = 'chore/release-11.0.0-alpha.4';
+			git('fetch', 'origin', branch);
+			// scripts/__tests__ has no tests in the throwaway repo.
+			expect(git('show', `origin/${branch}:ROADMAP.md`)).toBe(
+				`${banner('11.0.0-alpha.4')}\n${snapshot(
+					today,
+					'**Counts at `11.0.0-alpha.4`:** 1 component story files; 3 Vitest files (2 jsdom `unit`, 1 Playwright `browser`, 0 Node `scripts`); 1 type-test files.'
+				)}`.trim()
+			);
+		});
+
 		it('asks for the status and tag to be edited by hand for a stable release', () => {
 			seedRoadmap(banner('11.0.0-alpha.3'));
 
@@ -418,7 +466,7 @@ describe('release script', () => {
 				'the latest release is `11.0.0`'
 			);
 			expect(readFileSync(env.GH_BODY_FILE, 'utf8')).toContain(
-				'update the status and the npm tag in the `ROADMAP.md` banner by hand'
+				'update the status and the npm tag in the `ROADMAP.md` banner and the Publishing row by hand'
 			);
 		});
 
@@ -441,13 +489,18 @@ describe('release script', () => {
 			expect(r.stdout).toContain('ROADMAP.md has no "the latest release is"');
 		});
 
-		it('--dry-run prints the banner change', () => {
-			seedRoadmap(banner('11.0.0-alpha.3'));
+		it('--dry-run prints the banner change and the counts', () => {
+			seedRoadmap(
+				`${banner('11.0.0-alpha.3')}\n${snapshot('2026-01-01', 'old counts')}`
+			);
 
 			const r = release('next', '--dry-run');
 			expect(r.status, r.stderr).toBe(0);
 			expect(r.stdout).toContain(
 				'[dry-run] ROADMAP.md banner: latest release `11.0.0-alpha.3` -> `11.0.0-alpha.4`'
+			);
+			expect(r.stdout).toContain(
+				'[dry-run] ROADMAP.md counts: **Counts at `11.0.0-alpha.4`:** 0 component story files;'
 			);
 		});
 	});
