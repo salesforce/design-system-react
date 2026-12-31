@@ -43,6 +43,19 @@ export const SEVERAL = 'Several components';
 const sortKey = (heading: string) =>
 	heading === SEVERAL ? '' : heading.replace(/`/g, '').toLowerCase();
 
+/**
+ * Where `## Per-component changes` is in the guide's lines: `start` is the
+ * heading (-1 when there is none), and its body is `lines.slice(after, end)`.
+ */
+const perComponentSection = (lines: readonly string[]) => {
+	const start = lines.findIndex((line) => SECTION.test(line));
+	const after = start === -1 ? -1 : start + 1;
+	const endOffset =
+		after === -1 ? -1 : lines.slice(after).findIndex((l) => /^## /.test(l));
+	const end = endOffset === -1 ? lines.length : after + endOffset;
+	return { start, after, end };
+};
+
 const trimEndBlank = (lines: string[]) => {
 	const copy = [...lines];
 	while (copy.length && !copy[copy.length - 1].trim()) copy.pop();
@@ -52,14 +65,22 @@ const trimEndBlank = (lines: string[]) => {
 /**
  * The headings a migration entry can use: `` `Combobox` `` for each name that
  * `components/index.ts` exports, "Several components", and each `###`
- * heading that is already in the guide (for example a removed component).
+ * heading that is already under `## Per-component changes` (for example a
+ * removed component). The `###` headings in other sections of the guide, such
+ * as the platform changes, are not component headings.
  */
 export function knownHeadings(
 	componentsIndex: string,
 	guide = ''
 ): Set<string> {
 	const names = new Set([SEVERAL]);
-	for (const match of guide.matchAll(/^### (.+?)\s*$/gm)) names.add(match[1]);
+	const lines = guide.split('\n');
+	const { start, after, end } = perComponentSection(lines);
+	if (start !== -1)
+		for (const line of lines.slice(after, end)) {
+			const heading = line.match(/^### (.+?)\s*$/);
+			if (heading) names.add(heading[1]);
+		}
 	for (const match of componentsIndex.matchAll(
 		/^export\s+(?:type\s+)?\{([^}]*)\}/gm
 	)) {
@@ -112,11 +133,7 @@ export function addMigrationEntries(
 	if (!entries.length) return { guide, added: [], pending };
 
 	const lines = guide.split('\n');
-	const start = lines.findIndex((line) => SECTION.test(line));
-	const after = start === -1 ? -1 : start + 1;
-	const endOffset =
-		after === -1 ? -1 : lines.slice(after).findIndex((l) => /^## /.test(l));
-	const end = endOffset === -1 ? lines.length : after + endOffset;
+	const { start, after, end } = perComponentSection(lines);
 	const body = after === -1 ? [] : lines.slice(after, end);
 	if (start === -1 || !body.some((line) => line.startsWith('### '))) {
 		const reason =

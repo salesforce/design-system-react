@@ -144,8 +144,42 @@ describe('addMigrationEntries', () => {
 
 describe('knownHeadings', () => {
 	it('adds the headings that are already in the guide', () => {
-		const headings = knownHeadings('', '### `DataTable`\n\n- a\n');
+		const headings = knownHeadings(
+			'',
+			'## Per-component changes\n\n### `DataTable`\n\n- a\n'
+		);
 		expect([...headings]).toEqual(['Several components', '`DataTable`']);
+	});
+
+	it('leaves out the ### headings of the other sections', () => {
+		const guide = [
+			'# Migration',
+			'',
+			'## Platform changes',
+			'',
+			'### React 19',
+			'',
+			'## Per-component changes',
+			'',
+			'### `Combobox`',
+			'',
+			'- a',
+			'',
+			'## FAQ',
+			'',
+			'### Why?',
+			'',
+		].join('\n');
+		expect([...knownHeadings('', guide)]).toEqual([
+			'Several components',
+			'`Combobox`',
+		]);
+	});
+
+	it('adds no guide headings when the guide has no Per-component changes', () => {
+		expect([...knownHeadings('', '### `DataTable`\n')]).toEqual([
+			'Several components',
+		]);
 	});
 
 	it('lists the exported names in backticks, and Several components', () => {
