@@ -461,3 +461,31 @@ describe('Checkbox className root', () => {
 		expect(container.querySelector('input')).not.toHaveAttribute('title');
 	});
 });
+
+describe('Checkbox error state', () => {
+	it.each(['base', 'toggle'])(
+		'%s: sets `aria-invalid` only while there is an error',
+		(variant) => {
+			const { container, rerender } = render(
+				<Checkbox
+					errorText="Required"
+					labels={{ label: 'A' }}
+					onChange={() => {}}
+					variant={variant}
+				/>
+			);
+			const input = container.querySelector('input');
+
+			expect(input).toHaveAttribute('aria-invalid', 'true');
+
+			rerender(
+				<Checkbox
+					labels={{ label: 'A' }}
+					onChange={() => {}}
+					variant={variant}
+				/>
+			);
+			expect(input).not.toHaveAttribute('aria-invalid');
+		}
+	);
+});
