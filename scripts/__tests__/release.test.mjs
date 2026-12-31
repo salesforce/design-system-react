@@ -29,6 +29,9 @@ const CHANGELOG_SCRIPT = fileURLToPath(
 const SECTIONS_SCRIPT = fileURLToPath(
 	new URL('../pr-sections.ts', import.meta.url)
 );
+const MIGRATION_SCRIPT = fileURLToPath(
+	new URL('../migration-guide.ts', import.meta.url)
+);
 const ROADMAP_SCRIPT = fileURLToPath(
 	new URL('../roadmap-snapshot.ts', import.meta.url)
 );
@@ -137,6 +140,7 @@ beforeEach(() => {
 	copyFileSync(SCRIPT, join(work, 'scripts', 'release.ts'));
 	copyFileSync(CHANGELOG_SCRIPT, join(work, 'scripts', 'changelog.ts'));
 	copyFileSync(SECTIONS_SCRIPT, join(work, 'scripts', 'pr-sections.ts'));
+	copyFileSync(MIGRATION_SCRIPT, join(work, 'scripts', 'migration-guide.ts'));
 	copyFileSync(ROADMAP_SCRIPT, join(work, 'scripts', 'roadmap-snapshot.ts'));
 	git('add', '-A');
 	seedMaster(BASE_PACKAGE);
@@ -377,6 +381,105 @@ describe('release script', () => {
 		expect(r.stdout).toContain(
 			'gh release create v11.0.0-alpha.4 --target master --notes-file <(npx tsx scripts/changelog.ts --section 11.0.0-alpha.4) --prerelease'
 		);
+	});
+
+	describe('docs/migration-v11.md', () => {
+		const GUIDE = [
+			'# Migrating',
+			'',
+			'## Per-component changes',
+			'',
+			'### `Alert`',
+			'',
+			'- **Non-breaking**: `variant` required → optional',
+			'',
+		].join('\n');
+		/** Merge PR #n with `body` into master, with a file of its own. */
+		const mergePr = (n, body) => {
+			const branch = `feat/pr-${n}`;
+			git('switch', '-c', branch);
+			writeFileSync(join(work, `pr-${n}.txt`), 'x\n');
+			git('add', '-A');
+			git('commit', '-m', `change ${n}`);
+			git('switch', 'master');
+			git(
+				'merge',
+				'--no-ff',
+				branch,
+				'-m',
+				`Merge pull request #${n} from salesforce/${branch}`
+			);
+			writeFileSync(
+				join(env.GH_PR_DIR, `${n}.json`),
+				JSON.stringify({
+					number: n,
+					title: `docs: change ${n}`,
+					body,
+					url: `https://github.com/salesforce/design-system-react/pull/${n}`,
+				})
+			);
+		};
+		beforeEach(() => {
+			mkdirSync(join(work, 'docs'));
+			mkdirSync(join(work, 'components'));
+			writeFileSync(join(work, 'docs', 'migration-v11.md'), GUIDE);
+			writeFileSync(
+				join(work, 'components', 'index.ts'),
+				"export { default as Alert } from './alert';\nexport { default as Button } from './button';\n"
+			);
+			git('add', '-A');
+			git('commit', '-m', 'docs: migration baseline');
+			mergePr(
+				51,
+				'### Migration\n\n#### `Button`\n\n- **Breaking**: `a` → `b`\n\n#### `Buton`\n\n- **Breaking**: typo\n'
+			);
+			mergePr(52, '### Migration\n\nNone\n');
+			git('push', 'origin', 'master');
+		});
+
+		it('adds the PR-body entries and lists the ones it cannot place', () => {
+			const dry = release('next', '--dry-run');
+			expect(dry.status, dry.stderr).toBe(0);
+			expect(dry.stdout).toContain('- #51 `Button`: **Breaking**: `a` → `b`');
+			expect(git('ls-remote', '--heads', 'origin', 'chore/release-*')).toBe('');
+
+			const r = release('next');
+			expect(r.status, r.stderr).toBe(0);
+			const branch = 'chore/release-11.0.0-alpha.4';
+			git('fetch', 'origin', branch);
+			expect(
+				git('diff', '--name-only', 'origin/master', `origin/${branch}`)
+					.split('\n')
+					.sort()
+			).toEqual(['docs/migration-v11.md', 'package.json']);
+			expect(git('show', `origin/${branch}:docs/migration-v11.md`)).toBe(
+				`${GUIDE}\n### \`Button\`\n\n- **Breaking**: \`a\` → \`b\``
+			);
+			const body = readFileSync(env.GH_BODY_FILE, 'utf8');
+			expect(body).toContain('- #51 `Button`: **Breaking**: `a` → `b`');
+			expect(body).toContain(
+				'- [ ] #51 `Buton`: **Breaking**: typo (the heading is not a component export or a heading in the guide)'
+			);
+		});
+
+		it('changes nothing when no PR has an entry', () => {
+			writeFileSync(
+				join(env.GH_PR_DIR, '51.json'),
+				JSON.stringify({
+					number: 51,
+					title: 'docs: x',
+					body: 'None.',
+					url: 'u',
+				})
+			);
+			const r = release('next');
+			expect(r.status, r.stderr).toBe(0);
+			const branch = 'chore/release-11.0.0-alpha.4';
+			git('fetch', 'origin', branch);
+			expect(
+				git('diff', '--name-only', 'origin/master', `origin/${branch}`)
+			).toBe('package.json');
+		});
 	});
 
 	describe('ROADMAP.md banner and snapshot', () => {
