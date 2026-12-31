@@ -750,6 +750,8 @@ describe('SLDSCombobox', () => {
 				);
 				expect(warnings).toHaveLength(1);
 				expect(String(warnings[0][0])).toContain('`variant="base"`');
+				// 11.0.0 removes it with the other release-candidate deprecations
+				expect(String(warnings[0][0])).toContain('11.0.0');
 			} finally {
 				consoleError.mockRestore();
 			}
