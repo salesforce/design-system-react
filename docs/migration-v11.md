@@ -148,7 +148,7 @@ These components and their subcomponents and `SLDS` aliases are gone. Build the 
 
 ## Cross-cutting patterns
 
-These rules apply across the library. Each is shown once; the [per-component table](#per-component-changes) lists where it changed a prop.
+These rules apply across the library. Each is shown once; [Per-component changes](#per-component-changes) lists where it changed a prop.
 
 ### Callbacks are `(event, data)`
 
@@ -351,163 +351,319 @@ Related type changes:
 
 Status:
 
-- **Breaking**: 0.10.x code is a type error in v11. The fix is in the v11 column.
+- **Breaking**: 0.10.x code is a type error in v11. The fix is after the arrow.
 - **Breaking (runtime)**: 0.10.x code still compiles but behaves differently. Check these by hand.
 - **Deprecated**: the 0.10.x or early-v11 name works only in the 11.0.0 release candidates (`rc`), and logs a one-time development warning. 11.0.0 removes it, so move to the v11 name before you upgrade. Each one is tagged `@deprecated` in the types, so [`@typescript-eslint/no-deprecated`](lint-deprecated-props.md) can list them as lint errors.
 
 Removed props are ignored at runtime, kept off the DOM, and log a development warning that names the replacement.
 
-| Component                                                                                                       | 0.10.x                                                                                                                       | v11                                                                                                                                                                    | Status                                                        |
-| --------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
-| `Alert`                                                                                                         | `variant` required                                                                                                           | `variant` optional, defaults to `info`                                                                                                                                 | Non-breaking                                                  |
-| `Alert`, `Toast`                                                                                                | `icon` any node                                                                                                              | `icon` is an `Icon` element                                                                                                                                            | Breaking                                                      |
-| `Avatar`, `Breadcrumb`, `Button`, `ButtonStateful`, `Checkbox`, `Icon`, `Search`, `Spinner`, `Textarea`, `Tree` | String `assistiveText`                                                                                                       | `assistiveText={{ label: '…' }}` (see each type for its keys)                                                                                                          | Breaking                                                      |
-| `Badge`                                                                                                         | `style` on the icon container                                                                                                | `style` on the badge; `styleIcon` for the icon container                                                                                                               | Breaking (runtime)                                            |
-| `BuilderHeaderToolbar`                                                                                          | `onRenderActions`                                                                                                            | `actions`                                                                                                                                                              | Deprecated                                                    |
-| `Button`                                                                                                        | `tooltip`                                                                                                                    | Wrap it: `<Tooltip content={…} trigger={<Button … />} />`                                                                                                              | Breaking                                                      |
-| `Button`                                                                                                        | `requestFocus`, `onRequestFocus`                                                                                             | `ref` (or `buttonRef`), then `ref.current.focus()`                                                                                                                     | Deprecated                                                    |
-| `Button`                                                                                                        | `iconVariant` with any `variant`                                                                                             | `iconVariant` only with `variant="icon"`; `tabIndex` is a number                                                                                                       | Breaking                                                      |
-| `ButtonStateful`                                                                                                | `active`, internal toggle                                                                                                    | `isActive` (required) and `onClick(event, { isActive })`; the parent toggles it                                                                                        | Breaking (`active` deprecated)                                |
-| `Card`                                                                                                          | `empty={true}` for the default empty state                                                                                   | `isEmpty`; `empty` takes custom content only                                                                                                                           | Deprecated                                                    |
-| `Carousel`                                                                                                      | `onRequestAutoplayToggle` data `isAutoplayOn` was the current state                                                          | The requested state: `setIsAutoplayOn(data.isAutoplayOn)`                                                                                                              | Breaking (runtime)                                            |
-| `Carousel`                                                                                                      | `onRequestPanelChange`/`onRequestAutoplayToggle` made it controlled                                                          | Controlled only by `currentPanel`/`isAutoplayOn`; `defaultCurrentPanel`, `defaultIsAutoplayOn`                                                                         | Breaking (runtime)                                            |
-| `Carousel`                                                                                                      | `onRenderItem`                                                                                                               | `renderItem({ item })`                                                                                                                                                 | Deprecated                                                    |
-| `Checkbox`                                                                                                      | `defaultChecked`, uncontrolled                                                                                               | `checked` and `onChange` required (unless `disabled` or `readOnly`)                                                                                                    | Breaking                                                      |
-| `Checkbox`                                                                                                      | `requestFocus`, `onRequestFocus`                                                                                             | `ref` (forwarded to the `<input>`)                                                                                                                                     | Deprecated                                                    |
-| `Checkbox`                                                                                                      | `oldEventParameterOrder`                                                                                                     | Removed; `onChange(event, data)`                                                                                                                                       | Breaking                                                      |
-| `Checkbox`                                                                                                      | Enter toggled the box                                                                                                        | Only Space toggles; `readOnly` blocks `onChange`                                                                                                                       | Breaking (runtime)                                            |
-| `Checkbox`                                                                                                      | Any prop with any `variant`                                                                                                  | `indeterminate` rejected with `toggle`; `className`, `errorText`, `required`, `tabIndex` rejected with `button-group` and `visual-picker`                              | Breaking                                                      |
-| `Checkbox`, `Radio`                                                                                             | `onRenderVisualPicker*`                                                                                                      | `visualPickerFigure*`                                                                                                                                                  | Deprecated                                                    |
-| `ColorPicker`                                                                                                   | Uncontrolled color                                                                                                           | `value` and `events.onChange` required; `isOpen` is honored                                                                                                            | Breaking                                                      |
-| `ColorPicker`                                                                                                   | `swatchColors`, `defaultSelectedTab` with any `variant`                                                                      | Only on the variants that show those tabs                                                                                                                              | Breaking                                                      |
-| `ColorPicker`                                                                                                   | `events.onValidateColor`, `events.onValidateWorkingColor`                                                                    | `validateColor`, `validateWorkingColor`                                                                                                                                | Deprecated                                                    |
-| `ColorPicker`                                                                                                   | Top-level `onOpen`, `onClose`, `onRequestOpen`, `onRequestClose`                                                             | The `events` keys                                                                                                                                                      | Deprecated                                                    |
-| `Combobox`                                                                                                      | `defaultValue`                                                                                                               | `value` and `events.onChange`                                                                                                                                          | Breaking                                                      |
-| `Combobox`                                                                                                      | `optionsSearchEntity`/`optionsAddItem` clicks went to `onSelect`                                                             | `events.onSelectActionItem`; action rows never enter `selection`                                                                                                       | Breaking (runtime)                                            |
-| `Combobox`                                                                                                      | Item `onClick` on action rows                                                                                                | `events.onSelectActionItem`                                                                                                                                            | Deprecated                                                    |
-| `Combobox`                                                                                                      | Enter on a `header`/`footer` row in `options` called its `onClick`                                                           | `events.onSelect` and a close, as a click does; `onClick` is not called                                                                                                | Breaking (runtime)                                            |
-| `Combobox`                                                                                                      | `onRenderMenuItem`, `menuItem` (a component)                                                                                 | `renderMenuItem({ assistiveText, isSelected, option })`                                                                                                                | Deprecated                                                    |
-| `Combobox`                                                                                                      | Option `type` for grouping                                                                                                   | `category`; `type` is for structural rows                                                                                                                              | Deprecated                                                    |
-| `Combobox`                                                                                                      | Option `icon` any node                                                                                                       | An `Icon` element                                                                                                                                                      | Breaking                                                      |
-| `Combobox`                                                                                                      | `popover` variant without its props                                                                                          | Requires `popover` and `assistiveText.popoverLabel`; listbox variants require `options`                                                                                | Breaking                                                      |
-| `Combobox`                                                                                                      | `singleInputDisabled`                                                                                                        | `disabled` (now disables the input in every variant)                                                                                                                   | Deprecated                                                    |
-| `Combobox`                                                                                                      | `variant="inline-listbox"` with `multiple`                                                                                   | `variant="base"` with `multiple`, which lists the selections after the input                                                                                           | Deprecated                                                    |
-| `Combobox`                                                                                                      | `events.onClose` on a requested close                                                                                        | `events.onRequestClose` fires for every close path; `events.onClose` on real transitions                                                                               | Breaking (runtime)                                            |
-| `Combobox`                                                                                                      | `input`, `popover` props overwritten                                                                                         | They win over the defaults; `input` `onChange` runs alongside                                                                                                          | Breaking (runtime)                                            |
-| `Combobox`                                                                                                      | `events` callbacks typed `data` as `Record<string, unknown>`; `onRequestClose` passed `{}`                                   | Named `Combobox*Data` types, so `data.foo` is a type error. `onRequestClose` passes `{ trigger }`: `'cancel'`, or `'clickOutside'` in the popover variant              | Breaking                                                      |
-| `comboboxFilterAndLimit`, `comboboxAddSubheadings`                                                              | Typed `any`                                                                                                                  | Generic over `ComboboxOption`; `comboboxFilterAndLimit` requires `options` and `selection`                                                                             | Breaking                                                      |
-| `DataTable`                                                                                                     | See [`DataTable` is `SimpleDataTable`](#datatable-is-simpledatatable)                                                        | `SimpleDataTable`                                                                                                                                                      | Breaking                                                      |
-| `DatePicker`                                                                                                    | `children`                                                                                                                   | `input`                                                                                                                                                                | Breaking                                                      |
-| `DatePicker`                                                                                                    | `label`, `placeholder`, `assistiveTextOpenCalendar`                                                                          | `labels.label`, `labels.placeholder`, `assistiveText.openCalendar`                                                                                                     | Breaking                                                      |
-| `DatePicker`                                                                                                    | Uncontrolled date, `formattedValue`                                                                                          | `value: Date \| null` and `onChange` required; `data.date` can be `null`                                                                                               | Breaking                                                      |
-| `DatePicker`                                                                                                    | `onRequestOpen`, `onRequestClose` with no arguments                                                                          | `(event, { trigger })`                                                                                                                                                 | Non-breaking                                                  |
-| `DatePicker`                                                                                                    | Keyboard and typing set the open state directly; `onRequestOpen` without `isOpen` stopped it opening                         | Down/Up, Escape/Enter and typing go through `onRequestOpen`/`onRequestClose` (typing uses `'input-change'`), so controlled pickers open from the keyboard              | Breaking (runtime)                                            |
-| `DatePicker`                                                                                                    | `required`, `onBlur`, `onFocus`, `onKeyDown`                                                                                 | Set them on your own `Input` in `input`                                                                                                                                | Deprecated                                                    |
-| `DockedComposer`                                                                                                | Body mounted while closed                                                                                                    | Body unmounted while closed; `defaultIsOpen`                                                                                                                           | Breaking (runtime)                                            |
-| `DynamicIcon`                                                                                                   | Variant props with any `variant`                                                                                             | `scorePolarity`, `strengthLevel` (-3 to 3), `trendDirection` only with their variant                                                                                   | Breaking                                                      |
-| `ExpandableSection`                                                                                             | `onToggleOpen` data `isOpen` was the current state                                                                           | The requested state: `setIsOpen(data.isOpen)`                                                                                                                          | Breaking (runtime)                                            |
-| `ExpandableSection`                                                                                             | `isOpen={false}` with `nonCollapsible`                                                                                       | Rejected; a non-collapsible section is always open                                                                                                                     | Breaking                                                      |
-| `File` (`Files`)                                                                                                | `labels.title` optional, `href` default                                                                                      | `labels.title` required; no `href` default                                                                                                                             | Breaking                                                      |
-| `File` (`Files`)                                                                                                | `File.injectMoreActionsStyles()`                                                                                             | Remove the call; it returns `null` and `File` no longer needs it                                                                                                       | Deprecated                                                    |
-| `Filter`                                                                                                        | Clicking opened a popover with `isOpen` set                                                                                  | `isOpen` controls it; `defaultIsOpen` starts it open                                                                                                                   | Breaking (runtime)                                            |
-| `Grid`                                                                                                          | Any `flavor` string                                                                                                          | One of the SLDS grid modifiers                                                                                                                                         | Breaking                                                      |
-| `Icon`                                                                                                          | String `assistiveText`                                                                                                       | `assistiveText={{ label: '…' }}`                                                                                                                                       | Breaking                                                      |
-| `Icon`                                                                                                          | `productTheme`                                                                                                               | Set the background yourself: `style={{ backgroundColor: '#00857d' }}` or a class you own                                                                               | Deprecated                                                    |
-| `Input`                                                                                                         | `defaultValue`                                                                                                               | `value` and `onChange`; the counter no longer steps itself                                                                                                             | Breaking                                                      |
-| `Input`                                                                                                         | `assistiveText.fieldLevelHelpButton`                                                                                         | `assistiveText.triggerLearnMoreIcon` on the `Tooltip` in `fieldLevelHelpTooltip`                                                                                       | Breaking                                                      |
-| `Input`                                                                                                         | Counter props on the base variant; `label` with `assistiveText.label`; `fixedTextLeft` with `fixedTextRight`; string lengths | Rejected. `tabIndex`, `maxLength`, `minLength` are numbers                                                                                                             | Breaking                                                      |
-| `Input`, `Search`, `CardFilter`                                                                                 | `inlineEditTrigger` without `isStatic`; `isStatic` on `Search` or `CardFilter`                                               | Rejected; `inlineEditTrigger` needs `isStatic` on `Input`                                                                                                              | Breaking                                                      |
-| `InputIcon`, `ButtonIcon`                                                                                       | Extra props                                                                                                                  | Rejected; a clickable `InputIcon` requires `assistiveText.icon`                                                                                                        | Breaking                                                      |
-| `MenuDropdown`                                                                                                  | `onSelect(option, data)`                                                                                                     | `onSelect(event, { option, optionIndex, value })`                                                                                                                      | Breaking                                                      |
-| `MenuDropdown`                                                                                                  | Internal selection                                                                                                           | `value` drives the checkmark; update it from `data.value`                                                                                                              | Breaking (runtime)                                            |
-| `MenuDropdown`                                                                                                  | `tooltip`, `offset`, `isInline`                                                                                              | Wrap the trigger in a `Tooltip`; no replacement (automatic); `menuPosition="relative"`                                                                                 | Breaking                                                      |
-| `MenuDropdown`                                                                                                  | `DropdownTrigger` child                                                                                                      | `trigger`                                                                                                                                                              | Deprecated                                                    |
-| `MenuDropdown`                                                                                                  | `listItemRenderer` (a component)                                                                                             | `renderMenuItem({ icon, isSelected, option, optionIndex })`                                                                                                            | Deprecated                                                    |
-| `MenuDropdown`                                                                                                  | `isOpen` controlled only when a boolean; `onOpen`/`onClose` for requests                                                     | Controlled when not `undefined`; use `onRequestOpen`/`onRequestClose`                                                                                                  | Breaking (runtime)                                            |
-| `MenuDropdown`                                                                                                  | String `tabIndex`, `width="bottom"`, `length={null}`, `iconVariant="small"`                                                  | Number `tabIndex`; others removed; an icon trigger needs `iconName` or `trigger`                                                                                       | Breaking                                                      |
-| `MenuDropdown`                                                                                                  | Options of any shape                                                                                                         | `MenuDropdownOption` is a union on `type`; icon `category` is checked                                                                                                  | Breaking                                                      |
-| `MenuDropdown`                                                                                                  | `multiple` with any `value`                                                                                                  | With `multiple`, `value` is an array; without it, one value. `onSelect` reports `data.value` in the same shape                                                         | Breaking                                                      |
-| `MenuDropdown`                                                                                                  | Neither `options` nor `children`                                                                                             | Rejected; pass `options` or `children`                                                                                                                                 | Breaking                                                      |
-| `Modal`                                                                                                         | `title`, `closeButtonAssistiveText`                                                                                          | `heading`, `assistiveText.closeButton`                                                                                                                                 | Breaking                                                      |
-| `Modal`                                                                                                         | `containerClassName`, `contentClassName`, `contentStyle`, `footerClassName`, `headerClassName`, `portalClassName`            | `classNameContainer`, `classNameContent`, `styleContent`, `classNameFooter`, `classNameHeader`, `classNamePortal`                                                      | Deprecated                                                    |
-| `Modal`, `WelcomeMat`                                                                                           | `onRequestClose()`                                                                                                           | `onRequestClose(event, { trigger })`                                                                                                                                   | Non-breaking                                                  |
-| `ModalTrigger`                                                                                                  | `ModalTrigger.open(…)`                                                                                                       | `Modal` with `isOpen`                                                                                                                                                  | Breaking                                                      |
-| `PageHeader`                                                                                                    | Any prop with any `variant`                                                                                                  | Union on `variant`: no `trail`, `label` or `details` on `base`; no `details` on `object-home`/`related-list`; `details` flavor is `n-of-m`                             | Breaking                                                      |
-| `PageHeader`                                                                                                    | `onRenderActions`, `onRenderControls`                                                                                        | `actions`, `controls`                                                                                                                                                  | Deprecated                                                    |
-| `PanelFilterGroup`                                                                                              | `assistiveTextCloseFilterPanel`                                                                                              | Ignored (typed `@deprecated` until 11.0.0); use `assistiveText.closeButton`                                                                                            | Breaking (runtime)                                            |
-| `PanelFilterGroup`                                                                                              | `header`/`footer` with `variant="panel"`; panel callbacks without it                                                         | Rejected                                                                                                                                                               | Breaking                                                      |
-| `Pill`                                                                                                          | Any combination                                                                                                              | `href` rejected on the option variant; one of `icon`/`avatar`, one of `labels.label`/`children`; number `tabIndex`                                                     | Breaking                                                      |
-| `PillContainer`                                                                                                 | Options without `id`, extra keys                                                                                             | `id` required; no extra keys                                                                                                                                           | Breaking                                                      |
-| `PillContainer`                                                                                                 | `onClickPill`, `onRequestRemovePill`                                                                                         | `events.onClickPill`, `events.onRequestRemovePill`                                                                                                                     | Deprecated                                                    |
-| `Popover`                                                                                                       | `closeButtonAssistiveText`, `offset`                                                                                         | `assistiveText.closeButton`; no replacement                                                                                                                            | Breaking                                                      |
-| `Popover`                                                                                                       | `className`, `style` on the dialog                                                                                           | On the trigger wrapper; `classNameDialog`, `styleDialog` for the dialog                                                                                                | Breaking (runtime)                                            |
-| `Popover`                                                                                                       | `contentsClassName`, `triggerClassName`, `footerClassName`, `footerStyle`                                                    | `classNameDialog`, `className`, `classNameFooter`, `styleFooter`                                                                                                       | Deprecated                                                    |
-| `Popover`                                                                                                       | `heading` with `ariaLabelledby`                                                                                              | One or the other                                                                                                                                                       | Breaking                                                      |
-| `Popover`                                                                                                       | `icon` on any variant                                                                                                        | `icon` only with `variant="feature"`                                                                                                                                   | Breaking                                                      |
-| `Popover`                                                                                                       | `onRequestClose` passed `{}` for a trigger click or hover close, `undefined` for Escape                                      | Always `(event, { trigger })`: `'triggerClick'`, `'mouseLeave'`; Escape passes the keydown event                                                                       | Breaking (runtime)                                            |
-| `EditDialog` (`components/popover/edit-dialog`)                                                                 | Unknown props                                                                                                                | Rejected                                                                                                                                                               | Breaking                                                      |
-| `ProgressIndicator`                                                                                             | `completedSteps`, `disabledSteps`, `errorSteps`                                                                              | `steps[].status`                                                                                                                                                       | Deprecated                                                    |
-| `ProgressIndicator`                                                                                             | `selectedStep` object matched by fields                                                                                      | A step `id` (an object matches by `id`)                                                                                                                                | Breaking (runtime)                                            |
-| `ProgressIndicator`                                                                                             | Any prop with any `type`                                                                                                     | `errorSteps`, `disabledSteps`, `tooltip`, `orientation`, `variant` rejected with `type="path"`; `orientation="horizontal"` rejected with `variant="setup-assistant"`   | Breaking                                                      |
-| `ProgressIndicator`                                                                                             | `steps[].onRenderSetupAssistantAction`                                                                                       | `steps[].setupAssistantAction`                                                                                                                                         | Deprecated                                                    |
-| `ProgressRing`                                                                                                  | `icon` without `hasIcon`                                                                                                     | Requires `hasIcon`                                                                                                                                                     | Breaking                                                      |
-| `ProgressRing`                                                                                                  | `THEME_OPTIONS.WARNING`                                                                                                      | `theme="warning"` (`ProgressRingTheme`)                                                                                                                                | Breaking                                                      |
-| `Radio`                                                                                                         | `label`                                                                                                                      | `labels.label`                                                                                                                                                         | Breaking                                                      |
-| `Radio`                                                                                                         | `defaultChecked`, uncontrolled                                                                                               | `checked` and `onChange` required                                                                                                                                      | Breaking                                                      |
-| `Radio`                                                                                                         | `requestFocus`, `onRequestFocus`                                                                                             | `refs.input`                                                                                                                                                           | Deprecated                                                    |
-| `Radio`                                                                                                         | `description`; visual-picker props on any variant; string `tabIndex`                                                         | Removed; `coverable`, `vertical`, `size`, `visualPicker*` need `variant="visual-picker"`, `style` needs `variant="swatch"`; number `tabIndex`                          | Breaking                                                      |
-| `RadioGroup`, `RadioButtonGroup`                                                                                | `checked` on each child                                                                                                      | `value: string \| null` and `onChange(event, { value })` on the group; children from `components/radio-group/radio`                                                    | Breaking (`checked` on children deprecated)                   |
-| `RadioGroup`                                                                                                    | `style` on `base`                                                                                                            | `style` only with `variant="button-group"`                                                                                                                             | Breaking                                                      |
-| `ScopedNotification`                                                                                            | `iconName`                                                                                                                   | Ignored (typed `@deprecated` until 11.0.0); pass `icon={<Icon … />}`                                                                                                   | Breaking (runtime)                                            |
-| `SetupAssistant`                                                                                                | `progressBar` without `isCard`                                                                                               | Requires `isCard`                                                                                                                                                      | Breaking                                                      |
-| `SetupAssistant`, `SetupAssistantStep`                                                                          | `onStepToggleIsOpen`/`onToggleIsOpen` data `isOpen` was the current state                                                    | The requested state; a step without `isOpen` toggles itself (`defaultIsOpen`)                                                                                          | Breaking (runtime)                                            |
-| `SetupAssistantStep`                                                                                            | `onRenderAction`, `onRenderContent`, `onRenderFigure`                                                                        | `action`, `content`, `figure`                                                                                                                                          | Deprecated                                                    |
-| `SimpleDataTable`                                                                                               | `onChange(selection, event)`                                                                                                 | `onRowChange(event, { selection })`, required with `selectRows`                                                                                                        | Breaking                                                      |
-| `SimpleDataTable`                                                                                               | `assistiveTextFor*` props (table and column)                                                                                 | The matching `assistiveText` key on the table                                                                                                                          | Breaking                                                      |
-| `SimpleDataTable`                                                                                               | Selection matched by deep comparison; `isSorted` flipped its own direction                                                   | Matched by `id`; columns render `sortDirection`, update it from `onSort`                                                                                               | Breaking (runtime)                                            |
-| `SimpleDataTable`                                                                                               | Extra keys on items, columns, `assistiveText`                                                                                | Rejected; item `type` is `'header-row'` or unset                                                                                                                       | Breaking                                                      |
-| `SimpleDataTable`                                                                                               | `resizable`, `resizableOptions`                                                                                              | Removed; set `fixedHeader`, `fixedLayout`, `keyboardNavigation`                                                                                                        | Breaking                                                      |
-| `SimpleDataTable`                                                                                               | `fixedLayout` added `slds-table_resizable-cols` and `role="grid"`                                                            | `role="grid"`/`"gridcell"` only with both `fixedLayout` and `keyboardNavigation`; no resizable class                                                                   | Breaking (runtime)                                            |
-| `SimpleDataTable`                                                                                               | `onRenderSubHeadingRow`                                                                                                      | `renderSubHeadingRow`                                                                                                                                                  | Deprecated                                                    |
-| `SimpleDataTable`                                                                                               | `onFixedHeaderResize`, `onToggleFixedHeaderListeners`                                                                        | No replacement (a `ResizeObserver` handles it)                                                                                                                         | Deprecated                                                    |
-| `Slider`                                                                                                        | `defaultValue`                                                                                                               | `value` and `onChange` required                                                                                                                                        | Breaking                                                      |
-| `Slider`                                                                                                        | `classNameContainer`                                                                                                         | `className`                                                                                                                                                            | Deprecated                                                    |
-| `Slider`, `Textarea`                                                                                            | `label`, `errorText`                                                                                                         | `labels.label`; `labels.error` with `hasError`                                                                                                                         | Deprecated                                                    |
-| `Spinner`                                                                                                       | `isInline`, `isInput`                                                                                                        | `placement="inline"`, `placement="input"`                                                                                                                              | Deprecated                                                    |
-| `Spinner`                                                                                                       | `containerClassName`, `containerStyle`                                                                                       | `className`, `style`                                                                                                                                                   | Deprecated                                                    |
-| `SplitView`                                                                                                     | `events.onOpen`, `events.onClose`                                                                                            | `events.onToggle(event, { isOpen })`                                                                                                                                   | Deprecated                                                    |
-| `SplitView`                                                                                                     | `assistiveText.toggleButtonOpen`, `toggleButtonClose` (inverted)                                                             | `closeToggle`, `openToggle`                                                                                                                                            | Deprecated                                                    |
-| `SplitViewHeader`, `SplitViewListbox` items                                                                     | Extra keys                                                                                                                   | Rejected                                                                                                                                                               | Breaking                                                      |
-| `SplitViewListbox`                                                                                              | Item objects in `selection`/`unread`, uncontrolled                                                                           | Item ids; `selection` and `events.onSelect` required; items need `id`                                                                                                  | Breaking (item objects deprecated)                            |
-| `SplitViewListbox`                                                                                              | `listItem` (a component)                                                                                                     | `renderListItem({ isFocused, isSelected, isUnread, item })`                                                                                                            | Deprecated                                                    |
-| `SplitViewListbox`                                                                                              | `className` with any array or object values                                                                                  | `string \| string[] \| Record<string, boolean>`                                                                                                                        | Breaking                                                      |
-| `Tabs`                                                                                                          | `onSelect(selectedIndex, lastIndex)`; returning `false` cancelled                                                            | `onSelect(event, { value, previousValue, selectedIndex, previousIndex })`; don't update `value` to refuse                                                              | Breaking                                                      |
-| `Tabs`                                                                                                          | `defaultSelectedIndex`, uncontrolled                                                                                         | `value` (matched to `TabsPanel` `value`) and `onSelect` required                                                                                                       | Breaking                                                      |
-| `Tabs`                                                                                                          | `selectedIndex`                                                                                                              | `value`                                                                                                                                                                | Deprecated                                                    |
-| `Tabs`                                                                                                          | `components/tabs/pane`                                                                                                       | `components/tabs/panel` (`TabsPanel`)                                                                                                                                  | Breaking                                                      |
-| `Tabs`                                                                                                          | `import` of `styles/tabs/tab.css` for disabled tabs                                                                          | Removed: delete the import. A disabled tab still gets `slds-disabled` and `aria-disabled="true"`; style `.slds-disabled` tabs in your own CSS if you need a visual cue | Breaking (runtime)                                            |
-| `TabChildProps`, `FileChildProps` types                                                                         |                                                                                                                              | `TabsPanelProps`, `FileProps`                                                                                                                                          | Deprecated                                                    |
-| `Textarea`                                                                                                      | `defaultValue`, string `maxLength`                                                                                           | `value` and `onChange(event, { value })` required; number `maxLength`; aria props use `TextareaHTMLAttributes`                                                         | Breaking                                                      |
-| `Toast`                                                                                                         | Close button always rendered                                                                                                 | Only with `dismissible`                                                                                                                                                | Breaking (runtime)                                            |
-| `Toast`                                                                                                         | `onClickHeadingLink` typed loosely                                                                                           | `(event: MouseEvent<HTMLAnchorElement>) => void`, the click event only                                                                                                 | Breaking                                                      |
-| `Toast`                                                                                                         | `onRequestClose()`                                                                                                           | `onRequestClose(event, { trigger })`                                                                                                                                   | Non-breaking                                                  |
-| `Toast`                                                                                                         | `variant` required                                                                                                           | Optional, defaults to `info`                                                                                                                                           | Non-breaking                                                  |
-| `Toast`                                                                                                         | Node `assistiveText.closeButton`                                                                                             | A `string`                                                                                                                                                             | Breaking                                                      |
-| `Tooltip`                                                                                                       | `target`, `variant="info" \| "error"`                                                                                        | `onRequestTargetElement`, `theme`                                                                                                                                      | Breaking                                                      |
-| `Tooltip`                                                                                                       | `isOpen={false}` to turn it off                                                                                              | `isDisabled`; `isOpen` is controlled                                                                                                                                   | Breaking (runtime)                                            |
-| `Tooltip`                                                                                                       | Trigger as `children`                                                                                                        | `trigger`                                                                                                                                                              | Deprecated                                                    |
-| `Tree`                                                                                                          | `onClick`, `onExpandClick`; writes `selected`/`expanded` to nodes                                                            | `selectedIds` (required) with `onSelect(event, { node, isSelected, selectedIds })`; `expandedIds`/`defaultExpandedIds` with `onRequestToggle`                          | Breaking (`onClick`, `onExpandClick`, node fields deprecated) |
-| `Tree`                                                                                                          | `heading`, `assistiveText.label`                                                                                             | `labels.heading` or `assistiveText.heading`, not both                                                                                                                  | Deprecated                                                    |
-| `Tree`                                                                                                          | `listClassName`, `listStyle`                                                                                                 | `classNameList`, `styleList`                                                                                                                                           | Deprecated                                                    |
-| `Tree`                                                                                                          | `onScroll` data `percentage`                                                                                                 | `ratio`                                                                                                                                                                | Deprecated                                                    |
-| `Tree`                                                                                                          | `TreeNode` `type` any string; `FlattenedNode` export                                                                         | `'branch'` or `'item'` (only branches take `nodes`, `expanded`, `loading`); `FlattenedNode` removed                                                                    | Breaking                                                      |
-| `TrialBar`                                                                                                      | `labels.timeLeftUnit`, `labels.timeLeftUnitAfter`; `onRenderActions`                                                         | `labels.timeLeftAfter`; `actions`                                                                                                                                      | Deprecated                                                    |
-| `TrialBarDropdown`                                                                                              | `inverse`                                                                                                                    | Removed (always inverse)                                                                                                                                               | Breaking                                                      |
-| `VerticalNavigation`                                                                                            | Uncontrolled; first item selected by default                                                                                 | `selectedId: string \| null` and `onSelect` required                                                                                                                   | Breaking                                                      |
-| `VerticalNavigation`                                                                                            | Items without `url` rendered `<a href="#">`                                                                                  | `<button>`; `onSelect` event is `MouseEvent<HTMLAnchorElement \| HTMLButtonElement>`; items reject extra keys                                                          | Breaking                                                      |
-| `VisualPicker`                                                                                                  | `links` pickers took `className`, `id`, `label`, `labels`, `assistiveText`, `coverable`, `size`, `vertical`                  | Rejected                                                                                                                                                               | Breaking                                                      |
-| `VisualPickerLink`                                                                                              | `href` optional                                                                                                              | `href` required                                                                                                                                                        | Breaking                                                      |
-| `VisualPickerLink`                                                                                              | Class component; `ref` is the instance                                                                                       | Function component; `ref` is the `<a>`                                                                                                                                 | Breaking                                                      |
-| `WelcomeMat`                                                                                                    | `className` on the info content                                                                                              | `className` on `.slds-welcome-mat`                                                                                                                                     | Breaking (runtime)                                            |
-| `WelcomeMat`                                                                                                    | Any prop with any `variant`                                                                                                  | Union on `variant`; `splash` rejects tiles                                                                                                                             | Breaking                                                      |
-| `WelcomeMat`                                                                                                    | `onRenderInfoActions`; `WelcomeMatInfoBadge` `onCompleteRenderActions`                                                       | `infoActions`; `completeActions`                                                                                                                                       | Deprecated                                                    |
+### Several components
+
+- **Breaking** (`Alert`, `Toast`): `icon` any node → `icon` is an `Icon` element
+- **Breaking** (`Avatar`, `Breadcrumb`, `Button`, `ButtonStateful`, `Checkbox`, `Icon`, `Search`, `Spinner`, `Textarea`, `Tree`): String `assistiveText` → `assistiveText={{ label: '…' }}` (see each type for its keys)
+- **Deprecated** (`Checkbox`, `Radio`): `onRenderVisualPicker*` → `visualPickerFigure*`
+- **Breaking** (`Input`, `Search`, `CardFilter`): `inlineEditTrigger` without `isStatic`; `isStatic` on `Search` or `CardFilter` → Rejected; `inlineEditTrigger` needs `isStatic` on `Input`
+- **Breaking** (`InputIcon`, `ButtonIcon`): Extra props → Rejected; a clickable `InputIcon` requires `assistiveText.icon`
+- **Non-breaking** (`Modal`, `WelcomeMat`): `onRequestClose()` → `onRequestClose(event, { trigger })`
+- **Breaking (`checked` on children deprecated)** (`RadioGroup`, `RadioButtonGroup`): `checked` on each child → `value: string | null` and `onChange(event, { value })` on the group; children from `components/radio-group/radio`
+- **Breaking (runtime)** (`SetupAssistant`, `SetupAssistantStep`): `onStepToggleIsOpen`/`onToggleIsOpen` data `isOpen` was the current state → The requested state; a step without `isOpen` toggles itself (`defaultIsOpen`)
+- **Deprecated** (`Slider`, `Textarea`): `label`, `errorText` → `labels.label`; `labels.error` with `hasError`
+- **Breaking** (`SplitViewHeader`, `SplitViewListbox` items): Extra keys → Rejected
+- **Deprecated** (`TabChildProps`, `FileChildProps` types): use `TabsPanelProps`, `FileProps`
+
+### `Alert`
+
+- **Non-breaking**: `variant` required → `variant` optional, defaults to `info`
+
+### `Badge`
+
+- **Breaking (runtime)**: `style` on the icon container → `style` on the badge; `styleIcon` for the icon container
+
+### `BuilderHeaderToolbar`
+
+- **Deprecated**: `onRenderActions` → `actions`
+
+### `Button`
+
+- **Breaking**: `tooltip` → Wrap it: `<Tooltip content={…} trigger={<Button … />} />`
+- **Deprecated**: `requestFocus`, `onRequestFocus` → `ref` (or `buttonRef`), then `ref.current.focus()`
+- **Breaking**: `iconVariant` with any `variant` → `iconVariant` only with `variant="icon"`; `tabIndex` is a number
+
+### `ButtonStateful`
+
+- **Breaking (`active` deprecated)**: `active`, internal toggle → `isActive` (required) and `onClick(event, { isActive })`; the parent toggles it
+
+### `Card`
+
+- **Deprecated**: `empty={true}` for the default empty state → `isEmpty`; `empty` takes custom content only
+
+### `Carousel`
+
+- **Breaking (runtime)**: `onRequestAutoplayToggle` data `isAutoplayOn` was the current state → The requested state: `setIsAutoplayOn(data.isAutoplayOn)`
+- **Breaking (runtime)**: `onRequestPanelChange`/`onRequestAutoplayToggle` made it controlled → Controlled only by `currentPanel`/`isAutoplayOn`; `defaultCurrentPanel`, `defaultIsAutoplayOn`
+- **Deprecated**: `onRenderItem` → `renderItem({ item })`
+
+### `Checkbox`
+
+- **Breaking**: `defaultChecked`, uncontrolled → `checked` and `onChange` required (unless `disabled` or `readOnly`)
+- **Deprecated**: `requestFocus`, `onRequestFocus` → `ref` (forwarded to the `<input>`)
+- **Breaking**: `oldEventParameterOrder` → Removed; `onChange(event, data)`
+- **Breaking (runtime)**: Enter toggled the box → Only Space toggles; `readOnly` blocks `onChange`
+- **Breaking**: Any prop with any `variant` → `indeterminate` rejected with `toggle`; `className`, `errorText`, `required`, `tabIndex` rejected with `button-group` and `visual-picker`
+
+### `ColorPicker`
+
+- **Breaking**: Uncontrolled color → `value` and `events.onChange` required; `isOpen` is honored
+- **Breaking**: `swatchColors`, `defaultSelectedTab` with any `variant` → Only on the variants that show those tabs
+- **Deprecated**: `events.onValidateColor`, `events.onValidateWorkingColor` → `validateColor`, `validateWorkingColor`
+- **Deprecated**: Top-level `onOpen`, `onClose`, `onRequestOpen`, `onRequestClose` → The `events` keys
+
+### `Combobox`
+
+- **Breaking**: `defaultValue` → `value` and `events.onChange`
+- **Breaking (runtime)**: `optionsSearchEntity`/`optionsAddItem` clicks went to `onSelect` → `events.onSelectActionItem`; action rows never enter `selection`
+- **Deprecated**: Item `onClick` on action rows → `events.onSelectActionItem`
+- **Breaking (runtime)**: Enter on a `header`/`footer` row in `options` called its `onClick` → `events.onSelect` and a close, as a click does; `onClick` is not called
+- **Deprecated**: `onRenderMenuItem`, `menuItem` (a component) → `renderMenuItem({ assistiveText, isSelected, option })`
+- **Deprecated**: Option `type` for grouping → `category`; `type` is for structural rows
+- **Breaking**: Option `icon` any node → An `Icon` element
+- **Breaking**: `popover` variant without its props → Requires `popover` and `assistiveText.popoverLabel`; listbox variants require `options`
+- **Deprecated**: `singleInputDisabled` → `disabled` (now disables the input in every variant)
+- **Deprecated**: `variant="inline-listbox"` with `multiple` → `variant="base"` with `multiple`, which lists the selections after the input
+- **Breaking (runtime)**: `events.onClose` on a requested close → `events.onRequestClose` fires for every close path; `events.onClose` on real transitions
+- **Breaking (runtime)**: `input`, `popover` props overwritten → They win over the defaults; `input` `onChange` runs alongside
+- **Breaking**: `events` callbacks typed `data` as `Record<string, unknown>`; `onRequestClose` passed `{}` → Named `Combobox*Data` types, so `data.foo` is a type error. `onRequestClose` passes `{ trigger }`: `'cancel'`, or `'clickOutside'` in the popover variant
+- **Breaking**: `comboboxFilterAndLimit`, `comboboxAddSubheadings` typed `any` → Generic over `ComboboxOption`; `comboboxFilterAndLimit` requires `options` and `selection`
+
+### `DataTable`
+
+- **Breaking**: See [`DataTable` is `SimpleDataTable`](#datatable-is-simpledatatable) → `SimpleDataTable`
+
+### `DatePicker`
+
+- **Breaking**: `children` → `input`
+- **Breaking**: `label`, `placeholder`, `assistiveTextOpenCalendar` → `labels.label`, `labels.placeholder`, `assistiveText.openCalendar`
+- **Breaking**: Uncontrolled date, `formattedValue` → `value: Date | null` and `onChange` required; `data.date` can be `null`
+- **Non-breaking**: `onRequestOpen`, `onRequestClose` with no arguments → `(event, { trigger })`
+- **Breaking (runtime)**: Keyboard and typing set the open state directly; `onRequestOpen` without `isOpen` stopped it opening → Down/Up, Escape/Enter and typing go through `onRequestOpen`/`onRequestClose` (typing uses `'input-change'`), so controlled pickers open from the keyboard
+- **Deprecated**: `required`, `onBlur`, `onFocus`, `onKeyDown` → Set them on your own `Input` in `input`
+
+### `DockedComposer`
+
+- **Breaking (runtime)**: Body mounted while closed → Body unmounted while closed; `defaultIsOpen`
+
+### `DynamicIcon`
+
+- **Breaking**: Variant props with any `variant` → `scorePolarity`, `strengthLevel` (-3 to 3), `trendDirection` only with their variant
+
+### `EditDialog` (`components/popover/edit-dialog`)
+
+- **Breaking**: Unknown props → Rejected
+
+### `ExpandableSection`
+
+- **Breaking (runtime)**: `onToggleOpen` data `isOpen` was the current state → The requested state: `setIsOpen(data.isOpen)`
+- **Breaking**: `isOpen={false}` with `nonCollapsible` → Rejected; a non-collapsible section is always open
+
+### `File` (`Files`)
+
+- **Breaking**: `labels.title` optional, `href` default → `labels.title` required; no `href` default
+- **Deprecated**: `File.injectMoreActionsStyles()` → Remove the call; it returns `null` and `File` no longer needs it
+
+### `Filter`
+
+- **Breaking (runtime)**: Clicking opened a popover with `isOpen` set → `isOpen` controls it; `defaultIsOpen` starts it open
+
+### `Grid`
+
+- **Breaking**: Any `flavor` string → One of the SLDS grid modifiers
+
+### `Icon`
+
+- **Breaking**: String `assistiveText` → `assistiveText={{ label: '…' }}`
+- **Deprecated**: `productTheme` → Set the background yourself: `style={{ backgroundColor: '#00857d' }}` or a class you own
+
+### `Input`
+
+- **Breaking**: `defaultValue` → `value` and `onChange`; the counter no longer steps itself
+- **Breaking**: `assistiveText.fieldLevelHelpButton` → `assistiveText.triggerLearnMoreIcon` on the `Tooltip` in `fieldLevelHelpTooltip`
+- **Breaking**: Counter props on the base variant; `label` with `assistiveText.label`; `fixedTextLeft` with `fixedTextRight`; string lengths → Rejected. `tabIndex`, `maxLength`, `minLength` are numbers
+
+### `MenuDropdown`
+
+- **Breaking**: `onSelect(option, data)` → `onSelect(event, { option, optionIndex, value })`
+- **Breaking (runtime)**: Internal selection → `value` drives the checkmark; update it from `data.value`
+- **Breaking**: `tooltip`, `offset`, `isInline` → Wrap the trigger in a `Tooltip`; no replacement (automatic); `menuPosition="relative"`
+- **Deprecated**: `DropdownTrigger` child → `trigger`
+- **Deprecated**: `listItemRenderer` (a component) → `renderMenuItem({ icon, isSelected, option, optionIndex })`
+- **Breaking (runtime)**: `isOpen` controlled only when a boolean; `onOpen`/`onClose` for requests → Controlled when not `undefined`; use `onRequestOpen`/`onRequestClose`
+- **Breaking**: String `tabIndex`, `width="bottom"`, `length={null}`, `iconVariant="small"` → Number `tabIndex`; others removed; an icon trigger needs `iconName` or `trigger`
+- **Breaking**: Options of any shape → `MenuDropdownOption` is a union on `type`; icon `category` is checked
+- **Breaking**: `multiple` with any `value` → With `multiple`, `value` is an array; without it, one value. `onSelect` reports `data.value` in the same shape
+- **Breaking**: Neither `options` nor `children` → Rejected; pass `options` or `children`
+
+### `Modal`
+
+- **Breaking**: `title`, `closeButtonAssistiveText` → `heading`, `assistiveText.closeButton`
+- **Deprecated**: `containerClassName`, `contentClassName`, `contentStyle`, `footerClassName`, `headerClassName`, `portalClassName` → `classNameContainer`, `classNameContent`, `styleContent`, `classNameFooter`, `classNameHeader`, `classNamePortal`
+
+### `ModalTrigger`
+
+- **Breaking**: `ModalTrigger.open(…)` → `Modal` with `isOpen`
+
+### `PageHeader`
+
+- **Breaking**: Any prop with any `variant` → Union on `variant`: no `trail`, `label` or `details` on `base`; no `details` on `object-home`/`related-list`; `details` flavor is `n-of-m`
+- **Deprecated**: `onRenderActions`, `onRenderControls` → `actions`, `controls`
+
+### `PanelFilterGroup`
+
+- **Breaking (runtime)**: `assistiveTextCloseFilterPanel` → Ignored (typed `@deprecated` until 11.0.0); use `assistiveText.closeButton`
+- **Breaking**: `header`/`footer` with `variant="panel"`; panel callbacks without it → Rejected
+
+### `Pill`
+
+- **Breaking**: Any combination → `href` rejected on the option variant; one of `icon`/`avatar`, one of `labels.label`/`children`; number `tabIndex`
+
+### `PillContainer`
+
+- **Breaking**: Options without `id`, extra keys → `id` required; no extra keys
+- **Deprecated**: `onClickPill`, `onRequestRemovePill` → `events.onClickPill`, `events.onRequestRemovePill`
+
+### `Popover`
+
+- **Breaking**: `closeButtonAssistiveText`, `offset` → `assistiveText.closeButton`; no replacement
+- **Breaking (runtime)**: `className`, `style` on the dialog → On the trigger wrapper; `classNameDialog`, `styleDialog` for the dialog
+- **Deprecated**: `contentsClassName`, `triggerClassName`, `footerClassName`, `footerStyle` → `classNameDialog`, `className`, `classNameFooter`, `styleFooter`
+- **Breaking**: `heading` with `ariaLabelledby` → One or the other
+- **Breaking**: `icon` on any variant → `icon` only with `variant="feature"`
+- **Breaking (runtime)**: `onRequestClose` passed `{}` for a trigger click or hover close, `undefined` for Escape → Always `(event, { trigger })`: `'triggerClick'`, `'mouseLeave'`; Escape passes the keydown event
+
+### `ProgressIndicator`
+
+- **Deprecated**: `completedSteps`, `disabledSteps`, `errorSteps` → `steps[].status`
+- **Breaking (runtime)**: `selectedStep` object matched by fields → A step `id` (an object matches by `id`)
+- **Breaking**: Any prop with any `type` → `errorSteps`, `disabledSteps`, `tooltip`, `orientation`, `variant` rejected with `type="path"`; `orientation="horizontal"` rejected with `variant="setup-assistant"`
+- **Deprecated**: `steps[].onRenderSetupAssistantAction` → `steps[].setupAssistantAction`
+
+### `ProgressRing`
+
+- **Breaking**: `icon` without `hasIcon` → Requires `hasIcon`
+- **Breaking**: `THEME_OPTIONS.WARNING` → `theme="warning"` (`ProgressRingTheme`)
+
+### `Radio`
+
+- **Breaking**: `label` → `labels.label`
+- **Breaking**: `defaultChecked`, uncontrolled → `checked` and `onChange` required
+- **Deprecated**: `requestFocus`, `onRequestFocus` → `refs.input`
+- **Breaking**: `description`; visual-picker props on any variant; string `tabIndex` → Removed; `coverable`, `vertical`, `size`, `visualPicker*` need `variant="visual-picker"`, `style` needs `variant="swatch"`; number `tabIndex`
+
+### `RadioGroup`
+
+- **Breaking**: `style` on `base` → `style` only with `variant="button-group"`
+
+### `ScopedNotification`
+
+- **Breaking (runtime)**: `iconName` → Ignored (typed `@deprecated` until 11.0.0); pass `icon={<Icon … />}`
+
+### `SetupAssistant`
+
+- **Breaking**: `progressBar` without `isCard` → Requires `isCard`
+
+### `SetupAssistantStep`
+
+- **Deprecated**: `onRenderAction`, `onRenderContent`, `onRenderFigure` → `action`, `content`, `figure`
+
+### `SimpleDataTable`
+
+- **Breaking**: `onChange(selection, event)` → `onRowChange(event, { selection })`, required with `selectRows`
+- **Breaking**: `assistiveTextFor*` props (table and column) → The matching `assistiveText` key on the table
+- **Breaking (runtime)**: Selection matched by deep comparison; `isSorted` flipped its own direction → Matched by `id`; columns render `sortDirection`, update it from `onSort`
+- **Breaking**: Extra keys on items, columns, `assistiveText` → Rejected; item `type` is `'header-row'` or unset
+- **Breaking**: `resizable`, `resizableOptions` → Removed; set `fixedHeader`, `fixedLayout`, `keyboardNavigation`
+- **Breaking (runtime)**: `fixedLayout` added `slds-table_resizable-cols` and `role="grid"` → `role="grid"`/`"gridcell"` only with both `fixedLayout` and `keyboardNavigation`; no resizable class
+- **Deprecated**: `onRenderSubHeadingRow` → `renderSubHeadingRow`
+- **Deprecated**: `onFixedHeaderResize`, `onToggleFixedHeaderListeners` → No replacement (a `ResizeObserver` handles it)
+
+### `Slider`
+
+- **Breaking**: `defaultValue` → `value` and `onChange` required
+- **Deprecated**: `classNameContainer` → `className`
+
+### `Spinner`
+
+- **Deprecated**: `isInline`, `isInput` → `placement="inline"`, `placement="input"`
+- **Deprecated**: `containerClassName`, `containerStyle` → `className`, `style`
+
+### `SplitView`
+
+- **Deprecated**: `events.onOpen`, `events.onClose` → `events.onToggle(event, { isOpen })`
+- **Deprecated**: `assistiveText.toggleButtonOpen`, `toggleButtonClose` (inverted) → `closeToggle`, `openToggle`
+
+### `SplitViewListbox`
+
+- **Breaking (item objects deprecated)**: Item objects in `selection`/`unread`, uncontrolled → Item ids; `selection` and `events.onSelect` required; items need `id`
+- **Deprecated**: `listItem` (a component) → `renderListItem({ isFocused, isSelected, isUnread, item })`
+- **Breaking**: `className` with any array or object values → `string | string[] | Record<string, boolean>`
+
+### `Tabs`
+
+- **Breaking**: `onSelect(selectedIndex, lastIndex)`; returning `false` cancelled → `onSelect(event, { value, previousValue, selectedIndex, previousIndex })`; don't update `value` to refuse
+- **Breaking**: `defaultSelectedIndex`, uncontrolled → `value` (matched to `TabsPanel` `value`) and `onSelect` required
+- **Deprecated**: `selectedIndex` → `value`
+- **Breaking**: `components/tabs/pane` → `components/tabs/panel` (`TabsPanel`)
+- **Breaking (runtime)**: `import` of `styles/tabs/tab.css` for disabled tabs → Removed: delete the import. A disabled tab still gets `slds-disabled` and `aria-disabled="true"`; style `.slds-disabled` tabs in your own CSS if you need a visual cue
+
+### `Textarea`
+
+- **Breaking**: `defaultValue`, string `maxLength` → `value` and `onChange(event, { value })` required; number `maxLength`; aria props use `TextareaHTMLAttributes`
+
+### `Toast`
+
+- **Breaking (runtime)**: Close button always rendered → Only with `dismissible`
+- **Breaking**: `onClickHeadingLink` typed loosely → `(event: MouseEvent<HTMLAnchorElement>) => void`, the click event only
+- **Non-breaking**: `onRequestClose()` → `onRequestClose(event, { trigger })`
+- **Non-breaking**: `variant` required → Optional, defaults to `info`
+- **Breaking**: Node `assistiveText.closeButton` → A `string`
+
+### `Tooltip`
+
+- **Breaking**: `target`, `variant="info" | "error"` → `onRequestTargetElement`, `theme`
+- **Breaking (runtime)**: `isOpen={false}` to turn it off → `isDisabled`; `isOpen` is controlled
+- **Deprecated**: Trigger as `children` → `trigger`
+
+### `Tree`
+
+- **Breaking (`onClick`, `onExpandClick`, node fields deprecated)**: `onClick`, `onExpandClick`; writes `selected`/`expanded` to nodes → `selectedIds` (required) with `onSelect(event, { node, isSelected, selectedIds })`; `expandedIds`/`defaultExpandedIds` with `onRequestToggle`
+- **Deprecated**: `heading`, `assistiveText.label` → `labels.heading` or `assistiveText.heading`, not both
+- **Deprecated**: `listClassName`, `listStyle` → `classNameList`, `styleList`
+- **Deprecated**: `onScroll` data `percentage` → `ratio`
+- **Breaking**: `TreeNode` `type` any string; `FlattenedNode` export → `'branch'` or `'item'` (only branches take `nodes`, `expanded`, `loading`); `FlattenedNode` removed
+
+### `TrialBar`
+
+- **Deprecated**: `labels.timeLeftUnit`, `labels.timeLeftUnitAfter`; `onRenderActions` → `labels.timeLeftAfter`; `actions`
+
+### `TrialBarDropdown`
+
+- **Breaking**: `inverse` → Removed (always inverse)
+
+### `VerticalNavigation`
+
+- **Breaking**: Uncontrolled; first item selected by default → `selectedId: string | null` and `onSelect` required
+- **Breaking**: Items without `url` rendered `<a href="#">` → `<button>`; `onSelect` event is `MouseEvent<HTMLAnchorElement | HTMLButtonElement>`; items reject extra keys
+
+### `VisualPicker`
+
+- **Breaking**: `links` pickers took `className`, `id`, `label`, `labels`, `assistiveText`, `coverable`, `size`, `vertical` → Rejected
+
+### `VisualPickerLink`
+
+- **Breaking**: `href` optional → `href` required
+- **Breaking**: Class component; `ref` is the instance → Function component; `ref` is the `<a>`
+
+### `WelcomeMat`
+
+- **Breaking (runtime)**: `className` on the info content → `className` on `.slds-welcome-mat`
+- **Breaking**: Any prop with any `variant` → Union on `variant`; `splash` rejects tiles
+- **Deprecated**: `onRenderInfoActions`; `WelcomeMatInfoBadge` `onCompleteRenderActions` → `infoActions`; `completeActions`
