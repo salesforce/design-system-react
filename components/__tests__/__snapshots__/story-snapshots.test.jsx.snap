@@ -2708,7 +2708,7 @@ exports[`Story HTML snapshots > Checkbox > Error 1`] = `
   <div class="slds-grid slds-grid_pull-padded slds-grid_vertical-align-center">
     <div class="slds-col_padded">
       <div class="slds-form-element slds-has-error">
-        <div class="slds-form-element__control"><span class="slds-checkbox"><input id="checkbox-error-example" type="checkbox" aria-describedby="checkbox-error-example-error-text" /><label class="slds-checkbox__label" for="checkbox-error-example"><span class="slds-checkbox_faux"></span><span class="slds-form-element__label">Checkbox label</span><span class="slds-assistive-text">Error state</span></label></span></div>
+        <div class="slds-form-element__control"><span class="slds-checkbox"><input id="checkbox-error-example" type="checkbox" aria-invalid="true" aria-describedby="checkbox-error-example-error-text" /><label class="slds-checkbox__label" for="checkbox-error-example"><span class="slds-checkbox_faux"></span><span class="slds-form-element__label">Checkbox label</span><span class="slds-assistive-text">Error state</span></label></span></div>
         <div class="slds-form-element__help" id="checkbox-error-example-error-text">This field is required</div>
       </div>
     </div>
@@ -2816,7 +2816,7 @@ exports[`Story HTML snapshots > Checkbox > ToggleLLM 1`] = `
         <div class="slds-form-element"><label class="slds-checkbox_toggle slds-grid" for="checkbox-toggle-example"><span class="slds-form-element__label slds-m-bottom_none">Toggle</span><input id="checkbox-toggle-example" type="checkbox" aria-describedby="checkbox-toggle-example-desc" /><span id="checkbox-toggle-example-desc" class="slds-checkbox_faux_container" aria-live="assertive"><span class="slds-checkbox_faux"></span><span class="slds-checkbox_on">Enabled</span><span class="slds-checkbox_off">Disabled</span></span></label></div>
       </div>
       <div class="slds-col_padded">
-        <div class="slds-form-element slds-has-error"><label class="slds-checkbox_toggle slds-grid" for="checkbox-toggle-example--error"><span class="slds-form-element__label slds-m-bottom_none">Toggle</span><input id="checkbox-toggle-example--error" type="checkbox" aria-describedby="checkbox-toggle-example--error-desc checkbox-toggle-example--error-error-text" /><span id="checkbox-toggle-example--error-desc" class="slds-checkbox_faux_container" aria-live="assertive"><span class="slds-checkbox_faux"></span><span class="slds-checkbox_on">Enabled</span><span class="slds-checkbox_off">Disabled</span></span></label>
+        <div class="slds-form-element slds-has-error"><label class="slds-checkbox_toggle slds-grid" for="checkbox-toggle-example--error"><span class="slds-form-element__label slds-m-bottom_none">Toggle</span><input id="checkbox-toggle-example--error" type="checkbox" aria-invalid="true" aria-describedby="checkbox-toggle-example--error-desc checkbox-toggle-example--error-error-text" /><span id="checkbox-toggle-example--error-desc" class="slds-checkbox_faux_container" aria-live="assertive"><span class="slds-checkbox_faux"></span><span class="slds-checkbox_on">Enabled</span><span class="slds-checkbox_off">Disabled</span></span></label>
           <div class="slds-form-element__help" id="checkbox-toggle-example--error-error-text">This field has an error</div>
         </div>
       </div>
@@ -2850,7 +2850,7 @@ exports[`Story HTML snapshots > Checkbox > ToggleRequired 1`] = `
 
 exports[`Story HTML snapshots > Checkbox > ToggleWithError 1`] = `
 "<div class="slds-p-around_medium">
-  <div class="slds-form-element slds-has-error"><label class="slds-checkbox_toggle slds-grid" for="checkbox-toggle-error"><span class="slds-form-element__label slds-m-bottom_none">Toggle with Error</span><input id="checkbox-toggle-error" type="checkbox" aria-describedby="checkbox-toggle-error-desc checkbox-toggle-error-error-text" name="checkbox-toggle-error" /><span id="checkbox-toggle-error-desc" class="slds-checkbox_faux_container" aria-live="assertive"><span class="slds-checkbox_faux"></span><span class="slds-checkbox_on">Enabled</span><span class="slds-checkbox_off">Disabled</span></span></label>
+  <div class="slds-form-element slds-has-error"><label class="slds-checkbox_toggle slds-grid" for="checkbox-toggle-error"><span class="slds-form-element__label slds-m-bottom_none">Toggle with Error</span><input id="checkbox-toggle-error" type="checkbox" aria-invalid="true" aria-describedby="checkbox-toggle-error-desc checkbox-toggle-error-error-text" name="checkbox-toggle-error" /><span id="checkbox-toggle-error-desc" class="slds-checkbox_faux_container" aria-live="assertive"><span class="slds-checkbox_faux"></span><span class="slds-checkbox_on">Enabled</span><span class="slds-checkbox_off">Disabled</span></span></label>
     <div class="slds-form-element__help" id="checkbox-toggle-error-error-text">Please enable this setting.</div>
   </div>
 </div>"
@@ -2867,7 +2867,7 @@ exports[`Story HTML snapshots > Checkbox > WithAssistiveText 1`] = `
 exports[`Story HTML snapshots > Checkbox > WithError 1`] = `
 "<div class="slds-p-around_medium">
   <div class="slds-form-element is-required slds-has-error">
-    <div class="slds-form-element__control"><span class="slds-checkbox"><abbr class="slds-required" title="required">*</abbr><input id="checkbox-error" required="" type="checkbox" aria-describedby="checkbox-error-error-text" name="checkbox-error" /><label class="slds-checkbox__label" for="checkbox-error"><span class="slds-checkbox_faux"></span><span class="slds-form-element__label">Checkbox with Error</span></label></span></div>
+    <div class="slds-form-element__control"><span class="slds-checkbox"><abbr class="slds-required" title="required">*</abbr><input id="checkbox-error" required="" type="checkbox" aria-invalid="true" aria-describedby="checkbox-error-error-text" name="checkbox-error" /><label class="slds-checkbox__label" for="checkbox-error"><span class="slds-checkbox_faux"></span><span class="slds-form-element__label">Checkbox with Error</span></label></span></div>
     <div class="slds-form-element__help" id="checkbox-error-error-text">This field is required.</div>
   </div>
 </div>"
