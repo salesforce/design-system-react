@@ -26,6 +26,9 @@ const SCRIPT = fileURLToPath(new URL('../release.ts', import.meta.url));
 const CHANGELOG_SCRIPT = fileURLToPath(
 	new URL('../changelog.ts', import.meta.url)
 );
+const SECTIONS_SCRIPT = fileURLToPath(
+	new URL('../pr-sections.ts', import.meta.url)
+);
 const ROADMAP_SCRIPT = fileURLToPath(
 	new URL('../roadmap-snapshot.ts', import.meta.url)
 );
@@ -133,6 +136,7 @@ beforeEach(() => {
 	git('remote', 'add', 'origin', origin);
 	copyFileSync(SCRIPT, join(work, 'scripts', 'release.ts'));
 	copyFileSync(CHANGELOG_SCRIPT, join(work, 'scripts', 'changelog.ts'));
+	copyFileSync(SECTIONS_SCRIPT, join(work, 'scripts', 'pr-sections.ts'));
 	copyFileSync(ROADMAP_SCRIPT, join(work, 'scripts', 'roadmap-snapshot.ts'));
 	git('add', '-A');
 	seedMaster(BASE_PACKAGE);
