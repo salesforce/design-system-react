@@ -21,6 +21,7 @@
 import { execFileSync } from 'child_process';
 import { readFileSync } from 'fs';
 import { fileURLToPath } from 'url';
+import { parseBodySection } from './pr-sections.ts';
 
 export const SECTIONS = [
 	'Added',
@@ -63,7 +64,6 @@ export interface Collected {
 
 const REPO = 'salesforce/design-system-react';
 const REPO_URL = `https://github.com/${REPO}`;
-const EMPTY = /^(none|n\/a|-)\.?$/i;
 
 const emptyEntries = (): Entries => ({
 	Added: [],
@@ -110,48 +110,16 @@ export function mergedPrs(log: string): MergedPr[] {
 
 /** Read the `Changelog` section of a PR body. */
 export function parseChangelogSection(body: string): ParsedBody {
+	const section = parseBodySection(body, 'Changelog');
 	const result: ParsedBody = {
-		found: false,
+		found: section.found,
 		entries: emptyEntries(),
 		notes: [],
 	};
-	const lines = body
-		.replace(/<!--[\s\S]*?-->/g, '')
-		.replace(/\r\n/g, '\n')
-		.split('\n');
-
-	let level = 0;
-	let items: string[] | null = null;
-
-	for (const line of lines) {
-		const heading = line.match(/^(#{1,6})\s+(.*?)\s*#*\s*$/);
-		if (!result.found) {
-			if (heading && /^changelog$/i.test(heading[2])) {
-				result.found = true;
-				level = heading[1].length;
-			}
-			continue;
-		}
-		if (/^\s*(-{3,}|\*{3,}|_{3,})\s*$/.test(line)) break;
-		if (heading) {
-			if (heading[1].length <= level) break;
-			const name = sectionName(heading[2]);
-			items =
-				name === 'Release notes'
-					? result.notes
-					: name
-						? result.entries[name]
-						: null;
-			continue;
-		}
-		if (!items) continue;
-		const bullet = line.match(/^[-*+]\s+(.*)$/);
-		if (bullet) {
-			if (!EMPTY.test(bullet[1].trim())) items.push(bullet[1].trimEnd());
-		} else if (line.trim() && items.length) {
-			// A continuation line of the last entry.
-			items[items.length - 1] += `\n${line.trimEnd()}`;
-		}
+	for (const [heading, items] of section.groups) {
+		const name = sectionName(heading);
+		if (name === 'Release notes') result.notes.push(...items);
+		else if (name) result.entries[name].push(...items);
 	}
 	return result;
 }
@@ -349,10 +317,50 @@ export interface GeneratedRelease {
 	collected: Collected;
 }
 
+export interface MergedPullRequest extends PullRequest {
+	/** The merge (or squash) commit. */
+	sha: string;
+}
+
 /**
- * Read the PRs merged in `range` (for example `v11.0.0-rc.3..origin/master`)
- * and return the new CHANGELOG.md text. Returns null when `changelog` has no
- * `## [Unreleased]` heading.
+ * The PRs merged in `range` (for example `v11.0.0-rc.3..origin/master`),
+ * oldest first, with their title and body from `gh`.
+ */
+export function fetchMergedPrs(options: {
+	range: string;
+	cwd: string;
+}): MergedPullRequest[] {
+	const run = (cmd: string, args: string[]) =>
+		execFileSync(cmd, args, {
+			cwd: options.cwd,
+			encoding: 'utf8',
+			stdio: ['pipe', 'pipe', 'inherit'],
+		}).trim();
+	return mergedPrs(run('git', ['log', '--format=%H%x09%s', options.range])).map(
+		({ number: n, sha }): MergedPullRequest => {
+			const json: unknown = JSON.parse(
+				run('gh', [
+					'pr',
+					'view',
+					String(n),
+					'--repo',
+					REPO,
+					'--json',
+					'number,title,body,url',
+				])
+			);
+			if (!isPullRequest(json))
+				throw new Error(`unexpected gh output for #${n}`);
+			return { ...json, sha };
+		}
+	);
+}
+
+/**
+ * Return the new CHANGELOG.md text for the PRs merged in `range`. To read the
+ * PRs only once for several release steps, pass `loadPrs` (a cached
+ * `fetchMergedPrs()` call); it runs only when the changelog has an
+ * `## [Unreleased]` heading. Returns null when it has none.
  */
 export function generateReleaseSection(options: {
 	changelog: string;
@@ -361,48 +369,27 @@ export function generateReleaseSection(options: {
 	previousVersion: string;
 	date: string;
 	cwd: string;
+	loadPrs?: () => MergedPullRequest[];
 }): GeneratedRelease | null {
 	if (!UNRELEASED.test(options.changelog)) return null;
-	const run = (cmd: string, args: string[]) =>
-		execFileSync(cmd, args, {
-			cwd: options.cwd,
-			encoding: 'utf8',
-			stdio: ['pipe', 'pipe', 'inherit'],
-		}).trim();
-	const merged = mergedPrs(
-		run('git', ['log', '--format=%H%x09%s', options.range])
-	);
+	const prs = options.loadPrs?.() ?? fetchMergedPrs(options);
 	// A PR whose own diff edited CHANGELOG.md already has its entries in it.
 	const inFile = new Set(
-		merged
+		prs
 			.filter(
 				({ sha }) =>
-					run('git', [
-						'diff',
-						'--name-only',
-						`${sha}^1`,
-						sha,
-						'--',
-						'CHANGELOG.md',
-					]) !== ''
+					execFileSync(
+						'git',
+						['diff', '--name-only', `${sha}^1`, sha, '--', 'CHANGELOG.md'],
+						{
+							cwd: options.cwd,
+							encoding: 'utf8',
+							stdio: ['pipe', 'pipe', 'inherit'],
+						}
+					).trim() !== ''
 			)
 			.map(({ number }) => number)
 	);
-	const prs = merged.map(({ number: n }): PullRequest => {
-		const json: unknown = JSON.parse(
-			run('gh', [
-				'pr',
-				'view',
-				String(n),
-				'--repo',
-				REPO,
-				'--json',
-				'number,title,body,url',
-			])
-		);
-		if (!isPullRequest(json)) throw new Error(`unexpected gh output for #${n}`);
-		return json;
-	});
 	const collected = collect(prs, inFile);
 	const changelog = writeReleaseSection(
 		options.changelog,
