@@ -33,6 +33,26 @@ To change an entry that is already in [Unreleased], add an instruction here:
 #### Release notes
 -->
 
+### Migration
+
+<!--
+Do not add new entries to docs/migration-v11.md. Write them here; the release
+PR adds each bullet under its component heading in "Per-component changes".
+Use one #### heading for each component, with the export name in backticks,
+or "Several components" for a change to more than one. Start each bullet with
+its status: **Breaking**, **Breaking (runtime)**, **Deprecated** or
+**Non-breaking**. To change an entry that is already in the guide, edit the
+file. Write "None" for a change with no migration step.
+
+#### `Combobox`
+
+- **Breaking**: `oldProp` → `newProp`
+
+#### Several components
+
+- **Breaking** (`Alert`, `Toast`): `icon` any node → an `Icon` element
+-->
+
 ---
 
 ### CONTRIBUTOR checklist (do not remove)
