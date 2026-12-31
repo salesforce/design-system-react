@@ -43,8 +43,8 @@ Run it as part of the review, after the main review and before the verdict.
      git fetch origin master
      git worktree add ../roadmap-pr-N -b docs/roadmap-followups-pr-N origin/master
      ```
-   - In that worktree, find `#### Review follow-ups` under `### P2 — Additive hardening`. If it is not there, add it after the `#### Freeze review follow-ups` list, with this intro line: "Bugs found elsewhere while reviewing contributor fixes."
-   - Add one item per hit, in the existing style. Wrap lines at about 95 characters, with a 6-space continuation indent:
+   - In that worktree, add each hit under its component heading in `### P2 — Additive hardening`, for example ``#### `combobox` ``. The headings use the component folder name and are in name order. If the heading is not there, add it in name order. Put a hit that names more than one component under `#### Several components`. Follow the rules in the comment under `## Prioritized Plan`.
+   - Add one item per hit, at the end of its group, in the existing style. Put one blank line between items. Wrap lines at about 95 characters, with a 6-space continuation indent:
      ```md
      - [ ] `<component>` — <bug> (`<file>`). Same bug as #N.
      ```
