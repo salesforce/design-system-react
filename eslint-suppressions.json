@@ -101,7 +101,7 @@
   },
   "components/combobox/combobox.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 49
+      "count": 46
     }
   },
   "components/combobox/index.tsx": {

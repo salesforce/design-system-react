@@ -1372,7 +1372,7 @@ once.
       `stateOne`/`stateTwo`/`stateThree` deprecated.
 - [ ] `card` — `classNameBody` with `bodyClassName` deprecated; English defaults into `labels`.
 - [ ] `color-picker` — `onRequestOpen(event, data)`.
-- [ ] `combobox` — typed callback `data` instead of `Record<string, unknown>`.
+- [x] `combobox` — typed callback `data` instead of `Record<string, unknown>`.
 - [ ] `date-picker` — `isValid` and `source` in `onChange` data.
 - [ ] `date-picker` — a separate `DateRangePicker` (backlog; `DatePicker` gets no range mode).
 - [ ] `expandable-section` — a heading prop for `title`, with `title` deprecated.
