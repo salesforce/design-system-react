@@ -1,11 +1,11 @@
 # v11 Roadmap
 
 > **Status: release candidate.** v11 (React 19, TypeScript, SLDS 2) is published under the
-> `rc` npm tag; the latest release is `11.0.0-rc.5`. The stable 0.10.x line
+> `rc` npm tag; the latest release is `11.0.0-rc.6`. The stable 0.10.x line
 > stays on the `latest` tag and the [`0.10.x` branch](https://github.com/salesforce/design-system-react/tree/0.10.x).
 > See [CHANGELOG.md](CHANGELOG.md) for what each release changed.
 
-## Status Snapshot (2026-12-30)
+## Status Snapshot (2026-12-31)
 
 | Area       | State                                                                                                         |
 | ---------- | ------------------------------------------------------------------------------------------------------------- |
@@ -21,7 +21,7 @@
 
 <!-- release-pr:counts -->
 
-**Counts at `11.0.0-rc.5`:** 54 component story files; 120 Vitest files (87 jsdom `unit`, 20 Playwright `browser`, 13 Node `scripts`); 41 type-test files.
+**Counts at `11.0.0-rc.6`:** 54 component story files; 124 Vitest files (87 jsdom `unit`, 20 Playwright `browser`, 17 Node `scripts`); 41 type-test files.
 
 <!-- /release-pr:counts -->
 
