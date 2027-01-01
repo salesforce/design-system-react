@@ -719,7 +719,6 @@ const fixtures = {
 	comboboxAddSubheadings: { kind: 'utility' },
 	comboboxFilterAndLimit: { kind: 'utility' },
 	truncateByLength: { kind: 'utility' },
-	log: { kind: 'utility' },
 };
 
 /*

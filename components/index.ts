@@ -58,28 +58,8 @@ export { default as SLDSCombobox } from './combobox';
 export { default as SLDSComboboxFilterAndLimit } from './combobox/filter';
 export { default as DatePicker } from './date-picker';
 export { default as SLDSDatePicker } from './date-picker';
-export {
-	/** @deprecated The root `Datepicker` export is deprecated. Use `DatePicker`. 11.0.0 removes the export. */
-	default as Datepicker,
-} from './date-picker';
-export {
-	/** @deprecated The root `SLDSDatepicker` export is deprecated. Use `SLDSDatePicker`. 11.0.0 removes the export. */
-	default as SLDSDatepicker,
-} from './date-picker';
 export { default as DockedComposer } from './docked-composer';
 export { default as SLDSDockedComposer } from './docked-composer';
-export {
-	/** @deprecated The root `Dropdown` export is deprecated. Use `MenuDropdown`. 11.0.0 removes the export. */
-	default as Dropdown,
-} from './menu-dropdown';
-export {
-	/** @deprecated The root `DropdownTrigger` export is deprecated. Use `MenuDropdownButtonTrigger`. 11.0.0 removes the export. */
-	default as DropdownTrigger,
-} from './menu-dropdown/button-trigger';
-export {
-	/** @deprecated The root `SLDSDropdownTrigger` export is deprecated. Use `SLDSMenuDropdownButtonTrigger`. 11.0.0 removes the export. */
-	default as SLDSDropdownTrigger,
-} from './menu-dropdown/button-trigger';
 export { default as DynamicIcon } from './dynamic-icon';
 export { default as SLDSDynamicIcon } from './dynamic-icon';
 export { default as EditDialog } from './popover/edit-dialog';
@@ -200,14 +180,6 @@ export { default as SplitViewHeader } from './split-view/header';
 export { default as SLDSSplitViewHeader } from './split-view/header';
 export { default as SplitViewListbox } from './split-view/listbox';
 export { default as SLDSSplitViewListbox } from './split-view/listbox';
-export {
-	/** @deprecated The root `Splitview` export is deprecated. Use `SplitView`. 11.0.0 removes the export. */
-	default as Splitview,
-} from './split-view';
-export {
-	/** @deprecated The root `SLDSSplitview` export is deprecated. Use `SLDSSplitView`. 11.0.0 removes the export. */
-	default as SLDSSplitview,
-} from './split-view';
 export { default as Tabs } from './tabs';
 export { default as SLDSTabs } from './tabs';
 export { default as TabsPanel } from './tabs/panel';
@@ -253,10 +225,6 @@ export { default as comboboxAddSubheadings } from './combobox/add-subheadings';
 export { default as comboboxFilterAndLimit } from './combobox/filter';
 export { default as truncateByLength } from './utilities/truncate/by-length';
 export { default as SLDSTruncateByLength } from './utilities/truncate/by-length';
-export {
-	/** @deprecated The root `log` export is deprecated. Use your own logger. 11.0.0 removes the export. */
-	default as log,
-} from '../utilities/log';
 
 // Shared types used in public prop signatures.
 export type {

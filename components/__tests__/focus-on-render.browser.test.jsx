@@ -127,7 +127,6 @@ const renderedByStories = [
 	'ButtonIcon',
 	'CardEmpty',
 	'CardFilter',
-	'DropdownTrigger',
 	'EditDialog',
 	'File',
 	'FilesFile',
@@ -166,7 +165,6 @@ const notComponents = [
 	'UNSAFE_DirectionSettings',
 	'comboboxAddSubheadings',
 	'comboboxFilterAndLimit',
-	'log',
 	'truncateByLength',
 ];
 

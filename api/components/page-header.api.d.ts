@@ -18,10 +18,6 @@ export default Control;
 // ── @salesforce/design-system-react/components/page-header ──
 import React, { type ReactNode, type ReactElement } from "react";
 import { PAGE_HEADER } from "../../utilities/constants.js";
-import Info from "./private/info.js";
-import Title from "./private/title.js";
-import DetailRow from "./private/detail-row.js";
-import DetailBlock from "./private/detail-block.js";
 import type { PageHeaderInfoProps, PageHeaderTitleProps, PageHeaderDetailRowProps, PageHeaderDetailBlockProps } from "./types.js";
 export type PageHeaderVariant = "base" | "object-home" | "record-home" | "related-list";
 export interface PageHeaderDetail {
@@ -90,47 +86,7 @@ declare namespace PageHeader {
     export { PAGE_HEADER as displayName };
 }
 export default PageHeader;
-export { Info, Title, DetailRow, DetailBlock, };
 export type { PageHeaderInfoProps, PageHeaderTitleProps, PageHeaderDetailRowProps, PageHeaderDetailBlockProps, };
-
-// ── components/page-header/private/detail-block (internal; referenced by public types) ──
-import type { ReactElement } from "react";
-import type { PageHeaderDetailBlockProps } from "../types.js";
-declare const displayName = "PageHeaderDetailRow";
-declare function DetailBlock({ className, content, flavor, label, truncate, }: PageHeaderDetailBlockProps): ReactElement;
-declare namespace DetailBlock {
-    export { displayName };
-}
-export default DetailBlock;
-
-// ── components/page-header/private/detail-row (internal; referenced by public types) ──
-import type { ReactElement } from "react";
-import type { PageHeaderDetailRowProps } from "../types.js";
-declare const displayName = "PageHeaderDetailRow";
-declare function DetailRow(props: PageHeaderDetailRowProps): ReactElement;
-declare namespace DetailRow {
-    export { displayName };
-}
-export default DetailRow;
-
-// ── components/page-header/private/info (internal; referenced by public types) ──
-import type { PageHeaderInfoProps } from "../types.js";
-declare const displayName = "PageHeaderInfo";
-declare function Info(props: PageHeaderInfoProps): import("react").JSX.Element | null;
-declare namespace Info {
-    export { displayName };
-}
-export default Info;
-
-// ── components/page-header/private/title (internal; referenced by public types) ──
-import type { ReactElement } from "react";
-import type { PageHeaderTitleProps } from "../types.js";
-declare const displayName = "PageHeaderTitle";
-declare function Title({ align, className, content, label, truncate, }: PageHeaderTitleProps): ReactElement | null;
-declare namespace Title {
-    export { displayName };
-}
-export default Title;
 
 // ── @salesforce/design-system-react/components/page-header/types ──
 import type { ReactNode } from "react";

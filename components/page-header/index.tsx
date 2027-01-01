@@ -8,10 +8,6 @@ import checkProps from './check-props';
 import componentDoc from './component.json';
 
 // Private components - keep JSX for now
-import Info from './private/info';
-import Title from './private/title';
-import DetailRow from './private/detail-row';
-import DetailBlock from './private/detail-block';
 import Base from './private/base';
 import RecordHome from './private/record-home';
 import ObjectHome from './private/object-home';
@@ -248,17 +244,6 @@ PageHeader.displayName = PAGE_HEADER;
 
 export default PageHeader;
 
-// These are private parts of `PageHeader`, exported for legacy use only.
-export {
-	/** @deprecated `Info` is a private part of `PageHeader`. Use `PageHeader`. 11.0.0 removes the export. */
-	Info,
-	/** @deprecated `Title` is a private part of `PageHeader`. Use `PageHeader`. 11.0.0 removes the export. */
-	Title,
-	/** @deprecated `DetailRow` is a private part of `PageHeader`. Use `PageHeader`. 11.0.0 removes the export. */
-	DetailRow,
-	/** @deprecated `DetailBlock` is a private part of `PageHeader`. Use `PageHeader`. 11.0.0 removes the export. */
-	DetailBlock,
-};
 export type {
 	PageHeaderInfoProps,
 	PageHeaderTitleProps,
