@@ -697,7 +697,7 @@ measured.
 
 - [ ] Add one task per component: a `prompt.md` with the visible contract, a `reference.tsx`
       from the component's `__examples__`, and a `check.test.tsx` that queries by role and
-      name. `--reference` must pass for every task, so CI checks the new tasks too.
+      name. `--self-test` must pass for every task, so CI checks the new tasks too.
 - [ ] Run the full set with a flag (for example `--suite all`) before GA and when a
       component's stories or types change. Keep the 5-task headline as is, so its score
       compares across releases. Estimate from the first run (2026-12-29): Sonnet costs about
