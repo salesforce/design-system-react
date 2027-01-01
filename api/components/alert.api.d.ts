@@ -2,14 +2,15 @@
 
 // ── @salesforce/design-system-react/components/alert/container ──
 import React, { type ReactNode } from "react";
+import { ALERT_CONTAINER } from "../../utilities/constants.js";
 import type { ClassNameValue } from "../../types/common.js";
 export interface AlertContainerProps {
     className?: ClassNameValue;
     children?: ReactNode;
 }
-declare class AlertContainer extends React.Component<AlertContainerProps> {
-    static displayName: string;
-    render(): React.JSX.Element;
+declare function AlertContainer({ className, children, }: AlertContainerProps): React.ReactElement;
+declare namespace AlertContainer {
+    export { ALERT_CONTAINER as displayName };
 }
 export default AlertContainer;
 
