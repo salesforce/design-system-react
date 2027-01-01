@@ -15,7 +15,7 @@ export interface SimpleDataTableCellProps {
 	children?: ReactNode;
 	/** Class names to be added to the cell */
 	className?: string | string[] | Record<string, boolean>;
-	/** Use this for advanced table (selectable or sortable rows) */
+	/** Set by `SimpleDataTable` from its own `fixedLayout`. Set `fixedLayout` on the table, not here. */
 	fixedLayout?: boolean;
 	/** The item from the items which represents this row */
 	item?: Record<string, unknown>;

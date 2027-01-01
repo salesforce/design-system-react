@@ -153,7 +153,7 @@ export interface SimpleDataTableBaseProps {
 	columnBordered?: boolean;
 	/** Enable fixed headers and scrolling */
 	fixedHeader?: boolean;
-	/** Use for advanced table (selectable, sortable rows) */
+	/** Use for advanced table (selectable, sortable rows). Required for sorting: without it, a `sortable` column renders no sort button. */
 	fixedLayout?: boolean;
 	/** When fixedHeader is true, shows spinner if more data loading */
 	hasMore?: boolean;
@@ -254,7 +254,7 @@ export interface SimpleDataTableColumnProps {
 	primaryColumn?: boolean;
 	/** The property which corresponds to this column */
 	property?: string;
-	/** Whether the column is sortable */
+	/** Whether the column is sortable. Needs `fixedLayout` on the table, which renders the sort button; the table's `onSort` reports the click. */
 	sortable?: boolean;
 	/** Current sort direction. Controlled: the column renders this value only, and `onSort` reports the requested next direction (the opposite of this one, or the default when unset). */
 	sortDirection?: 'desc' | 'asc';
@@ -268,7 +268,7 @@ export interface SimpleDataTableColumnProps {
 	items?: SimpleDataTableItem[];
 	/** Search term */
 	search?: string;
-	/** Fixed layout mode */
+	/** Set by `SimpleDataTable` from its own `fixedLayout`. Set `fixedLayout` on the table, not here. */
 	fixedLayout?: boolean;
 	/** Table ID */
 	id?: string;
@@ -283,7 +283,7 @@ export interface SimpleDataTableCellProps {
 	children?: ReactNode;
 	/** Class names to be added to the cell */
 	className?: string | string[] | Record<string, boolean>;
-	/** Fixed layout mode */
+	/** Set by `SimpleDataTable` from its own `fixedLayout`. Set `fixedLayout` on the table, not here. */
 	fixedLayout?: boolean;
 	/** The item from items which represents this row */
 	item?: SimpleDataTableItem;

@@ -6,6 +6,9 @@ on:
   # Every pull request, whatever its base, so PRs inside a stack run the
   # same gates (story and API snapshots included) before they reach master.
   pull_request:
+  # The merge queue runs the required `verify` check on the queued merge
+  # commit. Without this trigger, a queued PR waits for a check that never runs.
+  merge_group:
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -15,8 +18,8 @@ jobs:
   verify:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: '24.19.0'
           cache: 'npm'

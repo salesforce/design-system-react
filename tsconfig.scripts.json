@@ -10,5 +10,12 @@
 		"allowImportingTsExtensions": true
 	},
 	"include": ["scripts/**/*.ts"],
-	"exclude": ["node_modules", "dist", ".tmp-npm"]
+	// The eval's test setup loads the jsdom setup (`vitest.setup.ts`), which
+	// needs the DOM types this Node program leaves out.
+	"exclude": [
+		"node_modules",
+		"dist",
+		".tmp-npm",
+		"scripts/llm-docs-eval/setup.ts"
+	]
 }

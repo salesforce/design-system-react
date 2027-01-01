@@ -303,7 +303,7 @@ Components not in a `private` folder are considered public API and fall within t
 
 ### Other Top-Level Directories
 
-- `scripts/` - Build and release tooling. New scripts are TypeScript (`.ts`, run with `tsx`, type-checked by `tsconfig.scripts.json`); older `.mjs`/`.js` ones are converted when substantially changed
+- `scripts/` - Build and release tooling. New scripts are TypeScript (`.ts`, run with `tsx`, type-checked by `tsconfig.scripts.json`); older `.mjs`/`.js` ones are converted when substantially changed. Each script has a test in `scripts/__tests__/` (see [Coverage Expectations](#coverage-expectations))
 - `styles/` - Supplemental styles; use sparingly, prefer SLDS classes (see [SLDS Alignment](#slds-alignment))
 - `utilities/` - Shared, non-component helpers (DOM/event helpers, ID generation, dev-only prop warnings — see [Deprecation Warnings](#deprecation-warnings))
 
@@ -668,7 +668,11 @@ A breaking change should always cause at least one test to fail — if it wouldn
 
 ### Coverage Expectations
 
-Aim for 90%+ test coverage per component, checked via the coverage summary from `npm run test:coverage`. High coverage doesn't guarantee correct logic, but low coverage is a reliable signal of insufficient testing. Components should also be able to render without a DOM available — guard any `document`/`window` access accordingly.
+Aim for 90%+ test coverage per component, checked via the coverage summary from `npm run test:coverage`. The coverage number counts the runtime code in `components/` and `utilities/`, including files that no test loads. `npm run test:ci` fails when a metric is below its floor in `coverage.thresholds` (`vitest.config.ts`), and CI prints each metric and its floor in the job summary. Add tests to stay above the floor. Raise the floor when coverage goes up. Lower it only in a PR that removes tested code, and say why in the PR body. A run filtered to some test files covers only part of the code, so `--coverage` on a filtered run fails the floor; check the floor with an unfiltered run.
+
+Scripts and lint rules are not in the coverage number, but they need tests too. Every script in `scripts/` needs a test in `scripts/__tests__/`, and every rule in `eslint-rules/` needs a test in `eslint-rules/__tests__/`. When you add or change a script, add or update its test in the same PR.
+
+High coverage doesn't guarantee correct logic, but low coverage is a reliable signal of insufficient testing. Components should also be able to render without a DOM available — guard any `document`/`window` access accordingly.
 
 ### Running Tests
 
@@ -688,7 +692,7 @@ npm run api:check          # Fail if the public API snapshot in api/ is stale
 npm run api:update         # Regenerate it after an intentional type change
 ```
 
-The public TypeScript API is snapshotted in `api/` (`scripts/api-report.ts`): the `.d.ts` that `npm run build` emits (`tsc`, the internal-type prune, and the node16 `.js` specifiers) for every file the `package.json` `exports` map publishes, comments stripped, one file per component. Files the map blocks with `null` (`utilities/`, `private/` folders, `check-props`, `components/utilities/dialog` and `utility-icon`) appear only when a public type references them. `test:ci` (so the CI `verify` job, on every pull request) and the pre-push hook run `api:check`, the same way they check the story HTML snapshots. Review the `api/` diff like the story snapshot diff: it is the type change consumers will see.
+The public TypeScript API is snapshotted in `api/` (`scripts/api-report.ts`): the `.d.ts` that `npm run build` emits (`tsc`, the internal-type prune, and the node16 `.js` specifiers) for every file the `package.json` `exports` map publishes, comments stripped, one file per component. Files the map blocks with `null` (`utilities/`, `private/` folders, `check-props`, `components/utilities/dialog` and `utility-icon`) appear only when a public type references them. `test:ci` (so the CI `verify` job, on every pull request) and the pre-push hook run `api:check`, the same way they check the story HTML snapshots. Review the `api/` diff like the story snapshot diff: it is the type change consumers will see. The `.api.d.ts` files are a review report, not compiled TypeScript: each one joins several modules, so their imports do not resolve. No tsconfig may include `api/`.
 
 The `API compatibility (advisory)` workflow then runs `scripts/api-compat.ts` (`npm run api:compat`) on every pull request. It compares the types with the base branch through the TypeScript checker (assignability in both directions, plus a prop-name diff) and labels each change breaking, possibly breaking or additive. The check turns red on a breaking change, but it is not required, so it never blocks a merge.
 
@@ -825,7 +829,7 @@ DSR follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html) from 11.0
 - logs a one-time development warning through `utilities/warning/deprecated-property.js` (see [Deprecation Warnings](#deprecation-warnings)), and nothing in production builds;
 - is marked `@deprecated` in `types.ts`, so editors flag it in the generated `.d.ts`.
 
-**CHANGELOG.** Every release has a section in [CHANGELOG.md](../CHANGELOG.md), in [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format. The section an entry sits under gives its level: `Added` and `Deprecated` are minor, `Fixed` is patch, `Removed` is major, and `Changed` is minor unless it starts with **BREAKING**. A **BREAKING** entry needs a major after 11.0.0 (during the 11.0.0 prereleases, any `alpha`/`beta`/`rc` can carry one) and says what to change. Pull requests don't edit the file: each PR writes its entries in the `### Changelog` section of its body (see [the PR template](PULL_REQUEST_TEMPLATE.md)), and `npm run release-pr` writes the release's section from the merged PRs (`scripts/changelog.ts`). Review that section in the release PR.
+**CHANGELOG.** Every release has a section in [CHANGELOG.md](../CHANGELOG.md), in [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format. The section an entry sits under gives its level: `Added` and `Deprecated` are minor, `Fixed` is patch, `Removed` is major, and `Changed` is minor unless it starts with **BREAKING**. A **BREAKING** entry needs a major after 11.0.0 (during the 11.0.0 prereleases, any `alpha`/`beta`/`rc` can carry one) and says what to change. Pull requests don't edit the file: each PR writes its entries in the `### Changelog` section of its body (see [the PR template](PULL_REQUEST_TEMPLATE.md)), and `npm run release-pr` writes the release's section from the merged PRs (`scripts/changelog.ts`). Review that section in the release PR. New entries for the [migration guide](migration-v11.md) work the same way: a PR writes them in the `### Migration` section of its body, under a heading for each component, and the release PR adds them to "Per-component changes" (`scripts/migration-guide.ts`).
 
 **Fix forward.** There are no long-lived maintenance branches for 11.x. Security, accessibility and bug fixes land on `master` and ship in the next patch or minor of the current major. This works because of the rules above and the [testing-query contract](#breaking-change-taxonomy): nothing is removed or renamed within 11, and role- and label-based tests keep passing, so upgrading to the latest 11.x is the way to get fixes. Consumers who want to control when changes arrive should:
 
@@ -880,3 +884,5 @@ The [Deprecation Warnings](#deprecation-warnings) pattern (`utilities/warning/*`
 ## Contributing
 
 See [CONTRIBUTING.md](../CONTRIBUTING.md) for detailed contribution guidelines.
+
+When you add to a list or a table in these docs, in [AGENTS.md](../AGENTS.md) or in [ROADMAP.md](../ROADMAP.md), put the new item inside its topic, next to the related items. Do not add it at the end: two PRs that both add at the end conflict.

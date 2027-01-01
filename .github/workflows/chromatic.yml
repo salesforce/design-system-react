@@ -8,6 +8,9 @@ name: 'Chromatic'
 # A push to a branch with no PR, or to a draft PR, does not build. Mark the PR
 # ready for review to get a Chromatic build.
 #
+# Dependabot PRs open as drafts (dependabot-draft.yml converts them), but the
+# `opened` event still says "not a draft", so it does not build either.
+#
 # TurboSnap (`onlyChanged`) snapshots only the stories that a change can
 # affect. It needs the full Git history and the real branch commit, not the
 # synthetic merge commit that `pull_request` checks out by default.
@@ -26,7 +29,9 @@ jobs:
     if: >-
       github.event_name == 'push' ||
       (!github.event.pull_request.draft &&
-      github.event.pull_request.head.repo.full_name == github.repository)
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      !(startsWith(github.head_ref, 'dependabot/') &&
+      github.event.action == 'opened'))
     # A new push replaces an in-flight build for the same branch.
     concurrency:
       group: chromatic-${{ github.head_ref || github.ref }}
@@ -34,12 +39,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
           fetch-depth: 0 # Required for Git history & baseline comparison
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: '24.19.0'
           cache: 'npm'
@@ -48,7 +53,7 @@ jobs:
         run: npm ci
 
       - name: Publish to Chromatic
-        uses: chromaui/action@v18
+        uses: chromaui/action@v19
         env:
           # Report the branch commit and name, not the PR merge commit.
           CHROMATIC_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
@@ -56,6 +61,5 @@ jobs:
         with:
           projectToken: ${{ secrets.CHROMATIC_PROJECT_TOKEN }}
           onlyChanged: true
-          # Release PRs only bump the version, and dependency bumps get a
-          # build on master after they merge. Skipped builds report as passed.
-          skip: '{chore/release-*,dependabot/**}'
+          # Release PRs only bump the version. Skipped builds report as passed.
+          skip: 'chore/release-*'

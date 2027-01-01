@@ -61,6 +61,19 @@ npm 7 and later, and pnpm 8 and later, also install the peer dependencies: `reac
 - **Rules for coding agents**: [`rules.md`](https://opensource.salesforce.com/design-system-react/rules.md) (also in `dist/llms/`) has a quick start and the library's rules: `(event, data)` callbacks, controlled props, labels, SLDS layout classes. Copy it into your `AGENTS.md`, `CLAUDE.md` or editor rules file.
 - **Types**: the `.d.ts` files are the API contract, with JSDoc on the props. Props marked `@deprecated` name their replacement.
 
+### Files for LLM agents
+
+The package has these files in `dist/llms/`. The docs site serves the same files at its root, for the latest release.
+
+| File                            | What it has                                                                                             |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `llms.txt`                      | The index: the quick start, and a link to each component file and guide. Start here.                    |
+| `llms-full.txt`                 | The props and one example for each component, in one file                                               |
+| `rules.md`                      | The quick start and the library's rules                                                                 |
+| `docs/migration-v11.md`         | Each 0.10.x pattern and its v11 replacement                                                             |
+| `components/<name>.md`          | One file for each component: description, import lines, props table and examples                        |
+| `components/<name>.examples.md` | More examples, for a component that has too many to fit in `<name>.md`. The component file links to it. |
+
 ## Getting Started
 
 Welcome to this community-supported project! This library is the [React](https://react.dev/) implementation of the [Salesforce Lightning Design System](https://www.lightningdesignsystem.com/).

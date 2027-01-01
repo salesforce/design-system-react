@@ -123,7 +123,7 @@ export interface SearchBaseProps extends Omit<InputBaseProps, "assistiveText" | 
     onClear?: (event: React.MouseEvent) => void;
     onSearch?: (event: KeyboardEvent<HTMLInputElement> | React.MouseEvent) => void;
 }
-declare function Search({ assistiveText, label, clearable, onClear, onSearch, placeholder, ...props }: SearchProps): React.JSX.Element;
+declare function Search({ assistiveText, label, clearable, onClear, onKeyDown, onSearch, placeholder, ...props }: SearchProps): React.JSX.Element;
 declare namespace Search {
     export { SEARCH as displayName };
 }

@@ -1,0 +1,27 @@
+name: 'Dependabot: open as draft'
+
+# Dependabot cannot open a draft PR, so convert each new Dependabot PR to a
+# draft. Chromatic snapshots are billed and chromatic.yml does not build
+# drafts; CI and the other checks still run. Mark the PR ready for review to
+# get a Chromatic build. This workflow never checks out or runs PR code.
+
+on:
+  pull_request_target:
+    types: [opened]
+
+permissions: {}
+
+jobs:
+  draft:
+    name: Convert to draft
+    if: github.event.pull_request.user.login == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+    steps:
+      - name: Convert to draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: gh pr ready --undo "$PR_NUMBER" --repo "$REPO"
