@@ -11,15 +11,15 @@
 	"site-stories": [
 		{
 			"heading": "Category Options",
-			"path": "/__examples__/categories.jsx"
+			"path": "/__examples__/categories.tsx"
 		},
 		{
 			"heading": "Color Options",
-			"path": "/__examples__/colors.jsx"
+			"path": "/__examples__/colors.tsx"
 		},
 		{
 			"heading": "Size Options",
-			"path": "/__examples__/sizes.jsx"
+			"path": "/__examples__/sizes.tsx"
 		}
 	],
 	"url-slug": "icons"

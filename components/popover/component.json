@@ -11,43 +11,43 @@
 	"site-stories": [
 		{
 			"heading": "With Header",
-			"path": "/__examples__/header.jsx"
+			"path": "/__examples__/header.tsx"
 		},
 		{
 			"heading": "With Alternative Header",
-			"path": "/__examples__/alternative-header.jsx"
+			"path": "/__examples__/alternative-header.tsx"
 		},
 		{
 			"heading": "Controlled State with Footer",
-			"path": "/__examples__/controlled-with-footer.jsx"
+			"path": "/__examples__/controlled-with-footer.tsx"
 		},
 		{
 			"heading": "Custom Target",
-			"path": "/__examples__/custom-target.jsx"
+			"path": "/__examples__/custom-target.tsx"
 		},
 		{
 			"heading": "Error Theme",
-			"path": "/__examples__/error.jsx"
+			"path": "/__examples__/error.tsx"
 		},
 		{
 			"heading": "Feature",
-			"path": "/__examples__/feature.jsx"
+			"path": "/__examples__/feature.tsx"
 		},
 		{
 			"heading": "Walkthrough",
-			"path": "/__examples__/walkthrough.jsx"
+			"path": "/__examples__/walkthrough.tsx"
 		},
 		{
 			"heading": "Walkthrough Action",
-			"path": "/__examples__/walkthrough-action.jsx"
+			"path": "/__examples__/walkthrough-action.tsx"
 		},
 		{
 			"heading": "Warning",
-			"path": "/__examples__/warning.jsx"
+			"path": "/__examples__/warning.tsx"
 		},
 		{
 			"heading": "Edit Dialog",
-			"path": "/__examples__/edit-dialog.jsx"
+			"path": "/__examples__/edit-dialog.tsx"
 		}
 	],
 	"url-slug": "popovers"

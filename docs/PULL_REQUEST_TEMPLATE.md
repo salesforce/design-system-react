@@ -1,11 +1,56 @@
-Fixes #
-
 ### Additional description
 
 <!--
 Briefly describe WHAT changed and WHY. If this is a bug fix, state the root
 cause, not just the symptom. If it's a breaking change, say so explicitly and
 note the migration path.
+-->
+
+### Changelog
+
+<!--
+Do not edit CHANGELOG.md. Write the entries here; the release PR adds them to
+CHANGELOG.md. Use one bullet per entry, under the subsection that gives its
+level: Added and Deprecated are minor, Fixed is patch, Removed is major, and
+Changed is minor unless the entry starts with **BREAKING**. Remove the
+subsections you don't use. Write "None" for a change with no user-visible
+effect (tests, CI, internal docs).
+
+#### Added
+
+#### Changed
+
+#### Deprecated
+
+#### Removed
+
+#### Fixed
+
+#### Security
+
+To change an entry that is already in [Unreleased], add an instruction here:
+
+#### Release notes
+-->
+
+### Migration
+
+<!--
+Do not add new entries to docs/migration-v11.md. Write them here; the release
+PR adds each bullet under its component heading in "Per-component changes".
+Use one #### heading for each component, with the export name in backticks,
+or "Several components" for a change to more than one. Start each bullet with
+its status: **Breaking**, **Breaking (runtime)**, **Deprecated** or
+**Non-breaking**. To change an entry that is already in the guide, edit the
+file. Write "None" for a change with no migration step.
+
+#### `Combobox`
+
+- **Breaking**: `oldProp` → `newProp`
+
+#### Several components
+
+- **Breaking** (`Alert`, `Toast`): `icon` any node → an `Icon` element
 -->
 
 ---
@@ -20,6 +65,7 @@ Please complete for every pull request.
 - [ ] `npm run typecheck` is clean (`tsc --noEmit`).
 - [ ] `npm test -- --run` passes — this runs both Vitest projects (jsdom `unit` + real-browser `browser`) **and** the story HTML snapshots. If you changed rendered markup on purpose, update snapshots with `npm test -- --run -u` and review the diff.
 - [ ] `npm run build` succeeds (type-check + Vite library build + `.d.ts` + entry shims).
+- [ ] `npm run api:check` passes (it is part of `test:ci`). If you changed public types on purpose, update the snapshot with `npm run api:update` and review the `api/` diff.
 
 **Behavior & docs:**
 
@@ -36,7 +82,7 @@ Please complete for every pull request.
 - [ ] Change has adequate test coverage; bug fixes include a regression test.
 - [ ] Reviewed the affected Storybook stories and their a11y panels.
 - [ ] Rendered markup still conforms to [SLDS](https://www.lightningdesignsystem.com/) — check the story HTML snapshot diff (`components/__tests__/__snapshots__/story-snapshots.test.jsx.snap`).
-- [ ] **Public API / package surface:** if exports changed, the deep-import contract still holds (`@salesforce/design-system-react/components/<name>` and nested paths resolve for ESM, CJS, and types). Removing/renaming a public component or export is a **breaking change** → `feat!:`/`BREAKING CHANGE:` and a major version bump.
+- [ ] **Public API:** reviewed the `api/` diff, which shows the public types and the files the `exports` map publishes. A removed or renamed export or entry point, a narrowed or newly required prop, or reordered callback parameters is breaking: use `!` and a `BREAKING CHANGE:` footer.
 
 <!--
 Conventional-commit prefixes used by this repo: fix:, feat:, chore:, docs:,

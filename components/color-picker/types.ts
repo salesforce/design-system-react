@@ -2,32 +2,44 @@
  * Type definitions for ColorPicker component
  */
 
-export interface HSV {
+export interface ColorPickerHSV {
 	hue: number | '';
 	saturation: number | '';
 	value: number | '';
 }
 
-export interface RGB {
+/** @deprecated Use `ColorPickerHSV`. 11.0.0 removes `HSV`. */
+export type HSV = ColorPickerHSV;
+
+export interface ColorPickerRGB {
 	red: number | '';
 	green: number | '';
 	blue: number | '';
 }
 
-export interface ColorErrors {
+/** @deprecated Use `ColorPickerRGB`. 11.0.0 removes `RGB`. */
+export type RGB = ColorPickerRGB;
+
+export interface ColorPickerErrors {
 	hex?: boolean;
 	red?: boolean;
 	green?: boolean;
 	blue?: boolean;
 }
 
-export interface WorkingColor {
+/** @deprecated Use `ColorPickerErrors`. 11.0.0 removes `ColorErrors`. */
+export type ColorErrors = ColorPickerErrors;
+
+export interface ColorPickerWorkingColor {
 	hex: string;
-	hsv: HSV;
-	rgb: RGB;
-	errors?: ColorErrors;
+	hsv: ColorPickerHSV;
+	rgb: ColorPickerRGB;
+	errors?: ColorPickerErrors;
 	name?: string;
 }
+
+/** @deprecated Use `ColorPickerWorkingColor`. 11.0.0 removes `WorkingColor`. */
+export type WorkingColor = ColorPickerWorkingColor;
 
 export interface ColorPickerAssistiveText {
 	/** Visually hidden label but read out loud by screen readers */
@@ -131,6 +143,6 @@ export interface ColorPickerEvents {
 	/** Triggered when working color changes (color inside the custom tab) */
 	onWorkingColorChange?: (
 		event: React.SyntheticEvent,
-		data: { color: WorkingColor }
+		data: { color: ColorPickerWorkingColor }
 	) => void;
 }

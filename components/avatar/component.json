@@ -11,23 +11,23 @@
 	"site-stories": [
 		{
 			"heading": "Base",
-			"path": "/__examples__/base.jsx"
+			"path": "/__examples__/base.tsx"
 		},
 		{
 			"heading": "User Initials",
-			"path": "/__examples__/user-initials.jsx"
+			"path": "/__examples__/user-initials.tsx"
 		},
 		{
 			"heading": "User Icon",
-			"path": "/__examples__/user-icon.jsx"
+			"path": "/__examples__/user-icon.tsx"
 		},
 		{
 			"heading": "Entity Initials",
-			"path": "/__examples__/entity-initials.jsx"
+			"path": "/__examples__/entity-initials.tsx"
 		},
 		{
 			"heading": "Entity Icon",
-			"path": "/__examples__/entity-icon.jsx"
+			"path": "/__examples__/entity-icon.tsx"
 		}
 	],
 	"url-slug": "avatars"

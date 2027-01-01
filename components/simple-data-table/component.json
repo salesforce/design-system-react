@@ -30,47 +30,47 @@
 	"site-stories": [
 		{
 			"heading": "Basic",
-			"path": "/__examples__/basic-fluid.jsx"
+			"path": "/__examples__/basic-fluid.tsx"
 		},
 		{
 			"heading": "Basic: Fluid and Striped",
-			"path": "/__examples__/basic-fluid-striped.jsx"
+			"path": "/__examples__/basic-fluid-striped.tsx"
 		},
 		{
 			"heading": "Basic: No row hover",
-			"path": "/__examples__/basic-fluid-no-row-hover.jsx"
+			"path": "/__examples__/basic-fluid-no-row-hover.tsx"
 		},
 		{
 			"heading": "Basic: Columns bordered",
-			"path": "/__examples__/basic-fluid-column-bordered.jsx"
+			"path": "/__examples__/basic-fluid-column-bordered.tsx"
 		},
 		{
 			"heading": "Basic: Headless",
-			"path": "/__examples__/basic-fluid-headless.jsx"
+			"path": "/__examples__/basic-fluid-headless.tsx"
 		},
 		{
 			"heading": "Fixed Layout",
-			"path": "/__examples__/basic-fixed-layout.jsx"
+			"path": "/__examples__/basic-fixed-layout.tsx"
 		},
 		{
 			"heading": "Advanced",
-			"path": "/__examples__/advanced.jsx"
+			"path": "/__examples__/advanced.tsx"
 		},
 		{
 			"heading": "Advanced: Single Selection",
-			"path": "/__examples__/advanced-single-select.jsx"
+			"path": "/__examples__/advanced-single-select.tsx"
 		},
 		{
 			"heading": "Advanced: Fixed Header",
-			"path": "/__examples__/fixed-header.jsx"
+			"path": "/__examples__/fixed-header.tsx"
 		},
 		{
 			"heading": "Advanced: Joined with Page Header",
-			"path": "/__examples__/joined-with-page-header.jsx"
+			"path": "/__examples__/joined-with-page-header.tsx"
 		},
 		{
 			"heading": "Infinite Scrolling",
-			"path": "/__examples__/infinite-scrolling.jsx"
+			"path": "/__examples__/infinite-scrolling.tsx"
 		}
 	],
 	"url-slug": "data-tables"

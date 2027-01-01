@@ -12,6 +12,11 @@ export type {
 	ComboboxLabels,
 	ComboboxEvents,
 	ComboboxRenderMenuItemData,
+	ComboboxOpenData,
+	ComboboxCloseData,
+	ComboboxFocusData,
+	ComboboxRequestOpenData,
+	ComboboxRequestCloseData,
 } from './combobox';
 export type {
 	ComboboxOption,

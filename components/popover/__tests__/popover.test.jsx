@@ -457,6 +457,61 @@ describe('SLDSPopover', () => {
 		});
 	});
 
+	describe('Hover close timer', () => {
+		const openOnHover = async (props) => {
+			const onRequestClose = vi.fn();
+			const result = renderPopover({
+				onRequestClose,
+				openOn: 'hover',
+				hoverCloseDelay: 10,
+				...props,
+			});
+			const trigger = result.container.querySelector(defaultIds.trigger);
+			fireEvent.mouseEnter(trigger);
+			await waitFor(() => {
+				expect(
+					result.container.querySelector(`#${defaultIds.popover}`)
+				).toBeInTheDocument();
+			});
+			return { ...result, trigger, onRequestClose };
+		};
+
+		it('does not call onRequestClose after unmount', async () => {
+			const { trigger, unmount, onRequestClose } = await openOnHover();
+
+			vi.useFakeTimers();
+			try {
+				fireEvent.mouseLeave(trigger);
+				unmount();
+				act(() => {
+					vi.advanceTimersByTime(50);
+				});
+			} finally {
+				vi.useRealTimers();
+			}
+
+			expect(onRequestClose).not.toHaveBeenCalled();
+		});
+
+		it('does not close after two mouseleave events then a mouseenter', async () => {
+			const { trigger, onRequestClose } = await openOnHover();
+
+			vi.useFakeTimers();
+			try {
+				fireEvent.mouseLeave(trigger);
+				fireEvent.mouseLeave(trigger);
+				fireEvent.mouseEnter(trigger);
+				act(() => {
+					vi.advanceTimersByTime(50);
+				});
+			} finally {
+				vi.useRealTimers();
+			}
+
+			expect(onRequestClose).not.toHaveBeenCalled();
+		});
+	});
+
 	describe('Click outside', () => {
 		const popoverIn = () => document.getElementById(defaultIds.popover);
 

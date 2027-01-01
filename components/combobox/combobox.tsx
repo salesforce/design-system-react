@@ -35,7 +35,10 @@ import type {
 	ComboboxOptionIcon,
 } from './types';
 import Label from '../forms/private/label';
-import Popover, { type PopoverProps } from '../popover';
+import Popover, {
+	type PopoverProps,
+	type PopoverRequestCloseTrigger,
+} from '../popover';
 import type { InputProps } from '../input';
 import type { TooltipProps } from '../tooltip';
 import SelectedListBox from '../pill-container/private/selected-listbox';
@@ -102,6 +105,47 @@ export interface ComboboxLabels {
 	inputIconTitle?: string;
 }
 
+/**
+ * Data for `events.onOpen`. Empty today; later releases can add optional
+ * fields.
+ */
+export type ComboboxOpenData = object;
+
+/**
+ * Data for `events.onClose`. Empty today; later releases can add optional
+ * fields.
+ */
+export type ComboboxCloseData = object;
+
+/**
+ * Data for `events.onFocus`. Empty today; later releases can add optional
+ * fields.
+ */
+export type ComboboxFocusData = object;
+
+/**
+ * Data for `events.onRequestOpen`. Empty today; later releases can add
+ * optional fields.
+ */
+export type ComboboxRequestOpenData = object;
+
+/** Data for `events.onRequestClose`. */
+export type ComboboxRequestCloseData = {
+	/**
+	 * Why the menu asks to close, when there is a specific reason:
+	 * * `cancel`: Escape, Enter with no active option, or the popover
+	 *   variant's Cancel button
+	 * * `clickOutside`: a click outside the popover variant's dialog
+	 * * other values: the popover variant's Popover asked to close for
+	 *   another reason (see `PopoverRequestCloseTrigger`)
+	 *
+	 * Not set for a blur, selecting an option, or the popover Done button.
+	 * In the listbox variants, a click outside closes the menu through the
+	 * input's blur, which can't tell a click from Tab, so it sets no trigger.
+	 */
+	trigger?: PopoverRequestCloseTrigger;
+};
+
 export interface ComboboxEvents {
 	onBlur?: (event: React.FocusEvent) => void;
 	onChange?: (
@@ -115,22 +159,23 @@ export interface ComboboxEvents {
 	 */
 	onClose?: (
 		event: React.SyntheticEvent | undefined,
-		data: Record<string, unknown>
+		data: ComboboxCloseData
 	) => void;
-	onFocus?: (event: React.FocusEvent, data: Record<string, unknown>) => void;
+	onFocus?: (event: React.FocusEvent, data: ComboboxFocusData) => void;
 	/** Fires after the menu has opened and rendered, controlled or not. */
 	onOpen?: (
 		event: React.SyntheticEvent | undefined,
-		data: Record<string, unknown>
+		data: ComboboxOpenData
 	) => void;
 	/**
 	 * Fires when the user asks to close the menu (Escape, blur, selecting an
 	 * option, the popover buttons). With a controlled `isOpen`, set it to
-	 * `false` to close.
+	 * `false` to close. `data.trigger` says why, when there is a specific
+	 * reason (for example `cancel` for Escape).
 	 */
 	onRequestClose?: (
 		event: React.SyntheticEvent,
-		data: Record<string, unknown>
+		data: ComboboxRequestCloseData
 	) => void;
 	/**
 	 * Fires when the user asks to open the menu (typing, clicking the input,
@@ -139,7 +184,7 @@ export interface ComboboxEvents {
 	 */
 	onRequestOpen?: (
 		event: React.SyntheticEvent | undefined,
-		data: Record<string, unknown>
+		data: ComboboxRequestOpenData
 	) => void;
 	onRequestRemoveSelectedOption?: (
 		event: React.SyntheticEvent,
@@ -302,7 +347,9 @@ interface ComboboxBaseProps {
 	/**
 	 * Selected options. Controlled: `events.onSelect` and
 	 * `events.onRequestRemoveSelectedOption` report the requested selection;
-	 * update `selection` to accept it.
+	 * update `selection` to accept it. `ComboboxOption['label']` is
+	 * `string | ComboboxOptionLabelRenderer`, so check
+	 * `typeof option.label === 'string'` before you render a label as text.
 	 */
 	selection: ComboboxOption[];
 	/** Callback to get selected listbox ref */
@@ -338,6 +385,7 @@ export type ComboboxVariantProps =
 			 * Listbox variants. Defaults to `base`. `inline-listbox` with
 			 * `multiple` is deprecated (SLDS deprecated the inline listbox):
 			 * use `base` with `multiple`, which lists the selections after the input.
+			 * 11.0.0 removes `inline-listbox` with `multiple`.
 			 */
 			variant?: 'base' | 'inline-listbox' | 'readonly';
 			/** Assistive text for accessibility */
@@ -621,7 +669,10 @@ const Combobox: React.FC<ComboboxProps> = (props) => {
 	// request through `events.onRequestClose` and closes only when `isOpen` is
 	// uncontrolled; a controlled `isOpen` closes when the parent updates it.
 	const requestClose = useCallback(
-		(event?: React.SyntheticEvent, { trigger }: { trigger?: string } = {}) => {
+		(
+			event?: React.SyntheticEvent,
+			{ trigger }: ComboboxRequestCloseData = {}
+		) => {
 			if (isOpenRef.current) {
 				if (!isOpenControlled) {
 					// Swallow a second request in the same event (for example
@@ -640,7 +691,11 @@ const Combobox: React.FC<ComboboxProps> = (props) => {
 				}
 
 				if (eventsRef.current.onRequestClose) {
-					eventsRef.current.onRequestClose(event as React.SyntheticEvent, {});
+					// Leave `trigger` out when the close has no specific reason.
+					eventsRef.current.onRequestClose(
+						event as React.SyntheticEvent,
+						trigger ? { trigger } : {}
+					);
 				}
 
 				setIsOpen(false);
@@ -652,7 +707,7 @@ const Combobox: React.FC<ComboboxProps> = (props) => {
 	// Called by the menu `Dialog` (or `Popover`) once it has rendered, so
 	// `events.onOpen` fires on a real open whether `isOpen` is controlled or not.
 	const handleOpen = useCallback(
-		(event?: React.SyntheticEvent, data?: Record<string, unknown>) => {
+		(event?: React.SyntheticEvent, data?: ComboboxOpenData) => {
 			currentOpenDropdown = { handleClose: requestClose };
 
 			if (eventsRef.current.onOpen) {
@@ -825,17 +880,9 @@ const Combobox: React.FC<ComboboxProps> = (props) => {
 				return;
 			}
 
-			// Legacy: `type: 'header' | 'footer'` rows passed directly in `options`
-			// keep their pre-v11 Enter behavior of calling `option.onClick`.
-			if (
-				activeOption &&
-				!isActionItemRow(activeOption) &&
-				(activeOption.type === 'header' || activeOption.type === 'footer')
-			) {
-				activeOption.onClick?.(event as unknown as React.MouseEvent);
-				return;
-			}
-
+			// A `type: 'header' | 'footer'` row passed directly in `options` goes
+			// through `handleSelect`, as a click does: `events.onSelect`, then a
+			// close request.
 			if (activeOption && getIsActiveOption()) {
 				handleSelect(event, {
 					option: activeOption,
@@ -987,7 +1034,8 @@ const Combobox: React.FC<ComboboxProps> = (props) => {
 				[KEYS.DOWN]: { callback: handleKeyDownDown },
 				[KEYS.ENTER]: { callback: handleInputSubmit },
 				[KEYS.ESCAPE]: {
-					callback: requestClose as (e: React.KeyboardEvent) => void,
+					callback: (e: React.KeyboardEvent) =>
+						requestClose(e, { trigger: 'cancel' }),
 				},
 				[KEYS.UP]: { callback: handleKeyDownUp },
 			};
@@ -1197,7 +1245,7 @@ const Combobox: React.FC<ComboboxProps> = (props) => {
 			// fired by the combobox itself when `isOpen` turns `false`.
 			onRequestClose: (
 				event: React.SyntheticEvent,
-				data?: { trigger?: string }
+				data?: ComboboxRequestCloseData
 			) => {
 				requestClose(event, { trigger: data?.trigger });
 			},

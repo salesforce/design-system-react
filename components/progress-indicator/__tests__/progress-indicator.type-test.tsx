@@ -4,9 +4,9 @@
 // Type-level regression tests, checked by `npm run typecheck`. Each
 // `@ts-expect-error` fails the build if the line below it stops erroring.
 
-import ProgressIndicator, { type ProgressStep } from '../index';
+import ProgressIndicator, { type ProgressIndicatorStep } from '../index';
 
-const steps: ProgressStep[] = [
+const steps: ProgressIndicatorStep[] = [
 	{ id: 0, label: 'One' },
 	{ id: 1, label: 'Two' },
 ];

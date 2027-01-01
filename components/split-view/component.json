@@ -25,19 +25,19 @@
 	"site-stories": [
 		{
 			"heading": "Base",
-			"path": "/__examples__/base.jsx"
+			"path": "/__examples__/base.tsx"
 		},
 		{
 			"heading": "Multiple",
-			"path": "/__examples__/base-multiple.jsx"
+			"path": "/__examples__/base-multiple.tsx"
 		},
 		{
 			"heading": "With External State",
-			"path": "/__examples__/external-state.jsx"
+			"path": "/__examples__/external-state.tsx"
 		},
 		{
 			"heading": "Custom Items List",
-			"path": "/__examples__/custom-items-list.jsx"
+			"path": "/__examples__/custom-items-list.tsx"
 		}
 	],
 	"url-slug": "split-view"

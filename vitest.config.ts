@@ -3,10 +3,12 @@ import react from '@vitejs/plugin-react';
 import { playwright } from '@vitest/browser-playwright';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { packageSourceAlias } from './package-source-alias';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 const aliasEntries = [
+	...packageSourceAlias,
 	{ find: '~', replacement: path.resolve(__dirname, './') },
 	{ find: '@components', replacement: path.resolve(__dirname, './components') },
 	{ find: '@utilities', replacement: path.resolve(__dirname, './utilities') },
@@ -30,21 +32,39 @@ export default defineConfig({
 			'default',
 			...(process.env.GITHUB_ACTIONS === 'true' ? ['github-actions'] : []),
 			'./scripts/vitest-console-reporter.ts',
+			'./scripts/vitest-coverage-reporter.ts',
 		],
+		// Coverage counts the runtime code only, and every file in it: a file
+		// that no test loads counts as 0%. Scripts and lint rules are outside
+		// this number, but each one still needs a test (see "Coverage
+		// Expectations" in docs/codebase-overview.md).
 		coverage: {
 			provider: 'v8',
-			reporter: ['text', 'json', 'html'],
+			reporter: ['text', 'json', 'json-summary', 'html'],
+			include: [
+				'components/**/*.{ts,tsx,js,jsx}',
+				'utilities/**/*.{ts,tsx,js,jsx}',
+			],
 			exclude: [
-				'node_modules/',
-				'dist/',
 				'**/__docs__/**',
 				'**/__examples__/**',
+				'**/__tests__/**',
+				'**/*.type-test.tsx',
 				'**/*.d.ts',
-				'vite.config.ts',
-				'vitest.config.ts',
-				'vitest.setup.ts',
-				'vitest.setup.browser.ts',
+				'**/*.json',
+				'utilities/sample-data/**',
 			],
+			// The floor, like `maxWarnings` in scripts/vitest-console-reporter.ts:
+			// `npm run test:ci` fails when a metric is below it. Raise it as
+			// coverage goes up. Lower it only in a PR that removes tested code,
+			// and say why in the PR body. ROADMAP.md has an item to raise it
+			// once the release-candidate deprecations are removed.
+			thresholds: {
+				lines: 89,
+				statements: 89,
+				functions: 86,
+				branches: 81,
+			},
 		},
 		// Two projects:
 		//  - `unit`    : the fast jsdom suite (the vast majority of tests).

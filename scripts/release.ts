@@ -3,7 +3,7 @@
  * origin/<base> (default master), commit, push, and open the PR.
  *
  * Usage:
- *   tsx scripts/release.ts <version | next [--rc]> [--base <branch>] [--dry-run]
+ *   tsx scripts/release.ts <version | next [--rc]> [--base <branch>] [--eval] [--dry-run]
  *
  *   <version>        Explicit version, e.g. 11.0.0-alpha.4 or 11.0.0
  *   next             Increment the trailing number of the current prerelease
@@ -16,6 +16,11 @@
  *                    11.0.0-rc.N -> 11.0.0-rc.N+1. Promote an rc to stable with
  *                    an explicit version (11.0.0).
  *   --base <branch>  Release from this branch instead of master, e.g. 0.10.x.
+ *   --eval           Before the push, run the LLM-docs eval on the release
+ *                    branch (`npm run eval:llm-docs -- --build`: Sonnet, paid,
+ *                    about $5 and 10-20 minutes) and put its score in the PR
+ *                    body. If the eval cannot run, the release stops before
+ *                    the push. Without the flag, no model is called.
  *   --dry-run        Print what would happen; change nothing.
  *
  * This stops at the PR. After it merges, create the GitHub Release
@@ -28,13 +33,47 @@
  * non-prerelease tag (0.10.x publishes as `legacy`), and the follow-up
  * `gh release create` gets `--latest=false` so GitHub's "Latest" release stays
  * on the current major.
+ *
+ * ROADMAP.md is updated too: the banner version ("the latest release is
+ * `<version>`"), the Status Snapshot date and its counts line (see
+ * scripts/roadmap-snapshot.ts). A branch without the banner (such as 0.10.x)
+ * is skipped.
+ *
+ * docs/migration-v11.md gets the entries from the `### Migration` sections of
+ * the merged PR bodies (see scripts/migration-guide.ts). Entries that cannot
+ * be placed are listed as to-dos in the PR body. A branch without the guide is
+ * skipped.
  */
 import { execFileSync } from 'child_process';
-import { readFileSync, writeFileSync } from 'fs';
+import {
+	existsSync,
+	mkdtempSync,
+	readFileSync,
+	rmSync,
+	writeFileSync,
+} from 'fs';
+import { tmpdir } from 'os';
+import { join } from 'path';
 import { fileURLToPath } from 'url';
+import {
+	fetchMergedPrs,
+	generateReleaseSection,
+	type MergedPullRequest,
+	releasePrSummary,
+} from './changelog.ts';
+import {
+	addMigrationEntries,
+	knownHeadings,
+	migrationSummary,
+} from './migration-guide.ts';
+import { updateRoadmap } from './roadmap-snapshot.ts';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const pkgPath = `${root}package.json`;
+const changelogPath = `${root}CHANGELOG.md`;
+const roadmapPath = `${root}ROADMAP.md`;
+const MIGRATION = 'docs/migration-v11.md';
+const migrationPath = `${root}${MIGRATION}`;
 const REPO = 'salesforce/design-system-react';
 const SEMVER = /^\d+\.\d+\.\d+(-([a-z]+)\.\d+)?$/;
 const PRERELEASE_TAGS = ['alpha', 'beta', 'rc'];
@@ -47,13 +86,14 @@ interface PackageJson {
 const args = process.argv.slice(2);
 const dryRun = args.includes('--dry-run');
 const rc = args.includes('--rc');
+const runEval = args.includes('--eval');
 const baseIndex = args.indexOf('--base');
 const base = baseIndex === -1 ? 'master' : args[baseIndex + 1];
 const [input] = args.filter(
 	(a, i) => !a.startsWith('--') && (baseIndex === -1 || i !== baseIndex + 1)
 );
 const USAGE =
-	'usage: tsx scripts/release.ts <version | next [--rc]> [--base <branch>] [--dry-run]';
+	'usage: tsx scripts/release.ts <version | next [--rc]> [--base <branch>] [--eval] [--dry-run]';
 
 const run = (
 	cmd: string,
@@ -90,6 +130,8 @@ git('fetch', 'origin', base);
 // Read the current version from origin/<base>, not the working branch.
 const basePkg = JSON.parse(git('show', `origin/${base}:package.json`));
 const current = basePkg.version;
+if (runEval && !basePkg.scripts?.['eval:llm-docs'])
+	fail(`--eval needs the eval:llm-docs script, which ${base} does not have`);
 
 let version = input;
 if (input === 'next') {
@@ -136,8 +178,131 @@ const title = `chore(release): update version to ${version}`;
 const originalBranch = git('rev-parse', '--abbrev-ref', 'HEAD');
 
 step(`${current} -> ${version} (dist-tag: ${distTag ?? 'latest'})`);
-step(`branch ${branch} from origin/${base}, commit "${title}", push, open PR`);
-if (dryRun) process.exit(0);
+step(
+	`branch ${branch} from origin/${base}, commit "${title}", ${runEval ? 'run the LLM-docs eval, ' : ''}push, open PR`
+);
+
+interface EvalSummary {
+	model: string;
+	summaries: {
+		context: string;
+		runs: number;
+		passed: number;
+		costUsd: number;
+	}[];
+}
+
+/** Run the LLM-docs eval on the release branch; its score for the PR body. */
+const llmDocsEval = (): string[] => {
+	const dir = mkdtempSync(join(tmpdir(), 'release-eval-'));
+	const file = join(dir, 'summary.json');
+	try {
+		execFileSync(
+			'npm',
+			['run', '--silent', 'eval:llm-docs', '--', '--build', '--json', file],
+			{ cwd: root, stdio: 'inherit' }
+		);
+		const summary: EvalSummary = JSON.parse(readFileSync(file, 'utf8'));
+		const score = (context: string, label: string) => {
+			const found = summary.summaries.find((s) => s.context === context);
+			return found ? [`${found.passed}/${found.runs} ${label}`] : [];
+		};
+		const cost = summary.summaries.reduce((total, s) => total + s.costUsd, 0);
+		return [
+			'',
+			`LLM-docs eval (\`npm run eval:llm-docs\`, ${summary.model}): ${[...score('llms', 'with the docs'), ...score('none', 'with no docs')].join(', ')} ($${cost.toFixed(2)}).`,
+		];
+	} finally {
+		rmSync(dir, { recursive: true, force: true });
+	}
+};
+
+// CHANGELOG.md: turn [Unreleased] into this version's section, with the
+// entries from the PRs merged since the last tag (see scripts/changelog.ts).
+const lastTag = `v${current}`;
+const today = new Date().toISOString().slice(0, 10);
+const range = `${lastTag}..origin/${base}`;
+// The changelog and migration steps share one read of the merged PRs.
+let mergedCache: MergedPullRequest[] | undefined;
+const loadPrs = () => (mergedCache ??= fetchMergedPrs({ range, cwd: root }));
+const generateChangelog = (changelog: string) =>
+	generateReleaseSection({
+		changelog,
+		range,
+		version,
+		previousVersion: current,
+		date: today,
+		cwd: root,
+		loadPrs,
+	});
+const readBaseChangelog = () => {
+	try {
+		return git('show', `origin/${base}:CHANGELOG.md`);
+	} catch {
+		return '';
+	}
+};
+
+// docs/migration-v11.md: add the `### Migration` entries of the merged PRs.
+const noMigration = `${MIGRATION} not found; not adding migration entries`;
+const migrationUpdate = (guide: string, componentsIndex: string) =>
+	addMigrationEntries(guide, loadPrs(), knownHeadings(componentsIndex, guide));
+const showOnBase = (path: string) =>
+	git('ls-tree', '--name-only', `origin/${base}`, path)
+		? git('show', `origin/${base}:${path}`)
+		: undefined;
+
+// ROADMAP.md: the script updates the banner version, the snapshot date and
+// the counts. Edit the status and the npm tag by hand (for example at GA).
+const lines = (out: string) => out.split('\n').filter(Boolean);
+const roadmapUpdate = (roadmap: string, files: string[]) =>
+	updateRoadmap(roadmap, { version, date: today, files });
+const noBanner =
+	'ROADMAP.md has no "the latest release is" banner; not updating it';
+
+if (dryRun) {
+	const baseRoadmap = git(
+		'ls-tree',
+		'--name-only',
+		`origin/${base}`,
+		'ROADMAP.md'
+	)
+		? roadmapUpdate(
+				git('show', `origin/${base}:ROADMAP.md`),
+				lines(git('ls-tree', '-r', '--name-only', `origin/${base}`))
+			)
+		: undefined;
+	step(
+		baseRoadmap
+			? `ROADMAP.md banner: latest release \`${baseRoadmap.from}\` -> \`${version}\``
+			: noBanner
+	);
+	if (baseRoadmap?.counts) step(`ROADMAP.md counts: ${baseRoadmap.counts}`);
+	const generated = generateChangelog(readBaseChangelog());
+	if (generated) {
+		const start = generated.changelog.indexOf(`## [${version}]`);
+		const end = generated.changelog.indexOf('\n## ', start + 1);
+		step(
+			`CHANGELOG.md section:\n\n${generated.changelog.slice(start, end === -1 ? undefined : end).trim()}\n`
+		);
+		const summary = releasePrSummary(generated.collected);
+		if (summary) step(summary);
+	} else {
+		step(
+			'CHANGELOG.md has no ## [Unreleased] heading; not generating a section'
+		);
+	}
+	const baseGuide = showOnBase(MIGRATION);
+	if (baseGuide !== undefined) {
+		const summary = migrationSummary(
+			migrationUpdate(baseGuide, showOnBase('components/index.ts') ?? '')
+		);
+		step(summary || `${MIGRATION}: no new entries`);
+	} else {
+		step(noMigration);
+	}
+	process.exit(0);
+}
 
 git('switch', '-c', branch, '--no-track', `origin/${base}`);
 try {
@@ -160,13 +325,43 @@ try {
 	}
 	writeFileSync(pkgPath, `${JSON.stringify(next, null, indent)}\n`);
 
-	const changed = git('diff', '--name-only');
-	if (changed !== 'package.json')
-		throw new Error(`expected only package.json to change, got: ${changed}`);
+	const generated = generateChangelog(readBaseChangelog());
+	if (generated) writeFileSync(changelogPath, generated.changelog);
+	else
+		console.log(
+			'CHANGELOG.md has no ## [Unreleased] heading; not generating a section'
+		);
 
-	const lastTag = `v${current}`;
+	const roadmap = existsSync(roadmapPath)
+		? roadmapUpdate(readFileSync(roadmapPath, 'utf8'), lines(git('ls-files')))
+		: undefined;
+	if (roadmap) writeFileSync(roadmapPath, roadmap.roadmap);
+	else console.log(noBanner);
+
+	const migration = existsSync(migrationPath)
+		? migrationUpdate(
+				readFileSync(migrationPath, 'utf8'),
+				existsSync(`${root}components/index.ts`)
+					? readFileSync(`${root}components/index.ts`, 'utf8')
+					: ''
+			)
+		: undefined;
+	if (migration?.added.length) writeFileSync(migrationPath, migration.guide);
+	else if (!migration) console.log(noMigration);
+
+	const changed = git('diff', '--name-only').split('\n');
+	const allowed = ['package.json', 'CHANGELOG.md', 'ROADMAP.md', MIGRATION];
+	if (
+		!changed.includes('package.json') ||
+		changed.some((f) => !allowed.includes(f))
+	)
+		throw new Error(
+			`expected package.json (and CHANGELOG.md, ROADMAP.md, ${MIGRATION}) to change, got: ${changed.join(', ')}`
+		);
+
 	const log = git('log', '--oneline', `${lastTag}..origin/${base}`);
 	git('commit', '-am', title);
+	const evalLines = runEval ? llmDocsEval() : [];
 	git('push', '-u', 'origin', branch);
 
 	const body = [
@@ -178,7 +373,26 @@ try {
 		'After this merges, create the GitHub Release `v' +
 			version +
 			'` to publish.',
+		...evalLines,
 		'',
+		...(generated
+			? [
+					'',
+					'Review the generated `CHANGELOG.md` section in this PR before merging. Edit the text here, not in the source PRs.',
+					'',
+					releasePrSummary(generated.collected),
+				]
+			: []),
+		...(migration && migrationSummary(migration)
+			? ['', migrationSummary(migration)]
+			: []),
+		...(roadmap && !prereleaseTag
+			? [
+					'',
+					'This is a stable release: update the status and the npm tag in the `ROADMAP.md` banner and the Publishing row by hand. The release script changed only the version, the snapshot date and the counts.',
+					'',
+				]
+			: []),
 		`Changes since \`${lastTag}\`:`,
 		'',
 		'```',
@@ -204,8 +418,11 @@ try {
 		{ input: body }
 	);
 	console.log(`\nOpened ${url}`);
+	const notes = generated
+		? `--notes-file <(npx tsx scripts/changelog.ts --section ${version})`
+		: '--generate-notes';
 	console.log(
-		`After it merges: gh release create v${version} --target ${base} --generate-notes${prereleaseTag ? ' --prerelease' : ''}${maintenanceTag ? ' --latest=false' : ''}`
+		`After it merges: gh release create v${version} --target ${base} ${notes}${prereleaseTag ? ' --prerelease' : ''}${maintenanceTag ? ' --latest=false' : ''}`
 	);
 } finally {
 	git('switch', originalBranch);

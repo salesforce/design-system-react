@@ -2,9 +2,30 @@
 
 All notable changes to this project are documented in this file.
 
-The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html). v11 is published under the `latest` npm tag. The section an entry is under gives its level: `Added` and `Deprecated` are minor, `Fixed` is patch, `Removed` is major, and `Changed` is minor unless the entry starts with **BREAKING**. See the [Versioning & Support Policy](docs/codebase-overview.md#versioning--support-policy). The 0.10.x line is maintained on the [`0.10.x` branch](https://github.com/salesforce/design-system-react/tree/0.10.x) and published under the `legacy` npm tag.
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html). v11 is at the release-candidate stage and is published under the `rc` npm tag. A release candidate can still have breaking changes before 11.0.0: props deprecated during the `11.0.0-rc.*` releases are removed in 11.0.0, so pin the exact version and move to the replacements before you upgrade. The section an entry is under gives its level: `Added` and `Deprecated` are minor, `Fixed` is patch, `Removed` is major, and `Changed` is minor unless the entry starts with **BREAKING**. See the [Versioning & Support Policy](docs/codebase-overview.md#versioning--support-policy). The stable 0.10.x line is maintained on the [`0.10.x` branch](https://github.com/salesforce/design-system-react/tree/0.10.x).
 
 ## [Unreleased]
+
+## [11.0.0-rc.6] - 2026-12-31
+
+### Changed
+
+- **BREAKING**: `Combobox` rows with `type: 'header'` or `type: 'footer'` passed directly in `options` do the same on Enter as on a click: they call `events.onSelect` with the row in `selection` and request a close. Enter called only the row's deprecated `onClick` and left the menu open. `onClick` on these rows is no longer called. Use `optionsSearchEntity` or `optionsAddItem` with `events.onSelectActionItem` for action rows ([#3418])
+- **BREAKING**: `Combobox` `events` callbacks type `data` with named types instead of `Record<string, unknown>`, so reading an unknown key such as `data.foo` no longer type-checks. `onRequestClose` takes `ComboboxRequestCloseData`, `{ trigger?: PopoverRequestCloseTrigger }`, and now passes the trigger as `Popover` does: `'cancel'` for Escape, Enter with no active option and the popover variant's Cancel button, and in the popover variant `Popover`'s own trigger, such as `'clickOutside'` for a click outside the dialog. It passed `{}`. A blur, selecting an option and the popover Done button set no trigger. In the base, inline-listbox and readonly variants a click outside closes the menu through the input's blur, so it sets no trigger yet. Escape in the popover variant's input also calls the `popover` element's `onClose` with `{ trigger: 'cancel' }`, as Escape in its dialog does. `onOpen`, `onClose`, `onFocus` and `onRequestOpen` take `ComboboxOpenData`, `ComboboxCloseData`, `ComboboxFocusData` and `ComboboxRequestOpenData`, each `object` for now. All five are exported from `components/combobox` and the package root ([#3418])
+
+## [11.0.0-rc.5] - 2026-12-30
+
+### Fixed
+
+- `Popover` with `openOn="hover"`: the `hoverCloseDelay` timer was not cleared on unmount, so `onRequestClose` fired after the popover was gone. Two `mouseleave` events in a row also leaked the first timer. Both timers are cleared now ([#3426])
+- `Search`: an `onKeyDown` prop replaced the Enter handler, so `onSearch` never fired on Enter. It now calls `onKeyDown`, then the Enter handler ([#3426])
+- `MediaObject` with `figure={0}` (or another falsy number) no longer renders the text "0" in a figure element. It renders no figure, as in 0.10.x. ([#3426])
+- `Filter`: the default name of the remove button read "Remove Filter: [object Object] ..." when `property` or `predicate` was an element. It now uses only the text of those props, and reads "Remove Filter" when there is none ([#3427])
+- `BuilderHeaderToolbar`: the button-group wrappers and the actions wrapper set `aria-label` on a `div` with no role, which is not allowed. They now have `role="group"` ([#3427])
+- `SplitViewListbox`: the sorted header set `aria-sort` on a `span`, which is not allowed (axe `aria-allowed-attr`). The attribute is removed; the sort direction is still in the assistive text ([#3427])
+- `Datepicker` calendar button is in the Tab order in Safari. It had no `tabindex`, and WebKit skips such a button, so keyboard users could not reach it. ([#3425])
+
+## [11.0.0-rc.4] - 2026-12-29
 
 ### Added
 
@@ -13,6 +34,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- `components/radio-button-group/radio` re-exports `components/radio-group/radio`, instead of a copy of the same code. Both paths import the same group `Radio`, so nothing changes for consumers
 - **BREAKING**: `SimpleDataTableInteractiveElement` and `SimpleDataTableInteractiveLink` are typed. They were `any`, so any prop type-checked. `SimpleDataTableInteractiveElement(Component)` returns a component with `Component`'s props (without `ref`) and `onFocus`, `onRequestFocus` and `tabIndex`. `SimpleDataTableInteractiveLink` takes the attributes of an `a` element, typed as the new `SimpleDataTableInteractiveLinkProps`. Runtime behavior is unchanged. A prop that the wrapped component or `a` does not accept no longer type-checks
 - **BREAKING**: `VisualPickerLink` is a function component. A `ref` gets the `<a>` element, not a class instance
 - **BREAKING**: `MenuDropdown` `multiple` and `value` are a union. With `multiple`, `value` is an array; without it, `value` is one option value. `onSelect` types `data.value` the same way, and `MenuDropdownSelectData` takes the value type as a parameter. A string `value` with `multiple`, or an array without it, is a compile error, and so is `multiple={someBoolean}` with a `value`: render the two cases separately. Runtime is unchanged
@@ -27,6 +49,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Deprecated
 
+- Type names without their component's prefix. Each new name is the same type, and the old name is a deprecated alias. Removal: 11.0.0. `Button`: `IconPosition` → `ButtonIconPosition`. `ColorPicker`: `WorkingColor` → `ColorPickerWorkingColor`, `HSV` → `ColorPickerHSV`, `RGB` → `ColorPickerRGB`, `ColorErrors` → `ColorPickerErrors`. `DynamicIcon`: `ScorePolarity`, `StrengthLevel` and `TrendDirection` → `DynamicIconScorePolarity`, `DynamicIconStrengthLevel` and `DynamicIconTrendDirection`. `Icon`: `InlineIconData` → `IconInlineData`, `UtilityIconProps` → `IconSvgProps`. `PageHeaderControl`: `ControlProps` → `PageHeaderControlProps`. `ProgressIndicator`: `ProgressStep`, `ProgressStepStatus` and `StepEventData` → `ProgressIndicatorStep`, `ProgressIndicatorStepStatus` and `ProgressIndicatorStepEventData`. `SetupAssistant`: `StepToggleEventData` → `SetupAssistantStepToggleEventData`. `SetupAssistantStep`: `StepProps`, `StepAssistiveText`, `StepToggleData` and `StepInjectedProps` → `SetupAssistantStepProps`, `SetupAssistantStepAssistiveText`, `SetupAssistantStepToggleData` and `SetupAssistantStepInjectedProps`
+- The root `Navigation` and `PopoverTooltip` exports, and their `SLDSNavigation` and `SLDSPopoverTooltip` twins. Each one is the same component as its replacement. Removal from the package root: 11.0.0. `Navigation` → `VerticalNavigation`, `PopoverTooltip` → `Tooltip`, `SLDSNavigation` → `SLDSVerticalNavigation`, `SLDSPopoverTooltip` → `SLDSTooltip`. The subpath imports do not change
 - The root `UtilityIcon` and `SLDSUtilityIcon` exports. Removal from the package root: 11.0.0. `UtilityIcon` stays the internal `svg` that `Icon`, `InputIcon` and `ButtonIcon` render, not an SLDS component. It still renders and logs a one-time development warning. Use `Icon`: `<UtilityIcon category="utility" name="close" />` becomes `<Icon category="utility" name="close" />`. `UtilityIconProps` and `InlineIconData` now come from `components/icon`
 
 ### Fixed
@@ -48,33 +72,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Unused dependencies `lodash.isdate` and `react-contenteditable` (used only by `ExpressionFormula`, which the v11 rewrite removed). Nothing in DSR imported them, so this is not breaking; if your app imports either directly, declare it in your own `package.json`
 - **BREAKING**: `ProgressRing`: the `THEME_OPTIONS` constant, which nothing used. Pass the `theme` strings (`'active'`, `'warning'`, `'expired'`, `'complete'`), typed as `ProgressRingTheme`
 - **BREAKING**: `components/utilities/utility-icon` and `components/utilities/dialog` are no longer importable. They are shared child components, not SLDS components. Imports fail with `ERR_PACKAGE_PATH_NOT_EXPORTED`. Use `Icon` instead of `UtilityIcon`, and `Popover` or `Tooltip` instead of `Dialog`
-
-<!-- GA day: move the [Unreleased] entries below into this section and leave [Unreleased] empty. -->
-
-## [11.0.0] - 2027-01-06
-
-11.0.0 is the first stable v11 release, and it moves the `latest` npm tag from 0.10.x to v11. A plain `npm install` now gives v11; a `^0.10` range stays on 0.10.x, which is published under the `legacy` tag. v11 is a rewrite for React 19, TypeScript and SLDS 2, and it is not a drop-in upgrade. Read the [0.10.x to v11 migration guide](docs/migration-v11.md) before you upgrade. The `11.0.0-alpha.*` and `11.0.0-rc.*` sections below list every change.
-
-### Breaking changes from 0.10.x
-
-- **Platform**: React and React DOM `^19.2.0`, Node.js 24 or later, evergreen browsers only. Styles come from SLDS 2 (`@salesforce-ux/design-system-2`, a peer dependency), and the package ships ES modules, CommonJS and `.d.ts` files behind an `exports` map. See [Platform](docs/migration-v11.md#platform)
-- **Removed and renamed components**: see [Removed components](docs/migration-v11.md#removed-components) and [`DataTable` is `SimpleDataTable`](docs/migration-v11.md#datatable-is-simpledatatable)
-- **Callbacks** are `(event, data)`. See [Callbacks are `(event, data)`](docs/migration-v11.md#callbacks-are-event-data)
-- **`className`, `style` and `ref`** land on the root element. See [`className`, `style` and `ref` land on the root](docs/migration-v11.md#classname-style-and-ref-land-on-the-root)
-- **Text** is in `labels` and `assistiveText` objects. See [Text is in `labels` and `assistiveText` objects](docs/migration-v11.md#text-is-in-labels-and-assistivetext-objects)
-- **Control model**: data props are controlled. See [The control model](docs/migration-v11.md#the-control-model)
-- **Slots** replace render functions. See [Slots instead of render functions](docs/migration-v11.md#slots-instead-of-render-functions)
-- **Types**: prop unions reject props that a variant ignores. See [Unions reject ignored props](docs/migration-v11.md#unions-reject-ignored-props) and [Per-component changes](docs/migration-v11.md#per-component-changes)
-
-### Breaking changes from 11.0.0-rc.3
-
-<!-- GA day: list what changed since the last RC, in particular the props deprecated during the RCs that 11.0.0 removes (feat/v11-remove-rc-deprecations). -->
-
-### Removed
-
-### Changed
-
-### Fixed
 
 ## [11.0.0-rc.3] - 2026-12-18
 
@@ -572,8 +569,14 @@ Tagged on GitHub but never published to npm; the publish job failed. 11.0.0-alph
 
 Release notes for the 0.10.x line are in [RELEASENOTES.md on the `0.10.x` branch](https://github.com/salesforce/design-system-react/blob/0.10.x/RELEASENOTES.md) and on [GitHub Releases](https://github.com/salesforce/design-system-react/releases).
 
-[Unreleased]: https://github.com/salesforce/design-system-react/compare/v11.0.0...HEAD
-[11.0.0]: https://github.com/salesforce/design-system-react/compare/v11.0.0-rc.3...v11.0.0
+[Unreleased]: https://github.com/salesforce/design-system-react/compare/v11.0.0-rc.6...HEAD
+[11.0.0-rc.6]: https://github.com/salesforce/design-system-react/compare/v11.0.0-rc.5...v11.0.0-rc.6
+[#3418]: https://github.com/salesforce/design-system-react/pull/3418
+[11.0.0-rc.5]: https://github.com/salesforce/design-system-react/compare/v11.0.0-rc.4...v11.0.0-rc.5
+[#3426]: https://github.com/salesforce/design-system-react/pull/3426
+[#3427]: https://github.com/salesforce/design-system-react/pull/3427
+[#3425]: https://github.com/salesforce/design-system-react/pull/3425
+[11.0.0-rc.4]: https://github.com/salesforce/design-system-react/compare/v11.0.0-rc.3...v11.0.0-rc.4
 [11.0.0-rc.3]: https://github.com/salesforce/design-system-react/compare/v11.0.0-rc.2...v11.0.0-rc.3
 [11.0.0-rc.2]: https://github.com/salesforce/design-system-react/compare/v11.0.0-rc.1...v11.0.0-rc.2
 [11.0.0-rc.1]: https://github.com/salesforce/design-system-react/compare/v11.0.0-rc.0...v11.0.0-rc.1
