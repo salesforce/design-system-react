@@ -1865,4 +1865,67 @@ describe('SLDSCombobox', () => {
 			consoleError.mockRestore();
 		});
 	});
+
+	describe('Blur close timer', () => {
+		afterEach(() => {
+			vi.useRealTimers();
+		});
+
+		const renderOpen = (onRequestClose) =>
+			render(
+				<IconSettings iconPath="/assets/icons">
+					<Combobox
+						{...defaultProps}
+						isOpen
+						options={accounts}
+						selection={[]}
+						events={{ onRequestClose }}
+					/>
+				</IconSettings>
+			);
+
+		it('keeps the menu open when the input is focused again within 200ms', () => {
+			vi.useFakeTimers();
+			const onRequestClose = vi.fn();
+			const { container } = renderOpen(onRequestClose);
+			const { input } = getNodes(container);
+
+			fireEvent.focus(input);
+			fireEvent.blur(input);
+			vi.advanceTimersByTime(50);
+			fireEvent.focus(input);
+			vi.advanceTimersByTime(400);
+
+			expect(onRequestClose).not.toHaveBeenCalled();
+		});
+
+		it('still requests close, with no trigger, when the input stays blurred', () => {
+			vi.useFakeTimers();
+			const onRequestClose = vi.fn();
+			const { container } = renderOpen(onRequestClose);
+			const { input } = getNodes(container);
+
+			fireEvent.focus(input);
+			fireEvent.blur(input);
+			vi.advanceTimersByTime(400);
+
+			expect(onRequestClose).toHaveBeenCalledTimes(1);
+			expect(onRequestClose.mock.calls[0][1]).toEqual({});
+		});
+
+		it('does not request close after unmount', () => {
+			vi.useFakeTimers();
+			const onRequestClose = vi.fn();
+			const { container, unmount } = renderOpen(onRequestClose);
+			const { input } = getNodes(container);
+
+			fireEvent.focus(input);
+			fireEvent.blur(input);
+			vi.advanceTimersByTime(50);
+			unmount();
+			vi.advanceTimersByTime(400);
+
+			expect(onRequestClose).not.toHaveBeenCalled();
+		});
+	});
 });

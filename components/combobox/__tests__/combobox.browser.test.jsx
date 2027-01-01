@@ -1,5 +1,6 @@
 import { render } from '@testing-library/react';
-import { describe, it, expect } from 'vitest';
+import userEvent from '@testing-library/user-event';
+import { describe, it, expect, vi } from 'vitest';
 
 import Combobox from '../';
 import Popover from '../../popover';
@@ -54,5 +55,80 @@ describe('Combobox accessibility (browser)', () => {
 			'true'
 		);
 		await expectNoAxeViolations();
+	});
+});
+
+describe('Combobox click outside (browser)', () => {
+	notActEnvironment();
+
+	const renderWithOutside = (props) =>
+		render(
+			<div>
+				<p>Outside text</p>
+				<IconSettings iconPath="/assets/icons">
+					<Combobox
+						id="combobox"
+						labels={{ label: 'Accounts', placeholder: 'Search accounts' }}
+						options={options}
+						selection={[]}
+						{...props}
+					/>
+				</IconSettings>
+			</div>
+		);
+
+	it.each([
+		['base', {}],
+		['inline-listbox', { variant: 'inline-listbox' }],
+		['readonly', { variant: 'readonly' }],
+	])(
+		'%s: a click outside requests close once when the input has no focus',
+		async (name, props) => {
+			const onRequestClose = vi.fn();
+			const { getByText, getByRole } = renderWithOutside({
+				...props,
+				isOpen: true,
+				events: { onRequestClose },
+			});
+			expect(getByRole('combobox')).not.toHaveFocus();
+
+			await userEvent.click(getByText('Outside text'));
+			await new Promise((resolve) => setTimeout(resolve, 400));
+
+			expect(onRequestClose).toHaveBeenCalledTimes(1);
+			expect(onRequestClose.mock.calls[0][1]).toEqual({
+				trigger: 'clickOutside',
+			});
+		}
+	);
+
+	it('requests close once, not twice, when the focused input is left', async () => {
+		const onRequestClose = vi.fn();
+		const { getByText, getByRole } = renderWithOutside({
+			isOpen: true,
+			events: { onRequestClose },
+		});
+		getByRole('combobox').focus();
+
+		await userEvent.click(getByText('Outside text'));
+		await new Promise((resolve) => setTimeout(resolve, 400));
+
+		expect(onRequestClose).toHaveBeenCalledTimes(1);
+		expect(onRequestClose.mock.calls[0][1]).toEqual({
+			trigger: 'clickOutside',
+		});
+	});
+
+	it('does not request close for a click inside the combobox', async () => {
+		const onRequestClose = vi.fn();
+		const { getByRole } = renderWithOutside({
+			isOpen: true,
+			events: { onRequestClose },
+		});
+
+		await userEvent.click(getByRole('combobox'));
+		await new Promise((resolve) => setTimeout(resolve, 400));
+
+		expect(onRequestClose).not.toHaveBeenCalled();
 	});
 });

@@ -56,9 +56,12 @@ import { COMBOBOX } from '../../utilities/constants';
 import type { SelectedListBoxOption } from '../pill-container/private/selected-listbox';
 import componentDoc from './component.json';
 import { IconSettingsContext } from '../icon-settings';
-import { useControllableState, useLatestRef } from '../../utilities/hooks';
+import {
+	useClickOutside,
+	useControllableState,
+	useLatestRef,
+} from '../../utilities/hooks';
 
-let currentOpenDropdown: { handleClose: () => void } | undefined;
 const documentDefined = typeof document !== 'undefined';
 
 // ===== Types =====
@@ -135,13 +138,13 @@ export type ComboboxRequestCloseData = {
 	 * Why the menu asks to close, when there is a specific reason:
 	 * * `cancel`: Escape, Enter with no active option, or the popover
 	 *   variant's Cancel button
-	 * * `clickOutside`: a click outside the popover variant's dialog
+	 * * `clickOutside`: a click outside the combobox (in the popover
+	 *   variant, outside its dialog)
 	 * * other values: the popover variant's Popover asked to close for
 	 *   another reason (see `PopoverRequestCloseTrigger`)
 	 *
-	 * Not set for a blur, selecting an option, or the popover Done button.
-	 * In the listbox variants, a click outside closes the menu through the
-	 * input's blur, which can't tell a click from Tab, so it sets no trigger.
+	 * Not set for a blur with no click (such as Tab), selecting an option,
+	 * or the popover Done button.
 	 */
 	trigger?: PopoverRequestCloseTrigger;
 };
@@ -502,6 +505,7 @@ const Combobox: React.FC<ComboboxProps> = (props) => {
 	const selectedListboxRef = useRef<HTMLUListElement | null>(null);
 	const activeSelectedOptionRef = useRef<HTMLElement | null>(null);
 	const buttonRef = useRef<HTMLButtonElement | null>(null);
+	const rootRef = useRef<HTMLDivElement | null>(null);
 	const menuKeyBuffer = useRef(new KeyBuffer());
 
 	// Generated IDs
@@ -708,8 +712,6 @@ const Combobox: React.FC<ComboboxProps> = (props) => {
 	// `events.onOpen` fires on a real open whether `isOpen` is controlled or not.
 	const handleOpen = useCallback(
 		(event?: React.SyntheticEvent, data?: ComboboxOpenData) => {
-			currentOpenDropdown = { handleClose: requestClose };
-
 			if (eventsRef.current.onOpen) {
 				eventsRef.current.onOpen(event, data || {});
 			}
@@ -729,7 +731,7 @@ const Combobox: React.FC<ComboboxProps> = (props) => {
 				}
 			}
 		},
-		[requestClose, eventsRef, variant, getOptions, selection]
+		[eventsRef, variant, getOptions, selection]
 	);
 
 	// Every internal open path (typing, clicking the input, Down, Enter) goes
@@ -821,9 +823,32 @@ const Combobox: React.FC<ComboboxProps> = (props) => {
 		]
 	);
 
+	// Pending input-blur close timer. It is cleared on focus, on a new blur, on
+	// a click outside, and on unmount, so it never closes a menu the user came
+	// back to and never runs after unmount.
+	const blurTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(
+		undefined
+	);
+	// Set when a click outside already asked to close while the input had
+	// focus. The blur that follows must not ask a second time.
+	const closedByPointerRef = useRef(false);
+	const clearBlurTimer = useCallback(() => {
+		if (blurTimerRef.current !== undefined) {
+			clearTimeout(blurTimerRef.current);
+			blurTimerRef.current = undefined;
+		}
+	}, []);
+	useEffect(() => clearBlurTimer, [clearBlurTimer]);
+
 	const handleInputBlur = useCallback(
 		(event: React.FocusEvent) => {
-			setTimeout(() => {
+			clearBlurTimer();
+			blurTimerRef.current = setTimeout(() => {
+				blurTimerRef.current = undefined;
+				if (closedByPointerRef.current) {
+					closedByPointerRef.current = false;
+					return;
+				}
 				const activeElement = documentDefined ? document.activeElement : null;
 				if (
 					activeElement &&
@@ -842,7 +867,7 @@ const Combobox: React.FC<ComboboxProps> = (props) => {
 				eventsRef.current.onBlur(event);
 			}
 		},
-		[getId, popover, requestClose, eventsRef]
+		[getId, popover, requestClose, eventsRef, clearBlurTimer]
 	);
 
 	const handleInputChange = useCallback(
@@ -857,11 +882,13 @@ const Combobox: React.FC<ComboboxProps> = (props) => {
 
 	const handleInputFocus = useCallback(
 		(event: React.FocusEvent) => {
+			clearBlurTimer();
+			closedByPointerRef.current = false;
 			if (eventsRef.current.onFocus) {
 				eventsRef.current.onFocus(event, {});
 			}
 		},
-		[eventsRef]
+		[eventsRef, clearBlurTimer]
 	);
 
 	const handleInputSubmit = useCallback(
@@ -1171,12 +1198,6 @@ const Combobox: React.FC<ComboboxProps> = (props) => {
 		if (wasOpenRef.current !== isOpen) {
 			wasOpenRef.current = isOpen;
 			if (!isOpen) {
-				if (
-					currentOpenDropdown &&
-					currentOpenDropdown.handleClose === requestClose
-				) {
-					currentOpenDropdown = undefined;
-				}
 				if (eventsRef.current.onClose) {
 					eventsRef.current.onClose(closeEventRef.current, {});
 				}
@@ -1184,18 +1205,6 @@ const Combobox: React.FC<ComboboxProps> = (props) => {
 		}
 		closeEventRef.current = undefined;
 	});
-
-	// Cleanup on unmount
-	useEffect(() => {
-		return () => {
-			if (
-				currentOpenDropdown &&
-				currentOpenDropdown.handleClose === requestClose
-			) {
-				currentOpenDropdown = undefined;
-			}
-		};
-	}, [requestClose]);
 
 	// ===== Render Helpers =====
 
@@ -1432,6 +1441,34 @@ const Combobox: React.FC<ComboboxProps> = (props) => {
 		},
 		[inputOnChange, handleInputChange, selection.length]
 	);
+
+	// A click outside the combobox asks to close an open menu even when the
+	// input has no focus (for example a menu a parent opened). The popover
+	// variant leaves this to `Popover`. Clicks inside the menu do not count: it
+	// can render in a portal outside the root.
+	const handleClickOutside = useCallback(
+		(event: MouseEvent | TouchEvent) => {
+			const target = event.target;
+			const listbox = documentDefined
+				? document.getElementById(`${getId()}-listbox`)
+				: null;
+			if (target instanceof Node && listbox?.contains(target)) {
+				return;
+			}
+			clearBlurTimer();
+			closedByPointerRef.current =
+				documentDefined && document.activeElement === inputRef.current;
+			// Popover passes the native event the same way for `clickOutside`.
+			// eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- native event, as Popover reports it
+			requestClose(event as unknown as React.SyntheticEvent, {
+				trigger: 'clickOutside',
+			});
+		},
+		[getId, clearBlurTimer, requestClose]
+	);
+	useClickOutside(rootRef, handleClickOutside, {
+		enabled: isOpen && variant !== 'popover',
+	});
 
 	// ===== Sub-renders =====
 
@@ -2056,7 +2093,10 @@ const Combobox: React.FC<ComboboxProps> = (props) => {
 	const variantRenderer = subRenders[variant]?.[multipleOrSingle];
 
 	const mainCombobox = (
-		<div className={classNames('slds-form-element', classNameContainer)}>
+		<div
+			className={classNames('slds-form-element', classNameContainer)}
+			ref={rootRef}
+		>
 			{entityCombobox ? null : (
 				<Label
 					assistiveText={
