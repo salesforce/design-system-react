@@ -1,9 +1,18 @@
 /*
  * Generate machine-readable docs for the public components, for LLM agents:
  *
- *   dist/llms/llms.txt              index in the llmstxt.org shape
- *   dist/llms/llms-full.txt         every component's props and one example
- *   dist/llms/components/<name>.md  one per public component directory
+ *   dist/llms/llms.txt                       index in the llmstxt.org shape,
+ *                                            with the quick start from RULES
+ *   dist/llms/llms-full.txt                  every component's props and one example
+ *   dist/llms/rules.md                       a copy of RULES (docs/llms-rules.md)
+ *   dist/llms/docs/<guide>.md                each GUIDES file, links pointed at GitHub
+ *   dist/llms/components/<name>.md           one per public component directory
+ *   dist/llms/components/<name>.examples.md  the stories that do not fit in
+ *                                            <name>.md (FILE_BUDGET)
+ *
+ * The package ships these files in `dist/llms/`, and the docs site serves
+ * them at its root. Keep the list in README.md ("Files for LLM agents") the
+ * same as this one.
  *
  * Each component file has the description, import lines, a props table and
  * examples. The props come from the emitted `.d.ts` (JSDoc included), read

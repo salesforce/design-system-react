@@ -1,6 +1,6 @@
 {
   "name": "@salesforce/design-system-react",
-  "version": "11.0.0-rc.4",
+  "version": "11.0.0-rc.6",
   "publishConfig": {
     "tag": "rc"
   },
@@ -26,19 +26,22 @@
     "test:unit": "vitest --project unit",
     "test:browser": "vitest --project browser",
     "test:snapshots": "vitest run --project unit --update=none components/__tests__/story-snapshots.test.jsx",
+    "api:check": "tsx scripts/api-report.ts --check",
+    "api:update": "tsx scripts/api-report.ts --update",
     "test:ui": "vitest --ui",
     "test:coverage": "vitest run --coverage",
     "lint": "eslint . --max-warnings=0 --format ./scripts/eslint-github-formatter.cjs",
     "lint:fix": "eslint . --fix && prettier --write \"**/*.{js,jsx,ts,tsx}\"",
-    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.type-tests.json && tsc --noEmit -p tsconfig.examples.json && tsc --noEmit -p tsconfig.scripts.json",
-    "test:ci": "npm run typecheck && npm run test -- --run --update=none && npm run build && npm run check:prop-docs && npm run test:packed && npm run lint",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.type-tests.json && tsc --noEmit -p tsconfig.examples.json && tsc --noEmit -p tsconfig.scripts.json && tsc --noEmit -p tsconfig.llm-eval.json",
+    "test:ci": "npm run typecheck && npm run test -- --run --update=none --coverage && npm run api:check && npm run build && npm run eval:llm-docs -- --self-test && npm run check:prop-docs && npm run test:packed && npm run lint",
     "start": "npm run dev",
     "storybook": "storybook dev -p 6007",
     "build-storybook": "storybook build",
     "prepack": "npm run build",
     "prepare": "husky",
     "release-pr": "tsx scripts/release.ts",
-    "docs-latest": "tsx scripts/docs-latest.ts"
+    "docs-latest": "tsx scripts/docs-latest.ts",
+    "eval:llm-docs": "tsx scripts/llm-docs-eval.ts"
   },
   "lint-staged": {
     "*.{js,jsx,ts,tsx}": [
@@ -170,7 +173,7 @@
     "@commitlint/cli": "^21.2.2",
     "@commitlint/config-conventional": "^21.2.2",
     "@eslint/js": "^10.0.1",
-    "@salesforce-ux/design-system": "2.25.0-alpha.2",
+    "@salesforce-ux/design-system": "2.264.3",
     "@salesforce-ux/design-system-2": "^2.264.1",
     "@storybook/addon-a11y": "^10.5.10",
     "@storybook/addon-docs": "^10.5.10",
@@ -208,7 +211,7 @@
     "globals": "^17.11.0",
     "husky": "^9.1.7",
     "js-beautify": "^1.15.4",
-    "jsdom": "^30.0.0",
+    "jsdom": "^31.3.0",
     "lint-staged": "^17.5.0",
     "playwright": "^1.63.0",
     "prettier": "^3.2.5",

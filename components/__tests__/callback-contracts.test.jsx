@@ -419,7 +419,8 @@ const components = [
 				},
 				event: 'optional',
 				eventTypes: ['click', 'keydown'],
-				// `Record<string, unknown>`: the rendered listbox is passed as `portal`
+				// The menu `Dialog` passes the rendered listbox as `portal`.
+				// `ComboboxOpenData` is `object`, so the type does not name it yet.
 				data: { portal: expect.any(HTMLElement) },
 			},
 			{
@@ -450,7 +451,7 @@ const components = [
 					},
 				},
 				eventTypes: ['keydown'],
-				data: {},
+				data: { trigger: 'cancel' },
 			},
 			{
 				callback: 'onClose',

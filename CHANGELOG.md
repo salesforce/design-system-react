@@ -6,6 +6,25 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [11.0.0-rc.6] - 2026-12-31
+
+### Changed
+
+- **BREAKING**: `Combobox` rows with `type: 'header'` or `type: 'footer'` passed directly in `options` do the same on Enter as on a click: they call `events.onSelect` with the row in `selection` and request a close. Enter called only the row's deprecated `onClick` and left the menu open. `onClick` on these rows is no longer called. Use `optionsSearchEntity` or `optionsAddItem` with `events.onSelectActionItem` for action rows ([#3418])
+- **BREAKING**: `Combobox` `events` callbacks type `data` with named types instead of `Record<string, unknown>`, so reading an unknown key such as `data.foo` no longer type-checks. `onRequestClose` takes `ComboboxRequestCloseData`, `{ trigger?: PopoverRequestCloseTrigger }`, and now passes the trigger as `Popover` does: `'cancel'` for Escape, Enter with no active option and the popover variant's Cancel button, and in the popover variant `Popover`'s own trigger, such as `'clickOutside'` for a click outside the dialog. It passed `{}`. A blur, selecting an option and the popover Done button set no trigger. In the base, inline-listbox and readonly variants a click outside closes the menu through the input's blur, so it sets no trigger yet. Escape in the popover variant's input also calls the `popover` element's `onClose` with `{ trigger: 'cancel' }`, as Escape in its dialog does. `onOpen`, `onClose`, `onFocus` and `onRequestOpen` take `ComboboxOpenData`, `ComboboxCloseData`, `ComboboxFocusData` and `ComboboxRequestOpenData`, each `object` for now. All five are exported from `components/combobox` and the package root ([#3418])
+
+## [11.0.0-rc.5] - 2026-12-30
+
+### Fixed
+
+- `Popover` with `openOn="hover"`: the `hoverCloseDelay` timer was not cleared on unmount, so `onRequestClose` fired after the popover was gone. Two `mouseleave` events in a row also leaked the first timer. Both timers are cleared now ([#3426])
+- `Search`: an `onKeyDown` prop replaced the Enter handler, so `onSearch` never fired on Enter. It now calls `onKeyDown`, then the Enter handler ([#3426])
+- `MediaObject` with `figure={0}` (or another falsy number) no longer renders the text "0" in a figure element. It renders no figure, as in 0.10.x. ([#3426])
+- `Filter`: the default name of the remove button read "Remove Filter: [object Object] ..." when `property` or `predicate` was an element. It now uses only the text of those props, and reads "Remove Filter" when there is none ([#3427])
+- `BuilderHeaderToolbar`: the button-group wrappers and the actions wrapper set `aria-label` on a `div` with no role, which is not allowed. They now have `role="group"` ([#3427])
+- `SplitViewListbox`: the sorted header set `aria-sort` on a `span`, which is not allowed (axe `aria-allowed-attr`). The attribute is removed; the sort direction is still in the assistive text ([#3427])
+- `Datepicker` calendar button is in the Tab order in Safari. It had no `tabindex`, and WebKit skips such a button, so keyboard users could not reach it. ([#3425])
+
 ## [11.0.0-rc.4] - 2026-12-29
 
 ### Added
@@ -550,7 +569,13 @@ Tagged on GitHub but never published to npm; the publish job failed. 11.0.0-alph
 
 Release notes for the 0.10.x line are in [RELEASENOTES.md on the `0.10.x` branch](https://github.com/salesforce/design-system-react/blob/0.10.x/RELEASENOTES.md) and on [GitHub Releases](https://github.com/salesforce/design-system-react/releases).
 
-[Unreleased]: https://github.com/salesforce/design-system-react/compare/v11.0.0-rc.4...HEAD
+[Unreleased]: https://github.com/salesforce/design-system-react/compare/v11.0.0-rc.6...HEAD
+[11.0.0-rc.6]: https://github.com/salesforce/design-system-react/compare/v11.0.0-rc.5...v11.0.0-rc.6
+[#3418]: https://github.com/salesforce/design-system-react/pull/3418
+[11.0.0-rc.5]: https://github.com/salesforce/design-system-react/compare/v11.0.0-rc.4...v11.0.0-rc.5
+[#3426]: https://github.com/salesforce/design-system-react/pull/3426
+[#3427]: https://github.com/salesforce/design-system-react/pull/3427
+[#3425]: https://github.com/salesforce/design-system-react/pull/3425
 [11.0.0-rc.4]: https://github.com/salesforce/design-system-react/compare/v11.0.0-rc.3...v11.0.0-rc.4
 [11.0.0-rc.3]: https://github.com/salesforce/design-system-react/compare/v11.0.0-rc.2...v11.0.0-rc.3
 [11.0.0-rc.2]: https://github.com/salesforce/design-system-react/compare/v11.0.0-rc.1...v11.0.0-rc.2

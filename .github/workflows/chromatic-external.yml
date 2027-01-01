@@ -38,14 +38,14 @@ jobs:
       contents: read
     steps:
       - name: Checkout PR commit
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: ${{ github.event.pull_request.head.repo.full_name }}
           ref: ${{ github.event.pull_request.head.sha }}
           fetch-depth: 0 # Required for Git history & baseline comparison
           persist-credentials: false
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: '24.19.0'
           cache: 'npm'
@@ -54,7 +54,7 @@ jobs:
         run: npm ci
 
       - name: Publish to Chromatic
-        uses: chromaui/action@v18
+        uses: chromaui/action@v19
         env:
           # `pull_request_target` reports the base branch; tell Chromatic about the fork's commit.
           CHROMATIC_SHA: ${{ github.event.pull_request.head.sha }}

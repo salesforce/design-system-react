@@ -1,0 +1,25 @@
+{
+	// The LLM-docs eval's answers and test setup (`scripts/llm-docs-eval/`),
+	// checked against the source; `npm run typecheck` runs it. The
+	// `check.test.tsx` files import `./Solution`, which exists only in the run
+	// folder, so `npm run eval:llm-docs -- --self-test` checks them. The `types-`
+	// rejects are meant to fail tsc.
+	"extends": "./tsconfig.json",
+	"compilerOptions": {
+		"types": ["node", "vitest/globals", "@testing-library/jest-dom/vitest"],
+		"allowImportingTsExtensions": true,
+		"paths": {
+			"~/*": ["./*"],
+			"@components/*": ["./components/*"],
+			"@utilities/*": ["./utilities/*"],
+			"@types/*": ["./types/*"],
+			"@salesforce/design-system-react": ["./components/index.ts"]
+		}
+	},
+	"include": [
+		"scripts/llm-docs-eval/setup.ts",
+		"scripts/llm-docs-eval/tasks/*/reference.tsx",
+		"scripts/llm-docs-eval/tasks/*/rejects/*.tsx"
+	],
+	"exclude": ["scripts/llm-docs-eval/tasks/*/rejects/types-*.tsx"]
+}
