@@ -1,4 +1,4 @@
 // Alias
-import ItemLabel from '../utilities/menu-list/item-label';
+import ItemLabel from '../utilities/private/menu-list/item-label';
 
 export default ItemLabel;

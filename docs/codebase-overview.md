@@ -270,6 +270,7 @@ Notice what this example does and why, tying back to the steps above: `value`/`m
 ```
 design-system-react/
 ├── components/           # React components
+│   ├── utilities/      # Shared child components; internal ones in utilities/private/
 │   └── [component]/
 │       ├── index.tsx           # Public export
 │       ├── [component].tsx     # Main implementation
@@ -299,7 +300,7 @@ Each component follows this structure:
 
 Components not in a `private` folder are considered public API and fall within the scope of semantic versioning for breaking changes.
 
-**Public surface.** The package `exports` map is the contract. The public entry points are the root (`.` and `./components`), `./components/<name>`, and documented subcomponent files such as `components/accordion/panel`. `utilities/**`, every `private/` folder, and the `check-props` modules are blocked (`ERR_PACKAGE_PATH_NOT_EXPORTED`), and no internal `.d.ts` is an entry point. A type used in a public prop signature must be declared in a public file, never under `utilities/` or `private/`, and exported by name from a public entry point: put shared ones in `types/common.ts` and re-export them from the root and the component; put a component's own in its `types.ts` (private files import them from there) and export them from its `index`. `npm run build` checks all of this (`scripts/check-package-exports.mjs`).
+**Public surface.** The package `exports` map is the contract. The public entry points are the root (`.` and `./components`), `./components/<name>`, and documented subcomponent files such as `components/accordion/panel`. `utilities/**`, every `private/` folder, and the `check-props` modules are blocked (`ERR_PACKAGE_PATH_NOT_EXPORTED`), and no internal `.d.ts` is an entry point. `components/utilities` follows the same rule: its internal shared child components and helpers are in `components/utilities/private/`, and a module stays at the top level (such as `components/utilities/UNSAFE_direction`) only when an example of another component uses it. A type used in a public prop signature must be declared in a public file, never under `utilities/` or `private/`, and exported by name from a public entry point: put shared ones in `types/common.ts` and re-export them from the root and the component; put a component's own in its `types.ts` (private files import them from there) and export them from its `index`. `npm run build` checks all of this (`scripts/check-package-exports.mjs`).
 
 ### Other Top-Level Directories
 
@@ -692,7 +693,7 @@ npm run api:check          # Fail if the public API snapshot in api/ is stale
 npm run api:update         # Regenerate it after an intentional type change
 ```
 
-The public TypeScript API is snapshotted in `api/` (`scripts/api-report.ts`): the `.d.ts` that `npm run build` emits (`tsc`, the internal-type prune, and the node16 `.js` specifiers) for every file the `package.json` `exports` map publishes, comments stripped, one file per component. Files the map blocks with `null` (`utilities/`, `private/` folders, `check-props`, `components/utilities/dialog` and `utility-icon`) appear only when a public type references them. `test:ci` (so the CI `verify` job, on every pull request) and the pre-push hook run `api:check`, the same way they check the story HTML snapshots. Review the `api/` diff like the story snapshot diff: it is the type change consumers will see. The `.api.d.ts` files are a review report, not compiled TypeScript: each one joins several modules, so their imports do not resolve. No tsconfig may include `api/`.
+The public TypeScript API is snapshotted in `api/` (`scripts/api-report.ts`): the `.d.ts` that `npm run build` emits (`tsc`, the internal-type prune, and the node16 `.js` specifiers) for every file the `package.json` `exports` map publishes, comments stripped, one file per component. Files the map blocks with `null` (`utilities/`, `private/` folders including `components/utilities/private`, `check-props`) appear only when a public type references them. `test:ci` (so the CI `verify` job, on every pull request) and the pre-push hook run `api:check`, the same way they check the story HTML snapshots. Review the `api/` diff like the story snapshot diff: it is the type change consumers will see. The `.api.d.ts` files are a review report, not compiled TypeScript: each one joins several modules, so their imports do not resolve. No tsconfig may include `api/`.
 
 ---
 
@@ -854,7 +855,7 @@ Consumers should know what a minor or patch release can and cannot change. The r
 - Prop rename, prop type narrowing, or prop removal.
 - Changing a callback signature: argument order, the event object, or the shape of the data object.
 - Narrowing an exported type: removing a union member, making an optional field required, or changing a generic.
-- Removing or renaming a public entry point (a subpath in the `exports` map: `.`, `./components`, `./components/<name>`) or a named export from one. `utilities/` and `private/` are not entry points, so changing them is never breaking.
+- Removing or renaming a public entry point (a subpath in the `exports` map: `.`, `./components`, `./components/<name>`) or a named export from one. `utilities/` and `private/` (including `components/utilities/private/`) are not entry points: the `exports` map blocks them, so changing their paths is never breaking. A type or value they declare is public only when a public entry point exports it (such as the root `UtilityIcon`), and then the rules above apply to it. The other `components/utilities/<name>` modules (`UNSAFE_direction`) are public entry points.
 - Raising the minimum version of a peer dependency (`react`, `react-dom`, `@salesforce-ux/design-system`, `@salesforce-ux/design-system-2`). The `@salesforce-ux/design-system-2` peer range stays wide (`^2.264.1`): its minimum is raised within `^2` only when DSR markup needs newer SLDS classes, and that is a major, so routine SLDS refreshes bump only the devDependency.
 - Removing or renaming a styling hook (a `className*` target or documented SLDS class consumers style against).
 - Adding a default value to a prop that was previously required or had no default, if it changes rendered output for existing callers (see [Boolean Props & Defaults](#boolean-props--defaults)).

@@ -34,8 +34,8 @@ const exportsMap = {
 	'./components/*check-props': null,
 	'./components/*/private': null,
 	'./components/card/private/*': null,
-	'./components/utilities/dialog': null,
-	'./components/utilities/dialog/*': null,
+	'./components/utilities/UNSAFE_direction/private/*': null,
+	'./components/utilities/private/*': null,
 	'./package.json': './package.json',
 };
 
@@ -94,8 +94,18 @@ describe('createIsPublic', () => {
 	});
 
 	it('lets a more specific null win over the wildcard', () => {
-		expect(isPublic('components/utilities/dialog/index.d.ts')).toBe(false);
-		expect(isPublic('components/utilities/button-icon.d.ts')).toBe(true);
+		expect(isPublic('components/utilities/private/dialog/index.d.ts')).toBe(
+			false
+		);
+		expect(isPublic('components/utilities/private/dialog.d.ts')).toBe(false);
+		expect(
+			isPublic(
+				'components/utilities/UNSAFE_direction/private/language-direction.d.ts'
+			)
+		).toBe(false);
+		expect(isPublic('components/utilities/UNSAFE_direction/index.d.ts')).toBe(
+			true
+		);
 	});
 
 	it('leaves out what no key reaches, and non-.d.ts files', () => {

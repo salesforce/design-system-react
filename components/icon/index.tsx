@@ -3,7 +3,7 @@
 
 import React, { useEffect, type CSSProperties, type SVGProps } from 'react';
 import classNames from '../../utilities/class-names';
-import UtilityIcon from '../utilities/utility-icon/index';
+import UtilityIcon from '../utilities/private/utility-icon/index';
 import IconBackgrounds from '../../utilities/product-tokens/icon-backgrounds';
 import { ICON } from '../../utilities/constants';
 import checkProps from './check-props';

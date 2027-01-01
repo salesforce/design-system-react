@@ -15,7 +15,7 @@ import classNames from 'classnames';
 
 import Avatar from '../../avatar';
 import Icon from '../../icon';
-import Pill from '../../utilities/pill';
+import Pill from '../../utilities/private/pill';
 
 import type { IconCategory } from '../../../types/common';
 

@@ -23,14 +23,13 @@ import isFunction from 'lodash.isfunction';
 // Children
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore - Legacy JS module
-import Dialog from '../utilities/dialog';
+import Dialog from '../utilities/private/dialog';
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore - Legacy JS module
-import BaseList from '../utilities/menu-list';
-import ListItem from '../utilities/menu-list/item';
-import ListItemLabel, {
-	type ListItemLabelProps,
-} from '../utilities/menu-list/item-label';
+import BaseList from '../utilities/private/menu-list';
+import ListItem from '../utilities/private/menu-list/item';
+import ListItemLabel from '../utilities/private/menu-list/item-label';
+import type { ListItemLabelProps } from '../menu-list/types';
 
 // The menu-list `List` accepts additional legacy consumer props (`onCancel`) and
 // is passed a callback `ref` typed against the DOM element by historical callers.

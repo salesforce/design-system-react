@@ -36,6 +36,68 @@ export const componentDirSubpaths = (root: string): string[] =>
 		.map((entry) => `components/${entry.name}`);
 
 /**
+ * Every public `components/utilities/<name>` folder with an `index` (a
+ * bare-directory import, such as `UNSAFE_direction`). `components/utilities`
+ * has no `index` of its own, and its `private/` folder is internal.
+ */
+export const utilityDirSubpaths = (root: string): string[] =>
+	readdirSync(join(root, 'components/utilities'), { withFileTypes: true })
+		.filter(
+			(entry) =>
+				entry.isDirectory() &&
+				entry.name !== 'private' &&
+				hasIndex(join(root, 'components/utilities', entry.name))
+		)
+		.map((entry) => `components/utilities/${entry.name}`);
+
+type ExportsMap = Record<string, unknown>;
+
+/**
+ * How an import that must fail fails: `blocked` when the `exports` map
+ * blocks it with `null` (`ERR_PACKAGE_PATH_NOT_EXPORTED`), `missing` when a
+ * pattern maps it to a file the build does not emit (`ERR_MODULE_NOT_FOUND`
+ * in ESM, `MODULE_NOT_FOUND` in CJS).
+ */
+export type BlockedReason = 'blocked' | 'missing';
+
+/**
+ * The `components/utilities` imports that must fail, from the source module
+ * subpaths (`componentFileSubpaths`): every module and folder under a
+ * `private/` folder there (`blocked`), and each module of
+ * `components/utilities/private` at its old path, directly under
+ * `components/utilities`. An old path is `missing`, unless a `null` entry
+ * of `exportsMap` blocks it (`utility-icon/check-props`). A folder with an
+ * `index` is listed as the bare folder too.
+ */
+export const blockedUtilitySubpaths = (
+	fileSubpaths: string[],
+	exportsMap: ExportsMap
+): Map<string, BlockedReason> => {
+	const result = new Map<string, BlockedReason>();
+	const add = (subpath: string, reason: BlockedReason) => {
+		result.set(subpath, reason);
+		if (subpath.endsWith('/index')) {
+			result.set(subpath.slice(0, -'/index'.length), reason);
+		}
+	};
+	const privateDir = 'components/utilities/private/';
+	for (const subpath of fileSubpaths) {
+		if (!subpath.startsWith('components/utilities/')) continue;
+		if (!subpath.includes('/private/')) continue;
+		add(subpath, 'blocked');
+		if (subpath.startsWith(privateDir)) {
+			const oldPath = `components/utilities/${subpath.slice(privateDir.length)}`;
+			add(
+				oldPath,
+				matchExport(exportsMap, `./${oldPath}`) === null ? 'blocked' : 'missing'
+			);
+		}
+	}
+	if (result.size) result.set('components/utilities/private', 'blocked');
+	return new Map([...result].sort(([a], [b]) => a.localeCompare(b)));
+};
+
+/**
  * Every source module under `components/` as a subpath, including internals
  * (`private/`, `check-props`); the `exports` map decides which are public.
  */
@@ -44,8 +106,6 @@ export const componentFileSubpaths = (root: string): string[] =>
 		cwd: root,
 		exclude: [...IGNORED, '**/*.d.ts'],
 	}).map(toSubpath);
-
-type ExportsMap = Record<string, unknown>;
 
 /**
  * The `exports` key that `subpath` (`./components/x`) matches, with Node's
@@ -261,6 +321,40 @@ for (const [spec, names] of Object.entries(expected)) {
 	const missing = names.filter((name) => mod[name] === undefined);
 	if (missing.length) {
 		failures.push(\`\${spec}: ${kind.toUpperCase()} is missing exports declared in its types: \${missing.join(', ')}\`);
+	}
+}
+process.stdout.write(JSON.stringify(failures));
+`;
+};
+
+/**
+ * A runtime consumer that loads every specifier in `expected` with `import()`
+ * (ESM) or `require()` (CJS), each of which must fail as its
+ * `BlockedReason` says. It prints a JSON array of failures: a specifier that
+ * loads, or that fails with any other error code.
+ */
+export const blockedRuntimeFixtureSource = (
+	kind: 'esm' | 'cjs',
+	expected: Map<string, BlockedReason>
+): string => {
+	const load = kind === 'esm' ? 'await import(spec)' : 'require(spec)';
+	const codes: Record<BlockedReason, string[]> = {
+		blocked: ['ERR_PACKAGE_PATH_NOT_EXPORTED'],
+		missing: [kind === 'esm' ? 'ERR_MODULE_NOT_FOUND' : 'MODULE_NOT_FOUND'],
+	};
+	const specs = Object.fromEntries(
+		[...expected].map(([spec, reason]) => [spec, codes[reason]])
+	);
+	return `const specs = ${JSON.stringify(specs, null, '\t')};
+const failures = [];
+for (const [spec, codes] of Object.entries(specs)) {
+	try {
+		${load};
+		failures.push(\`\${spec}: ${kind.toUpperCase()} loads a blocked entry point\`);
+	} catch (error) {
+		if (!codes.includes(error.code)) {
+			failures.push(\`\${spec}: ${kind.toUpperCase()} failed with \${error.code ?? error.message}, not \${codes.join(' or ')}\`);
+		}
 	}
 }
 process.stdout.write(JSON.stringify(failures));

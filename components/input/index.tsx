@@ -23,7 +23,7 @@ import classNames from 'classnames';
 
 import Button from '../button';
 import InnerInput from './private/inner-input';
-import Label from '../utilities/label/index';
+import Label from '../utilities/private/label/index';
 import FieldLevelHelpTooltip from '../tooltip/private/field-level-help-tooltip';
 import type { TooltipProps } from '../tooltip/index';
 import type { InputIconProps } from '../icon/input-icon';

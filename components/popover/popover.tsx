@@ -20,7 +20,7 @@ import classNames from 'classnames';
 import Button from '../button';
 import MediaObject from '../media-object';
 import Icon from '../icon';
-import Dialog from '../utilities/dialog';
+import Dialog from '../utilities/private/dialog';
 import { useClickOutside, useControllableState } from '../../utilities/hooks';
 import keyboardNavigableDialog from '../../utilities/keyboard-navigable-dialog';
 import KEYS from '../../utilities/key-code';

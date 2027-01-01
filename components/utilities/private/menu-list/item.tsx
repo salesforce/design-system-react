@@ -8,62 +8,27 @@
 // ## Dependencies
 
 // ### React
-import React, { type ComponentType, type ReactNode } from 'react';
+import React from 'react';
 
 // ### classNames
 import classNames from 'classnames';
 
 // ### Icon
-import Icon from '../../icon';
+import Icon from '../../../icon';
 
 // ## Children
-import ListItemLabelRenderer, { type ListItemLabelProps } from './item-label';
+import ListItemLabelRenderer from './item-label';
+import type {
+	ListItemLabelProps,
+	ListItemProps,
+	MenuListIconConfig,
+} from '../../../menu-list/types';
 
 // ### Event Helpers
-import EventUtil from '../../../utilities/event';
+import EventUtil from '../../../../utilities/event';
 
 // ## Constants
-import { LIST_ITEM } from '../../../utilities/constants';
-
-interface MenuListIconConfig {
-	category?: string;
-	name?: string;
-}
-
-export interface ListItemProps {
-	'aria-disabled'?: boolean;
-	className?: unknown[] | Record<string, unknown> | string;
-	checkmark?: boolean;
-	data?: Record<string, unknown>;
-	disabled?: boolean;
-	divider?: 'top' | 'bottom';
-	groupedBy?: string;
-	href?: string;
-	id: string;
-	index: number;
-	inverted?: boolean;
-	isSelected?: boolean;
-	isCheckmarkVariant?: boolean;
-	label?: string;
-	labelRenderer?: ComponentType<ListItemLabelProps>;
-	/** Called to render the label. Takes precedence over `labelRenderer`. */
-	renderLabel?: (props: ListItemLabelProps) => ReactNode;
-	leftIcon?: MenuListIconConfig;
-	/**
-	 * Callback ref that receives the root `<li>` DOM node (or `null` on
-	 * unmount). Used by parents that need the list item's DOM element for
-	 * keyboard focus/scroll management. A DOM node is forwarded here rather
-	 * than attaching a `ref` to this class component, which would yield the
-	 * component instance instead of an element.
-	 */
-	nodeRef?: (node: HTMLLIElement | null) => void;
-	onSelect: (index: number, event: React.MouseEvent) => void;
-	rightIcon?: MenuListIconConfig;
-	tooltipContent?: ReactNode | string;
-	tooltipTemplate?: React.ReactElement;
-	type?: string;
-	value?: unknown;
-}
+import { LIST_ITEM } from '../../../../utilities/constants';
 
 /**
  * Component description.
