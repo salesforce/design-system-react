@@ -222,7 +222,7 @@ const Toast = ({
 					'slds-theme_warning': variant === 'warning',
 					'slds-theme_error': variant === 'error',
 				},
-				className as string
+				className
 			)}
 			ref={saveToastRef}
 			role="status"

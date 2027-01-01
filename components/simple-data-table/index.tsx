@@ -168,10 +168,10 @@ const getColumnsAndRowActions = memoize(
 		search: string | undefined
 	): {
 		columns: SimpleDataTableColumnConfig[];
-		RowActions: ReactElement | null;
+		RowActions: ReactElement<SimpleDataTableRowActionsProps> | null;
 	} => {
 		const columns: SimpleDataTableColumnConfig[] = [];
-		let RowActions: ReactElement | null = null;
+		let RowActions: ReactElement<SimpleDataTableRowActionsProps> | null = null;
 
 		React.Children.forEach(children, (child) => {
 			if (
@@ -181,7 +181,7 @@ const getColumnsAndRowActions = memoize(
 				)
 			) {
 				const { children: columnChildren, ...columnProps } = child.props;
-				const props: Record<string, unknown> = {
+				const props: SimpleDataTableColumnProps = {
 					fixedLayout,
 					search,
 					items,
@@ -193,18 +193,19 @@ const getColumnsAndRowActions = memoize(
 
 				// Any element child is the column's cell renderer, so custom cells
 				// don't need to copy `SimpleDataTableCell`'s `displayName`.
-				let Cell;
-				if (React.isValidElement(columnChildren)) {
+				// An element with a tag name (such as `<span>`) is not a cell renderer.
+				let Cell: React.ComponentType<SimpleDataTableCellProps>;
+				if (
+					React.isValidElement(columnChildren) &&
+					typeof columnChildren.type !== 'string'
+				) {
 					Cell = columnChildren.type;
 					assign(props, columnChildren.props);
 				} else {
 					Cell = SimpleDataTableCell;
 				}
 
-				columns.push({
-					Cell: Cell as React.ComponentType<SimpleDataTableCellProps>,
-					props: props as SimpleDataTableColumnProps,
-				});
+				columns.push({ Cell, props });
 			} else if (
 				isElementOfType<SimpleDataTableRowActionsProps>(
 					child,
@@ -294,11 +295,7 @@ class SimpleDataTableClass<
 			this.registerInteractiveElement.bind(this);
 
 		// `checkProps` issues warnings to developers about properties (similar to React's built in development tools)
-		(checkProps as (name: string, props: unknown, doc?: unknown) => void)(
-			SIMPLE_DATA_TABLE,
-			props,
-			componentDoc
-		);
+		checkProps(SIMPLE_DATA_TABLE, props, componentDoc);
 	}
 
 	componentDidMount() {
@@ -440,7 +437,9 @@ class SimpleDataTableClass<
 
 		if (this.props.onFixedHeaderResize) {
 			this.props.onFixedHeaderResize(event, {
-				headerRefs: headerRefs.filter(Boolean) as HTMLElement[],
+				headerRefs: headerRefs.filter((headerRef): headerRef is HTMLElement =>
+					Boolean(headerRef)
+				),
 				scrollerRef: this.scrollerRef,
 			});
 		} else if (headerRefs.length > 0) {
@@ -462,11 +461,9 @@ class SimpleDataTableClass<
 							documentScrollLeft;
 					}
 
-					const cellFixed = column.querySelector(
-						'.slds-cell-fixed'
-					) as HTMLElement | null;
+					const cellFixed = column.querySelector('.slds-cell-fixed');
 
-					if (cellFixed) {
+					if (cellFixed instanceof HTMLElement) {
 						cellFixed.style.left = `${columnLeft - wrapperLeft}px`;
 						cellFixed.style.width = `${column.offsetWidth}px`;
 					}
@@ -524,18 +521,12 @@ class SimpleDataTableClass<
 					}
 				}
 			} else if (canUseEventListeners) {
-				window[method]('resize', this.resizeFixedHeaders as EventListener);
-				window[method]('resize', this.loadMoreIfNeeded as EventListener);
+				window[method]('resize', this.resizeFixedHeaders);
+				window[method]('resize', this.loadMoreIfNeeded);
 			}
 			if (canUseEventListeners && this.scrollerRef) {
-				this.scrollerRef[method](
-					'scroll',
-					this.resizeFixedHeaders as EventListener
-				);
-				this.scrollerRef[method](
-					'scroll',
-					this.loadMoreIfNeeded as EventListener
-				);
+				this.scrollerRef[method]('scroll', this.resizeFixedHeaders);
+				this.scrollerRef[method]('scroll', this.loadMoreIfNeeded);
 			}
 		}
 	};
@@ -917,7 +908,10 @@ class SimpleDataTableClass<
 						onBlur={(event) => {
 							if (
 								this.tableRef &&
-								!this.tableRef.contains(event.relatedTarget as Node)
+								!(
+									event.relatedTarget instanceof Node &&
+									this.tableRef.contains(event.relatedTarget)
+								)
 							) {
 								this.setState({
 									tableHasFocus: false,
@@ -1051,10 +1045,11 @@ class SimpleDataTableClass<
 					className="slds-table_header-fixed_container"
 					style={styles}
 					onScroll={(e) => {
-						const containerScrollLeft = (e.target as HTMLElement).scrollLeft;
+						const container = e.currentTarget;
+						const containerScrollLeft = container.scrollLeft;
 
 						if (containerScrollLeft > 0) {
-							(e.target as HTMLElement).scrollLeft = 0;
+							container.scrollLeft = 0;
 							if (this.scrollerRef) {
 								this.scrollerRef.scrollLeft = containerScrollLeft;
 							}

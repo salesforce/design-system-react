@@ -5,7 +5,7 @@
 
 // Implements the [CarouselItem design pattern](https://www.lightningdesignsystem.com/components/carousel/) in React.
 
-import { type MouseEvent, type ReactNode } from 'react';
+import { isValidElement, type MouseEvent } from 'react';
 
 import Button from '../../button';
 
@@ -45,10 +45,7 @@ const CarouselItem = ({
 
 	return (
 		<div
-			id={getPanelId?.({ carouselId, itemId: id } as {
-				carouselId: string;
-				itemId: string;
-			})}
+			id={getPanelId?.({ carouselId: `${carouselId}`, itemId: `${id}` })}
 			className="slds-carousel__panel slds-m-horizontal_xx-small slds-list_horizontal"
 			role="tabpanel"
 			aria-hidden="false"
@@ -101,7 +98,9 @@ const CarouselItem = ({
 					</div>
 					<div className="slds-carousel__content" style={{ height: 'auto' }}>
 						<h2 className="slds-carousel__content-title">
-							{heading as ReactNode}
+							{typeof heading === 'string' || isValidElement(heading)
+								? heading
+								: null}
 						</h2>
 						<div
 							className="slds-p-bottom_x-small slds-text-body_small"

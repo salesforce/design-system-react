@@ -184,10 +184,10 @@ const PageHeader = (props: PageHeaderProps): React.ReactElement => {
 		title,
 		trail,
 		variant = 'base',
-	} = props as PageHeaderVariantProps &
+	}: PageHeaderVariantProps &
 		Pick<PageHeaderCommonProps, 'className' | 'joined'> &
 		PageHeaderActionsProps &
-		PageHeaderControlsProps;
+		PageHeaderControlsProps = props;
 	const actions = actionsProp ?? onRenderActions?.();
 	const controls = controlsProp ?? onRenderControls?.();
 	useEffect(() => {
@@ -205,7 +205,7 @@ const PageHeader = (props: PageHeaderProps): React.ReactElement => {
 			'slds-page-header_related-list': variant === 'related-list',
 			'slds-page-header_joined': joined,
 		},
-		className as string
+		className
 	);
 
 	const variantProps = {

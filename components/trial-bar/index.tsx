@@ -85,7 +85,7 @@ const TrialBar = ({
 
 	return (
 		<div
-			className={classNames('slds-trial-header slds-grid', className as string)}
+			className={classNames('slds-trial-header slds-grid', className)}
 			style={style}
 		>
 			<div className="slds-grid">{children}</div>

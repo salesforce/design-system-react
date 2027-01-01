@@ -83,7 +83,7 @@ function MoreFiles({
 
 	return (
 		<div
-			className={classNames(`slds-file slds-file_card`, className as string)}
+			className={classNames(`slds-file slds-file_card`, className)}
 			id={id || generatedId}
 		>
 			<figure>

@@ -162,8 +162,10 @@ const Tabs = (props: TabsProps): React.ReactElement => {
 		checkProps(
 			TABS,
 			{
-				defaultSelectedIndex: (props as { defaultSelectedIndex?: number })
-					.defaultSelectedIndex,
+				defaultSelectedIndex:
+					'defaultSelectedIndex' in props
+						? props.defaultSelectedIndex
+						: undefined,
 				selectedIndex: selectedIndexProp,
 				value,
 			},
@@ -177,9 +179,10 @@ const Tabs = (props: TabsProps): React.ReactElement => {
 	>([]);
 	const tabsNodeRef = useRef<HTMLDivElement>(null);
 
-	const childArray = React.Children.toArray(
-		children
-	) as React.ReactElement<TabsPanelProps>[];
+	// `children` allows only panel elements, so the filter removes no child.
+	const childArray = React.Children.toArray(children).filter((child) =>
+		React.isValidElement<TabsPanelProps>(child)
+	);
 	const tabsCount = childArray.length;
 
 	// Selection is controlled: derived from `value`, or from the deprecated
@@ -189,8 +192,9 @@ const Tabs = (props: TabsProps): React.ReactElement => {
 			? childArray.findIndex(
 					(child, index) => getPanelValue(child, index) === value
 				)
-			: Number.isInteger(selectedIndexProp)
-				? (selectedIndexProp as number)
+			: typeof selectedIndexProp === 'number' &&
+				  Number.isInteger(selectedIndexProp)
+				? selectedIndexProp
 				: -1;
 
 	const getNextTab = useCallback(
@@ -273,30 +277,35 @@ const Tabs = (props: TabsProps): React.ReactElement => {
 
 	const handleClick = useCallback(
 		(e: MouseEvent<HTMLDivElement>) => {
-			let node = e.target as HTMLElement;
-			do {
-				if (isTabFromContainer(node)) {
+			let node: Node | null = e.target instanceof Node ? e.target : null;
+			while (node !== null) {
+				if (node instanceof HTMLElement && isTabFromContainer(node)) {
 					if (isTabNodeDisabled(node)) return;
 
-					let parentNode = node.parentNode as HTMLElement;
+					let tab: HTMLElement = node;
+					let parentNode = tab.parentElement;
 					if (parentNode?.nodeName === 'LI') {
-						node = parentNode;
-						parentNode = node.parentNode as HTMLElement;
+						tab = parentNode;
+						parentNode = tab.parentElement;
 					}
 
-					const index = Array.from(parentNode.children).indexOf(node);
-					setSelected(e, index);
+					if (parentNode) {
+						setSelected(e, Array.from(parentNode.children).indexOf(tab));
+					}
 					return;
 				}
-				node = node.parentNode as HTMLElement;
-			} while (node !== null);
+				node = node.parentNode;
+			}
 		},
 		[isTabFromContainer, setSelected]
 	);
 
 	const handleKeyDown = useCallback(
 		(event: KeyboardEvent<HTMLDivElement>) => {
-			if (isTabFromContainer(event.target as HTMLElement)) {
+			if (
+				event.target instanceof HTMLElement &&
+				isTabFromContainer(event.target)
+			) {
 				let index = selectedIndex;
 				let preventDefault = false;
 
@@ -380,7 +389,7 @@ const Tabs = (props: TabsProps): React.ReactElement => {
 					'slds-tabs_scoped': variant === 'scoped',
 					'slds-vertical-tabs': variant === 'vertical',
 				},
-				className as string
+				className
 			)}
 			onClick={handleClick}
 			onKeyDown={handleKeyDown}

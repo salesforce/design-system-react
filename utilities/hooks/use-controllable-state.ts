@@ -43,5 +43,5 @@ export function useControllableState<T>(
 		}
 	}, []);
 
-	return [isControlled ? (value as T) : internalValue, setValue, isControlled];
+	return [value !== undefined ? value : internalValue, setValue, isControlled];
 }

@@ -10,6 +10,7 @@ import useContextHelper from './private/context-helper';
 
 import { SIMPLE_DATA_TABLE_CELL } from '../../utilities/constants';
 import type { SimpleDataTableItem, SimpleDataTableRow } from './types';
+import { getElementProp } from '../../utilities/element-prop';
 
 /**
  * Props of a cell renderer. Pass the row type to a custom cell to type `item`:
@@ -54,7 +55,7 @@ const SimpleDataTableCell: React.FC<SimpleDataTableCellProps> = (props) => {
 	);
 
 	const childText = React.isValidElement(props.children)
-		? (props.children.props as { children?: string }).children
+		? getElementProp(props.children, 'children')
 		: props.children;
 
 	const contents = (

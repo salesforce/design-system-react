@@ -48,8 +48,10 @@ const Label = ({
 	htmlFor,
 	required,
 }: LabelProps) => {
+	const assistiveLabel = assistiveText?.label;
+	// One of these is required to pass accessibility tests
 	const labelText =
-		label || (assistiveText && (assistiveText as LabelAssistiveText).label); // One of these is required to pass accessibility tests
+		label || (typeof assistiveLabel === 'string' ? assistiveLabel : undefined);
 
 	const subRenders: Record<'base' | 'static', React.ReactElement> = {
 		base: (
@@ -59,7 +61,7 @@ const Label = ({
 					{
 						'slds-assistive-text': assistiveText && !label,
 					},
-					className as string
+					className
 				)}
 				htmlFor={htmlFor}
 			>
@@ -72,9 +74,7 @@ const Label = ({
 			</label>
 		),
 		static: (
-			<span
-				className={classNames('slds-form-element__label', className as string)}
-			>
+			<span className={classNames('slds-form-element__label', className)}>
 				{labelText}
 			</span>
 		),

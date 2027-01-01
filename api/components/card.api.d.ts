@@ -30,7 +30,7 @@ declare namespace Filter {
 export default Filter;
 
 // ── @salesforce/design-system-react/components/card ──
-import React, { type ReactNode, type CSSProperties } from "react";
+import React, { type CSSProperties, type ReactElement, type ReactNode } from "react";
 import { CARD } from "../../utilities/constants.js";
 export declare const idSuffixes: {
     body: string;
@@ -43,11 +43,13 @@ export interface CardProps {
     children?: ReactNode;
     className?: string | string[] | Record<string, boolean>;
     empty?: ReactNode;
-    filter?: ReactNode;
+    filter?: ReactElement<{
+        id?: string;
+    }> | false | null;
     footer?: ReactNode;
     isEmpty?: boolean;
     hasNoHeader?: boolean;
-    header?: ReactNode;
+    header?: ReactElement;
     headerActions?: ReactNode;
     heading?: ReactNode;
     icon?: ReactNode;

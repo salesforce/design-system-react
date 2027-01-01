@@ -1,13 +1,7 @@
 /* Copyright (c) 2015-present, salesforce.com, inc. All rights reserved */
 /* Licensed under BSD 3-Clause - see LICENSE.txt or git.io/sfdc-license */
 
-import React, {
-	useEffect,
-	useId,
-	useMemo,
-	type ReactElement,
-	type CSSProperties,
-} from 'react';
+import React, { useEffect, useId, useMemo, type CSSProperties } from 'react';
 import classNames from 'classnames';
 import { RADIO_GROUP } from '../../utilities/constants';
 import type {
@@ -201,7 +195,7 @@ const RadioGroup = ({
 						value: data.checked ? childValue : null,
 					});
 				};
-				return React.cloneElement(child as ReactElement<RadioGroupItemProps>, {
+				return React.cloneElement(child, {
 					name: childProps.name ?? name,
 					onChange: handleChange,
 					'aria-describedby':
@@ -237,12 +231,7 @@ const RadioGroup = ({
 				)}
 				{assistiveText.label || labels.label}
 			</legend>
-			<div
-				className={classNames(
-					'slds-form-element__control',
-					className as string
-				)}
-			>
+			<div className={classNames('slds-form-element__control', className)}>
 				{variant === 'button-group' ? (
 					<div style={style} className="slds-radio_button-group">
 						{enhancedChildren}

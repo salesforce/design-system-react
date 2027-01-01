@@ -7,6 +7,7 @@ import React, {
 	useContext,
 	useMemo,
 	SyntheticEvent,
+	ReactElement,
 	ReactNode,
 } from 'react';
 import classNames from 'classnames';
@@ -26,16 +27,28 @@ import type {
 	SimpleDataTableColumnConfig,
 	SimpleDataTableItem,
 	SimpleDataTableRow as SimpleDataTableDefaultRow,
+	SimpleDataTableRowActionsProps,
 } from '../types';
 import CellContext from './cell-context';
 import TableContext from './table-context';
 import useContextHelper from './context-helper';
 import { getCornerRowStyle, getCornerStyle } from './corner-style';
 
+/**
+ * The item field that a column shows. Item fields have the type `unknown`, but
+ * the table renders the field as the cell's children, and a custom cell can
+ * read them as `ReactNode`.
+ */
+const getCellContent = (
+	item: object,
+	property: string | undefined
+): ReactNode =>
+	// eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- item fields are `unknown`, and the public cell `children` type is `ReactNode`; a guard would drop values that render now (such as a Date that a custom cell formats)
+	(item as Record<string, ReactNode>)[property || ''];
+
 /* eslint-disable @typescript-eslint/no-explicit-any */
-const InteractiveCheckbox = InteractiveElement(
-	Checkbox as any
-) as React.ComponentType<any>;
+const InteractiveCheckbox: React.ComponentType<any> =
+	InteractiveElement(Checkbox);
 // Radio takes its `<input>` ref through `refs.input`, not `ref`. Without a `ref`,
 // InteractiveElement would focus it through Radio's deprecated `requestFocus`
 // and `onRequestFocus` props, which warn.
@@ -54,9 +67,8 @@ const RadioWithRef = forwardRef<HTMLInputElement, RadioProps>((props, ref) => (
 	/>
 ));
 RadioWithRef.displayName = 'SimpleDataTableRadio';
-const InteractiveRadio = InteractiveElement(
-	RadioWithRef as any
-) as React.ComponentType<any>;
+const InteractiveRadio: React.ComponentType<any> =
+	InteractiveElement(RadioWithRef);
 /* eslint-enable @typescript-eslint/no-explicit-any */
 
 export interface SimpleDataTableRowProps<
@@ -71,7 +83,14 @@ export interface SimpleDataTableRowProps<
 	index?: number;
 	item: T;
 	onToggle?: (item: T, selected: boolean, event: SyntheticEvent) => void;
-	rowActions?: ReactNode;
+	/** The row actions element. The row sets its `id`, `item` and `fixedLayout`. */
+	rowActions?: ReactElement<
+		SimpleDataTableRowActionsProps & {
+			id?: string;
+			item?: T;
+			fixedLayout?: boolean;
+		}
+	> | null;
 	/** Whether the row's item is in the table's `selection` (matched by `id`) */
 	isSelected?: boolean;
 	/** Whether the row's item is in the table's `disabledSelection` (matched by `id`) */
@@ -272,11 +291,7 @@ const SimpleDataTableRow = <T extends SimpleDataTableItem>(
 										headerId={item.headerId}
 										columns={props.columns}
 									>
-										{
-											(item as Record<string, ReactNode>)[
-												column.props.property || ''
-											]
-										}
+										{getCellContent(item, column.props.property)}
 									</Cell>
 								</CellContext.Provider>
 							);
@@ -296,18 +311,11 @@ const SimpleDataTableRow = <T extends SimpleDataTableItem>(
 							}}
 						>
 							{props.rowActions
-								? React.cloneElement(
-										props.rowActions as React.ReactElement<{
-											id?: string;
-											item?: SimpleDataTableItem;
-											fixedLayout?: boolean;
-										}>,
-										{
-											id: `${props.id}-${SIMPLE_DATA_TABLE_ROW_ACTIONS}`,
-											item,
-											fixedLayout: props.fixedLayout,
-										}
-									)
+								? React.cloneElement(props.rowActions, {
+										id: `${props.id}-${SIMPLE_DATA_TABLE_ROW_ACTIONS}`,
+										item,
+										fixedLayout: props.fixedLayout,
+									})
 								: null}
 						</CellContext.Provider>
 					</>

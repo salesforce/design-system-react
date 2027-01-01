@@ -24,9 +24,8 @@ import type {
 import { SIMPLE_DATA_TABLE_HEAD } from '../../../utilities/constants';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
-const InteractiveCheckbox = InteractiveElement(
-	Checkbox as any
-) as React.ComponentType<any>;
+const InteractiveCheckbox: React.ComponentType<any> =
+	InteractiveElement(Checkbox);
 /* eslint-enable @typescript-eslint/no-explicit-any */
 
 interface ActionsHeaderProps {

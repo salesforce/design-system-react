@@ -160,7 +160,7 @@ const Slider = forwardRef<HTMLDivElement, SliderProps>((props, ref) => {
 		value,
 		vertical,
 		...rest
-	} = props as SliderProps & SliderRemovedProps;
+	}: SliderProps & SliderRemovedProps = props;
 
 	const generatedId = useId();
 
@@ -200,7 +200,7 @@ const Slider = forwardRef<HTMLDivElement, SliderProps>((props, ref) => {
 		onChange,
 	]);
 
-	const ariaProps = getAriaProps(rest) as Record<string, unknown>;
+	const ariaProps: Record<string, unknown> = getAriaProps(rest);
 	const describedBy = [ariaDescribedBy, errorId].filter(Boolean).join(' ');
 	if (describedBy) {
 		ariaProps['aria-describedby'] = describedBy;
@@ -216,7 +216,7 @@ const Slider = forwardRef<HTMLDivElement, SliderProps>((props, ref) => {
 	const handleInput = useCallback(
 		(event: InputEvent<HTMLInputElement>) => {
 			onInput?.(event, {
-				value: Number((event.target as HTMLInputElement).value),
+				value: Number(event.currentTarget.value),
 			});
 		},
 		[onInput]

@@ -116,7 +116,7 @@ const HsvColor: React.FC<HsvColorProps> = ({
 	// When working color is transparent: either use the previous color or default to black
 	const fallbackWorkingColor = previousColor.hex
 		? previousColor
-		: (ColorUtils.getNewColor({ hex: '#000000' }) as ColorPickerWorkingColor);
+		: ColorUtils.getNewColor({ hex: '#000000' });
 	const workingColor = isTransparent() ? fallbackWorkingColor : color;
 
 	const style = { border: 'none', borderRadius: 'unset' };

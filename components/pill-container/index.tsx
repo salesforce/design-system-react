@@ -15,6 +15,7 @@ import React, {
 } from 'react';
 
 import SelectedListBox from './private/selected-listbox';
+import type { PillRef } from '../pill';
 import { PILL_CONTAINER } from '../../utilities/constants';
 import checkProps from './check-props';
 import type { IconCategory } from '../../types/common';
@@ -191,7 +192,7 @@ const PillContainer = ({
 	const [activeSelectedOptionIndex, setActiveSelectedOptionIndex] = useState(0);
 	const [listboxHasFocus, setListboxHasFocus] = useState(false);
 
-	const activeSelectedOptionRef = useRef<HTMLElement | null>(null);
+	const activeSelectedOptionRef = useRef<PillRef | null>(null);
 	const preserveFocusRef = useRef(false);
 
 	const resetActiveSelectedOption = useCallback(() => {
@@ -241,11 +242,15 @@ const PillContainer = ({
 
 	const handleClickPill = useCallback(
 		(
-			event: MouseEvent | KeyboardEvent,
+			event: MouseEvent | undefined,
 			data: { index: number; option: PillOption }
 		) => {
 			if (onClickPill) {
-				onClickPill(event, { index: data.index, option: data.option });
+				onClickPill(
+					// eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- existing bug: Enter on a pill calls this with no event, but the public onClickPill type has no `undefined`; adding it is a breaking change
+					event as MouseEvent,
+					{ index: data.index, option: data.option }
+				);
 			}
 		},
 		[onClickPill]
@@ -264,7 +269,7 @@ const PillContainer = ({
 
 	const handleNavigatePillContainer = useCallback(
 		(
-			_event: React.SyntheticEvent | React.KeyboardEvent,
+			_event: React.KeyboardEvent,
 			{ direction }: { direction: 'next' | 'previous' }
 		) => {
 			const offsets = { next: 1, previous: -1 };
@@ -300,7 +305,7 @@ const PillContainer = ({
 	);
 
 	const handleRequestFocusPillContainer = useCallback(
-		(_event: unknown, { ref }: { ref: HTMLElement | null }) => {
+		(_event: undefined, { ref }: { ref: PillRef | null }) => {
 			if (ref) {
 				activeSelectedOptionRef.current = ref;
 				activeSelectedOptionRef.current.focus();
@@ -311,12 +316,12 @@ const PillContainer = ({
 
 	const handleRequestRemove = useCallback(
 		(
-			event: MouseEvent | KeyboardEvent | React.SyntheticEvent,
+			event: MouseEvent | KeyboardEvent,
 			data: { index: number; option: PillOption }
 		) => {
 			if (onRequestRemovePill) {
 				preserveFocusRef.current = true;
-				onRequestRemovePill(event as MouseEvent | KeyboardEvent, {
+				onRequestRemovePill(event, {
 					index: data.index,
 					option: data.option,
 				});

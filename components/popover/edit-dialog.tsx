@@ -10,7 +10,7 @@ import assign from 'lodash.assign';
 import { POPOVER_EDIT_DIALOG } from '../../utilities/constants';
 
 import Button from '../button';
-import Popover, { type PopoverProps } from './index';
+import Popover from './index';
 import type { PopoverBaseProps, PopoverLabelProps } from './popover';
 
 export interface EditDialogLabels {
@@ -127,7 +127,7 @@ function EditDialog(props: EditDialogProps): React.ReactElement {
 				</div>
 			}
 			styleFooter={{ borderTop: '0px' }}
-			{...(restProps as unknown as PopoverProps)}
+			{...restProps}
 		>
 			{children}
 		</Popover>
