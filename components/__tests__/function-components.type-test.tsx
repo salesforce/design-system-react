@@ -17,7 +17,9 @@ import {
 	WelcomeMatInfoBadge,
 } from '../index';
 import Grid, { Column } from '../grid';
-import { DetailBlock, DetailRow, Title } from '../page-header';
+import DetailBlock from '../page-header/private/detail-block';
+import DetailRow from '../page-header/private/detail-row';
+import Title from '../page-header/private/title';
 
 // Each component still renders without a `ref`.
 export const valid = (

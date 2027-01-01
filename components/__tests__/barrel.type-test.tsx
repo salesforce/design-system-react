@@ -129,8 +129,7 @@ export const entrySplitViewItem: EntrySplitViewListItem = splitViewItem;
 export const treeNodeId: TreeNodeId = 1;
 export const entryTreeNodeId: EntryTreeNodeId = treeNodeId;
 
-// The prefixed type names. The deprecated names that 11.0.0 removes are the
-// same types, and only their component module exports them.
+// The prefixed type names. 11.0.0 removed the unprefixed aliases.
 import type {
 	MenuDropdownButtonTriggerInjectedProps,
 	MenuDropdownButtonTriggerProps,
@@ -139,51 +138,81 @@ import type {
 	VerticalNavigationItem,
 	VerticalNavigationSelectData,
 } from '../index';
-import type { DropdownNubbinPosition } from '../menu-dropdown';
-import type {
-	ButtonTriggerInjectedProps,
-	ButtonTriggerProps,
-} from '../menu-dropdown/button-trigger';
-import type {
-	NavigationCategory,
-	NavigationItem,
-	NavigationSelectData,
-} from '../vertical-navigation';
+// @ts-expect-error 11.0.0 removed `DropdownNubbinPosition`; use `MenuDropdownNubbinPosition`
+import type { DropdownNubbinPosition as _DropdownNubbinPosition } from '../menu-dropdown';
+// @ts-expect-error 11.0.0 removed `ButtonTriggerProps`; use `MenuDropdownButtonTriggerProps`
+import type { ButtonTriggerProps as _ButtonTriggerProps } from '../menu-dropdown/button-trigger';
+// @ts-expect-error 11.0.0 removed `ButtonTriggerInjectedProps`; use `MenuDropdownButtonTriggerInjectedProps`
+import type { ButtonTriggerInjectedProps as _ButtonTriggerInjectedProps } from '../menu-dropdown/button-trigger';
+// @ts-expect-error 11.0.0 removed `NavigationItem`; use `VerticalNavigationItem`
+import type { NavigationItem as _NavigationItem } from '../vertical-navigation';
+// @ts-expect-error 11.0.0 removed `NavigationCategory`; use `VerticalNavigationCategory`
+import type { NavigationCategory as _NavigationCategory } from '../vertical-navigation';
+// @ts-expect-error 11.0.0 removed `NavigationSelectData`; use `VerticalNavigationSelectData`
+import type { NavigationSelectData as _NavigationSelectData } from '../vertical-navigation';
 
 // The root lists no deprecated type name, because no release shipped one there.
-// @ts-expect-error `DropdownNubbinPosition` is deprecated, so the root does not list it
-import type { DropdownNubbinPosition as _DropdownNubbinPosition } from '../index';
-// @ts-expect-error `NavigationItem` is deprecated, so the root does not list it
-import type { NavigationItem as _NavigationItem } from '../index';
 // @ts-expect-error `IconPosition` is deprecated, so the root does not list it
 import type { IconPosition as _IconPosition } from '../index';
 // @ts-expect-error `TreeSelectData` is deprecated, so the root does not list it
 import type { TreeSelectData as _TreeSelectData } from '../index';
 
+// @ts-expect-error 11.0.0 removed the `Datepicker` root export; use `DatePicker`
+import { Datepicker } from '../index';
+// @ts-expect-error 11.0.0 removed the `SLDSDatepicker` root export; use `SLDSDatePicker`
+import { SLDSDatepicker } from '../index';
+// @ts-expect-error 11.0.0 removed the `Dropdown` root export; use `MenuDropdown`
+import { Dropdown } from '../index';
+// @ts-expect-error 11.0.0 removed the `DropdownTrigger` root export; use `MenuDropdownButtonTrigger`
+import { DropdownTrigger } from '../index';
+// @ts-expect-error 11.0.0 removed the `SLDSDropdownTrigger` root export; use `SLDSMenuDropdownButtonTrigger`
+import { SLDSDropdownTrigger } from '../index';
+// @ts-expect-error 11.0.0 removed the `Splitview` root export; use `SplitView`
+import { Splitview } from '../index';
+// @ts-expect-error 11.0.0 removed the `SLDSSplitview` root export; use `SLDSSplitView`
+import { SLDSSplitview } from '../index';
+// @ts-expect-error 11.0.0 removed the `log` root export; use your own logger
+import { log } from '../index';
+// @ts-expect-error 11.0.0 removed the PageHeader `Info` export; use `PageHeader`
+import { Info } from '../page-header';
+// @ts-expect-error 11.0.0 removed the PageHeader `Title` export; use `PageHeader`
+import { Title } from '../page-header';
+// @ts-expect-error 11.0.0 removed the PageHeader `DetailRow` export; use `PageHeader`
+import { DetailRow } from '../page-header';
+// @ts-expect-error 11.0.0 removed the PageHeader `DetailBlock` export; use `PageHeader`
+import { DetailBlock } from '../page-header';
+
+export const removedRc7Exports = [
+	Datepicker,
+	SLDSDatepicker,
+	Dropdown,
+	DropdownTrigger,
+	SLDSDropdownTrigger,
+	Splitview,
+	SLDSSplitview,
+	log,
+	Info,
+	Title,
+	DetailRow,
+	DetailBlock,
+];
+
 export const nubbinPosition: MenuDropdownNubbinPosition = 'top left';
-export const oldNubbinPosition: DropdownNubbinPosition = nubbinPosition;
 // @ts-expect-error a nubbin position is one of the six positions
 export const badNubbinPosition: MenuDropdownNubbinPosition = 'middle';
 
 export const triggerProps: MenuDropdownButtonTriggerProps = { id: 'trigger' };
-export const oldTriggerProps: ButtonTriggerProps = triggerProps;
 export const triggerInjectedProps: MenuDropdownButtonTriggerInjectedProps = {};
-export const oldTriggerInjectedProps: ButtonTriggerInjectedProps =
-	triggerInjectedProps;
 
 export const navigationItem: VerticalNavigationItem = { id: '1', label: 'A' };
-export const oldNavigationItem: NavigationItem = navigationItem;
 export const navigationCategory: VerticalNavigationCategory = {
 	id: 'c',
 	label: 'C',
 	items: [navigationItem],
 };
-export const oldNavigationCategory: NavigationCategory = navigationCategory;
 export const navigationSelectData: VerticalNavigationSelectData = {
 	item: navigationItem,
 };
-export const oldNavigationSelectData: NavigationSelectData =
-	navigationSelectData;
 export const badNavigationItem: VerticalNavigationItem = {
 	id: '1',
 	label: 'A',

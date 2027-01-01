@@ -77,21 +77,26 @@ These deep paths were removed. Import the canonical path instead:
 
 The `SLDS`-prefixed aliases (`SLDSButton`, …) are still exported for every component that remains.
 
-These root exports are deprecated. They still work in 11.0 RC releases, and 11.0.0 removes them. Each one is the same component as its replacement, so only the import name changes. The `SLDS` twin of each name (`SLDSDatepicker`, …) follows the same rule. The subpath imports do not change.
+These root exports are deprecated. They still work in 11.0 RC releases, and 11.0.0 removes them. Each one is the same component as its replacement, so only the import name changes. The `SLDS` twin of each name (`SLDSNavigation`, …) follows the same rule. The subpath imports do not change.
 
-| Deprecated root export                      | Use                                                    |
-| ------------------------------------------- | ------------------------------------------------------ |
-| `Dropdown`                                  | `MenuDropdown`                                         |
-| `DropdownTrigger`                           | `MenuDropdownButtonTrigger`                            |
-| `Datepicker`                                | `DatePicker`                                           |
-| `Splitview`                                 | `SplitView`                                            |
-| `Navigation`                                | `VerticalNavigation`                                   |
-| `PopoverTooltip`                            | `Tooltip`                                              |
-| `UtilityIcon`                               | `Icon`                                                 |
-| `log`                                       | Your own logger                                        |
-| `Info`, `Title`, `DetailRow`, `DetailBlock` | `PageHeader` (these are from `components/page-header`) |
+| Deprecated root export | Use                  |
+| ---------------------- | -------------------- |
+| `Navigation`           | `VerticalNavigation` |
+| `PopoverTooltip`       | `Tooltip`            |
+| `UtilityIcon`          | `Icon`               |
 
-Some type names also got their component's prefix, and the old name is a deprecated alias (for example `DropdownNubbinPosition` → `MenuDropdownNubbinPosition`). The CHANGELOG lists each rename.
+Other type names also got their component's prefix, and the old name is a deprecated alias (for example `IconPosition` → `ButtonIconPosition`). The CHANGELOG lists each rename.
+
+11.0.0 removed these root exports. Each one was the same component as its replacement, so only the import name changes. The `SLDS` twin of each name (`SLDSDatepicker`, …) is removed too. The subpath imports do not change.
+
+| Removed export                              | Use                                                     |
+| ------------------------------------------- | ------------------------------------------------------- |
+| `Dropdown`                                  | `MenuDropdown`                                          |
+| `DropdownTrigger`                           | `MenuDropdownButtonTrigger`                             |
+| `Datepicker`                                | `DatePicker`                                            |
+| `Splitview`                                 | `SplitView`                                             |
+| `log`                                       | Your own logger                                         |
+| `Info`, `Title`, `DetailRow`, `DetailBlock` | `PageHeader` (these were from `components/page-header`) |
 
 ### `DataTable` is `SimpleDataTable`
 
