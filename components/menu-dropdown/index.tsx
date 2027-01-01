@@ -25,8 +25,6 @@ export type {
 	MenuDropdownRequestCloseData,
 	MenuDropdownValue,
 	MenuDropdownTriggerProps,
-	// Deprecated name; 11.0.0 removes it.
-	DropdownNubbinPosition,
 } from './menu-dropdown';
 export type { TriggerRender } from '../../types/common';
 export {

@@ -45,9 +45,6 @@ export interface MenuDropdownButtonTriggerInjectedProps {
  */
 export type MenuDropdownButtonTriggerAssistiveText = ButtonAssistiveText;
 
-/** @deprecated Use `MenuDropdownButtonTriggerInjectedProps`. 11.0.0 removes `ButtonTriggerInjectedProps`. */
-export type ButtonTriggerInjectedProps = MenuDropdownButtonTriggerInjectedProps;
-
 export interface MenuDropdownButtonTriggerProps {
 	/** Text that is visually hidden but read aloud by screenreaders */
 	assistiveText?: MenuDropdownButtonTriggerAssistiveText;
@@ -106,9 +103,6 @@ export interface MenuDropdownButtonTriggerProps {
 	/** Button style */
 	style?: React.CSSProperties;
 }
-
-/** @deprecated Use `MenuDropdownButtonTriggerProps`. 11.0.0 removes `ButtonTriggerProps`. */
-export type ButtonTriggerProps = MenuDropdownButtonTriggerProps;
 
 /**
  * The Dropdown Button Trigger renders the default trigger button for the dropdown menu.

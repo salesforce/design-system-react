@@ -11,17 +11,14 @@ export interface VerticalNavigationItem {
     icon?: ReactElement<IconProps>;
     notificationBadge?: ReactElement<BadgeProps>;
 }
-export type NavigationItem = VerticalNavigationItem;
 export interface VerticalNavigationCategory {
     id: string;
     label: string;
     items: VerticalNavigationItem[];
 }
-export type NavigationCategory = VerticalNavigationCategory;
 export interface VerticalNavigationSelectData {
     item: VerticalNavigationItem;
 }
-export type NavigationSelectData = VerticalNavigationSelectData;
 export interface VerticalNavigationProps {
     categories: VerticalNavigationCategory[];
     className?: string | string[] | Record<string, boolean>;

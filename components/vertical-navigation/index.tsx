@@ -32,9 +32,6 @@ export interface VerticalNavigationItem {
 	notificationBadge?: ReactElement<BadgeProps>;
 }
 
-/** @deprecated Use `VerticalNavigationItem`. 11.0.0 removes `NavigationItem`. */
-export type NavigationItem = VerticalNavigationItem;
-
 /**
  * Navigation category structure
  */
@@ -47,18 +44,12 @@ export interface VerticalNavigationCategory {
 	items: VerticalNavigationItem[];
 }
 
-/** @deprecated Use `VerticalNavigationCategory`. 11.0.0 removes `NavigationCategory`. */
-export type NavigationCategory = VerticalNavigationCategory;
-
 /**
  * Selection event data
  */
 export interface VerticalNavigationSelectData {
 	item: VerticalNavigationItem;
 }
-
-/** @deprecated Use `VerticalNavigationSelectData`. 11.0.0 removes `NavigationSelectData`. */
-export type NavigationSelectData = VerticalNavigationSelectData;
 
 /**
  * Props for the VerticalNavigation component

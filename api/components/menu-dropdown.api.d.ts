@@ -16,7 +16,6 @@ export interface MenuDropdownButtonTriggerInjectedProps {
     trigger?: TriggerRender<MenuDropdownTriggerProps>;
 }
 export type MenuDropdownButtonTriggerAssistiveText = ButtonAssistiveText;
-export type ButtonTriggerInjectedProps = MenuDropdownButtonTriggerInjectedProps;
 export interface MenuDropdownButtonTriggerProps {
     assistiveText?: MenuDropdownButtonTriggerAssistiveText;
     children?: ReactElement<ButtonProps>;
@@ -47,14 +46,13 @@ export interface MenuDropdownButtonTriggerProps {
     tabIndex?: number;
     style?: React.CSSProperties;
 }
-export type ButtonTriggerProps = MenuDropdownButtonTriggerProps;
 declare const PublicButtonTrigger: React.ForwardRefExoticComponent<MenuDropdownButtonTriggerProps & React.RefAttributes<HTMLDivElement>>;
 export default PublicButtonTrigger;
 
 // ── @salesforce/design-system-react/components/menu-dropdown ──
 import MenuDropdown from "./menu-dropdown.js";
 export default MenuDropdown;
-export type { MenuDropdownProps, MenuDropdownOption, MenuDropdownItemOption, MenuDropdownHeaderOption, MenuDropdownDividerOption, MenuDropdownOptionIcon, MenuDropdownNubbinPosition, MenuDropdownRenderMenuItemData, MenuDropdownSelectData, MenuDropdownOpenData, MenuDropdownOpenEvent, MenuDropdownCloseData, MenuDropdownCloseEvent, MenuDropdownRequestOpenData, MenuDropdownRequestCloseData, MenuDropdownValue, MenuDropdownTriggerProps, DropdownNubbinPosition, } from "./menu-dropdown.js";
+export type { MenuDropdownProps, MenuDropdownOption, MenuDropdownItemOption, MenuDropdownHeaderOption, MenuDropdownDividerOption, MenuDropdownOptionIcon, MenuDropdownNubbinPosition, MenuDropdownRenderMenuItemData, MenuDropdownSelectData, MenuDropdownOpenData, MenuDropdownOpenEvent, MenuDropdownCloseData, MenuDropdownCloseEvent, MenuDropdownRequestOpenData, MenuDropdownRequestCloseData, MenuDropdownValue, MenuDropdownTriggerProps, } from "./menu-dropdown.js";
 export type { TriggerRender } from "../../types/common.js";
 export { DropdownNubbinPositions, ListItem, ListItemLabel, } from "./menu-dropdown.js";
 
@@ -76,7 +74,6 @@ declare const DropdownNubbinPositionsArray: readonly [
     "bottom right"
 ];
 export type MenuDropdownNubbinPosition = (typeof DropdownNubbinPositionsArray)[number];
-export type DropdownNubbinPosition = MenuDropdownNubbinPosition;
 export declare const DropdownNubbinPositions: readonly MenuDropdownNubbinPosition[];
 export interface MenuDropdownOptionIcon {
     name: string;

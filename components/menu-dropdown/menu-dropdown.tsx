@@ -92,9 +92,6 @@ const DropdownNubbinPositionsArray = [
 export type MenuDropdownNubbinPosition =
 	(typeof DropdownNubbinPositionsArray)[number];
 
-/** @deprecated Use `MenuDropdownNubbinPosition`. 11.0.0 removes `DropdownNubbinPosition`. */
-export type DropdownNubbinPosition = MenuDropdownNubbinPosition;
-
 export const DropdownNubbinPositions: readonly MenuDropdownNubbinPosition[] =
 	DropdownNubbinPositionsArray;
 
@@ -572,8 +569,8 @@ const getNavigableItems = (items?: MenuDropdownOption[]): NavigableItems => {
 
 // Nubbin position mapping
 const DropdownToDialogNubbinMapping: Record<
-	DropdownNubbinPosition,
-	DropdownNubbinPosition
+	MenuDropdownNubbinPosition,
+	MenuDropdownNubbinPosition
 > = {
 	top: 'bottom',
 	'top left': 'bottom left',
@@ -1400,7 +1397,7 @@ const MenuDropdown: React.FC<MenuDropdownProps> & {
 			shouldShow: boolean,
 			outsideClickIgnoreClass: string
 		) => {
-			let dialogAlign: DropdownNubbinPosition = 'bottom';
+			let dialogAlign: MenuDropdownNubbinPosition = 'bottom';
 			let hasNubbin = false;
 
 			if (nubbinPosition) {
