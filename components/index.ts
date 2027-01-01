@@ -200,9 +200,6 @@ export { default as TrialBarButton } from './trial-bar/button';
 export { default as SLDSTrialBarButton } from './trial-bar/button';
 export { default as TrialBarDropdown } from './trial-bar/dropdown';
 export { default as SLDSTrialBarDropdown } from './trial-bar/dropdown';
-/** @deprecated The `UNSAFE_DirectionSettings` export is deprecated. Use `DirectionSettings` (`<DirectionSettings direction="rtl">`). 11.0.0 removes the export. */
-// eslint-disable-next-line local/no-deprecated -- re-exports the deprecated `UNSAFE_DirectionSettings` until 11.0
-export { default as UNSAFE_DirectionSettings } from './utilities/UNSAFE_direction';
 /** @deprecated The root `UtilityIcon` export is deprecated. Use `Icon`. 11.0.0 removes the export, not the internal component. */
 // eslint-disable-next-line local/no-deprecated -- re-exports the deprecated `UtilityIcon` until 11.0
 export { default as UtilityIcon } from './utilities/utility-icon/deprecated';
@@ -346,7 +343,6 @@ export type * from './tree';
 export type * from './trial-bar';
 export type * from './trial-bar/button';
 export type * from './trial-bar/dropdown';
-export type * from './utilities/UNSAFE_direction';
 export type * from './visual-picker';
 export type * from './visual-picker/link';
 export type * from './welcome-mat';

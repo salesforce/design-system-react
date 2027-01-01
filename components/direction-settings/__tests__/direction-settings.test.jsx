@@ -11,10 +11,8 @@ import {
 	Icon,
 	IconSettings,
 	MenuDropdown,
-	// eslint-disable-next-line camelcase -- the deprecated alias under test
-	UNSAFE_DirectionSettings,
 } from '../../index';
-import UNSAFE_DirectionSettingsFromPath from '../../utilities/UNSAFE_direction';
+import * as library from '../../index';
 import useDirection from '../private/use-direction';
 import Portal from '../../utilities/dialog/portal';
 
@@ -188,46 +186,8 @@ describe('DirectionSettings', () => {
 	});
 });
 
-describe('UNSAFE_DirectionSettings (deprecated)', () => {
-	afterEach(() => {
-		vi.restoreAllMocks();
-	});
-
-	it('is the same object at the root and at its path', () => {
-		// eslint-disable-next-line camelcase
-		expect(UNSAFE_DirectionSettings).toBe(UNSAFE_DirectionSettingsFromPath);
-	});
-
-	it('Provider provides the direction and warns once', () => {
-		const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-		render(
-			<>
-				{/* eslint-disable-next-line @typescript-eslint/no-deprecated, react/jsx-pascal-case */}
-				<UNSAFE_DirectionSettings.Provider value="rtl">
-					<ShowDirection />
-				</UNSAFE_DirectionSettings.Provider>
-				{/* eslint-disable-next-line @typescript-eslint/no-deprecated, react/jsx-pascal-case */}
-				<UNSAFE_DirectionSettings.Provider value="rtl">
-					<span />
-				</UNSAFE_DirectionSettings.Provider>
-			</>
-		);
-		expect(directionText()).toBe('rtl');
-		expect(warn).toHaveBeenCalledTimes(1);
-		expect(warn.mock.calls[0][0]).toContain(
-			'The `UNSAFE_DirectionSettings` export is deprecated. Use `<DirectionSettings direction>`'
-		);
-	});
-
-	it('Consumer reads DirectionSettings', () => {
-		render(
-			<DirectionSettings direction="rtl">
-				{/* eslint-disable-next-line @typescript-eslint/no-deprecated, react/jsx-pascal-case */}
-				<UNSAFE_DirectionSettings.Consumer>
-					{(value) => <span data-testid="direction">{value}</span>}
-				</UNSAFE_DirectionSettings.Consumer>
-			</DirectionSettings>
-		);
-		expect(directionText()).toBe('rtl');
+describe('UNSAFE_DirectionSettings', () => {
+	it('is no longer a root export', () => {
+		expect(library).not.toHaveProperty('UNSAFE_DirectionSettings');
 	});
 });

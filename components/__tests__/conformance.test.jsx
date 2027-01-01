@@ -652,7 +652,6 @@ const fixtures = {
 			/>
 		),
 	},
-	UNSAFE_DirectionSettings: { kind: 'utility' },
 	UtilityIcon: {
 		render: (props) => (
 			<library.UtilityIcon category="utility" name="close" {...props} />
