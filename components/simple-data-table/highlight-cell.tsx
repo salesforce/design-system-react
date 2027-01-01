@@ -4,11 +4,14 @@
 import React, { ReactNode } from 'react';
 
 import SimpleDataTableCell, { SimpleDataTableCellProps } from './cell';
+import type { SimpleDataTableItem, SimpleDataTableRow } from './types';
 import Highlighter from '../utilities/highlighter';
 
 import { SIMPLE_DATA_TABLE_CELL } from '../../utilities/constants';
 
-export interface SimpleDataTableHighlightCellProps extends SimpleDataTableCellProps {
+export interface SimpleDataTableHighlightCellProps<
+	T extends SimpleDataTableItem = SimpleDataTableRow,
+> extends SimpleDataTableCellProps<T> {
 	/** The contents of the cell */
 	children?: ReactNode;
 	/** The string of text (or Regular Expression) to highlight */

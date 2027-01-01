@@ -9,8 +9,15 @@ import TableContext from './private/table-context';
 import useContextHelper from './private/context-helper';
 
 import { SIMPLE_DATA_TABLE_CELL } from '../../utilities/constants';
+import type { SimpleDataTableItem, SimpleDataTableRow } from './types';
 
-export interface SimpleDataTableCellProps {
+/**
+ * Props of a cell renderer. Pass the row type to a custom cell to type `item`:
+ * `(props: SimpleDataTableCellProps<MyRow>) => …`.
+ */
+export interface SimpleDataTableCellProps<
+	T extends SimpleDataTableItem = SimpleDataTableRow,
+> {
 	/** The contents of the cell */
 	children?: ReactNode;
 	/** Class names to be added to the cell */
@@ -18,11 +25,11 @@ export interface SimpleDataTableCellProps {
 	/** Set by `SimpleDataTable` from its own `fixedLayout`. Set `fixedLayout` on the table, not here. */
 	fixedLayout?: boolean;
 	/** The item from the items which represents this row */
-	item?: Record<string, unknown>;
+	item?: T;
 	/** The primary column for a row. This is almost always the first column. */
 	primaryColumn?: boolean;
 	/** The property of this item to display */
-	property?: string;
+	property?: Extract<keyof NoInfer<T>, string>;
 	/** Shows on hover. Useful for truncated cells. */
 	title?: string;
 	/** Width of column. Required for advanced/fixed layout tables. */

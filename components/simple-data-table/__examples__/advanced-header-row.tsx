@@ -2,7 +2,7 @@ import { useState } from 'react';
 import {
 	SimpleDataTable,
 	SimpleDataTableColumn,
-	type SimpleDataTableItem,
+	type SimpleDataTableRow,
 	type SimpleDataTableRenderSubHeadingRowData,
 } from '@salesforce/design-system-react';
 
@@ -29,7 +29,7 @@ const renderHeaderRow = ({
 	</tr>
 );
 
-const items: SimpleDataTableItem[] = [
+const items: SimpleDataTableRow[] = [
 	{
 		type: 'header-row',
 		id: 'header-row-example-id-1',
@@ -106,7 +106,7 @@ const items: SimpleDataTableItem[] = [
 ];
 
 export default function SimpleDataTableAdvancedHeaderRow() {
-	const [selection, setSelection] = useState<SimpleDataTableItem[]>([]);
+	const [selection, setSelection] = useState<SimpleDataTableRow[]>([]);
 
 	return (
 		<div>

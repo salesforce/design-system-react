@@ -51,6 +51,7 @@ npm 7 and later, and pnpm 8 and later, also install the peer dependencies: `reac
 
 - **React and React DOM**: ^19.2.0
 - **Node.js**: >= 24 (declared in `engines`; npm warns on older versions)
+- **TypeScript** (if you use it): >= 5.4. The `.d.ts` files use `NoInfer`, so older versions report type errors in the package types.
 - **A bundler that understands the `exports` field** (Vite, webpack 5, Rollup, esbuild, and so on). The package ships ES modules, CommonJS, and `.d.ts` files.
 
 ## Documentation

@@ -25,6 +25,7 @@ import type {
 	SimpleDataTableAssistiveText,
 	SimpleDataTableColumnConfig,
 	SimpleDataTableItem,
+	SimpleDataTableRow as SimpleDataTableDefaultRow,
 } from '../types';
 import CellContext from './cell-context';
 import TableContext from './table-context';
@@ -58,7 +59,9 @@ const InteractiveRadio = InteractiveElement(
 ) as React.ComponentType<any>;
 /* eslint-enable @typescript-eslint/no-explicit-any */
 
-export interface SimpleDataTableRowProps {
+export interface SimpleDataTableRowProps<
+	T extends SimpleDataTableItem = SimpleDataTableDefaultRow,
+> {
 	assistiveText?: SimpleDataTableAssistiveText;
 	canSelectRows?: boolean | 'checkbox' | 'radio';
 	className?: string;
@@ -66,12 +69,8 @@ export interface SimpleDataTableRowProps {
 	fixedLayout?: boolean;
 	id: string;
 	index?: number;
-	item: SimpleDataTableItem;
-	onToggle?: (
-		item: SimpleDataTableItem,
-		selected: boolean,
-		event: SyntheticEvent
-	) => void;
+	item: T;
+	onToggle?: (item: T, selected: boolean, event: SyntheticEvent) => void;
 	rowActions?: ReactNode;
 	/** Whether the row's item is in the table's `selection` (matched by `id`) */
 	isSelected?: boolean;
@@ -89,7 +88,9 @@ export interface SimpleDataTableRowProps {
 /**
  * Used internally, provides row rendering to the SimpleDataTable.
  */
-const SimpleDataTableRow: React.FC<SimpleDataTableRowProps> = (props) => {
+const SimpleDataTableRow = <T extends SimpleDataTableItem>(
+	props: SimpleDataTableRowProps<T>
+) => {
 	const tableContext = useContext(TableContext);
 	const selectRowCellContext = useMemo(
 		() => ({

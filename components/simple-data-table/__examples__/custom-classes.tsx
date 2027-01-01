@@ -1,7 +1,7 @@
 import {
 	SimpleDataTable,
 	SimpleDataTableColumn,
-	type SimpleDataTableItem,
+	type SimpleDataTableRow,
 } from '@salesforce/design-system-react';
 
 const columns = [
@@ -35,7 +35,7 @@ const columns = [
 	<SimpleDataTableColumn key="contact" label="Contact" property="contact" />,
 ];
 
-const items: SimpleDataTableItem[] = [
+const items: SimpleDataTableRow[] = [
 	{
 		id: '8IKZHZZV80',
 		opportunityName: 'Cloudhub',
