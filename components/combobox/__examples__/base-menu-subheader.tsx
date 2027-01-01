@@ -7,7 +7,7 @@ import {
 	type ComboboxOption,
 } from '@salesforce/design-system-react';
 
-const subheadings = [
+const subheadings: ComboboxOption[] = [
 	{
 		id: 'account',
 		label: 'Accounts',

@@ -29,6 +29,8 @@ export type {
 	ComboboxOptionLabelRenderer,
 	ComboboxMenuRenderMenuItemData,
 } from './types';
+export type { ComboboxFilterArgs } from './filter';
+export type { ComboboxAddSubheadingsArgs } from './add-subheadings';
 
 /**
  * Keeps the wrapping `div` that the v11 rewrite renders around Combobox. The
