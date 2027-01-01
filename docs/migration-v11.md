@@ -525,6 +525,7 @@ Removed props are ignored at runtime, kept off the DOM, and log a development wa
 - **Breaking**: Options of any shape → `MenuDropdownOption` is a union on `type`; icon `category` is checked
 - **Breaking**: `multiple` with any `value` → With `multiple`, `value` is an array; without it, one value. `onSelect` reports `data.value` in the same shape
 - **Breaking**: Neither `options` nor `children` → Rejected; pass `options` or `children`
+- **Breaking**: `ListItem` is a class; `ref` is the instance → Function component; `ref` gets nothing
 
 ### `Modal`
 
@@ -609,6 +610,7 @@ Removed props are ignored at runtime, kept off the DOM, and log a development wa
 - **Deprecated**: `onRenderSubHeadingRow` → `renderSubHeadingRow`
 - **Deprecated**: `onFixedHeaderResize`, `onToggleFixedHeaderListeners` → No replacement (a `ResizeObserver` handles it)
 - **Breaking**: `SimpleDataTableItem` with any keys → Rows typed by `items`: `SimpleDataTable<MyRow>`, or `SimpleDataTableRow`
+- **Breaking**: Class component; `ref` is the instance → Function component; `ref` gets nothing
 
 ### `Slider`
 
@@ -630,6 +632,7 @@ Removed props are ignored at runtime, kept off the DOM, and log a development wa
 - **Breaking (item objects deprecated)**: Item objects in `selection`/`unread`, uncontrolled → Item ids; `selection` and `events.onSelect` required; items need `id`
 - **Deprecated**: `listItem` (a component) → `renderListItem({ isFocused, isSelected, isUnread, item })`
 - **Breaking**: `className` with any array or object values → `string | string[] | Record<string, boolean>`
+- **Breaking**: Class component; `ref` is the instance → Function component; `ref` gets nothing
 
 ### `Tabs`
 

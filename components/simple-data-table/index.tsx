@@ -229,12 +229,8 @@ const getColumnsAndRowActions = memoize(
 	isEqualIgnoringOwner
 );
 
-/**
- * SimpleDataTables support the display of structured data in rows and columns with an HTML table. To sort, filter or paginate the table, simply update the data passed in the items to the table and it will re-render itself appropriately. The table will throw a sort event as needed, and helper components for paging and filtering are coming soon.
- *
- * NOTE: for horizontal scrolling with `fixedHeader`-enabled SimpleDataTables, see the `style` property description
- */
-class SimpleDataTable<
+// The table. `SimpleDataTable` wraps it, so the class stays private.
+class SimpleDataTableClass<
 	T extends SimpleDataTableItem = SimpleDataTableDefaultRow,
 > extends React.Component<SimpleDataTableProps<T>, SimpleDataTableState> {
 	// ### Display Name
@@ -1081,6 +1077,27 @@ class SimpleDataTable<
 		return component;
 	}
 }
+
+/**
+ * SimpleDataTables support the display of structured data in rows and columns with an HTML table. To sort, filter or paginate the table, simply update the data passed in the items to the table and it will re-render itself appropriately. The table will throw a sort event as needed, and helper components for paging and filtering are coming soon.
+ *
+ * NOTE: for horizontal scrolling with `fixedHeader`-enabled SimpleDataTables, see the `style` property description
+ */
+const SimpleDataTable: (<
+	T extends SimpleDataTableItem = SimpleDataTableDefaultRow,
+>(
+	props: SimpleDataTableProps<T>
+) => React.JSX.Element) & { displayName?: string } = <
+	T extends SimpleDataTableItem,
+>({
+	// React 19 passes a consumer `ref` in `props`. Leave it out, so that a `ref`
+	// doesn't get the class instance.
+	ref: _ref,
+	...props
+}: SimpleDataTableProps<T> & { ref?: unknown }) => (
+	<SimpleDataTableClass {...props} />
+);
+SimpleDataTable.displayName = SIMPLE_DATA_TABLE;
 
 export default SimpleDataTable;
 

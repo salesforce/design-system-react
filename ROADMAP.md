@@ -187,6 +187,11 @@ From the P1 prop freeze review (in the archive at the end of this file). None of
 change existing props: an item that adds a prop or a name keeps the old name working, and
 the old name warns once.
 
+A class → function conversion is not additive. A consumer `ref` gets the class instance today and
+nothing after the conversion, so the `ref` type changes. Convert a class before 11.0.0 GA, or wrap
+it first: `SimpleDataTable`, `SplitViewListbox` and the menu-list `ListItem` are function
+components that render a private class, so their classes can convert after GA with no type change.
+
 The items are grouped by component folder. An item that names more than one component is
 under "Several components".
 
@@ -241,7 +246,8 @@ under "Several components".
 
 #### `alert`
 
-- [ ] `alert/container` — convert the class component to a function component.
+- [ ] `alert/container` — convert the class component to a function component (breaking after
+      GA; see the note above).
 
 #### `avatar`
 
@@ -423,7 +429,8 @@ under "Several components".
 
 #### `menu-list`
 
-- [ ] `menu-list` — convert `List`/`ListItem` to function components; `ListItem` has
+- [ ] `menu-list` — convert `List` (breaking after GA) and the private `ListItemClass` (not
+      breaking: `ListItem` wraps it) to function components; `ListItem` has
       `href: '#'` default and an inline `<style>` block in `List`.
 
 #### `modal`
@@ -549,7 +556,8 @@ ascending, descending, selectAllRows, selectRow)` but the call passes `selectAll
       `interactiveElements` (not concurrent-safe); direct `style`/`tabIndex`/`focus()` DOM
       writes; `role="grid"` only with `fixedLayout` while grid-style arrow navigation runs
       whenever `keyboardNavigation` is on; the loading spinner has no `aria-live`; hardcoded
-      `Actions` title/`data-label`; convert to a function component with `forwardRef`.
+      `Actions` title/`data-label`; convert the private `SimpleDataTableClass` to a function
+      (`SimpleDataTable` wraps it, so this is not breaking) and add `ref`.
       **Partly done:** the `getAssistiveText` call matches its signature, and
       `UNSAFE_componentWillUpdate` is gone (#3375).
 

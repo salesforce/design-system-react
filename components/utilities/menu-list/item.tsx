@@ -30,10 +30,8 @@ import EventUtil from '../../../utilities/event';
 // ## Constants
 import { LIST_ITEM } from '../../../utilities/constants';
 
-/**
- * Component description.
- */
-class ListItem extends React.Component<
+// The menu item. `ListItem` wraps it, so the class stays private.
+class ListItemClass extends React.Component<
 	ListItemProps,
 	{ isTooltipOpen: boolean }
 > {
@@ -268,5 +266,19 @@ class ListItem extends React.Component<
 		}
 	}
 }
+
+/**
+ * A menu item. `MenuDropdown` renders one for each option.
+ */
+// Every prop is optional, as the class's `Partial<ListItemProps>` defaults made it in JSX.
+const ListItem: ((props: Partial<ListItemProps>) => React.JSX.Element) & {
+	displayName?: string;
+} = ({
+	// React 19 passes a consumer `ref` in `props`. Leave it out, so that a `ref`
+	// doesn't get the class instance.
+	ref: _ref,
+	...props
+}: Partial<ListItemProps> & { ref?: unknown }) => <ListItemClass {...props} />;
+ListItem.displayName = LIST_ITEM;
 
 export default ListItem;

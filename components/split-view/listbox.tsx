@@ -203,10 +203,8 @@ const toKey = (entry: unknown): unknown =>
 		? ((entry as { id?: unknown }).id ?? entry)
 		: entry;
 
-/**
- * The menu with the ARIA role of a listbox.
- */
-class SplitViewListbox<
+// The listbox. `SplitViewListbox` wraps it, so the class stays private.
+class SplitViewListboxClass<
 	T extends SplitViewListboxItem = SplitViewListboxItem,
 > extends React.Component<SplitViewListboxProps<T>, SplitViewListboxState<T>> {
 	static displayName = SPLIT_VIEW_LISTBOX;
@@ -536,5 +534,24 @@ class SplitViewListbox<
 		);
 	}
 }
+
+/**
+ * The menu with the ARIA role of a listbox.
+ */
+const SplitViewListbox: (<
+	T extends SplitViewListboxItem = SplitViewListboxItem,
+>(
+	props: SplitViewListboxProps<T>
+) => React.JSX.Element) & { displayName?: string } = <
+	T extends SplitViewListboxItem,
+>({
+	// React 19 passes a consumer `ref` in `props`. Leave it out, so that a `ref`
+	// doesn't get the class instance.
+	ref: _ref,
+	...props
+}: SplitViewListboxProps<T> & { ref?: unknown }) => (
+	<SplitViewListboxClass {...props} />
+);
+SplitViewListbox.displayName = SPLIT_VIEW_LISTBOX;
 
 export default SplitViewListbox;
