@@ -1,9 +1,18 @@
 /*
  * Generate machine-readable docs for the public components, for LLM agents:
  *
- *   dist/llms/llms.txt              index in the llmstxt.org shape
- *   dist/llms/llms-full.txt         every component's props and one example
- *   dist/llms/components/<name>.md  one per public component directory
+ *   dist/llms/llms.txt                       index in the llmstxt.org shape,
+ *                                            with the quick start from RULES
+ *   dist/llms/llms-full.txt                  every component's props and one example
+ *   dist/llms/rules.md                       a copy of RULES (docs/llms-rules.md)
+ *   dist/llms/docs/<guide>.md                each GUIDES file, links pointed at GitHub
+ *   dist/llms/components/<name>.md           one per public component directory
+ *   dist/llms/components/<name>.examples.md  the stories that do not fit in
+ *                                            <name>.md (FILE_BUDGET)
+ *
+ * The package ships these files in `dist/llms/`, and the docs site serves
+ * them at its root. Keep the list in README.md ("Files for LLM agents") the
+ * same as this one.
  *
  * Each component file has the description, import lines, a props table and
  * examples. The props come from the emitted `.d.ts` (JSDoc included), read
@@ -173,6 +182,7 @@ interface ComponentJson {
 	component: string;
 	classKey?: string;
 	'display-name'?: string;
+	dependencies?: { component: string; classKey?: string }[];
 }
 
 interface Entry {
@@ -196,11 +206,16 @@ if (!existsSync(rootIndex)) {
 	process.exit(1);
 }
 
-const EXPORT_RE = /export \{ default as (\w+) \} from '\.\/([^']+)';/g;
+// A root export with a `/** @deprecated ... */` comment is left out, so the
+// docs show only the name to use.
+const EXPORT_RE =
+	/(?:\/\*\*((?:(?!\*\/)[^])*)\*\/\s*)?export \{ default as (\w+) \} from '\.\/([^']+)';/g;
 const byModule = new Map<string, string[]>();
-for (const [, name, modulePath] of readFileSync(rootIndex, 'utf8').matchAll(
-	EXPORT_RE
-)) {
+for (const [, comment, name, modulePath] of readFileSync(
+	rootIndex,
+	'utf8'
+).matchAll(EXPORT_RE)) {
+	if (comment?.includes('@deprecated')) continue;
 	byModule.set(modulePath, [...(byModule.get(modulePath) ?? []), name]);
 }
 
@@ -218,14 +233,19 @@ for (const [modulePath, names] of byModule) {
 		});
 	}
 	const component = components.get(dir)!;
-	// `SLDS<Name>` aliases are legacy spellings; list them after the plain names.
+	// The component's `classKey` comes first, then a subcomponent's
+	// `classKey` from `dependencies` (`FilesFile`, not `File`), then the
+	// other names. `SLDS<Name>` aliases are legacy spellings; list them last.
+	const keys = [
+		component.json.classKey,
+		...(component.json.dependencies ?? []).map((dep) => dep.classKey),
+	];
+	const isKey = (name: string) => keys.includes(name);
 	const isLegacy = (name: string) => /^SLDS[A-Z]/.test(name);
 	const ordered = [
-		...names.filter((name) => name === component.json.classKey),
-		...names.filter(
-			(name) => name !== component.json.classKey && !isLegacy(name)
-		),
-		...names.filter(isLegacy),
+		...names.filter(isKey),
+		...names.filter((name) => !isKey(name) && !isLegacy(name)),
+		...names.filter((name) => !isKey(name) && isLegacy(name)),
 	];
 	component.entries.push({ modulePath, names: ordered });
 }
@@ -867,7 +887,51 @@ const unwrap = (node: ts.Expression): ts.Expression =>
 		? unwrap(node.expression)
 		: node;
 
-type Arg = { name?: string; text: string };
+type Arg = { name?: string; text: string; node?: ts.Expression };
+
+/**
+ * `fn()` from `storybook/test` (a Storybook spy, which a consumer leaves
+ * out), or an object of them, such as `events: { onChange: fn() }`
+ */
+const isSpy = (node: ts.Expression | undefined): boolean => {
+	const value = node && unwrap(node);
+	if (!value) return false;
+	if (ts.isObjectLiteralExpression(value))
+		return (
+			value.properties.length > 0 &&
+			value.properties.every(
+				(p) => ts.isPropertyAssignment(p) && isSpy(p.initializer)
+			)
+		);
+	return (
+		ts.isCallExpression(value) &&
+		ts.isIdentifier(value.expression) &&
+		value.expression.text === 'fn'
+	);
+};
+
+/** A value that reads the same in an app as in the story: no names or calls */
+const isLiteral = (node: ts.Expression): boolean => {
+	const value = unwrap(node);
+	if (
+		ts.isStringLiteral(value) ||
+		ts.isNumericLiteral(value) ||
+		ts.isNoSubstitutionTemplateLiteral(value) ||
+		value.kind === ts.SyntaxKind.TrueKeyword ||
+		value.kind === ts.SyntaxKind.FalseKeyword ||
+		value.kind === ts.SyntaxKind.NullKeyword
+	)
+		return true;
+	if (ts.isPrefixUnaryExpression(value))
+		return ts.isNumericLiteral(value.operand);
+	if (ts.isArrayLiteralExpression(value))
+		return value.elements.every(isLiteral);
+	if (ts.isObjectLiteralExpression(value))
+		return value.properties.every(
+			(p) => ts.isPropertyAssignment(p) && isLiteral(p.initializer)
+		);
+	return false;
+};
 
 const objectArgs = (
 	node: ts.Expression | undefined,
@@ -878,7 +942,11 @@ const objectArgs = (
 	return object.properties.map((property) =>
 		ts.isPropertyAssignment(property) &&
 		(ts.isIdentifier(property.name) || ts.isStringLiteral(property.name))
-			? { name: property.name.text, text: property.initializer.getText(source) }
+			? {
+					name: property.name.text,
+					text: property.initializer.getText(source),
+					node: property.initializer,
+				}
 			: ts.isShorthandPropertyAssignment(property)
 				? { name: property.name.text, text: property.name.text }
 				: { text: property.getText(source) }
@@ -1095,6 +1163,21 @@ const storyExamples = async (dir: string): Promise<Examples> => {
 		const metaArgs = objectArgs(expression(property(metaNode, 'args')), source);
 		const metaRender = property(metaNode, 'render');
 		const metaComponent = property(metaNode, 'component')?.getText(source);
+		// A meta `render` that only keeps a controlled prop in sync with the
+		// Controls panel (`useArgs`) renders the component with its args: it
+		// returns `<Component {...args} …/>` and nothing else.
+		const metaRenderText = metaRender?.getText(source) ?? '';
+		const metaRenderSyncs = /\buseArgs\b/.test(metaRenderText);
+		const metaRenderIsArgs =
+			!metaRender ||
+			(metaRenderSyncs &&
+				new RegExp(
+					`return\\s*\\(?\\s*<${metaComponent}\\s+\\{\\.\\.\\.args\\}[^]*?\\/>\\s*\\)?;?\\s*\\}$`
+				).test(metaRenderText));
+		// A `useArgs` render that wraps the component (a button that opens a
+		// Modal) is Storybook's own. The recipes show that as app code, so the
+		// stories that only set its args are left out.
+		const metaRenderWraps = metaRenderSyncs && !metaRenderIsArgs;
 
 		// Statements: imports and shared code, and each story's own.
 		const setup: { text: string; names: string[]; isImport: boolean }[] = [];
@@ -1123,6 +1206,8 @@ const storyExamples = async (dir: string): Promise<Examples> => {
 			) {
 				const specifier = statement.moduleSpecifier.text;
 				if (/^(@storybook\/|storybook\/)/.test(specifier)) continue;
+				// The docs source of a recipe story: the example file, shown as is.
+				if (specifier.endsWith('?raw')) continue;
 				const file = exampleFile(path, specifier);
 				const clause = statement.importClause;
 				if (file) {
@@ -1208,6 +1293,8 @@ const storyExamples = async (dir: string): Promise<Examples> => {
 			description?: string;
 			code: string;
 			file?: string;
+			/** An args story, as one JSX element for the Variants block */
+			variant?: string;
 		}[] = [];
 		for (const story of stories) {
 			const statements = own.get(story.exportName) ?? [];
@@ -1216,12 +1303,14 @@ const storyExamples = async (dir: string): Promise<Examples> => {
 			let storyArgs: Arg[] = [];
 			let description: string | undefined;
 			let bindOf: string | undefined;
+			let ownRender = false;
 			for (const statement of statements) {
 				const init = initializer(statement);
 				if (init) {
 					const value = unwrap(init);
 					if (ts.isObjectLiteralExpression(value)) {
 						render = property(value, 'render');
+						ownRender = !!render;
 						storyArgs = objectArgs(expression(property(value, 'args')), source);
 						const story = property(value, 'parameters');
 						const text = story?.getText(source).match(/story:\s*'([^']*)'/);
@@ -1234,9 +1323,15 @@ const storyExamples = async (dir: string): Promise<Examples> => {
 					) {
 						bindOf = value.expression.expression.text;
 						render = helpers.get(bindOf);
-					} else render = value;
-				} else if (ts.isFunctionDeclaration(statement)) render = statement;
-				else if (
+						ownRender = true;
+					} else {
+						render = value;
+						ownRender = true;
+					}
+				} else if (ts.isFunctionDeclaration(statement)) {
+					render = statement;
+					ownRender = true;
+				} else if (
 					ts.isExpressionStatement(statement) &&
 					ts.isBinaryExpression(statement.expression)
 				) {
@@ -1251,9 +1346,53 @@ const storyExamples = async (dir: string): Promise<Examples> => {
 					}
 				}
 			}
-			render ??= metaRender;
 			const args = mergeArgs(metaArgs, storyArgs);
+			// A story that only sets props: the component with them, without the
+			// spies. With literal props it is one line of the Variants block.
+			const shownArgs = args.filter((arg) => !isSpy(arg.node));
+			if (!ownRender && metaRenderWraps) continue;
+			const argsOnly = !ownRender && metaRenderIsArgs && metaComponent;
+			if (
+				argsOnly &&
+				shownArgs.every((arg) => arg.name && arg.node && isLiteral(arg.node))
+			) {
+				const children = shownArgs.find((arg) => arg.name === 'children');
+				const attributes = jsxAttributes(
+					shownArgs
+						.filter((arg) => arg !== children)
+						.map((arg) => ({
+							...arg,
+							text: oneLine(arg.text).replace(/,(\s*[}\]])/g, '$1'),
+						}))
+				);
+				const open = `<${metaComponent}${attributes ? ` ${attributes}` : ''}`;
+				const childText =
+					children &&
+					(/^'[^'{}<>]*'$/.test(children.text)
+						? children.text.slice(1, -1)
+						: `{${children.text}}`);
+				storyCode.push({
+					heading,
+					description,
+					code: '',
+					variant: childText
+						? `${open}>${childText}</${metaComponent}>`
+						: `${open} />`,
+				});
+				continue;
+			}
 			const name = asComponent(story.exportName);
+			if (argsOnly) {
+				storyCode.push({
+					heading,
+					description,
+					code: withoutActions(
+						`const ${name} = () => <${metaComponent} ${jsxAttributes(shownArgs.filter((arg) => arg.name))} />;`
+					),
+				});
+				continue;
+			}
+			render ??= metaRender;
 			let code = '';
 			let file: string | undefined;
 			if (
@@ -1272,7 +1411,7 @@ const storyExamples = async (dir: string): Promise<Examples> => {
 					if (ts.isArrowFunction(fn) || ts.isFunctionExpression(fn))
 						code =
 							fn.parameters.length && args.length
-								? renderWithArgs(fn, args, name, source)
+								? renderWithArgs(fn, shownArgs, name, source)
 								: ts.isFunctionExpression(fn) && fn.name
 									? fn.getText(source)
 									: `const ${name} = () => ${fn.body!.getText(source)};`;
@@ -1350,7 +1489,40 @@ const storyExamples = async (dir: string): Promise<Examples> => {
 				: '',
 			stories: [],
 		};
-		for (const { heading, description, code, file } of storyCode) {
+		const variants = storyCode.filter((story) => story.variant);
+		let variantsShown = false;
+		const componentImport =
+			metaComponent &&
+			setup.find((s) => s.isImport && s.names.includes(metaComponent))?.text;
+		for (const { heading, description, code, file, variant } of storyCode) {
+			if (variant) {
+				// Every args story goes in one block, where the first one was.
+				if (variantsShown) continue;
+				variantsShown = true;
+				const lines = variants.map(
+					(v) =>
+						`// ${v.heading}${v.description ? `: ${oneLine(v.description)}` : ''}\n${v.variant}`
+				);
+				const block = fence(
+					[componentImport, ...lines].filter(Boolean).join('\n\n'),
+					'tsx'
+				);
+				firstStory ||= [
+					`From \`${relative(root, path)}\`, the stories that only set props:`,
+					'',
+					block,
+				].join('\n');
+				group.stories.push(
+					[
+						'### Variants',
+						'',
+						`The stories in ${title} that only set props, as the JSX each one renders.`,
+						'',
+						block,
+					].join('\n')
+				);
+				continue;
+			}
 			if (file && shown.has(file) && /^docs? ?site/i.test(heading)) continue;
 			const out = [`### ${heading}`, ''];
 			if (description) out.push(description, '');

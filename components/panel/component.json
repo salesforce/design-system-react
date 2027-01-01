@@ -18,19 +18,6 @@
 			"classKey": "PanelFilterList"
 		}
 	],
-	"site-stories": [
-		{
-			"heading": "Filtering",
-			"path": "/__examples__/filtering.jsx"
-		},
-		{
-			"heading": "Filtering: Locked",
-			"path": "/__examples__/filtering-locked.jsx"
-		},
-		{
-			"heading": "Filtering: Error",
-			"path": "/__examples__/filtering-error.jsx"
-		}
-	],
+	"site-stories": [],
 	"url-slug": "panels"
 }

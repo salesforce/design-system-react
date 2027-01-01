@@ -1,0 +1,81 @@
+import { useState } from 'react';
+import {
+	Combobox,
+	Icon,
+	type ComboboxOption,
+} from '@salesforce/design-system-react';
+
+const accounts = [
+	{
+		id: '1',
+		label: 'Acme',
+		subTitle: 'Account • San Francisco',
+		category: 'account',
+	},
+	{
+		id: '2',
+		label: 'Salesforce.com, Inc.',
+		subTitle: 'Account • San Francisco',
+		category: 'account',
+	},
+	{
+		id: '3',
+		label: 'Global Media',
+		subTitle: 'Account • New York',
+		category: 'account',
+	},
+	{
+		id: '4',
+		label: 'United Partners',
+		subTitle: 'Account • Chicago',
+		category: 'account',
+	},
+	{
+		id: '5',
+		label: 'Edge Communications',
+		subTitle: 'Account • Austin',
+		category: 'account',
+	},
+];
+
+const accountsWithIcons = accounts.map((account) => ({
+	...account,
+	icon: (
+		<Icon
+			assistiveText={{ label: 'Account' }}
+			category="standard"
+			name="account"
+		/>
+	),
+}));
+
+export default function ComboboxWithErrorState() {
+	const [inputValue, setInputValue] = useState('');
+	const [selection, setSelection] = useState<ComboboxOption[]>([]);
+
+	return (
+		<Combobox
+			id="error-state"
+			errorText="This field is required"
+			labels={{ label: 'Account', placeholder: 'Search Accounts' }}
+			options={accountsWithIcons}
+			required
+			selection={selection}
+			value={inputValue}
+			variant="inline-listbox"
+			events={{
+				onChange: (_event, { value }) => setInputValue(value),
+				onSelect: (_event, { selection: newSelection }) => {
+					setSelection(newSelection);
+					setInputValue('');
+				},
+				onRequestRemoveSelectedOption: (
+					_event,
+					{ selection: newSelection }
+				) => {
+					setSelection(newSelection);
+				},
+			}}
+		/>
+	);
+}

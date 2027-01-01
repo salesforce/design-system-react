@@ -11,7 +11,7 @@
 	"site-stories": [
 		{
 			"heading": "Default",
-			"path": "/__examples__/default.jsx"
+			"path": "/__examples__/default.tsx"
 		}
 	],
 	"url-slug": "date-pickers"

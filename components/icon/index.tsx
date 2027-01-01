@@ -18,7 +18,7 @@ export type { IconCategory };
 /**
  * Shape of inline SVG icon data passed to the `icon` prop
  */
-export interface InlineIconData {
+export interface IconInlineData {
 	viewBox?: string;
 	path?: Record<string, string> | Array<Record<string, string>>;
 	g?: Record<string, unknown> | Array<Record<string, unknown>>;
@@ -27,19 +27,19 @@ export interface InlineIconData {
 	[key: string]: unknown;
 }
 
+/** @deprecated Use `IconInlineData`. 11.0.0 removes `InlineIconData`. */
+export type InlineIconData = IconInlineData;
+
 /**
  * Props of the `svg` that `Icon`, `InputIcon` and `ButtonIcon` render.
  */
-export interface UtilityIconProps extends Omit<
-	SVGProps<SVGSVGElement>,
-	'name'
-> {
+export interface IconSvgProps extends Omit<SVGProps<SVGSVGElement>, 'name'> {
 	/** Assistive text for accessibility (not used directly, passed through) */
 	assistiveText?: Record<string, string>;
 	/** Icon category */
 	category?: IconCategory;
 	/** Custom SVG icon data */
-	icon?: InlineIconData;
+	icon?: IconInlineData;
 	/** Name of the icon */
 	name?: string;
 	/** Direct path to the icon sprite */
@@ -51,6 +51,9 @@ export interface UtilityIconProps extends Omit<
 	/** Inline styles */
 	style?: CSSProperties;
 }
+
+/** @deprecated Use `IconSvgProps`. 11.0.0 removes `UtilityIconProps`. */
+export type UtilityIconProps = IconSvgProps;
 
 export type IconColorVariant =
 	'base' | 'default' | 'error' | 'light' | 'warning' | 'success';
@@ -94,7 +97,7 @@ export interface IconProps {
 	/** Styles for the container span */
 	containerStyle?: CSSProperties;
 	/** Custom SVG icon data */
-	icon?: InlineIconData;
+	icon?: IconInlineData;
 	/** Invert colors for dark backgrounds */
 	inverse?: boolean;
 	/** Name of the icon */

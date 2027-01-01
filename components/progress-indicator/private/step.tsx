@@ -13,11 +13,11 @@ import Tooltip, { type TooltipAlign, type TooltipTheme } from '../../tooltip';
 import { PROGRESS_INDICATOR_STEP } from '../../../utilities/constants';
 import ButtonIcon from '../../icon/button-icon';
 import {
-	type ProgressStep,
+	type ProgressIndicatorStep,
 	type ProgressIndicatorAssistiveText,
 	type ProgressIndicatorVariant,
 	type TooltipPosition,
-	type StepEventData,
+	type ProgressIndicatorStepEventData,
 } from '../index';
 
 // ### Display Name
@@ -63,16 +63,19 @@ export interface StepProps {
 	 */
 	onClick?: (
 		event: React.MouseEvent | React.KeyboardEvent,
-		data: StepEventData
+		data: ProgressIndicatorStepEventData
 	) => void;
 	/**
 	 * Triggered when focus on individual steps.
 	 */
-	onFocus?: (event: React.FocusEvent, data: StepEventData) => void;
+	onFocus?: (
+		event: React.FocusEvent,
+		data: ProgressIndicatorStepEventData
+	) => void;
 	/**
 	 * Step object. This is passed into event callbacks.
 	 */
-	step: ProgressStep;
+	step: ProgressIndicatorStep;
 	/**
 	 * Determines if the tooltip attached to step is always open.
 	 */
@@ -100,7 +103,7 @@ class Step extends React.Component<StepProps> {
 	 * the button is applied with different css classes under different conditions.
 	 */
 	buttonIcon(renderIcon: boolean, status: string, props: StepProps) {
-		const data: StepEventData = {
+		const data: ProgressIndicatorStepEventData = {
 			isSelected: !!props.isSelected,
 			isError: !!props.isError,
 			isCompleted: !!props.isCompleted,

@@ -62,6 +62,10 @@ export default tseslint.config(
 			'storybook-static/**',
 			// Gitignored agent scratch space (see AGENTS.md).
 			'.planning/**',
+			// LLM-docs eval run folders: agent answers (scripts/llm-docs-eval.ts).
+			'.tmp-llm-eval/**',
+			// Generated public API snapshot (npm run api:update).
+			'api/**',
 			'storybook-based-tests/**',
 			'**/*.config.js',
 			'**/*.config.cjs',

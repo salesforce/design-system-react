@@ -1,43 +1,54 @@
-import React from 'react';
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
+import type { Decorator, Meta, StoryObj } from '@storybook/react-vite';
 import IconSettings from '../../icon-settings';
-import Default from '../__examples__/default';
-import NewFilter from '../__examples__/new';
-import LockedFilter from '../__examples__/locked';
-import PermanantFilter from '../__examples__/permanant';
-import ErrorFilter from '../__examples__/error';
-import AssistiveTextFilter from '../__examples__/assistive-text';
 import Filter from '../index';
+import { recipeParameters } from '../../../.storybook/recipe';
+import DefaultExample from '../__examples__/default';
+import defaultSource from '../__examples__/default?raw';
+import NewExample from '../__examples__/new';
+import newSource from '../__examples__/new?raw';
+import LockedExample from '../__examples__/locked';
+import lockedSource from '../__examples__/locked?raw';
+import PermanentExample from '../__examples__/permanent';
+import permanentSource from '../__examples__/permanent?raw';
+import ErrorExample from '../__examples__/error';
+import errorSource from '../__examples__/error?raw';
+import AssistiveTextExample from '../__examples__/assistive-text';
+import assistiveTextSource from '../__examples__/assistive-text?raw';
 
-interface CustomAlignmentProps {
-	children: React.ReactNode;
-	align?: 'left' | 'right';
-}
+// Decorators are typed constants: an inline one makes `satisfies Meta` infer
+// `never` for union props.
+const iconSettingsDecorator: Decorator = (Story) => (
+	<div className="slds-p-around_medium">
+		<IconSettings iconPath="/assets/icons">
+			<Story />
+		</IconSettings>
+	</div>
+);
 
-const CustomAlignment: React.FC<CustomAlignmentProps> = ({
-	children,
-	align = 'left',
-}) => (
+const leftDecorator: Decorator = (Story) => (
 	<div className="slds-grid slds-m-around_xx-large">
-		<div className={`slds-col_bump-${align}`} style={{ width: '420px' }}>
-			{children}
+		<div className="slds-col_bump-left" style={{ width: '420px' }}>
+			<Story />
 		</div>
 	</div>
 );
 
-const meta: Meta<typeof Filter> = {
+const rightDecorator: Decorator = (Story) => (
+	<div className="slds-grid slds-m-around_xx-large">
+		<div className="slds-col_bump-right" style={{ width: '420px' }}>
+			<Story />
+		</div>
+	</div>
+);
+
+// Each Filter wraps a Combobox that keeps its own selection, so every story
+// is a recipe.
+const meta = {
 	title: 'Components/Filter',
+	// The sidebar shows a Controls icon; recipe stories swap it for a code icon.
+	tags: ['controls'],
 	component: Filter,
-	decorators: [
-		(Story) => (
-			<div className="slds-p-around_medium">
-				<IconSettings iconPath="/assets/icons">
-					<Story />
-				</IconSettings>
-			</div>
-		),
-	],
+	decorators: [iconSettingsDecorator],
 	parameters: {
 		docs: {
 			description: {
@@ -46,74 +57,63 @@ const meta: Meta<typeof Filter> = {
 			},
 		},
 	},
-};
+} satisfies Meta<typeof Filter>;
 
 export default meta;
-
-type Story = StoryObj<typeof Filter>;
+type Story = StoryObj<typeof meta>;
 
 export const Base: Story = {
 	name: 'Filter',
-	render: () => (
-		<CustomAlignment>
-			<Default />
-		</CustomAlignment>
-	),
+	render: () => <DefaultExample />,
+	decorators: [leftDecorator],
+	tags: ['!controls', 'recipe'],
+	parameters: recipeParameters(defaultSource),
 };
 
 export const New: Story = {
 	name: 'New Filter',
-	render: () => (
-		<CustomAlignment>
-			<NewFilter />
-		</CustomAlignment>
-	),
+	render: () => <NewExample />,
+	decorators: [leftDecorator],
+	tags: ['!controls', 'recipe'],
+	parameters: recipeParameters(newSource),
 };
 
 export const Locked: Story = {
 	name: 'Locked Filter',
-	render: () => (
-		<CustomAlignment>
-			<LockedFilter />
-		</CustomAlignment>
-	),
+	render: () => <LockedExample />,
+	decorators: [leftDecorator],
+	tags: ['!controls', 'recipe'],
+	parameters: recipeParameters(lockedSource),
 };
 
 export const Permanent: Story = {
 	name: 'Permanent Filter',
-	render: () => (
-		<CustomAlignment>
-			<PermanantFilter />
-		</CustomAlignment>
-	),
+	render: () => <PermanentExample />,
+	decorators: [leftDecorator],
+	tags: ['!controls', 'recipe'],
+	parameters: recipeParameters(permanentSource),
 };
 
 export const AlignRight: Story = {
 	name: 'Filter Align Right',
-	render: () => (
-		<CustomAlignment align="right">
-			<Default align="right" />
-		</CustomAlignment>
-	),
+	render: () => <DefaultExample align="right" />,
+	decorators: [rightDecorator],
+	tags: ['!controls', 'recipe'],
+	parameters: recipeParameters(defaultSource),
 };
 
 export const AssistiveText: Story = {
 	name: 'Assistive Text Filter',
-	render: () => (
-		<CustomAlignment>
-			<AssistiveTextFilter />
-		</CustomAlignment>
-	),
+	render: () => <AssistiveTextExample />,
+	decorators: [leftDecorator],
+	tags: ['!controls', 'recipe'],
+	parameters: recipeParameters(assistiveTextSource),
 };
 
 export const Error: Story = {
 	name: 'Error Filter',
-	render: () => (
-		<CustomAlignment>
-			<ErrorFilter />
-		</CustomAlignment>
-	),
+	render: () => <ErrorExample />,
+	decorators: [leftDecorator],
+	tags: ['!controls', 'recipe'],
+	parameters: recipeParameters(errorSource),
 };
-
-
-

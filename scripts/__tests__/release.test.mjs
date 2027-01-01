@@ -23,6 +23,18 @@ import { fileURLToPath } from 'url';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 const SCRIPT = fileURLToPath(new URL('../release.ts', import.meta.url));
+const CHANGELOG_SCRIPT = fileURLToPath(
+	new URL('../changelog.ts', import.meta.url)
+);
+const SECTIONS_SCRIPT = fileURLToPath(
+	new URL('../pr-sections.ts', import.meta.url)
+);
+const MIGRATION_SCRIPT = fileURLToPath(
+	new URL('../migration-guide.ts', import.meta.url)
+);
+const ROADMAP_SCRIPT = fileURLToPath(
+	new URL('../roadmap-snapshot.ts', import.meta.url)
+);
 // The throwaway repos have no node_modules, so run the script with this repo's tsx.
 const TSX = fileURLToPath(
 	new URL('../../node_modules/.bin/tsx', import.meta.url)
@@ -35,6 +47,9 @@ case "$1 $2" in
     printf '%s\\n' "$@" > "$GH_ARGS_FILE"
     cat > "$GH_BODY_FILE"
     echo "https://github.com/salesforce/design-system-react/pull/1"
+    exit 0 ;;
+  "pr view")
+    cat "$GH_PR_DIR/$3.json"
     exit 0 ;;
 esac
 echo "unexpected gh call: $*" >&2
@@ -99,6 +114,7 @@ beforeEach(() => {
 	mkdirSync(origin, { recursive: true });
 	mkdirSync(join(work, 'scripts'), { recursive: true });
 	mkdirSync(join(tmp, 'bin'));
+	mkdirSync(join(tmp, 'prs'));
 
 	writeFileSync(join(tmp, 'bin', 'gh'), GH_STUB);
 	chmodSync(join(tmp, 'bin', 'gh'), 0o755);
@@ -108,6 +124,7 @@ beforeEach(() => {
 		PATH: `${join(tmp, 'bin')}:${process.env.PATH}`,
 		GH_ARGS_FILE: join(tmp, 'gh-args.txt'),
 		GH_BODY_FILE: join(tmp, 'gh-body.txt'),
+		GH_PR_DIR: join(tmp, 'prs'),
 		GIT_CONFIG_GLOBAL: '/dev/null',
 		GIT_CONFIG_SYSTEM: '/dev/null',
 		GIT_AUTHOR_NAME: 'Test',
@@ -121,6 +138,10 @@ beforeEach(() => {
 	git('config', 'commit.gpgsign', 'false');
 	git('remote', 'add', 'origin', origin);
 	copyFileSync(SCRIPT, join(work, 'scripts', 'release.ts'));
+	copyFileSync(CHANGELOG_SCRIPT, join(work, 'scripts', 'changelog.ts'));
+	copyFileSync(SECTIONS_SCRIPT, join(work, 'scripts', 'pr-sections.ts'));
+	copyFileSync(MIGRATION_SCRIPT, join(work, 'scripts', 'migration-guide.ts'));
+	copyFileSync(ROADMAP_SCRIPT, join(work, 'scripts', 'roadmap-snapshot.ts'));
 	git('add', '-A');
 	seedMaster(BASE_PACKAGE);
 });
@@ -128,6 +149,75 @@ beforeEach(() => {
 afterEach(() => rmSync(tmp, { recursive: true, force: true }));
 
 describe('release script', () => {
+	describe('--eval', () => {
+		const BRANCH = 'chore/release-11.0.0-alpha.4';
+		/** Put an `eval:llm-docs` stub on master that writes `summary` to --json. */
+		const seedEval = (exitCode = 0) => {
+			writeFileSync(
+				join(work, 'scripts', 'fake-eval.mjs'),
+				[
+					"import { execFileSync } from 'child_process';",
+					"import { writeFileSync } from 'fs';",
+					'const args = process.argv.slice(2);',
+					`const pushed = execFileSync('git', ['ls-remote', 'origin', '${BRANCH}'], { encoding: 'utf8' }).trim();`,
+					"writeFileSync('eval-args.json', JSON.stringify({ args, pushed: Boolean(pushed) }));",
+					`if (${exitCode}) process.exit(${exitCode});`,
+					"writeFileSync(args[args.indexOf('--json') + 1], JSON.stringify({ model: 'claude-sonnet-5-5', summaries: [",
+					"  { context: 'llms', runs: 15, passed: 12, costUsd: 2.5 },",
+					"  { context: 'none', runs: 15, passed: 4, costUsd: 1.25 },",
+					']}));',
+				].join('\n')
+			);
+			writeFileSync(join(work, '.gitignore'), 'eval-args.json\n');
+			writePackage({
+				...BASE_PACKAGE,
+				scripts: {
+					...BASE_PACKAGE.scripts,
+					'eval:llm-docs': 'node scripts/fake-eval.mjs',
+				},
+			});
+			git('add', '-A');
+			git('commit', '-m', 'test: add the eval stub');
+			git('push', 'origin', 'master');
+		};
+		const evalCall = () =>
+			JSON.parse(readFileSync(join(work, 'eval-args.json'), 'utf8'));
+
+		it('runs the eval before the push and puts the score in the PR body', () => {
+			seedEval();
+			const r = release('next', '--eval');
+			expect(r.status, r.stderr).toBe(0);
+			expect(evalCall()).toMatchObject({ pushed: false });
+			expect(evalCall().args.slice(0, 2)).toEqual(['--build', '--json']);
+			expect(readFileSync(env.GH_BODY_FILE, 'utf8')).toContain(
+				'LLM-docs eval (`npm run eval:llm-docs`, claude-sonnet-5-5): 12/15 with the docs, 4/15 with no docs ($3.75).'
+			);
+		});
+
+		it('stops before the push when the eval fails', () => {
+			seedEval(1);
+			const r = release('next', '--eval');
+			expect(r.status).not.toBe(0);
+			expect(git('ls-remote', 'origin', BRANCH)).toBe('');
+			expect(git('branch', '--show-current')).toBe('master');
+		});
+
+		it('refuses a base branch with no eval script', () => {
+			const r = release('next', '--eval');
+			expect(r.status).not.toBe(0);
+			expect(r.stderr).toContain('--eval needs the eval:llm-docs script');
+		});
+
+		it('runs no eval without the flag', () => {
+			seedEval();
+			expect(release('next').status).toBe(0);
+			expect(() => evalCall()).toThrow();
+			expect(readFileSync(env.GH_BODY_FILE, 'utf8')).not.toContain(
+				'LLM-docs eval'
+			);
+		});
+	});
+
 	it('bumps a prerelease on a branch from origin/master, pushes it, and opens the PR', () => {
 		// Start on an unrelated branch with unpushed work to prove the release
 		// is cut from origin/master and the original branch is restored.
@@ -179,6 +269,347 @@ describe('release script', () => {
 		expect(r.stdout).toContain(
 			'gh release create v11.0.0-alpha.4 --target master --generate-notes --prerelease'
 		);
+	});
+
+	it('writes the CHANGELOG.md section from the merged PR bodies', () => {
+		writeFileSync(
+			join(work, 'CHANGELOG.md'),
+			[
+				'# Changelog',
+				'',
+				'## [Unreleased]',
+				'',
+				'### Fixed',
+				'',
+				'- A fix already on master',
+				'',
+				'[Unreleased]: https://github.com/salesforce/design-system-react/compare/v11.0.0-alpha.3...HEAD',
+				'',
+			].join('\n')
+		);
+		git('add', '-A');
+		git('commit', '-m', 'docs: changelog baseline');
+		// A merged PR with a Changelog section, and one without.
+		for (const [n, branch] of [
+			[41, 'fix/a'],
+			[42, 'feat/b'],
+		]) {
+			git('switch', '-c', branch);
+			writeFileSync(join(work, `${branch.replace('/', '-')}.txt`), 'x\n');
+			git('add', '-A');
+			git('commit', '-m', `change ${n}`);
+			git('switch', 'master');
+			git(
+				'merge',
+				'--no-ff',
+				branch,
+				'-m',
+				`Merge pull request #${n} from salesforce/${branch}`
+			);
+		}
+		git('push', 'origin', 'master');
+		const prJson = (number, title, body) =>
+			writeFileSync(
+				join(env.GH_PR_DIR, `${number}.json`),
+				JSON.stringify({
+					number,
+					title,
+					body,
+					url: `https://github.com/salesforce/design-system-react/pull/${number}`,
+				})
+			);
+		prJson(
+			41,
+			'fix: a',
+			'### Changelog\n\n#### Fixed\n\n- `Combobox`: closes on a click outside\n\n#### Release notes\n\n- Amend the Search entry\n'
+		);
+		prJson(42, 'feat: add a widget', 'No section.');
+		// A PR that edited CHANGELOG.md itself adds nothing.
+		git('switch', '-c', 'docs/c');
+		writeFileSync(
+			join(work, 'CHANGELOG.md'),
+			readFileSync(join(work, 'CHANGELOG.md'), 'utf8').replace(
+				'- A fix already on master',
+				'- A fix already on master\n- Written in the file by #43'
+			)
+		);
+		git('commit', '-am', 'docs: edit the changelog');
+		git('switch', 'master');
+		git(
+			'merge',
+			'--no-ff',
+			'docs/c',
+			'-m',
+			'Merge pull request #43 from salesforce/docs/c'
+		);
+		git('push', 'origin', 'master');
+		prJson(
+			43,
+			'fix: c',
+			'### Changelog\n\n#### Fixed\n\n- Duplicate of the file entry\n'
+		);
+
+		const dry = release('next', '--dry-run');
+		expect(dry.status, dry.stderr).toBe(0);
+		expect(dry.stdout).toContain('## [11.0.0-alpha.4] - ');
+		expect(git('ls-remote', '--heads', 'origin', 'chore/release-*')).toBe('');
+
+		const r = release('next');
+		expect(r.status, r.stderr).toBe(0);
+		const branch = 'chore/release-11.0.0-alpha.4';
+		git('fetch', 'origin', branch);
+		expect(
+			git('diff', '--name-only', 'origin/master', `origin/${branch}`)
+				.split('\n')
+				.sort()
+		).toEqual(['CHANGELOG.md', 'package.json']);
+
+		const changelog = git('show', `origin/${branch}:CHANGELOG.md`);
+		expect(changelog).toMatch(
+			/## \[Unreleased\]\n\n## \[11\.0\.0-alpha\.4\] - \d{4}-\d{2}-\d{2}\n\n### Added\n\n- Add a widget \(\[#42\]\)\n\n### Fixed\n\n- A fix already on master\n- Written in the file by #43\n- `Combobox`: closes on a click outside \(\[#41\]\)/
+		);
+		expect(changelog).toContain(
+			'[Unreleased]: https://github.com/salesforce/design-system-react/compare/v11.0.0-alpha.4...HEAD\n[11.0.0-alpha.4]: https://github.com/salesforce/design-system-react/compare/v11.0.0-alpha.3...v11.0.0-alpha.4\n[#41]: https://github.com/salesforce/design-system-react/pull/41'
+		);
+
+		const body = readFileSync(env.GH_BODY_FILE, 'utf8');
+		expect(body).toContain('- [ ] #41: Amend the Search entry');
+		expect(body).toContain('no `### Changelog` section): #42.');
+		expect(body).toContain('already in [Unreleased]: #43.');
+		expect(changelog).toContain('- Written in the file by #43');
+		expect(changelog).not.toContain('Duplicate of the file entry');
+		expect(r.stdout).toContain(
+			'gh release create v11.0.0-alpha.4 --target master --notes-file <(npx tsx scripts/changelog.ts --section 11.0.0-alpha.4) --prerelease'
+		);
+	});
+
+	describe('docs/migration-v11.md', () => {
+		const GUIDE = [
+			'# Migrating',
+			'',
+			'## Per-component changes',
+			'',
+			'### `Alert`',
+			'',
+			'- **Non-breaking**: `variant` required → optional',
+			'',
+		].join('\n');
+		/** Merge PR #n with `body` into master, with a file of its own. */
+		const mergePr = (n, body) => {
+			const branch = `feat/pr-${n}`;
+			git('switch', '-c', branch);
+			writeFileSync(join(work, `pr-${n}.txt`), 'x\n');
+			git('add', '-A');
+			git('commit', '-m', `change ${n}`);
+			git('switch', 'master');
+			git(
+				'merge',
+				'--no-ff',
+				branch,
+				'-m',
+				`Merge pull request #${n} from salesforce/${branch}`
+			);
+			writeFileSync(
+				join(env.GH_PR_DIR, `${n}.json`),
+				JSON.stringify({
+					number: n,
+					title: `docs: change ${n}`,
+					body,
+					url: `https://github.com/salesforce/design-system-react/pull/${n}`,
+				})
+			);
+		};
+		beforeEach(() => {
+			mkdirSync(join(work, 'docs'));
+			mkdirSync(join(work, 'components'));
+			writeFileSync(join(work, 'docs', 'migration-v11.md'), GUIDE);
+			writeFileSync(
+				join(work, 'components', 'index.ts'),
+				"export { default as Alert } from './alert';\nexport { default as Button } from './button';\n"
+			);
+			git('add', '-A');
+			git('commit', '-m', 'docs: migration baseline');
+			mergePr(
+				51,
+				'### Migration\n\n#### `Button`\n\n- **Breaking**: `a` → `b`\n\n#### `Buton`\n\n- **Breaking**: typo\n'
+			);
+			mergePr(52, '### Migration\n\nNone\n');
+			git('push', 'origin', 'master');
+		});
+
+		it('adds the PR-body entries and lists the ones it cannot place', () => {
+			const dry = release('next', '--dry-run');
+			expect(dry.status, dry.stderr).toBe(0);
+			expect(dry.stdout).toContain('- #51 `Button`: **Breaking**: `a` → `b`');
+			expect(git('ls-remote', '--heads', 'origin', 'chore/release-*')).toBe('');
+
+			const r = release('next');
+			expect(r.status, r.stderr).toBe(0);
+			const branch = 'chore/release-11.0.0-alpha.4';
+			git('fetch', 'origin', branch);
+			expect(
+				git('diff', '--name-only', 'origin/master', `origin/${branch}`)
+					.split('\n')
+					.sort()
+			).toEqual(['docs/migration-v11.md', 'package.json']);
+			expect(git('show', `origin/${branch}:docs/migration-v11.md`)).toBe(
+				`${GUIDE}\n### \`Button\`\n\n- **Breaking**: \`a\` → \`b\``
+			);
+			const body = readFileSync(env.GH_BODY_FILE, 'utf8');
+			expect(body).toContain('- #51 `Button`: **Breaking**: `a` → `b`');
+			expect(body).toContain(
+				'- [ ] #51 `Buton`: **Breaking**: typo (the heading is not a component export or a heading in the guide)'
+			);
+		});
+
+		it('changes nothing when no PR has an entry', () => {
+			writeFileSync(
+				join(env.GH_PR_DIR, '51.json'),
+				JSON.stringify({
+					number: 51,
+					title: 'docs: x',
+					body: 'None.',
+					url: 'u',
+				})
+			);
+			const r = release('next');
+			expect(r.status, r.stderr).toBe(0);
+			const branch = 'chore/release-11.0.0-alpha.4';
+			git('fetch', 'origin', branch);
+			expect(
+				git('diff', '--name-only', 'origin/master', `origin/${branch}`)
+			).toBe('package.json');
+		});
+	});
+
+	describe('ROADMAP.md banner and snapshot', () => {
+		const today = new Date().toISOString().slice(0, 10);
+		const banner = (version) =>
+			[
+				'# v11 Roadmap',
+				'',
+				'> **Status: release candidate.** v11 is published under the',
+				`> \`rc\` npm tag; the latest release is \`${version}\`. The stable 0.10.x line`,
+				'> stays on the `latest` tag.',
+				'',
+			].join('\n');
+		const snapshot = (date, counts) =>
+			[
+				`## Status Snapshot (${date})`,
+				'',
+				'| Area | State |',
+				'| ---- | ----- |',
+				'| Lint | 0 errors |',
+				'',
+				'<!-- release-pr:counts -->',
+				'',
+				counts,
+				'',
+				'<!-- /release-pr:counts -->',
+				'',
+			].join('\n');
+		const seedRoadmap = (text) => {
+			writeFileSync(join(work, 'ROADMAP.md'), text);
+			git('add', '-A');
+			git('commit', '-m', 'docs: roadmap baseline');
+			git('push', 'origin', 'master');
+		};
+
+		it('updates the version in the banner and nothing else', () => {
+			seedRoadmap(banner('11.0.0-alpha.3'));
+
+			const r = release('next');
+			expect(r.status, r.stderr).toBe(0);
+			const branch = 'chore/release-11.0.0-alpha.4';
+			git('fetch', 'origin', branch);
+			expect(
+				git('diff', '--name-only', 'origin/master', `origin/${branch}`)
+					.split('\n')
+					.sort()
+			).toEqual(['ROADMAP.md', 'package.json']);
+			expect(git('show', `origin/${branch}:ROADMAP.md`)).toBe(
+				banner('11.0.0-alpha.4').trim()
+			);
+			expect(readFileSync(env.GH_BODY_FILE, 'utf8')).not.toContain(
+				'banner by hand'
+			);
+		});
+
+		it('updates the snapshot date and counts from the files on the branch', () => {
+			for (const file of [
+				'components/button/__docs__/button.stories.tsx',
+				'components/button/__tests__/button.test.jsx',
+				'components/button/__tests__/button.browser.test.jsx',
+				'utilities/__tests__/tabbable.test.ts',
+				'components/button/button.type-test.tsx',
+			]) {
+				mkdirSync(join(work, file, '..'), { recursive: true });
+				writeFileSync(join(work, file), '\n');
+			}
+			seedRoadmap(
+				`${banner('11.0.0-alpha.3')}\n${snapshot('2026-01-01', 'old counts')}`
+			);
+
+			const r = release('next');
+			expect(r.status, r.stderr).toBe(0);
+			const branch = 'chore/release-11.0.0-alpha.4';
+			git('fetch', 'origin', branch);
+			// scripts/__tests__ has no tests in the throwaway repo.
+			expect(git('show', `origin/${branch}:ROADMAP.md`)).toBe(
+				`${banner('11.0.0-alpha.4')}\n${snapshot(
+					today,
+					'**Counts at `11.0.0-alpha.4`:** 1 component story files; 3 Vitest files (2 jsdom `unit`, 1 Playwright `browser`, 0 Node `scripts`); 1 type-test files.'
+				)}`.trim()
+			);
+		});
+
+		it('asks for the status and tag to be edited by hand for a stable release', () => {
+			seedRoadmap(banner('11.0.0-alpha.3'));
+
+			const r = release('11.0.0');
+			expect(r.status, r.stderr).toBe(0);
+			git('fetch', 'origin', 'chore/release-11.0.0');
+			expect(git('show', 'origin/chore/release-11.0.0:ROADMAP.md')).toContain(
+				'the latest release is `11.0.0`'
+			);
+			expect(readFileSync(env.GH_BODY_FILE, 'utf8')).toContain(
+				'update the status and the npm tag in the `ROADMAP.md` banner and the Publishing row by hand'
+			);
+		});
+
+		it('skips a ROADMAP.md without the banner', () => {
+			seedRoadmap('# Roadmap\n\nNo banner here.\n');
+
+			const r = release('next');
+			expect(r.status, r.stderr).toBe(0);
+			expect(r.stdout).toContain('ROADMAP.md has no "the latest release is"');
+			const branch = 'chore/release-11.0.0-alpha.4';
+			git('fetch', 'origin', branch);
+			expect(
+				git('diff', '--name-only', 'origin/master', `origin/${branch}`)
+			).toBe('package.json');
+		});
+
+		it('skips a branch with no ROADMAP.md', () => {
+			const r = release('next');
+			expect(r.status, r.stderr).toBe(0);
+			expect(r.stdout).toContain('ROADMAP.md has no "the latest release is"');
+		});
+
+		it('--dry-run prints the banner change and the counts', () => {
+			seedRoadmap(
+				`${banner('11.0.0-alpha.3')}\n${snapshot('2026-01-01', 'old counts')}`
+			);
+
+			const r = release('next', '--dry-run');
+			expect(r.status, r.stderr).toBe(0);
+			expect(r.stdout).toContain(
+				'[dry-run] ROADMAP.md banner: latest release `11.0.0-alpha.3` -> `11.0.0-alpha.4`'
+			);
+			expect(r.stdout).toContain(
+				'[dry-run] ROADMAP.md counts: **Counts at `11.0.0-alpha.4`:** 0 component story files;'
+			);
+		});
 	});
 
 	it('accepts an explicit version and sets the matching dist-tag', () => {

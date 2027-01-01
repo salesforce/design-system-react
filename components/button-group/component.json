@@ -7,15 +7,15 @@
 	"site-stories": [
 		{
 			"heading": "With More Icon",
-			"path": "/__examples__/more-icon.jsx"
+			"path": "/__examples__/more-icon.tsx"
 		},
 		{
 			"heading": "Icon Group",
-			"path": "/__examples__/icon-group.jsx"
+			"path": "/__examples__/icon-group.tsx"
 		},
 		{
 			"heading": "List variant",
-			"path": "/__examples__/list-variant.jsx"
+			"path": "/__examples__/list-variant.tsx"
 		}
 	],
 	"url-slug": "button-groups"

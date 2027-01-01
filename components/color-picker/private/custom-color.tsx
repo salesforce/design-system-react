@@ -5,7 +5,7 @@ import HsvColor from './hsv-color';
 import { type InputChangeData } from '../../input';
 import type { RadioGroupChangeHandler } from '../../radio-group';
 import {
-	WorkingColor,
+	ColorPickerWorkingColor,
 	ColorPickerAssistiveText,
 	ColorPickerLabels,
 } from '../types';
@@ -24,11 +24,11 @@ export interface CustomColorProps {
 	/** Unique ID for the component */
 	id: string;
 	/** Current working color object */
-	color: WorkingColor;
+	color: ColorPickerWorkingColor;
 	/** Error text to display for working color */
 	errorTextWorkingColor?: string;
 	/** Previous working color (fallback when transparent) */
-	previousColor: WorkingColor;
+	previousColor: ColorPickerWorkingColor;
 	/** Labels for internationalization */
 	labels: ColorPickerLabels;
 	/** Callback for blue value change */

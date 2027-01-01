@@ -52,9 +52,10 @@ export interface ComboboxActionOptionFields {
 	label?: string | ComboboxOptionLabelRenderer;
 	icon?: ComboboxOptionIcon;
 	disabled?: boolean;
-	/** @deprecated Only called on Enter, for `type: 'header' | 'footer'` rows
-	 * passed directly in `options`. Use `optionsSearchEntity`/`optionsAddItem`
-	 * with `events.onSelectActionItem` instead. */
+	/** @deprecated Not called. Click and Enter on a `type: 'header' | 'footer'`
+	 * row passed directly in `options` call `events.onSelect`. Use
+	 * `optionsSearchEntity`/`optionsAddItem` with `events.onSelectActionItem`
+	 * instead. */
 	onClick?: (event: MouseEvent) => void;
 	category?: never;
 	subTitle?: never;

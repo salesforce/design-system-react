@@ -1,6 +1,6 @@
 import React, { CSSProperties, forwardRef } from 'react';
 import Swatch, { SwatchLabels } from './swatch';
-import { WorkingColor } from '../types';
+import { ColorPickerWorkingColor } from '../types';
 
 export interface SwatchOptionProps {
 	/** The color hex value */
@@ -12,7 +12,7 @@ export interface SwatchOptionProps {
 	/** Ref callback for focus management */
 	swatchOptionRef?: (el: HTMLAnchorElement | null) => void;
 	/** The currently selected working color */
-	workingColor?: WorkingColor;
+	workingColor?: ColorPickerWorkingColor;
 	/** Tab index for keyboard navigation */
 	tabIndex?: number;
 }

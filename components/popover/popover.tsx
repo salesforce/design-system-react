@@ -595,6 +595,9 @@ const Popover = forwardRef<HTMLDivElement, PopoverProps>((props, ref) => {
 	const handleMouseLeave = useCallback(
 		(event: MouseEvent) => {
 			if (isOpen) {
+				if (isClosingRef.current) {
+					clearTimeout(isClosingRef.current);
+				}
 				isClosingRef.current = setTimeout(() => {
 					handleClose(undefined, { trigger: 'mouseLeave' });
 				}, hoverCloseDelay);
@@ -720,6 +723,10 @@ const Popover = forwardRef<HTMLDivElement, PopoverProps>((props, ref) => {
 	useEffect(() => {
 		return () => {
 			isUnmountingRef.current = true;
+			if (isClosingRef.current) {
+				clearTimeout(isClosingRef.current);
+				isClosingRef.current = null;
+			}
 			if (currentOpenPopover?.getId() === id) {
 				currentOpenPopover = null;
 			}

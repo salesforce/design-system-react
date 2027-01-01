@@ -7,19 +7,19 @@
 	"site-stories": [
 		{
 			"heading": "Base",
-			"path": "/__examples__/base.jsx"
+			"path": "/__examples__/base.tsx"
 		},
 		{
 			"heading": "Button Trigger",
-			"path": "/__examples__/button.jsx"
+			"path": "/__examples__/button.tsx"
 		},
 		{
 			"heading": "Button Group Trigger",
-			"path": "/__examples__/button-group.jsx"
+			"path": "/__examples__/button-group.tsx"
 		},
 		{
 			"heading": "Learn more",
-			"path": "/__examples__/learn-more.jsx"
+			"path": "/__examples__/learn-more.tsx"
 		}
 	],
 	"url-slug": "tooltips"

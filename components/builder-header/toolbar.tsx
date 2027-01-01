@@ -68,6 +68,7 @@ const BuilderHeaderToolbar = ({
 					return (
 						<div
 							className="slds-builder-toolbar__item-group"
+							role="group"
 							// `label` isn't a ButtonGroup prop (ButtonGroup ignores it);
 							// the toolbar reads it as the group's accessible name
 							aria-label={(child.props as { label?: string }).label}
@@ -80,6 +81,7 @@ const BuilderHeaderToolbar = ({
 			})}
 			<div
 				className="slds-builder-toolbar__actions"
+				role="group"
 				aria-label={mergedAssistiveText.actions}
 			>
 				{actions ?? onRenderActions?.()}

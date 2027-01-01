@@ -750,6 +750,8 @@ describe('SLDSCombobox', () => {
 				);
 				expect(warnings).toHaveLength(1);
 				expect(String(warnings[0][0])).toContain('`variant="base"`');
+				// 11.0.0 removes it with the other release-candidate deprecations
+				expect(String(warnings[0][0])).toContain('11.0.0');
 			} finally {
 				consoleError.mockRestore();
 			}
@@ -805,6 +807,60 @@ describe('SLDSCombobox', () => {
 			fireEvent.click(nodes.input);
 			nodes = getNodes(container);
 			expect(nodes.popover).toBeInTheDocument();
+		});
+	});
+
+	describe('Dialog variant close trigger', () => {
+		it('a click outside reports trigger clickOutside to onRequestClose', () => {
+			const onRequestClose = vi.fn();
+			const { container } = render(
+				<div>
+					<button type="button" id="outside">
+						Outside
+					</button>
+					<IconSettings iconPath="/assets/icons">
+						<Combobox
+							id={defaultProps.id}
+							labels={defaultProps.labels}
+							assistiveText={{ popoverLabel: 'Options' }}
+							defaultIsOpen
+							events={{ onRequestClose }}
+							popover={<Popover body={<div />} />}
+							selection={[]}
+							variant="popover"
+						/>
+					</IconSettings>
+				</div>
+			);
+			fireEvent.mouseDown(container.querySelector('#outside'));
+			expect(onRequestClose).toHaveBeenCalledTimes(1);
+			expect(onRequestClose.mock.calls[0][1]).toEqual({
+				trigger: 'clickOutside',
+			});
+		});
+
+		it('Escape in the input reports trigger cancel to onRequestClose and popover onClose', () => {
+			const onRequestClose = vi.fn();
+			const popoverOnClose = vi.fn();
+			const { container } = render(
+				<IconSettings iconPath="/assets/icons">
+					<Combobox
+						id={defaultProps.id}
+						labels={defaultProps.labels}
+						assistiveText={{ popoverLabel: 'Options' }}
+						defaultIsOpen
+						events={{ onRequestClose }}
+						popover={<Popover body={<div />} onClose={popoverOnClose} />}
+						selection={[]}
+						variant="popover"
+					/>
+				</IconSettings>
+			);
+			fireEvent.keyDown(getNodes(container).input, keyObjects.ESCAPE);
+			expect(onRequestClose).toHaveBeenCalledTimes(1);
+			expect(onRequestClose.mock.calls[0][1]).toEqual({ trigger: 'cancel' });
+			expect(popoverOnClose).toHaveBeenCalledTimes(1);
+			expect(popoverOnClose.mock.calls[0][1]).toEqual({ trigger: 'cancel' });
 		});
 	});
 
@@ -1117,32 +1173,48 @@ describe('SLDSCombobox', () => {
 			}
 		});
 
-		it('keyboard: a header/footer row passed directly in options keeps its legacy onClick on Enter', () => {
-			const onClick = vi.fn();
-			const onSelectActionItem = vi.fn();
-			const onSelect = vi.fn();
-			const { container } = render(
-				<IconSettings iconPath="/assets/icons">
-					<Combobox
-						{...defaultProps}
-						multiple
-						events={{ onSelect, onSelectActionItem }}
-						options={[
-							{ id: 'legacy-footer', label: 'New', type: 'footer', onClick },
-						]}
-						selection={[]}
-					/>
-				</IconSettings>
-			);
-			const { input } = getNodes(container);
-			fireEvent.click(input);
-			fireEvent.keyDown(input, keyObjects.DOWN);
-			fireEvent.keyDown(input, keyObjects.ENTER);
+		it.each([
+			['mouse', 'header'],
+			['keyboard', 'header'],
+			['mouse', 'footer'],
+			['keyboard', 'footer'],
+		])(
+			'%s: a %s row passed directly in options calls onSelect and closes, not its onClick',
+			(method, type) => {
+				const row = { id: 'legacy', label: 'New', type, onClick: vi.fn() };
+				const onSelectActionItem = vi.fn();
+				const onSelect = vi.fn();
+				const onRequestClose = vi.fn();
+				const { container } = render(
+					<IconSettings iconPath="/assets/icons">
+						<Combobox
+							{...defaultProps}
+							multiple
+							events={{ onSelect, onSelectActionItem, onRequestClose }}
+							options={[row]}
+							selection={[]}
+						/>
+					</IconSettings>
+				);
+				const { input } = getNodes(container);
+				fireEvent.click(input);
+				if (method === 'mouse') {
+					fireEvent.click(
+						container.querySelector(`#${defaultProps.id}-listbox-option-legacy`)
+					);
+				} else {
+					fireEvent.keyDown(input, keyObjects.DOWN);
+					fireEvent.keyDown(input, keyObjects.ENTER);
+				}
 
-			expect(onClick).toHaveBeenCalledTimes(1);
-			expect(onSelect).not.toHaveBeenCalled();
-			expect(onSelectActionItem).not.toHaveBeenCalled();
-		});
+				expect(onSelect).toHaveBeenCalledTimes(1);
+				expect(onSelect.mock.calls[0][1]).toEqual({ selection: [row] });
+				expect(onRequestClose).toHaveBeenCalledTimes(1);
+				expect(onRequestClose.mock.calls[0][1]).toStrictEqual({});
+				expect(row.onClick).not.toHaveBeenCalled();
+				expect(onSelectActionItem).not.toHaveBeenCalled();
+			}
+		);
 
 		it.each(['mouse', 'keyboard'])(
 			'%s: an ordinary option with an `actionItem` key is still selected normally',
@@ -1654,6 +1726,25 @@ describe('SLDSCombobox', () => {
 			expect(onRequestClose).toHaveBeenCalledTimes(1);
 			expect(onClose).toHaveBeenCalledTimes(1);
 			expect(isOpen(container)).toBe(false);
+		});
+
+		it('onRequestClose receives the trigger: cancel on Escape, none on select', () => {
+			const onRequestClose = vi.fn();
+			const { container } = renderCombobox({
+				isOpen: true,
+				events: { onRequestClose },
+			});
+			const { input } = getNodes(container);
+
+			fireEvent.keyDown(input, keyObjects.ESCAPE);
+			expect(onRequestClose).toHaveBeenCalledTimes(1);
+			expect(onRequestClose.mock.calls[0][1]).toEqual({ trigger: 'cancel' });
+
+			fireEvent.click(
+				container.querySelector(`#${defaultProps.id}-listbox-option-1`)
+			);
+			expect(onRequestClose).toHaveBeenCalledTimes(2);
+			expect(onRequestClose.mock.calls[1][1]).toStrictEqual({});
 		});
 
 		it('defaultIsOpen seeds the uncontrolled open state', () => {

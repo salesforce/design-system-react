@@ -11,11 +11,11 @@
 	"site-stories": [
 		{
 			"heading": "Default",
-			"path": "/__examples__/default.jsx"
+			"path": "/__examples__/default.tsx"
 		},
 		{
 			"heading": "Vertically Centered",
-			"path": "/__examples__/vertically-centered.jsx"
+			"path": "/__examples__/vertically-centered.tsx"
 		}
 	],
 	"url-slug": "media-objects"
