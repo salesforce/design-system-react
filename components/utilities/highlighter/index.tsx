@@ -3,6 +3,8 @@
 
 import { type ReactNode } from 'react';
 
+import type { HighlighterProps } from '../../../types/utilities';
+
 import escapeRegExp from 'lodash.escaperegexp';
 
 // ## Constants
@@ -73,19 +75,6 @@ const HighlightedText = ({
 		{highlight(text, search)}
 	</span>
 );
-
-export interface HighlighterProps {
-	/**
-	 * The full string to display.
-	 */
-	children?: ReactNode;
-	className?: string;
-	/**
-	 * The string of text (or Regular Expression) to highlight.
-	 */
-	// eslint-disable-next-line @typescript-eslint/no-explicit-any
-	search?: any;
-}
 
 /**
  * A utility component that highlights occurrences of a particular pattern in its contents.

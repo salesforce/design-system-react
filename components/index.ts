@@ -81,6 +81,8 @@ export { default as FilesMoreFiles } from './files/more-files';
 export { default as SLDSFilesMoreFiles } from './files/more-files';
 export { default as Filter } from './filter';
 export { default as SLDSFilter } from './filter';
+export { default as Highlighter } from './utilities/highlighter';
+export { default as SLDSHighlighter } from './utilities/highlighter';
 export { default as Icon } from './icon';
 export { default as SLDSIcon } from './icon';
 export { default as IconSettings } from './icon-settings';
@@ -183,6 +185,8 @@ export { default as TabsPanel } from './tabs/panel';
 export { default as SLDSTabsPanel } from './tabs/panel';
 export { default as Textarea } from './textarea';
 export { default as SLDSTextarea } from './textarea';
+export { default as TextTruncate } from './utilities/truncate';
+export { default as SLDSTextTruncate } from './utilities/truncate';
 export { default as Toast } from './toast';
 export { default as SLDSToast } from './toast';
 export { default as ToastContainer } from './toast/container';
@@ -218,10 +222,17 @@ export { default as WelcomeMatTile } from './welcome-mat/tile';
 export { default as SLDSWelcomeMatTile } from './welcome-mat/tile';
 export { default as comboboxAddSubheadings } from './combobox/add-subheadings';
 export { default as comboboxFilterAndLimit } from './combobox/filter';
+export { default as truncateByLength } from './utilities/truncate/by-length';
+export { default as SLDSTruncateByLength } from './utilities/truncate/by-length';
 export { default as log } from '../utilities/log';
 
 // Shared types used in public prop signatures.
 export type { ChildrenOf, IconCategory, TriggerRender } from '../types/common';
+export type {
+	HighlighterProps,
+	TextTruncateProps,
+	TruncateByLengthOptions,
+} from '../types/utilities';
 
 // Every component module's types. Types only: `export type *` adds no runtime
 // values. TypeScript silently drops a name that two `export *` sources both

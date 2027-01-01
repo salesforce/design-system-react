@@ -273,6 +273,13 @@ const fixtures = {
 				expect(document.querySelector('.slds-popover')).toBeInTheDocument(),
 		},
 	},
+	Highlighter: {
+		render: (props) => (
+			<library.Highlighter search="app" {...props}>
+				Apples
+			</library.Highlighter>
+		),
+	},
 	Icon: {
 		render: (props) => (
 			<library.Icon
@@ -600,6 +607,9 @@ const fixtures = {
 		),
 		click: { target: (container) => container.querySelector('textarea') },
 	},
+	TextTruncate: {
+		render: (props) => <library.TextTruncate text="Text" {...props} />,
+	},
 	Toast: {
 		render: (props) => (
 			<library.Toast labels={{ heading: 'Toast' }} {...props} />
@@ -708,6 +718,7 @@ const fixtures = {
 	},
 	comboboxAddSubheadings: { kind: 'utility' },
 	comboboxFilterAndLimit: { kind: 'utility' },
+	truncateByLength: { kind: 'utility' },
 	log: { kind: 'utility' },
 };
 
@@ -731,6 +742,8 @@ const CLASS_COMPONENT =
 	'class component: `ref` resolves to the instance, not a DOM node (ROADMAP: convert to a function component)';
 const LANGUAGE_DIRECTION =
 	'wrapped in the `LanguageDirection` class HOC, so `ref` resolves to the HOC instance';
+const TEXT_TRUNCATE_INNER =
+	'go on the inner `<div>` that holds the text, which shows only after the text is measured (never in jsdom); the outer container takes `containerClassName` and `ref`';
 const TEXTAREA_TARGET =
 	'`className`, `style` and `ref` all target the `<textarea>`, as `className` did in 0.10.x; the `.slds-form-element` wrapper takes `classNameContainer`. Moving them is breaking (#3301)';
 
@@ -772,6 +785,7 @@ const exemptions = {
 		Files: NO_REST,
 		FilesMoreFiles: NO_REST,
 		Filter: NO_REST,
+		Highlighter: NO_REST,
 		Icon: NO_REST,
 		Input: NAMED_ARIA_ONLY,
 		InputSearch: NAMED_ARIA_ONLY,
@@ -807,6 +821,7 @@ const exemptions = {
 		SplitViewListbox: NO_REST,
 		Tabs: NO_REST,
 		TabsPanel: NO_REST,
+		TextTruncate: TEXT_TRUNCATE_INNER,
 		Toast: NO_REST,
 		ToastContainer: NO_REST,
 		Tooltip: NO_REST,
@@ -841,6 +856,8 @@ const exemptions = {
 		DatePicker:
 			'documented on the calendar dropdown (as in 0.10.x); placement is open in ROADMAP (root-and-refs, #3301 closed)',
 		DockedComposer: NO_CLASSNAME,
+		Highlighter:
+			'on the `<span>` that holds the text, inside the outer `<span>` when `search` is set (as in 0.10.x)',
 		Icon: 'documented on the `<svg>`; the `.slds-icon_container` root takes `containerClassName`',
 		MenuDropdown:
 			'documented on the dropdown menu (as in 0.10.x); the trigger takes `buttonClassName`/`triggerClassName`',
@@ -859,6 +876,7 @@ const exemptions = {
 			'documented on the actions menu; the `td` is internal',
 		TabsPanel: NO_CLASSNAME,
 		Textarea: TEXTAREA_TARGET,
+		TextTruncate: TEXT_TRUNCATE_INNER,
 		Tooltip: NO_CLASSNAME,
 		TrialBarDropdown:
 			'passed to MenuDropdown, where `className` is the dropdown menu',
@@ -895,6 +913,7 @@ const exemptions = {
 		Files: NO_STYLE,
 		FilesMoreFiles: NO_STYLE,
 		Filter: NO_STYLE,
+		Highlighter: NO_STYLE,
 		Icon: 'documented on the `<svg>`; the root takes `containerStyle`',
 		Input: NO_STYLE,
 		InputSearch: NO_STYLE,
@@ -928,6 +947,7 @@ const exemptions = {
 		Tabs: NO_STYLE,
 		TabsPanel: NO_STYLE,
 		Textarea: TEXTAREA_TARGET,
+		TextTruncate: TEXT_TRUNCATE_INNER,
 		ToastContainer: NO_STYLE,
 		Tooltip: NO_STYLE,
 		Tree: NO_STYLE,
@@ -972,6 +992,7 @@ const exemptions = {
 		Files: NO_FORWARD_REF,
 		FilesMoreFiles: CLASS_COMPONENT,
 		Filter: NO_FORWARD_REF,
+		Highlighter: NO_FORWARD_REF,
 		Icon: NO_FORWARD_REF,
 		InputIcon: LANGUAGE_DIRECTION,
 		MediaObject: NO_FORWARD_REF,

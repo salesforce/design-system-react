@@ -100,7 +100,7 @@ const preview = {
 	parameters: {
 		// Get started first (and the default landing story), then components.
 		options: {
-			storySort: { order: ['Get started', 'Components'] },
+			storySort: { order: ['Get started', 'Components', 'Utilities'] },
 		},
 		// Accessibility addon configuration (axe rulesets, modeled on SLDS 2).
 		a11y: {

@@ -1,55 +1,56 @@
 /* Copyright (c) 2015-present, salesforce.com, inc. All rights reserved */
 /* Licensed under BSD 3-Clause - see LICENSE.txt or git.io/sfdc-license */
 
-import { Component, type HTMLAttributes, type ReactNode } from 'react';
+import {
+	Component,
+	forwardRef,
+	type ForwardedRef,
+	type ForwardRefExoticComponent,
+	type ReactNode,
+	type RefAttributes,
+} from 'react';
 
 import memoize from 'memoize-one';
 
-const documentDefined = typeof document !== 'undefined';
+import type { TextTruncateProps } from '../../../types/utilities';
 
-let canvas: HTMLCanvasElement | undefined;
-let docFragment: DocumentFragment | undefined;
-let canvasContext: CanvasRenderingContext2D | null;
-let measureWidth: (text: string, font: string) => number = () => 0;
+// The canvas is made on the first measure, not at import: the package root
+// exports this module, and an import must not touch the DOM.
+let canvasContext: CanvasRenderingContext2D | null | undefined;
 
-if (documentDefined) {
-	canvas = document.createElement('canvas');
-	if (canvas.getContext) {
-		docFragment = document.createDocumentFragment();
-		docFragment.appendChild(canvas);
-		canvasContext = canvas.getContext('2d');
-		measureWidth = memoize((text: string, font: string) => {
-			if (!canvasContext) {
-				return 0;
-			}
-			canvasContext.font = font;
-			return canvasContext.measureText(text).width;
-		});
+const getCanvasContext = () => {
+	if (canvasContext === undefined) {
+		const canvas = document.createElement('canvas');
+		canvasContext = canvas.getContext ? canvas.getContext('2d') : null;
 	}
-}
+	return canvasContext;
+};
 
-export interface TruncateProps extends Omit<
-	HTMLAttributes<HTMLDivElement>,
-	'children' | 'prefix'
-> {
-	containerClassName?: string;
-	line?: number;
-	prefix?: string;
-	suffix?: string;
-	text?: string;
-	textTruncateChild?: ReactNode;
-	truncateText?: string;
-	wrapper?: (outputText: string, child?: ReactNode) => ReactNode;
-}
+const measureWidth = memoize((text: string, font: string) => {
+	const context = getCanvasContext();
+	if (!context) {
+		return 0;
+	}
+	context.font = font;
+	return context.measureText(text).width;
+});
 
 interface TruncateState {
 	renderText?: ReactNode;
 }
 
-class TextTruncate extends Component<TruncateProps, TruncateState> {
+// The wrapper passes its `ref` here, for the outer container.
+type TextTruncateClassProps = TextTruncateProps & {
+	containerRef?: ForwardedRef<HTMLDivElement>;
+};
+
+class TextTruncateClass extends Component<
+	TextTruncateClassProps,
+	TruncateState
+> {
 	static displayName = 'TextTruncate';
 
-	static defaultProps: Partial<TruncateProps> = {
+	static defaultProps: Partial<TextTruncateClassProps> = {
 		line: 1,
 		text: '',
 		truncateText: '…',
@@ -63,7 +64,7 @@ class TextTruncate extends Component<TruncateProps, TruncateState> {
 		window.addEventListener('resize', this.onResize, false);
 	}
 
-	componentDidUpdate(nextProps: TruncateProps) {
+	componentDidUpdate(nextProps: TextTruncateClassProps) {
 		if (nextProps.text !== this.props.text) {
 			this.update(nextProps);
 		}
@@ -77,7 +78,10 @@ class TextTruncate extends Component<TruncateProps, TruncateState> {
 		this.update(this.props);
 	};
 
-	getRenderText = (ref: HTMLElement | null, nextProps?: TruncateProps) => {
+	getRenderText = (
+		ref: HTMLElement | null,
+		nextProps?: TextTruncateClassProps
+	) => {
 		if (!ref) {
 			return;
 		}
@@ -94,6 +98,7 @@ class TextTruncate extends Component<TruncateProps, TruncateState> {
 
 		const {
 			containerClassName, // eslint-disable-line no-unused-vars, @typescript-eslint/no-unused-vars
+			containerRef, // eslint-disable-line no-unused-vars, @typescript-eslint/no-unused-vars
 			line,
 			prefix,
 			suffix,
@@ -239,7 +244,17 @@ class TextTruncate extends Component<TruncateProps, TruncateState> {
 		this.setState({ renderText });
 	};
 
-	update = (nextProps?: TruncateProps) => {
+	setContainer = (node: HTMLDivElement | null) => {
+		const { containerRef } = this.props;
+		if (typeof containerRef === 'function') {
+			containerRef(node);
+		} else if (containerRef) {
+			containerRef.current = node;
+		}
+		this.getRenderText(node);
+	};
+
+	update = (nextProps?: TextTruncateClassProps) => {
 		this.getRenderText(this.scope, nextProps);
 	};
 
@@ -249,7 +264,7 @@ class TextTruncate extends Component<TruncateProps, TruncateState> {
 		// inline style override
 		return (
 			<div
-				ref={this.getRenderText}
+				ref={this.setContainer}
 				className={containerClassName}
 				style={{ overflow: 'hidden' }}
 			>
@@ -258,5 +273,21 @@ class TextTruncate extends Component<TruncateProps, TruncateState> {
 		);
 	}
 }
+
+/**
+ * A utility that cuts `text` to fit the width of its container in `line`
+ * lines. It is not an SLDS blueprint. It measures the text with a canvas, so
+ * it shows nothing until it is mounted in a document that has layout. `ref`
+ * gets the outer container.
+ */
+// Annotated so the `.d.ts` names `TextTruncateProps`, with its JSDoc, instead
+// of an inlined copy.
+const TextTruncate: ForwardRefExoticComponent<
+	TextTruncateProps & RefAttributes<HTMLDivElement>
+> = forwardRef<HTMLDivElement, TextTruncateProps>((props, ref) => (
+	<TextTruncateClass {...props} containerRef={ref} />
+));
+
+TextTruncate.displayName = 'TextTruncate';
 
 export default TextTruncate;
