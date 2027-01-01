@@ -144,6 +144,7 @@ export const BaseNeutral: Story = {
 ### 7. Export and verify
 
 - Add the export to `index.tsx`.
+- Add the component to the package root, `components/index.ts`: the value and its `SLDS` twin, and its public types in an `export type { … }` list. The root names each type, so a new type does not reach the root until you add it to the list; `scripts/__tests__/root-type-exports.test.mjs` fails until you do. Leave deprecated types out of the root. Do not use `export type *`: it also adds each runtime value of the module as a type-only name.
 - Confirm you haven't introduced a module-level side effect (`package.json`'s `"sideEffects": false` must stay accurate) — [Bundle Footprint](#bundle-footprint).
 - No new runtime dependency without a bundle-size/risk writeup — [Runtime Dependency Budget](#runtime-dependency-budget).
 
@@ -469,7 +470,7 @@ Use non-optional (required) properties in your `types.ts` interface whenever a p
 
 ### Component Composition Over Prop Drilling
 
-Prefer accepting a pre-configured child component instance over adding new props that just alias an existing component's API — e.g. `<SimpleDataTableRowActions dropdown={<Dropdown options={...} />} />` rather than inventing `dropdownOptions` on the parent. The parent shallow-merges its own props into the passed component, with the caller's props taking precedence. This keeps each piece separately documented and avoids duplicate PropType/interface surface area, at the cost of being easier to misuse — use with caution, since overriding internal logic this way can break a component.
+Prefer accepting a pre-configured child component instance over adding new props that just alias an existing component's API — e.g. `<SimpleDataTableRowActions dropdown={<MenuDropdown options={...} />} />` rather than inventing `dropdownOptions` on the parent. The parent shallow-merges its own props into the passed component, with the caller's props taking precedence. This keeps each piece separately documented and avoids duplicate PropType/interface surface area, at the cost of being easier to misuse — use with caution, since overriding internal logic this way can break a component.
 
 ### Illegal States Unrepresentable
 

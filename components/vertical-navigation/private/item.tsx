@@ -10,13 +10,16 @@ import React from 'react';
 import classNames from 'classnames';
 
 import { VERTICAL_NAVIGATION_ITEM } from '../../../utilities/constants';
-import { type NavigationItem, type NavigationSelectData } from '../index';
+import {
+	type VerticalNavigationItem,
+	type VerticalNavigationSelectData,
+} from '../index';
 
 export interface ItemProps {
 	/**
 	 * Item to be rendered.
 	 */
-	item: NavigationItem;
+	item: VerticalNavigationItem;
 	/**
 	 * Whether item is selected or not.
 	 */
@@ -30,7 +33,7 @@ export interface ItemProps {
 	 */
 	onSelect?: (
 		event: React.MouseEvent<HTMLAnchorElement | HTMLButtonElement>,
-		data: NavigationSelectData
+		data: VerticalNavigationSelectData
 	) => void;
 }
 

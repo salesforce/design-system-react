@@ -2,11 +2,11 @@
 
 // ── @salesforce/design-system-react/components/settings ──
 export type SettingsAppElement = string | HTMLElement;
-export interface GlobalSettings {
-    setAssetsPath: (path?: string | null) => void;
-    getAssetsPath: () => string;
-    setAppElement: (el?: SettingsAppElement | null) => void;
-    getAppElement: () => SettingsAppElement | undefined;
-}
+export type GlobalSettings = {
+    readonly setAssetsPath: (path?: string | null) => void;
+    readonly getAssetsPath: () => string;
+    readonly setAppElement: (el?: SettingsAppElement | null) => void;
+    readonly getAppElement: () => SettingsAppElement | undefined;
+};
 declare const settings: GlobalSettings;
 export default settings;

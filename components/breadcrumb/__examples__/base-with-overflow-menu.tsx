@@ -1,4 +1,4 @@
-import { Breadcrumb, Dropdown } from '@salesforce/design-system-react';
+import { Breadcrumb, MenuDropdown } from '@salesforce/design-system-react';
 
 const trail = [
 	<a key="entity" href="#entity">
@@ -15,7 +15,7 @@ const BaseWithOverflowMenu = () => (
 		id="ADFA34_"
 		assistiveText={{ label: 'Breadcrumb with overflow menu' }}
 		overflowDropdownMenu={
-			<Dropdown
+			<MenuDropdown
 				assistiveText={{ icon: 'More Options' }}
 				iconCategory="utility"
 				iconName="down"

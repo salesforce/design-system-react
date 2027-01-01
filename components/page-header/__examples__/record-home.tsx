@@ -4,7 +4,7 @@ import {
 	Button,
 	ButtonGroup,
 	ButtonStateful,
-	Dropdown,
+	MenuDropdown,
 	Icon,
 	PageHeader,
 	PageHeaderControl,
@@ -30,7 +30,7 @@ export default function RecordHomePageHeader() {
 					<Button label="Edit" />
 					<Button label="Delete" />
 					<Button label="Clone" />
-					<Dropdown
+					<MenuDropdown
 						align="right"
 						assistiveText={{ icon: 'More Options' }}
 						iconCategory="utility"
