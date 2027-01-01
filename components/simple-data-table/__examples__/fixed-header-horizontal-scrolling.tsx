@@ -8,7 +8,7 @@ import {
 	SimpleDataTableRowActions,
 	type MenuDropdownOption,
 	type SimpleDataTableCellProps,
-	type SimpleDataTableItem,
+	type SimpleDataTableRow,
 	type SimpleDataTableSortData,
 } from '@salesforce/design-system-react';
 
@@ -71,7 +71,7 @@ export default function SimpleDataTableFixedHeaderHorizontalScrolling() {
 	>({
 		opportunityName: 'asc',
 	});
-	const [items, setItems] = useState<SimpleDataTableItem[]>([
+	const [items, setItems] = useState<SimpleDataTableRow[]>([
 		{
 			id: '896a6a60',
 			opportunityName: 'Acme - 1,200 Widgets',
@@ -193,7 +193,7 @@ export default function SimpleDataTableFixedHeaderHorizontalScrolling() {
 			contact: 'nathan@salesforce.com',
 		},
 	]);
-	const [selection, setSelection] = useState<SimpleDataTableItem[]>([]);
+	const [selection, setSelection] = useState<SimpleDataTableRow[]>([]);
 
 	const handleSort = (
 		event: SyntheticEvent,

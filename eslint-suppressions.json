@@ -361,7 +361,7 @@
   },
   "components/simple-data-table/row-actions.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 5
+      "count": 4
     }
   },
   "components/slider/index.tsx": {

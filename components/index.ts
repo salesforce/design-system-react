@@ -645,6 +645,7 @@ export type {
 } from './setup-assistant/step';
 export type {
 	SimpleDataTableItem,
+	SimpleDataTableRow,
 	SimpleDataTableSelection,
 	SimpleDataTableColumnConfig,
 	SimpleDataTableAssistiveText,

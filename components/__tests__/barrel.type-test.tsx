@@ -100,6 +100,7 @@ import type {
 import type {
 	SimpleDataTableItem as EntrySimpleDataTableItem,
 	SimpleDataTableProps as EntrySimpleDataTableProps,
+	SimpleDataTableRow as EntrySimpleDataTableRow,
 } from '../simple-data-table';
 import type { SplitViewListItem as EntrySplitViewListItem } from '../split-view';
 import type { TreeNodeId as EntryTreeNodeId } from '../tree';
@@ -107,6 +108,7 @@ import type {
 	ComboboxOption,
 	SimpleDataTableItem,
 	SimpleDataTableProps,
+	SimpleDataTableRow,
 	SplitViewListItem,
 	TreeNodeId,
 } from '../index';
@@ -116,9 +118,11 @@ export const entryComboboxOption: EntryComboboxOption = comboboxOption;
 export const entryComboboxSelection: EntryComboboxProps['selection'] = [
 	comboboxOption,
 ];
-export const tableItem: SimpleDataTableItem = { id: '1', name: 'Acme' };
+export const tableItem: SimpleDataTableItem = { id: '1' };
 export const entryTableItem: EntrySimpleDataTableItem = tableItem;
-export const tableItems: SimpleDataTableProps['items'] = [tableItem];
+export const tableRow: SimpleDataTableRow = { id: '1', name: 'Acme' };
+export const entryTableRow: EntrySimpleDataTableRow = tableRow;
+export const tableItems: SimpleDataTableProps['items'] = [tableRow];
 export const entryTableItems: EntrySimpleDataTableProps['items'] = tableItems;
 export const splitViewItem: SplitViewListItem = { label: 'Acme' };
 export const entrySplitViewItem: EntrySplitViewListItem = splitViewItem;

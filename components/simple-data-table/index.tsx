@@ -46,6 +46,7 @@ import {
 import type {
 	SimpleDataTableProps,
 	SimpleDataTableItem,
+	SimpleDataTableRow as SimpleDataTableDefaultRow,
 	SimpleDataTableColumnConfig,
 	SimpleDataTableColumnProps,
 	SimpleDataTableCellProps,
@@ -87,7 +88,7 @@ const defaultProps = {
 	loadMoreOffset: 20,
 };
 
-const EMPTY_ITEMS: SimpleDataTableItem[] = [];
+const EMPTY_ITEMS: readonly never[] = [];
 
 const hasId = (item: SimpleDataTableItem) =>
 	item.id !== undefined && item.id !== null;
@@ -98,7 +99,7 @@ const hasId = (item: SimpleDataTableItem) =>
  * in `selection` or `disabledSelection` and they still match the rows in
  * `items`. Items without an `id` fall back to reference identity.
  */
-const createItemMatcher = (list: SimpleDataTableItem[]) => {
+const createItemMatcher = (list: readonly SimpleDataTableItem[]) => {
 	const references = new Set(list);
 	const ids = new Set(list.filter(hasId).map((entry) => entry.id));
 	return (item: SimpleDataTableItem): boolean =>
@@ -163,7 +164,7 @@ const getColumnsAndRowActions = memoize(
 		id: string | undefined,
 		fixedHeader: boolean | undefined,
 		fixedLayout: boolean | undefined,
-		items: SimpleDataTableItem[],
+		items: readonly SimpleDataTableItem[],
 		search: string | undefined
 	): {
 		columns: SimpleDataTableColumnConfig[];
@@ -233,10 +234,9 @@ const getColumnsAndRowActions = memoize(
  *
  * NOTE: for horizontal scrolling with `fixedHeader`-enabled SimpleDataTables, see the `style` property description
  */
-class SimpleDataTable extends React.Component<
-	SimpleDataTableProps,
-	SimpleDataTableState
-> {
+class SimpleDataTable<
+	T extends SimpleDataTableItem = SimpleDataTableDefaultRow,
+> extends React.Component<SimpleDataTableProps<T>, SimpleDataTableState> {
 	// ### Display Name
 	// Always use the canonical component name as the React display name.
 	static displayName = SIMPLE_DATA_TABLE;
@@ -260,11 +260,11 @@ class SimpleDataTable extends React.Component<
 	interactiveElements: Record<number, Record<number, string[]>>;
 
 	// The `items` the `interactiveElements` map was built for
-	interactiveElementsItems?: SimpleDataTableProps['items'];
+	interactiveElementsItems?: SimpleDataTableProps<T>['items'];
 
 	tableRef?: HTMLTableElement | null;
 
-	constructor(props: SimpleDataTableProps) {
+	constructor(props: SimpleDataTableProps<T>) {
 		super(props);
 		this.generatedId = generateId();
 		this.headerRefs = {
@@ -313,7 +313,7 @@ class SimpleDataTable extends React.Component<
 	}
 
 	componentDidUpdate(
-		_prevProps: SimpleDataTableProps,
+		_prevProps: SimpleDataTableProps<T>,
 		prevState: SimpleDataTableState
 	) {
 		if (this.props.fixedHeader) {
@@ -393,10 +393,7 @@ class SimpleDataTable extends React.Component<
 	// Selection is controlled: the table never stores it. Both handlers report
 	// the requested next selection, computed from the `selection` prop, and
 	// leave rendering to the parent's next `selection`.
-	requestSelection = (
-		event: React.SyntheticEvent,
-		selection: SimpleDataTableItem[]
-	) => {
+	requestSelection = (event: React.SyntheticEvent, selection: T[]) => {
 		if (typeof this.props.onRowChange === 'function') {
 			this.props.onRowChange(event, { selection });
 		}
@@ -406,7 +403,7 @@ class SimpleDataTable extends React.Component<
 		e: React.SyntheticEvent,
 		{ checked }: { checked: boolean }
 	) => {
-		const selection = this.props.selection ?? EMPTY_ITEMS;
+		const selection: readonly T[] = this.props.selection ?? EMPTY_ITEMS;
 		const isDisabled = this.getDisabledSelectionMatcher(
 			this.props.disabledSelection ?? EMPTY_ITEMS
 		);
@@ -423,13 +420,9 @@ class SimpleDataTable extends React.Component<
 		this.requestSelection(e, newSelection);
 	};
 
-	handleRowToggle = (
-		item: SimpleDataTableItem,
-		selected: boolean,
-		e: React.SyntheticEvent
-	) => {
-		const selection = this.props.selection ?? EMPTY_ITEMS;
-		let newSelection: SimpleDataTableItem[];
+	handleRowToggle = (item: T, selected: boolean, e: React.SyntheticEvent) => {
+		const selection: readonly T[] = this.props.selection ?? EMPTY_ITEMS;
+		let newSelection: T[];
 
 		if (selected) {
 			newSelection =
@@ -1095,6 +1088,7 @@ export default SimpleDataTable;
 // the head, row and context types are private.
 export type {
 	SimpleDataTableItem,
+	SimpleDataTableRow,
 	SimpleDataTableSelection,
 	SimpleDataTableColumnConfig,
 	SimpleDataTableAssistiveText,

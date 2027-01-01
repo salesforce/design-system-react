@@ -8,7 +8,7 @@ import {
 	SimpleDataTableRowActions,
 	type MenuDropdownOption,
 	type SimpleDataTableCellProps,
-	type SimpleDataTableItem,
+	type SimpleDataTableRow,
 	type SimpleDataTableSortData,
 } from '@salesforce/design-system-react';
 
@@ -64,7 +64,7 @@ const CustomSimpleDataTableCell = ({
 	</SimpleDataTableCell>
 );
 
-const ITEMS: SimpleDataTableItem[] = [
+const ITEMS: SimpleDataTableRow[] = [
 	{
 		id: '8IKZHZZV80',
 		opportunityName: 'Acme - 1,200 Widgets',
@@ -104,8 +104,8 @@ export default function SimpleDataTableAdvancedSingleSelect() {
 	>({
 		opportunityName: 'asc',
 	});
-	const [items, setItems] = useState<SimpleDataTableItem[]>(ITEMS);
-	const [selection, setSelection] = useState<SimpleDataTableItem[]>([]);
+	const [items, setItems] = useState<SimpleDataTableRow[]>(ITEMS);
+	const [selection, setSelection] = useState<SimpleDataTableRow[]>([]);
 	const disabledSelection = [items[0]];
 
 	const handleSort = (

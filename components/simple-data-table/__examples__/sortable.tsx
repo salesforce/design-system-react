@@ -2,11 +2,11 @@ import { useState, type SyntheticEvent } from 'react';
 import {
 	SimpleDataTable,
 	SimpleDataTableColumn,
-	type SimpleDataTableItem,
+	type SimpleDataTableRow,
 	type SimpleDataTableSortData,
 } from '@salesforce/design-system-react';
 
-const opportunities: SimpleDataTableItem[] = [
+const opportunities: SimpleDataTableRow[] = [
 	{ id: 'opp-2', name: 'Anypoint Upgrade', stage: 'Prospecting' },
 	{ id: 'opp-1', name: 'Cloudhub Renewal', stage: 'Negotiation' },
 	{ id: 'opp-3', name: 'Mobile Rollout', stage: 'Closed Won' },

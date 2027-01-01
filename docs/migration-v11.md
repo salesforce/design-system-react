@@ -24,6 +24,7 @@ v11 release candidates are published under the `rc` tag until 11.0.0. A plain `n
 | ------------------- | --------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
 | React and React DOM | `>= 16.8`                               | `^19.2.0`                                                                                                             |
 | Node.js             | any                                     | `>= 24`                                                                                                               |
+| TypeScript          | any                                     | `>= 5.4` (the types use `NoInfer`)                                                                                    |
 | SLDS stylesheet     | `@salesforce-ux/design-system` (SLDS 1) | `@salesforce-ux/design-system-2` (SLDS 2), a peer dependency (Yarn users add it). See [Styling](../README.md#styling) |
 | Icons               | `@salesforce-ux/design-system` sprites  | Unchanged: the `@salesforce-ux/design-system` peer dependency, now `^2.25.0-alpha.2`                                  |
 | Positioning         | `popper.js`                             | `@floating-ui/dom` (internal; no API change)                                                                          |
@@ -108,6 +109,29 @@ Column resizing is gone: `resizable`, `resizableOptions` and the `column-resizer
 ```
 
 Items need a string `id`: selection is matched by `id`, not by deep comparison.
+
+The table is generic over the row type, and `SimpleDataTableItem` has no index signature. Type your rows: `SimpleDataTable<MyRow>` infers `MyRow` from `items`, or use `SimpleDataTableRow` for untyped rows:
+
+```tsx
+type Account = SimpleDataTableItem & { name: string };
+
+const AccountCell = ({ item }: SimpleDataTableCellProps<Account>) => (
+	<SimpleDataTableCell>{item?.name}</SimpleDataTableCell>
+);
+
+<SimpleDataTable
+	items={accounts}
+	selectRows="checkbox"
+	selection={selection}
+	onRowChange={(event, data) => setSelection(data.selection)} // Account[]
+>
+	<SimpleDataTableColumn<Account> label="Name" property="name">
+		<AccountCell />
+	</SimpleDataTableColumn>
+</SimpleDataTable>;
+```
+
+Code that read extra keys from `SimpleDataTableItem` (`item.name`) fails to compile; type the item as your row type or as `SimpleDataTableRow`.
 
 ### Removed components
 
@@ -323,7 +347,7 @@ Props are discriminated unions on `variant`, `type` and similar switches. A prop
 
 Related type changes:
 
-- **No index signatures.** Item and option objects (`PillContainer` options, `SimpleDataTable` items and columns, `VerticalNavigation` items, `SplitViewListbox` items) reject unknown keys.
+- **No index signatures.** Item and option objects (`PillContainer` options, `SimpleDataTable` columns and `SimpleDataTableItem`, `VerticalNavigation` items, `SplitViewListbox` items) reject unknown keys.
 - **Numbers are numbers.** `tabIndex`, `maxLength` and `minLength` take numbers, not strings.
 - **Props types are type aliases.** Union props types can't be extended with `interface … extends`. Use an intersection: `type MyProps = ButtonProps & { … }`.
 - **Native attributes pass through.** `Button`, `Textarea` and others extend the matching React DOM attribute types, so `name`, `value`, `role` and `aria-*` take their React types.
@@ -561,11 +585,12 @@ Removed props are ignored at runtime, kept off the DOM, and log a development wa
 - **Breaking**: `onChange(selection, event)` → `onRowChange(event, { selection })`, required with `selectRows`
 - **Breaking**: `assistiveTextFor*` props (table and column) → The matching `assistiveText` key on the table
 - **Breaking (runtime)**: Selection matched by deep comparison; `isSorted` flipped its own direction → Matched by `id`; columns render `sortDirection`, update it from `onSort`
-- **Breaking**: Extra keys on items, columns, `assistiveText` → Rejected; item `type` is `'header-row'` or unset
+- **Breaking**: Extra keys on columns, `assistiveText` → Rejected; item `type` is `'header-row'` or unset; item keys come from the row type
 - **Breaking**: `resizable`, `resizableOptions` → Removed; set `fixedHeader`, `fixedLayout`, `keyboardNavigation`
 - **Breaking (runtime)**: `fixedLayout` added `slds-table_resizable-cols` and `role="grid"` → `role="grid"`/`"gridcell"` only with both `fixedLayout` and `keyboardNavigation`; no resizable class
 - **Deprecated**: `onRenderSubHeadingRow` → `renderSubHeadingRow`
 - **Deprecated**: `onFixedHeaderResize`, `onToggleFixedHeaderListeners` → No replacement (a `ResizeObserver` handles it)
+- **Breaking**: `SimpleDataTableItem` with any keys → Rows typed by `items`: `SimpleDataTable<MyRow>`, or `SimpleDataTableRow`
 
 ### `Slider`
 
