@@ -227,7 +227,7 @@ under "Several components".
         `Input` cannot mark the field invalid. Add an optional `aria-invalid` that overrides
         the `errorText` default (also unblocks the `color-picker` item).
 
-- [ ] Right-to-left follow-ups to `DirectionSettings` (11.0.0-rc.8). These Left and Right
+- [ ] Right-to-left follow-ups to `DirectionSettings` (11.0.0-rc.7). These Left and Right
       arrow handlers ignore the direction. Each fix changes runtime behavior, so give each its
       own PR with a browser test, and pass the key through `logicalArrowKey`
       (`utilities/key-direction.ts`).
