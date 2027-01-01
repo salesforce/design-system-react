@@ -61,10 +61,10 @@ These deep paths were removed. Import the canonical path instead:
 | `components/utilities/dialog`                                                                  | Not importable. Use `Popover` or `Tooltip`                   |
 | `components/utilities/highlighter`                                                             | Not importable. No replacement                               |
 | `components/utilities/label`                                                                   | Not importable. Use the `label` prop of the form component   |
-| `components/utilities/menu-list`                                                               | `components/menu-list/list`                                  |
-| `components/utilities/menu-list/item`                                                          | `components/menu-list/list-item`                             |
-| `components/utilities/menu-list/item-label`                                                    | `components/menu-list/list-item-label`                       |
-| `MenuListProps`, `ListItemProps`, `ListItemLabelProps` from `components/utilities/menu-list/…` | `components/menu-list/types`                                 |
+| `components/utilities/menu-list`                                                               | `MenuDropdown` (`components/menu-list/list` is deprecated)   |
+| `components/utilities/menu-list/item`                                                          | `ListItem` from `components/menu-dropdown`                   |
+| `components/utilities/menu-list/item-label`                                                    | `ListItemLabel` from `components/menu-dropdown`              |
+| `MenuListProps`, `ListItemProps`, `ListItemLabelProps` from `components/utilities/menu-list/…` | `components/menu-dropdown` (no `MenuListProps`)              |
 | `components/utilities/pill`                                                                    | `components/pill`                                            |
 | `components/utilities/text-content`                                                            | Not importable. No replacement                               |
 | `components/utilities/truncate`                                                                | Not importable. No replacement                               |

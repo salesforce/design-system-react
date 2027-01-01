@@ -24,7 +24,7 @@ import type {
 	WelcomeMatTileProps,
 } from '../index';
 import type { LabelProps } from '../utilities/private/label';
-import type { ListItemProps } from '../menu-list/types';
+import type { ListItemProps } from '../menu-dropdown';
 
 type ClassNameOf = {
 	alertContainer: AlertContainerProps['className'];

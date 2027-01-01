@@ -12,7 +12,7 @@ export { UNSAFE_DirectionSettings as default };
 
 // ── components/utilities/private/menu-list (internal; referenced by public types) ──
 import React from "react";
-import type { MenuListProps } from "../../../menu-list/types.js";
+import type { MenuListProps } from "../../../menu-dropdown/types.js";
 declare class List extends React.Component<MenuListProps> {
     static displayName: string;
     static defaultProps: Partial<MenuListProps>;
@@ -22,7 +22,7 @@ export default List;
 
 // ── components/utilities/private/menu-list/item-label (internal; referenced by public types) ──
 import { LIST_ITEM_LABEL } from "../../../../utilities/constants.js";
-import type { ListItemLabelProps } from "../../../menu-list/types.js";
+import type { ListItemLabelProps } from "../../../menu-dropdown/types.js";
 declare function ListItemLabel({ label, icon }: ListItemLabelProps): import("react").JSX.Element;
 declare namespace ListItemLabel {
     export { LIST_ITEM_LABEL as displayName };
@@ -31,7 +31,7 @@ export default ListItemLabel;
 
 // ── components/utilities/private/menu-list/item (internal; referenced by public types) ──
 import React from "react";
-import type { ListItemProps } from "../../../menu-list/types.js";
+import type { ListItemProps } from "../../../menu-dropdown/types.js";
 declare const ListItem: ((props: Partial<ListItemProps>) => React.JSX.Element) & {
     displayName?: string;
 };
