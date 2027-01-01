@@ -18,6 +18,7 @@ import SLDSUtilityIcon from '../../utilities/private/utility-icon';
 import type { IconInlineData } from '../index';
 
 import { BUTTON_ICON } from '../../../utilities/constants';
+import type { ClassNameValue } from '../../../types/common';
 
 export interface ButtonIconProps {
 	/**
@@ -35,7 +36,7 @@ export interface ButtonIconProps {
 	/**
 	 * Class names to be added to the SVG.
 	 */
-	className?: unknown[] | Record<string, unknown> | string;
+	className?: ClassNameValue;
 	/**
 	 * Setting `inverse` to true will switch the color of the icon: light to dark, dark to light.
 	 */

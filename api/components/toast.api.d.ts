@@ -2,8 +2,9 @@
 
 // ── @salesforce/design-system-react/components/toast/container ──
 import React, { type ReactNode } from "react";
+import type { ClassNameValue } from "../../types/common.js";
 export interface ToastContainerProps {
-    className?: unknown[] | Record<string, unknown> | string;
+    className?: ClassNameValue;
     children?: ReactNode;
 }
 declare class ToastContainer extends React.Component<ToastContainerProps> {

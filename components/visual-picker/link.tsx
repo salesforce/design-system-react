@@ -8,6 +8,7 @@ import classNames from 'classnames';
 
 import { VISUAL_PICKER_LINK } from '../../utilities/constants';
 import checkProps from './check-props';
+import type { ClassNameValue } from '../../types/common';
 
 export interface VisualPickerLinkProps {
 	/**
@@ -17,7 +18,7 @@ export interface VisualPickerLinkProps {
 	/**
 	 * CSS classes to be added to tag with `.slds-form-element`. Uses `classNames` [API](https://github.com/JedWatson/classnames).
 	 */
-	className?: unknown[] | Record<string, unknown> | string;
+	className?: ClassNameValue;
 	/**
 	 * URL for the Link (required: without it the `<a>` is not a link)
 	 */

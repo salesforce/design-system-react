@@ -500,7 +500,7 @@ Removed props are ignored at runtime, kept off the DOM, and log a development wa
 
 ### `PanelFilterGroup`
 
-- **Breaking (runtime)**: `assistiveTextCloseFilterPanel` → Ignored (typed `@deprecated` until 11.0.0); use `assistiveText.closeButton`
+- **Breaking**: `assistiveTextCloseFilterPanel` → A type error (`never`); still ignored at runtime, with a development warning. Use `assistiveText.closeButton`
 - **Breaking**: `header`/`footer` with `variant="panel"`; panel callbacks without it → Rejected
 
 ### `Pill`

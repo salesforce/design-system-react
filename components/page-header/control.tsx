@@ -6,12 +6,13 @@ import classnames from 'classnames';
 
 // ## Constants
 import { PAGE_HEADER_CONTROL } from '../../utilities/constants';
+import type { ClassNameValue } from '../../types/common';
 
 export interface PageHeaderControlProps {
 	/**
 	 * Optional class name
 	 */
-	className?: unknown[] | Record<string, unknown> | string;
+	className?: ClassNameValue;
 	/**
 	 * Content rendered within the control wrapper.
 	 */

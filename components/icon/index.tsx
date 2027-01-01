@@ -9,6 +9,7 @@ import { ICON } from '../../utilities/constants';
 import checkProps from './check-props';
 import componentDoc from './component.json';
 import type { IconCategory } from '../../types/common';
+import type { Direction } from '../utilities/UNSAFE_direction';
 
 /**
  * Icon color variant types
@@ -16,16 +17,28 @@ import type { IconCategory } from '../../types/common';
 export type { IconCategory };
 
 /**
- * Shape of inline SVG icon data passed to the `icon` prop
+ * Attributes of one SVG shape element, such as `{ d: 'M0 0h52v52H0z' }` for a
+ * `path`. The icon spreads them on the element.
  */
-export interface IconInlineData {
+export type IconInlineShape = Record<string, unknown>;
+
+/**
+ * Inline SVG data for the `icon` prop. Each shape key holds one attribute
+ * object or an array of them, and `g` holds nested groups. The icon renders
+ * only these keys.
+ */
+export type IconInlineData = {
+	/** The `viewBox` of the root `svg` */
 	viewBox?: string;
-	path?: Record<string, string> | Array<Record<string, string>>;
-	g?: Record<string, unknown> | Array<Record<string, unknown>>;
-	circle?: Record<string, string> | Array<Record<string, string>>;
-	ellipse?: Record<string, string> | Array<Record<string, string>>;
-	[key: string]: unknown;
-}
+	/** Attributes of each `path` */
+	path?: IconInlineShape | IconInlineShape[];
+	/** Attributes of each `circle` */
+	circle?: IconInlineShape | IconInlineShape[];
+	/** Attributes of each `ellipse` */
+	ellipse?: IconInlineShape | IconInlineShape[];
+	/** Nested groups. Each one renders as a `g` with its own shapes. */
+	g?: IconInlineData | IconInlineData[];
+};
 
 /** @deprecated Use `IconInlineData`. 11.0.0 removes `InlineIconData`. */
 export type InlineIconData = IconInlineData;
@@ -45,7 +58,7 @@ export interface IconSvgProps extends Omit<SVGProps<SVGSVGElement>, 'name'> {
 	/** Direct path to the icon sprite */
 	path?: string;
 	/** Text direction for RTL support */
-	direction?: string;
+	direction?: Direction;
 	/** CSS class name */
 	className?: string;
 	/** Inline styles */
