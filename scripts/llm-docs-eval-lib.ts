@@ -170,27 +170,51 @@ export function parseStreamJson(stdout: string): Record<string, unknown>[] {
 	return events;
 }
 
-/** Each `tool_use` block in the assistant messages of a stream. */
-export function toolUses(
-	events: Record<string, unknown>[]
-): { name: string; input: Record<string, unknown> }[] {
-	const uses: { name: string; input: Record<string, unknown> }[] = [];
+export interface ToolUse {
+	name: string;
+	input: Record<string, unknown>;
+	/** The CLI refused the call: its `tool_result` is an error, so it read nothing */
+	denied: boolean;
+}
+
+/**
+ * Each `tool_use` block in the assistant messages of a stream, and whether
+ * its `tool_result` (in a later user message) is an error.
+ */
+export function toolUses(events: Record<string, unknown>[]): ToolUse[] {
+	const uses: (ToolUse & { id: unknown })[] = [];
+	const errors = new Set<unknown>();
 	for (const event of events) {
-		if (event.type !== 'assistant' || !isRecord(event.message)) continue;
+		if (!isRecord(event.message)) continue;
 		const { content } = event.message;
 		if (!Array.isArray(content)) continue;
 		for (const block of content) {
+			if (!isRecord(block)) continue;
 			if (
-				isRecord(block) &&
+				event.type === 'assistant' &&
 				block.type === 'tool_use' &&
 				typeof block.name === 'string' &&
 				isRecord(block.input)
 			) {
-				uses.push({ name: block.name, input: block.input });
+				uses.push({
+					id: block.id,
+					name: block.name,
+					input: block.input,
+					denied: false,
+				});
+			} else if (
+				event.type === 'user' &&
+				block.type === 'tool_result' &&
+				block.is_error === true
+			) {
+				errors.add(block.tool_use_id);
 			}
 		}
 	}
-	return uses;
+	return uses.map(({ id, ...use }) => ({
+		...use,
+		denied: id !== undefined && errors.has(id),
+	}));
 }
 
 const inside = (dir: string, path: string) => {
@@ -202,28 +226,33 @@ const inside = (dir: string, path: string) => {
 };
 
 /**
- * Tool calls that name a path outside the agent's workspace. The CLI's
- * `--restricted` mode should refuse them; a non-empty list means the run
- * could see more than the docs, so its answer does not count.
+ * Tool calls that name a path outside the agent's workspace, or use a tool
+ * the eval does not allow. The CLI's `--restricted` mode should refuse them.
+ * A `leaked` call ran, so the run could see more than the docs and its answer
+ * does not count. A `denied` call was refused (its result is an error), so
+ * it read nothing; the run only notes it.
  */
 export function pathsOutside(
-	uses: { name: string; input: Record<string, unknown> }[],
+	uses: ToolUse[],
 	workspace: string
-): string[] {
-	const outside: string[] = [];
-	for (const { name, input } of uses) {
+): { leaked: string[]; denied: string[] } {
+	const leaked: string[] = [];
+	const denied: string[] = [];
+	for (const { name, input, denied: refused } of uses) {
+		const found: string[] = [];
 		for (const key of ['file_path', 'path', 'notebook_path']) {
 			const value = input[key];
 			if (typeof value !== 'string' || !value) continue;
 			if (!inside(workspace, resolve(workspace, value))) {
-				outside.push(`${name} ${value}`);
+				found.push(`${name} ${value}`);
 			}
 		}
 		if (!['Read', 'Glob', 'Grep'].includes(name)) {
-			outside.push(`${name} (a tool the eval does not allow)`);
+			found.push(`${name} (a tool the eval does not allow)`);
 		}
+		(refused ? denied : leaked).push(...found);
 	}
-	return outside;
+	return { leaked, denied };
 }
 
 /**
