@@ -11,3 +11,65 @@ export default Item;
 // ── @salesforce/design-system-react/components/menu-list/list ──
 import List from "../utilities/menu-list/index.js";
 export default List;
+
+// ── @salesforce/design-system-react/components/menu-list/types ──
+import type { ComponentType, MouseEvent, ReactElement, ReactNode } from "react";
+export interface ListItemLabelProps {
+    data?: Record<string, unknown>;
+    icon?: ReactNode;
+    index?: number;
+    inverted?: boolean;
+    isSelected?: boolean;
+    label?: string;
+    checkmark?: boolean;
+    value?: unknown;
+}
+export interface MenuListIconConfig {
+    category?: string;
+    name?: string;
+}
+export interface ListItemProps {
+    "aria-disabled"?: boolean;
+    className?: unknown[] | Record<string, unknown> | string;
+    checkmark?: boolean;
+    data?: Record<string, unknown>;
+    disabled?: boolean;
+    divider?: "top" | "bottom";
+    groupedBy?: string;
+    href?: string;
+    id: string;
+    index: number;
+    inverted?: boolean;
+    isSelected?: boolean;
+    isCheckmarkVariant?: boolean;
+    label?: string;
+    labelRenderer?: ComponentType<ListItemLabelProps>;
+    renderLabel?: (props: ListItemLabelProps) => ReactNode;
+    leftIcon?: MenuListIconConfig;
+    nodeRef?: (node: HTMLLIElement | null) => void;
+    onSelect: (index: number, event: MouseEvent) => void;
+    rightIcon?: MenuListIconConfig;
+    tooltipContent?: ReactNode | string;
+    tooltipTemplate?: ReactElement;
+    type?: string;
+    value?: unknown;
+}
+export type ListOption = {
+    disabled?: boolean;
+    value?: unknown;
+} & Record<string, unknown>;
+export interface MenuListProps {
+    checkmark?: boolean;
+    className?: string;
+    getListItemId?: (index: number) => string;
+    itemRefs?: (listItem: HTMLLIElement | null, index: number) => void;
+    itemRenderer?: ComponentType<ListItemLabelProps>;
+    renderItemLabel?: (props: ListItemLabelProps) => ReactNode;
+    length?: null | "5" | "7" | "10" | 5 | 7 | 10;
+    onSelect?: (index: number, event?: MouseEvent) => void;
+    options?: ListOption[];
+    selectedIndex?: number;
+    selectedIndices?: number[];
+    tooltipMenuItem?: ReactElement;
+    triggerId?: string;
+}

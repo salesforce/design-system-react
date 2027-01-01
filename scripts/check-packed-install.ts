@@ -19,7 +19,11 @@
  *                            `.cts` (`require` condition) file;
  *   3. the runtime consumers check each entry point has every value export its
  *      installed types declare; the TypeScript consumers must type-check with
- *      `skipLibCheck: false`, so the published declarations are checked too.
+ *      `skipLibCheck: false`, so the published declarations are checked too;
+ *   4. each consumer also imports every `components/utilities` module, which the
+ *      `exports` map blocks: `import()` and `require()` must throw
+ *      `ERR_PACKAGE_PATH_NOT_EXPORTED`, and TypeScript must report TS2307
+ *      ("Cannot find module") for each import, and no other error.
  *
  * The entry points are each `exports` key, plus every source module under
  * `components/` that a `./components/*` pattern exports, so a module the build
@@ -46,9 +50,11 @@ import { fileURLToPath } from 'url';
 import ts from 'typescript';
 
 import {
+	blockedRuntimeFixtureSource,
 	componentDirSubpaths,
 	componentFileSubpaths,
 	entryPointSpecifiers,
+	matchExport,
 	runtimeFixtureSource,
 	typesFixtureSource,
 	valueExportNames,
@@ -156,6 +162,25 @@ try {
 		...componentFileSubpaths(root),
 	]).filter((spec) => !NOT_ENTRY_POINTS.has(spec.slice(pkg.length + 1)));
 
+	// Every module and folder under `components/utilities`: shared child
+	// components and helpers, which the `exports` map blocks as a whole.
+	const blockedSubpaths = new Set<string>();
+	for (const subpath of componentFileSubpaths(root)) {
+		if (!subpath.startsWith('components/utilities/')) continue;
+		blockedSubpaths.add(subpath);
+		if (subpath.endsWith('/index')) {
+			blockedSubpaths.add(subpath.slice(0, -'/index'.length));
+		}
+	}
+	const blockedSpecs = [...blockedSubpaths].sort().map((subpath) => {
+		if (matchExport(manifest.exports, `./${subpath}`) !== null) {
+			failures.push(
+				`${pkg}/${subpath}: the exports map does not block this internal module`
+			);
+		}
+		return `${pkg}/${subpath}`;
+	});
+
 	// The value exports each entry point's installed types declare, resolved
 	// from a consumer folder so the tarball's `exports` map is the one applied.
 	const compilerOptions: ts.CompilerOptions = {
@@ -198,23 +223,29 @@ try {
 		const dir = join(temp, kind);
 		write(join(dir, 'package.json'), { private: true, type });
 		write(join(dir, file), runtimeFixtureSource(kind, expected));
-		const result = spawnSync(process.execPath, [file], {
-			cwd: dir,
-			encoding: 'utf8',
-			maxBuffer: 64 * 1024 * 1024,
-		});
-		let reported: string[] | undefined;
-		try {
-			reported = JSON.parse(result.stdout);
-		} catch {
-			reported = undefined;
-		}
-		if (result.status !== 0 || !reported) {
-			failures.push(
-				`${kind} consumer exited ${result.status}: ${result.stderr.trim().split('\n')[0]}`
-			);
-		} else {
-			failures.push(...reported);
+		write(
+			join(dir, 'blocked.js'),
+			blockedRuntimeFixtureSource(kind, blockedSpecs)
+		);
+		for (const entry of [file, 'blocked.js']) {
+			const result = spawnSync(process.execPath, [entry], {
+				cwd: dir,
+				encoding: 'utf8',
+				maxBuffer: 64 * 1024 * 1024,
+			});
+			let reported: string[] | undefined;
+			try {
+				reported = JSON.parse(result.stdout);
+			} catch {
+				reported = undefined;
+			}
+			if (result.status !== 0 || !reported) {
+				failures.push(
+					`${kind} consumer ${entry} exited ${result.status}: ${result.stderr.trim().split('\n')[0]}`
+				);
+			} else {
+				failures.push(...reported);
+			}
 		}
 	}
 
@@ -272,6 +303,48 @@ try {
 				...errors.map((line) => `${name}: ${line.replace(`${temp}/`, '')}`)
 			);
 		}
+
+		// The blocked imports, in their own project: every one must fail with
+		// TS2307, and nothing else may fail.
+		const blockedFiles = files.map(
+			(file) => `blocked.${file.split('.').pop()}`
+		);
+		const blockedConfig = join(dir, 'tsconfig.blocked.json');
+		write(blockedConfig, {
+			extends: './tsconfig.json',
+			files: blockedFiles,
+		});
+		for (const file of blockedFiles) {
+			write(join(dir, file), typesFixtureSource(blockedSpecs));
+		}
+		const blocked = spawnSync(tsc, ['-p', blockedConfig, '--pretty', 'false'], {
+			cwd: dir,
+			encoding: 'utf8',
+			maxBuffer: 64 * 1024 * 1024,
+		});
+		const blockedErrors = `${blocked.stdout}${blocked.stderr}`
+			.split('\n')
+			.filter((line) => line.trim());
+		for (const line of blockedErrors) {
+			if (!line.includes('error TS2307:')) {
+				failures.push(`${name} (blocked): ${line.replace(`${temp}/`, '')}`);
+			}
+		}
+		for (const file of blockedFiles) {
+			for (const spec of blockedSpecs) {
+				const reported = blockedErrors.some(
+					(line) =>
+						line.includes(`${file}(`) &&
+						line.includes('error TS2307:') &&
+						line.includes(`'${spec}'`)
+				);
+				if (!reported) {
+					failures.push(
+						`${name} (blocked): ${file} resolves '${spec}', which the exports map blocks`
+					);
+				}
+			}
+		}
 	}
 
 	if (failures.length) {
@@ -283,7 +356,8 @@ try {
 	} else {
 		log(
 			`${specs.length} entry points load from the installed tarball (ESM, CJS) ` +
-				`and type-check (bundler; node16 import and require).`
+				`and type-check (bundler; node16 import and require); ` +
+				`${blockedSpecs.length} blocked components/utilities imports fail.`
 		);
 	}
 } finally {

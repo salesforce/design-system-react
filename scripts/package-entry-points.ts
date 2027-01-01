@@ -266,3 +266,30 @@ for (const [spec, names] of Object.entries(expected)) {
 process.stdout.write(JSON.stringify(failures));
 `;
 };
+
+/**
+ * A runtime consumer that loads every specifier in `specs` with `import()`
+ * (ESM) or `require()` (CJS), each of which the `exports` map blocks. It
+ * prints a JSON array of failures: a specifier that loads, or that fails with
+ * any error other than `ERR_PACKAGE_PATH_NOT_EXPORTED`.
+ */
+export const blockedRuntimeFixtureSource = (
+	kind: 'esm' | 'cjs',
+	specs: string[]
+): string => {
+	const load = kind === 'esm' ? 'await import(spec)' : 'require(spec)';
+	return `const specs = ${JSON.stringify(specs, null, '\t')};
+const failures = [];
+for (const spec of specs) {
+	try {
+		${load};
+		failures.push(\`\${spec}: ${kind.toUpperCase()} loads a blocked entry point\`);
+	} catch (error) {
+		if (error.code !== 'ERR_PACKAGE_PATH_NOT_EXPORTED') {
+			failures.push(\`\${spec}: ${kind.toUpperCase()} failed with \${error.code ?? error.message}, not ERR_PACKAGE_PATH_NOT_EXPORTED\`);
+		}
+	}
+}
+process.stdout.write(JSON.stringify(failures));
+`;
+};

@@ -3,6 +3,7 @@
 // ── types/common (internal; referenced by public types) ──
 import type { ReactElement, ReactNode, CSSProperties } from "react";
 export type TriggerRender<P> = ReactElement | ((props: P) => ReactNode);
+export type Direction = "ltr" | "rtl";
 export interface AssistiveText {
     icon?: string;
     label?: string;
