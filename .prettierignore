@@ -9,3 +9,6 @@ storybook
 storybook-based-tests
 .tmp*
 eslint-suppressions.json
+
+# Generated public API snapshot (npm run api:update)
+api

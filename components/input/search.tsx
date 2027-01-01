@@ -76,6 +76,7 @@ const Search = ({
 	label,
 	clearable = false,
 	onClear,
+	onKeyDown,
 	onSearch,
 	placeholder,
 	...props
@@ -87,6 +88,7 @@ const Search = ({
 			label,
 			clearable,
 			onClear,
+			onKeyDown,
 			onSearch,
 			placeholder,
 			...props,
@@ -122,9 +124,11 @@ const Search = ({
 				) : null
 			}
 			onKeyDown={
-				onSearch
-					? (event) =>
-							handleKeyDown(event as KeyboardEvent<HTMLInputElement>, onSearch)
+				onSearch || onKeyDown
+					? (event) => {
+							onKeyDown?.(event);
+							handleKeyDown(event, onSearch);
+						}
 					: undefined
 			}
 			placeholder={placeholder}

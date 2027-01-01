@@ -734,6 +734,9 @@ const Datepicker: React.FC<DatePickerProps> = (props) => {
 					onClick={(event: React.MouseEvent) => {
 						openDialogFromIcon(event);
 					}}
+					// Safari leaves a `<button>` out of the Tab order unless it has
+					// an explicit tabindex, so keyboard users there could not reach it
+					tabIndex={0}
 					type="button"
 				/>
 			),

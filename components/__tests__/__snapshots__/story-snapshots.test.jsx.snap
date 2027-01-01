@@ -650,14 +650,14 @@ exports[`Story HTML snapshots > BuilderHeader > AfterSuccessfulSave 1`] = `
         </div>
       </header>
       <div class="slds-builder-toolbar" role="toolbar">
-        <div class="slds-builder-toolbar__item-group" aria-label="Canvas Actions">
+        <div class="slds-builder-toolbar__item-group" role="group" aria-label="Canvas Actions">
           <div class="slds-button-group" id="button-group-canvas-actions" role="group"><button class="slds-button slds-button_icon-border" type="button"><svg class="slds-button__icon" aria-hidden="true">
                 <use href="/assets/icons/utility-sprite/svg/symbols.svg#undo"></use>
               </svg><span class="slds-assistive-text">Undo</span></button><button class="slds-button slds-button_icon-border" type="button"><svg class="slds-button__icon" aria-hidden="true">
                 <use href="/assets/icons/utility-sprite/svg/symbols.svg#redo"></use>
               </svg><span class="slds-assistive-text">Redo</span></button></div>
         </div>
-        <div class="slds-builder-toolbar__item-group" aria-label="Edit Actions">
+        <div class="slds-builder-toolbar__item-group" role="group" aria-label="Edit Actions">
           <div class="slds-button-group" id="button-group-edit-actions" role="group"><button class="slds-button slds-button_icon-border" type="button"><svg class="slds-button__icon" aria-hidden="true">
                 <use href="/assets/icons/utility-sprite/svg/symbols.svg#cut"></use>
               </svg><span class="slds-assistive-text">Cut</span></button><button class="slds-button slds-button_icon-border" type="button"><svg class="slds-button__icon" aria-hidden="true">
@@ -666,7 +666,7 @@ exports[`Story HTML snapshots > BuilderHeader > AfterSuccessfulSave 1`] = `
                 <use href="/assets/icons/utility-sprite/svg/symbols.svg#paste"></use>
               </svg><span class="slds-assistive-text">Paste</span></button></div>
         </div>
-        <div class="slds-builder-toolbar__actions" aria-label="Document Actions">
+        <div class="slds-builder-toolbar__actions" role="group" aria-label="Document Actions">
           <div>
             <div class="slds-tooltip-trigger" style="display:inline-block;line-height:var(--slds-g-font-line-height-1, 1)"><span class="slds-color__text_gray-10 slds-align-middle slds-m-right_small" tabindex="0">Saved 5 mins ago</span><span></span></div><button class="slds-button slds-button_neutral" type="button"><svg class="slds-button__icon slds-button__icon_left" aria-hidden="true">
                 <use href="/assets/icons/utility-sprite/svg/symbols.svg#right"></use>
@@ -901,14 +901,14 @@ exports[`Story HTML snapshots > BuilderHeader > FailedSave 1`] = `
         </div>
       </header>
       <div class="slds-builder-toolbar" role="toolbar">
-        <div class="slds-builder-toolbar__item-group" aria-label="Canvas Actions">
+        <div class="slds-builder-toolbar__item-group" role="group" aria-label="Canvas Actions">
           <div class="slds-button-group" id="button-group-canvas-actions" role="group"><button class="slds-button slds-button_icon-border" type="button"><svg class="slds-button__icon" aria-hidden="true">
                 <use href="/assets/icons/utility-sprite/svg/symbols.svg#undo"></use>
               </svg><span class="slds-assistive-text">Undo</span></button><button class="slds-button slds-button_icon-border" type="button"><svg class="slds-button__icon" aria-hidden="true">
                 <use href="/assets/icons/utility-sprite/svg/symbols.svg#redo"></use>
               </svg><span class="slds-assistive-text">Redo</span></button></div>
         </div>
-        <div class="slds-builder-toolbar__item-group" aria-label="Edit Actions">
+        <div class="slds-builder-toolbar__item-group" role="group" aria-label="Edit Actions">
           <div class="slds-button-group" id="button-group-edit-actions" role="group"><button class="slds-button slds-button_icon-border" type="button"><svg class="slds-button__icon" aria-hidden="true">
                 <use href="/assets/icons/utility-sprite/svg/symbols.svg#cut"></use>
               </svg><span class="slds-assistive-text">Cut</span></button><button class="slds-button slds-button_icon-border" type="button"><svg class="slds-button__icon" aria-hidden="true">
@@ -917,7 +917,7 @@ exports[`Story HTML snapshots > BuilderHeader > FailedSave 1`] = `
                 <use href="/assets/icons/utility-sprite/svg/symbols.svg#paste"></use>
               </svg><span class="slds-assistive-text">Paste</span></button></div>
         </div>
-        <div class="slds-builder-toolbar__actions" aria-label="Document Actions">
+        <div class="slds-builder-toolbar__actions" role="group" aria-label="Document Actions">
           <div>
             <div class="slds-tooltip-trigger" style="display:inline-block;line-height:var(--slds-g-font-line-height-1, 1)"><button type="button" class="slds-button slds-color__text_gray-10 slds-align-middle slds-m-right_x-small">Saved 45 mins ago</button><span></span></div><button class="slds-button slds-button_icon-container" type="button"><svg class="slds-button__icon slds-icon-text-error" aria-hidden="true">
                 <use href="/assets/icons/utility-sprite/svg/symbols.svg#error"></use>
@@ -972,14 +972,14 @@ exports[`Story HTML snapshots > BuilderHeader > FailedSaveLLM 1`] = `
         </div>
       </header>
       <div class="slds-builder-toolbar" role="toolbar">
-        <div class="slds-builder-toolbar__item-group" aria-label="Canvas Actions">
+        <div class="slds-builder-toolbar__item-group" role="group" aria-label="Canvas Actions">
           <div class="slds-button-group" id="button-group-canvas-actions" role="group"><button class="slds-button slds-button_icon-border" type="button"><svg class="slds-button__icon" aria-hidden="true">
                 <use href="/assets/icons/utility-sprite/svg/symbols.svg#undo"></use>
               </svg><span class="slds-assistive-text">Undo</span></button><button class="slds-button slds-button_icon-border" type="button"><svg class="slds-button__icon" aria-hidden="true">
                 <use href="/assets/icons/utility-sprite/svg/symbols.svg#redo"></use>
               </svg><span class="slds-assistive-text">Redo</span></button></div>
         </div>
-        <div class="slds-builder-toolbar__item-group" aria-label="Edit Actions">
+        <div class="slds-builder-toolbar__item-group" role="group" aria-label="Edit Actions">
           <div class="slds-button-group" id="button-group-edit-actions" role="group"><button class="slds-button slds-button_icon-border" type="button"><svg class="slds-button__icon" aria-hidden="true">
                 <use href="/assets/icons/utility-sprite/svg/symbols.svg#cut"></use>
               </svg><span class="slds-assistive-text">Cut</span></button><button class="slds-button slds-button_icon-border" type="button"><svg class="slds-button__icon" aria-hidden="true">
@@ -988,7 +988,7 @@ exports[`Story HTML snapshots > BuilderHeader > FailedSaveLLM 1`] = `
                 <use href="/assets/icons/utility-sprite/svg/symbols.svg#paste"></use>
               </svg><span class="slds-assistive-text">Paste</span></button></div>
         </div>
-        <div class="slds-builder-toolbar__actions" aria-label="Document Actions">
+        <div class="slds-builder-toolbar__actions" role="group" aria-label="Document Actions">
           <div>
             <div class="slds-tooltip-trigger" style="display:inline-block;line-height:var(--slds-g-font-line-height-1, 1)"><button type="button" class="slds-button slds-color__text_gray-10 slds-align-middle slds-m-right_x-small">Saved 45 mins ago</button><span></span></div>
             <div style="display:inline-block"><button class="slds-button slds-button_icon-container" id="popover-error" tabindex="0" type="button" aria-haspopup="dialog"><svg class="slds-button__icon slds-icon-text-error" aria-hidden="true">
@@ -1044,14 +1044,14 @@ exports[`Story HTML snapshots > BuilderHeader > SuccessfulSave 1`] = `
         </div>
       </header>
       <div class="slds-builder-toolbar" role="toolbar">
-        <div class="slds-builder-toolbar__item-group" aria-label="Canvas Actions">
+        <div class="slds-builder-toolbar__item-group" role="group" aria-label="Canvas Actions">
           <div class="slds-button-group" id="button-group-canvas-actions" role="group"><button class="slds-button slds-button_icon-border" type="button"><svg class="slds-button__icon" aria-hidden="true">
                 <use href="/assets/icons/utility-sprite/svg/symbols.svg#undo"></use>
               </svg><span class="slds-assistive-text">Undo</span></button><button class="slds-button slds-button_icon-border" type="button"><svg class="slds-button__icon" aria-hidden="true">
                 <use href="/assets/icons/utility-sprite/svg/symbols.svg#redo"></use>
               </svg><span class="slds-assistive-text">Redo</span></button></div>
         </div>
-        <div class="slds-builder-toolbar__item-group" aria-label="Edit Actions">
+        <div class="slds-builder-toolbar__item-group" role="group" aria-label="Edit Actions">
           <div class="slds-button-group" id="button-group-edit-actions" role="group"><button class="slds-button slds-button_icon-border" type="button"><svg class="slds-button__icon" aria-hidden="true">
                 <use href="/assets/icons/utility-sprite/svg/symbols.svg#cut"></use>
               </svg><span class="slds-assistive-text">Cut</span></button><button class="slds-button slds-button_icon-border" type="button"><svg class="slds-button__icon" aria-hidden="true">
@@ -1060,7 +1060,7 @@ exports[`Story HTML snapshots > BuilderHeader > SuccessfulSave 1`] = `
                 <use href="/assets/icons/utility-sprite/svg/symbols.svg#paste"></use>
               </svg><span class="slds-assistive-text">Paste</span></button></div>
         </div>
-        <div class="slds-builder-toolbar__actions" aria-label="Document Actions">
+        <div class="slds-builder-toolbar__actions" role="group" aria-label="Document Actions">
           <div><span><svg class="slds-m-right_x-small slds-icon slds-icon_x-small slds-icon-text-default" style="fill:#4BCA81" aria-hidden="true">
                 <use href="/assets/icons/utility-sprite/svg/symbols.svg#check"></use>
               </svg></span><span class="slds-color__text_gray-10 slds-align-middle slds-m-right_small">Saved</span><button class="slds-button slds-button_neutral" type="button"><svg class="slds-button__icon slds-button__icon_left" aria-hidden="true">
@@ -1113,14 +1113,14 @@ exports[`Story HTML snapshots > BuilderHeader > WithToolbar 1`] = `
         </div>
       </header>
       <div class="slds-builder-toolbar" role="toolbar">
-        <div class="slds-builder-toolbar__item-group" aria-label="Canvas Actions">
+        <div class="slds-builder-toolbar__item-group" role="group" aria-label="Canvas Actions">
           <div class="slds-button-group" id="button-group-canvas-actions" role="group"><button class="slds-button slds-button_icon-border" type="button"><svg class="slds-button__icon" aria-hidden="true">
                 <use href="/assets/icons/utility-sprite/svg/symbols.svg#undo"></use>
               </svg><span class="slds-assistive-text">Undo</span></button><button class="slds-button slds-button_icon-border" type="button"><svg class="slds-button__icon" aria-hidden="true">
                 <use href="/assets/icons/utility-sprite/svg/symbols.svg#redo"></use>
               </svg><span class="slds-assistive-text">Redo</span></button></div>
         </div>
-        <div class="slds-builder-toolbar__item-group" aria-label="Edit Actions">
+        <div class="slds-builder-toolbar__item-group" role="group" aria-label="Edit Actions">
           <div class="slds-button-group" id="button-group-edit-actions" role="group"><button class="slds-button slds-button_icon-border" type="button"><svg class="slds-button__icon" aria-hidden="true">
                 <use href="/assets/icons/utility-sprite/svg/symbols.svg#cut"></use>
               </svg><span class="slds-assistive-text">Cut</span></button><button class="slds-button slds-button_icon-border" type="button"><svg class="slds-button__icon" aria-hidden="true">
@@ -1129,7 +1129,7 @@ exports[`Story HTML snapshots > BuilderHeader > WithToolbar 1`] = `
                 <use href="/assets/icons/utility-sprite/svg/symbols.svg#paste"></use>
               </svg><span class="slds-assistive-text">Paste</span></button></div>
         </div>
-        <div class="slds-builder-toolbar__actions" aria-label="Document Actions">
+        <div class="slds-builder-toolbar__actions" role="group" aria-label="Document Actions">
           <div><button class="slds-button slds-button_neutral" type="button"><svg class="slds-button__icon slds-button__icon_left" aria-hidden="true">
                 <use href="/assets/icons/utility-sprite/svg/symbols.svg#right"></use>
               </svg>Run</button><button class="slds-button slds-button_neutral" type="button">Save As</button><button class="slds-button slds-button_brand" type="button">Save</button></div>
@@ -4118,7 +4118,7 @@ exports[`Story HTML snapshots > DatePicker > CustomYearRange 1`] = `
   <div>
     <div class="slds-dropdown-trigger slds-dropdown-trigger_click ignore-react-onclickoutside">
       <div class="slds-form-element"><label class="slds-form-element__label" for="_R_0_">Date</label>
-        <div class="slds-form-element__control slds-input-has-icon slds-input-has-icon_right"><input class="slds-input" id="_R_0_" placeholder="Pick a Date" type="text" value="" /><button class="slds-button slds-button_icon slds-input__icon slds-input__icon_right" type="button" aria-haspopup="true" aria-expanded="false"><svg class="slds-button__icon" aria-hidden="true">
+        <div class="slds-form-element__control slds-input-has-icon slds-input-has-icon_right"><input class="slds-input" id="_R_0_" placeholder="Pick a Date" type="text" value="" /><button class="slds-button slds-button_icon slds-input__icon slds-input__icon_right" tabindex="0" type="button" aria-haspopup="true" aria-expanded="false"><svg class="slds-button__icon" aria-hidden="true">
               <use href="/assets/icons/utility-sprite/svg/symbols.svg#event"></use>
             </svg><span class="slds-assistive-text">Open Calendar</span></button></div>
       </div>
@@ -4132,7 +4132,7 @@ exports[`Story HTML snapshots > DatePicker > Default 1`] = `
   <div>
     <div class="slds-dropdown-trigger slds-dropdown-trigger_click ignore-react-onclickoutside">
       <div class="slds-form-element"><label class="slds-form-element__label" for="_R_0_">Date</label>
-        <div class="slds-form-element__control slds-input-has-icon slds-input-has-icon_right"><input class="slds-input" id="_R_0_" placeholder="Pick a Date" type="text" value="" /><button class="slds-button slds-button_icon slds-input__icon slds-input__icon_right" type="button" aria-haspopup="true" aria-expanded="false"><svg class="slds-button__icon" aria-hidden="true">
+        <div class="slds-form-element__control slds-input-has-icon slds-input-has-icon_right"><input class="slds-input" id="_R_0_" placeholder="Pick a Date" type="text" value="" /><button class="slds-button slds-button_icon slds-input__icon slds-input__icon_right" tabindex="0" type="button" aria-haspopup="true" aria-expanded="false"><svg class="slds-button__icon" aria-hidden="true">
               <use href="/assets/icons/utility-sprite/svg/symbols.svg#event"></use>
             </svg><span class="slds-assistive-text">Open Calendar</span></button></div>
       </div>
@@ -4146,7 +4146,7 @@ exports[`Story HTML snapshots > DatePicker > DefaultLLM 1`] = `
   <div>
     <div class="slds-dropdown-trigger slds-dropdown-trigger_click ignore-react-onclickoutside">
       <div class="slds-form-element"><label class="slds-form-element__label" for="_R_0_">Date</label>
-        <div class="slds-form-element__control slds-input-has-icon slds-input-has-icon_right"><input class="slds-input" id="_R_0_" placeholder="Pick a Date" type="text" value="" /><button class="slds-button slds-button_icon slds-input__icon slds-input__icon_right" type="button" aria-haspopup="true" aria-expanded="false"><svg class="slds-button__icon" aria-hidden="true">
+        <div class="slds-form-element__control slds-input-has-icon slds-input-has-icon_right"><input class="slds-input" id="_R_0_" placeholder="Pick a Date" type="text" value="" /><button class="slds-button slds-button_icon slds-input__icon slds-input__icon_right" tabindex="0" type="button" aria-haspopup="true" aria-expanded="false"><svg class="slds-button__icon" aria-hidden="true">
               <use href="/assets/icons/utility-sprite/svg/symbols.svg#event"></use>
             </svg><span class="slds-assistive-text">Open Calendar</span></button></div>
       </div>
@@ -4160,7 +4160,7 @@ exports[`Story HTML snapshots > DatePicker > Disabled 1`] = `
   <div>
     <div class="slds-dropdown-trigger slds-dropdown-trigger_click ignore-react-onclickoutside">
       <div class="slds-form-element"><label class="slds-form-element__label" for="_R_0_">Date (Disabled)</label>
-        <div class="slds-form-element__control slds-input-has-icon slds-input-has-icon_right"><input class="slds-input" disabled="" id="_R_0_" placeholder="Pick a Date" type="text" value="" /><button class="slds-button slds-button_icon slds-input__icon slds-input__icon_right" type="button" aria-haspopup="true" aria-expanded="false"><svg class="slds-button__icon" aria-hidden="true">
+        <div class="slds-form-element__control slds-input-has-icon slds-input-has-icon_right"><input class="slds-input" disabled="" id="_R_0_" placeholder="Pick a Date" type="text" value="" /><button class="slds-button slds-button_icon slds-input__icon slds-input__icon_right" tabindex="0" type="button" aria-haspopup="true" aria-expanded="false"><svg class="slds-button__icon" aria-hidden="true">
               <use href="/assets/icons/utility-sprite/svg/symbols.svg#event"></use>
             </svg><span class="slds-assistive-text">Open Calendar</span></button></div>
       </div>
@@ -4174,7 +4174,7 @@ exports[`Story HTML snapshots > DatePicker > DisabledDates 1`] = `
   <div>
     <div class="slds-dropdown-trigger slds-dropdown-trigger_click ignore-react-onclickoutside">
       <div class="slds-form-element"><label class="slds-form-element__label" for="_R_0_">Date (Weekends Disabled)</label>
-        <div class="slds-form-element__control slds-input-has-icon slds-input-has-icon_right"><input class="slds-input" id="_R_0_" placeholder="Pick a Date" type="text" value="" /><button class="slds-button slds-button_icon slds-input__icon slds-input__icon_right" type="button" aria-haspopup="true" aria-expanded="false"><svg class="slds-button__icon" aria-hidden="true">
+        <div class="slds-form-element__control slds-input-has-icon slds-input-has-icon_right"><input class="slds-input" id="_R_0_" placeholder="Pick a Date" type="text" value="" /><button class="slds-button slds-button_icon slds-input__icon slds-input__icon_right" tabindex="0" type="button" aria-haspopup="true" aria-expanded="false"><svg class="slds-button__icon" aria-hidden="true">
               <use href="/assets/icons/utility-sprite/svg/symbols.svg#event"></use>
             </svg><span class="slds-assistive-text">Open Calendar</span></button></div>
       </div>
@@ -4188,7 +4188,7 @@ exports[`Story HTML snapshots > DatePicker > Error 1`] = `
   <div>
     <div class="slds-dropdown-trigger slds-dropdown-trigger_click ignore-react-onclickoutside slds-has-error">
       <div class="slds-form-element"><label class="slds-form-element__label" for="_R_0_">Date</label>
-        <div class="slds-form-element__control slds-input-has-icon slds-input-has-icon_right"><input class="slds-input" id="_R_0_" placeholder="Pick a Date" type="text" value="" /><button class="slds-button slds-button_icon slds-input__icon slds-input__icon_right" type="button" aria-haspopup="true" aria-expanded="false"><svg class="slds-button__icon" aria-hidden="true">
+        <div class="slds-form-element__control slds-input-has-icon slds-input-has-icon_right"><input class="slds-input" id="_R_0_" placeholder="Pick a Date" type="text" value="" /><button class="slds-button slds-button_icon slds-input__icon slds-input__icon_right" tabindex="0" type="button" aria-haspopup="true" aria-expanded="false"><svg class="slds-button__icon" aria-hidden="true">
               <use href="/assets/icons/utility-sprite/svg/symbols.svg#event"></use>
             </svg><span class="slds-assistive-text">Open Calendar</span></button></div>
       </div>
@@ -4202,7 +4202,7 @@ exports[`Story HTML snapshots > DatePicker > ISOWeekdays 1`] = `
   <div>
     <div class="slds-dropdown-trigger slds-dropdown-trigger_click ignore-react-onclickoutside">
       <div class="slds-form-element"><label class="slds-form-element__label" for="_R_0_">Date</label>
-        <div class="slds-form-element__control slds-input-has-icon slds-input-has-icon_right"><input class="slds-input" id="_R_0_" placeholder="Pick a Date" type="text" value="" /><button class="slds-button slds-button_icon slds-input__icon slds-input__icon_right" type="button" aria-haspopup="true" aria-expanded="false"><svg class="slds-button__icon" aria-hidden="true">
+        <div class="slds-form-element__control slds-input-has-icon slds-input-has-icon_right"><input class="slds-input" id="_R_0_" placeholder="Pick a Date" type="text" value="" /><button class="slds-button slds-button_icon slds-input__icon slds-input__icon_right" tabindex="0" type="button" aria-haspopup="true" aria-expanded="false"><svg class="slds-button__icon" aria-hidden="true">
               <use href="/assets/icons/utility-sprite/svg/symbols.svg#event"></use>
             </svg><span class="slds-assistive-text">Open Calendar</span></button></div>
       </div>
@@ -4216,7 +4216,7 @@ exports[`Story HTML snapshots > DatePicker > InlineMenu 1`] = `
   <div>
     <div class="slds-dropdown-trigger slds-dropdown-trigger_click ignore-react-onclickoutside">
       <div class="slds-form-element"><label class="slds-form-element__label" for="_R_0_">Date</label>
-        <div class="slds-form-element__control slds-input-has-icon slds-input-has-icon_right"><input class="slds-input" id="_R_0_" placeholder="Pick a Date" type="text" value="" /><button class="slds-button slds-button_icon slds-input__icon slds-input__icon_right" type="button" aria-haspopup="true" aria-expanded="false"><svg class="slds-button__icon" aria-hidden="true">
+        <div class="slds-form-element__control slds-input-has-icon slds-input-has-icon_right"><input class="slds-input" id="_R_0_" placeholder="Pick a Date" type="text" value="" /><button class="slds-button slds-button_icon slds-input__icon slds-input__icon_right" tabindex="0" type="button" aria-haspopup="true" aria-expanded="false"><svg class="slds-button__icon" aria-hidden="true">
               <use href="/assets/icons/utility-sprite/svg/symbols.svg#event"></use>
             </svg><span class="slds-assistive-text">Open Calendar</span></button></div>
       </div>
@@ -4230,7 +4230,7 @@ exports[`Story HTML snapshots > DatePicker > Internationalized 1`] = `
   <div>
     <div class="slds-dropdown-trigger slds-dropdown-trigger_click ignore-react-onclickoutside">
       <div class="slds-form-element"><label class="slds-form-element__label" for="_R_0_">Fecha</label>
-        <div class="slds-form-element__control slds-input-has-icon slds-input-has-icon_right"><input class="slds-input" id="_R_0_" placeholder="Selecciona una fecha" type="text" value="" /><button class="slds-button slds-button_icon slds-input__icon slds-input__icon_right" type="button" aria-haspopup="true" aria-expanded="false"><svg class="slds-button__icon" aria-hidden="true">
+        <div class="slds-form-element__control slds-input-has-icon slds-input-has-icon_right"><input class="slds-input" id="_R_0_" placeholder="Selecciona una fecha" type="text" value="" /><button class="slds-button slds-button_icon slds-input__icon slds-input__icon_right" tabindex="0" type="button" aria-haspopup="true" aria-expanded="false"><svg class="slds-button__icon" aria-hidden="true">
               <use href="/assets/icons/utility-sprite/svg/symbols.svg#event"></use>
             </svg><span class="slds-assistive-text">Abrir calendario</span></button></div>
       </div>
@@ -4244,7 +4244,7 @@ exports[`Story HTML snapshots > DatePicker > PreselectedDate 1`] = `
   <div>
     <div class="slds-dropdown-trigger slds-dropdown-trigger_click ignore-react-onclickoutside">
       <div class="slds-form-element"><label class="slds-form-element__label" for="_R_0_">Date (Preselected)</label>
-        <div class="slds-form-element__control slds-input-has-icon slds-input-has-icon_right"><input class="slds-input" id="_R_0_" placeholder="Pick a Date" type="text" value="12/25/2024" /><button class="slds-button slds-button_icon slds-input__icon slds-input__icon_right" type="button" aria-haspopup="true" aria-expanded="false"><svg class="slds-button__icon" aria-hidden="true">
+        <div class="slds-form-element__control slds-input-has-icon slds-input-has-icon_right"><input class="slds-input" id="_R_0_" placeholder="Pick a Date" type="text" value="12/25/2024" /><button class="slds-button slds-button_icon slds-input__icon slds-input__icon_right" tabindex="0" type="button" aria-haspopup="true" aria-expanded="false"><svg class="slds-button__icon" aria-hidden="true">
               <use href="/assets/icons/utility-sprite/svg/symbols.svg#event"></use>
             </svg><span class="slds-assistive-text">Open Calendar</span></button></div>
       </div>
@@ -4259,7 +4259,7 @@ exports[`Story HTML snapshots > DatePicker > RightAligned 1`] = `
     <div>
       <div class="slds-dropdown-trigger slds-dropdown-trigger_click ignore-react-onclickoutside">
         <div class="slds-form-element"><label class="slds-form-element__label" for="_R_0_">Date</label>
-          <div class="slds-form-element__control slds-input-has-icon slds-input-has-icon_right"><input class="slds-input" id="_R_0_" placeholder="Pick a Date" type="text" value="" /><button class="slds-button slds-button_icon slds-input__icon slds-input__icon_right" type="button" aria-haspopup="true" aria-expanded="false"><svg class="slds-button__icon" aria-hidden="true">
+          <div class="slds-form-element__control slds-input-has-icon slds-input-has-icon_right"><input class="slds-input" id="_R_0_" placeholder="Pick a Date" type="text" value="" /><button class="slds-button slds-button_icon slds-input__icon slds-input__icon_right" tabindex="0" type="button" aria-haspopup="true" aria-expanded="false"><svg class="slds-button__icon" aria-hidden="true">
                 <use href="/assets/icons/utility-sprite/svg/symbols.svg#event"></use>
               </svg><span class="slds-assistive-text">Open Calendar</span></button></div>
         </div>
@@ -4275,7 +4275,7 @@ exports[`Story HTML snapshots > DatePicker > RightToLeft 1`] = `
     <div>
       <div class="slds-dropdown-trigger slds-dropdown-trigger_click ignore-react-onclickoutside">
         <div class="slds-form-element"><label class="slds-form-element__label" for="_R_0_">Date</label>
-          <div class="slds-form-element__control slds-input-has-icon slds-input-has-icon_right"><input class="slds-input" id="_R_0_" placeholder="Pick a Date" type="text" value="" /><button class="slds-button slds-button_icon slds-input__icon slds-input__icon_right" type="button" aria-haspopup="true" aria-expanded="false"><svg class="slds-button__icon" aria-hidden="true">
+          <div class="slds-form-element__control slds-input-has-icon slds-input-has-icon_right"><input class="slds-input" id="_R_0_" placeholder="Pick a Date" type="text" value="" /><button class="slds-button slds-button_icon slds-input__icon slds-input__icon_right" tabindex="0" type="button" aria-haspopup="true" aria-expanded="false"><svg class="slds-button__icon" aria-hidden="true">
                 <use href="/assets/icons/utility-sprite/svg/symbols-rtl.svg#event"></use>
               </svg><span class="slds-assistive-text">Open Calendar</span></button></div>
         </div>
@@ -14356,7 +14356,7 @@ exports[`Story HTML snapshots > SplitView > Base 1`] = `
               </div>
             </div>
           </div>
-          <div class="slds-grid slds-grid_vertical slds-scrollable_none"><a aria-live="polite" style="border-top:0" href="#" role="button" class="slds-split-view__list-header slds-grid slds-text-link_reset"><span aria-sort="Descending"><span class="slds-assistive-text">Sorted by: </span><span>Lead Score<span><svg class="slds-align-top slds-icon slds-icon_xx-small slds-icon-text-default" aria-hidden="true">
+          <div class="slds-grid slds-grid_vertical slds-scrollable_none"><a aria-live="polite" style="border-top:0" href="#" role="button" class="slds-split-view__list-header slds-grid slds-text-link_reset"><span><span class="slds-assistive-text">Sorted by: </span><span>Lead Score<span><svg class="slds-align-top slds-icon slds-icon_xx-small slds-icon-text-default" aria-hidden="true">
                       <use href="/assets/icons/utility-sprite/svg/symbols.svg#arrowdown"></use>
                     </svg></span></span><span class="slds-assistive-text">- Descending</span></span></a>
             <ul class="slds-scrollable_y" aria-label="Select an item to open it in a new workspace tab." role="listbox">
@@ -14544,7 +14544,7 @@ exports[`Story HTML snapshots > SplitView > CustomItemsList 1`] = `
               </div>
             </div>
           </div>
-          <div class="slds-grid slds-grid_vertical slds-scrollable_none"><a aria-live="polite" style="border-top:0" href="#" role="button" class="slds-split-view__list-header slds-grid slds-text-link_reset"><span aria-sort="Descending"><span class="slds-assistive-text">Sorted by: </span><span>Lead Score<span><svg class="slds-align-top slds-icon slds-icon_xx-small slds-icon-text-default" aria-hidden="true">
+          <div class="slds-grid slds-grid_vertical slds-scrollable_none"><a aria-live="polite" style="border-top:0" href="#" role="button" class="slds-split-view__list-header slds-grid slds-text-link_reset"><span><span class="slds-assistive-text">Sorted by: </span><span>Lead Score<span><svg class="slds-align-top slds-icon slds-icon_xx-small slds-icon-text-default" aria-hidden="true">
                       <use href="/assets/icons/utility-sprite/svg/symbols.svg#arrowdown"></use>
                     </svg></span></span><span class="slds-assistive-text">- Descending</span></span></a>
             <ul class="slds-scrollable_y" aria-label="Select an item to open it in a new workspace tab." role="listbox">
@@ -14744,7 +14744,7 @@ exports[`Story HTML snapshots > SplitView > ExternalState 1`] = `
                 </div>
               </div>
             </div>
-            <div class="slds-grid slds-grid_vertical slds-scrollable_none"><a aria-live="polite" style="border-top:0" href="#" role="button" class="slds-split-view__list-header slds-grid slds-text-link_reset"><span aria-sort="Descending"><span class="slds-assistive-text">Sorted by: </span><span>Lead Score<span><svg class="slds-align-top slds-icon slds-icon_xx-small slds-icon-text-default" aria-hidden="true">
+            <div class="slds-grid slds-grid_vertical slds-scrollable_none"><a aria-live="polite" style="border-top:0" href="#" role="button" class="slds-split-view__list-header slds-grid slds-text-link_reset"><span><span class="slds-assistive-text">Sorted by: </span><span>Lead Score<span><svg class="slds-align-top slds-icon slds-icon_xx-small slds-icon-text-default" aria-hidden="true">
                         <use href="/assets/icons/utility-sprite/svg/symbols.svg#arrowdown"></use>
                       </svg></span></span><span class="slds-assistive-text">- Descending</span></span></a>
               <ul class="slds-scrollable_y" aria-label="Select an item to open it in a new workspace tab." role="listbox">
@@ -14917,7 +14917,7 @@ exports[`Story HTML snapshots > SplitView > Multiple 1`] = `
               </div>
             </div>
           </div>
-          <div class="slds-grid slds-grid_vertical slds-scrollable_none"><a aria-live="polite" style="border-top:0" href="#" role="button" class="slds-split-view__list-header slds-grid slds-text-link_reset"><span aria-sort="Descending"><span class="slds-assistive-text">Sorted by: </span><span>Lead Score<span><svg class="slds-align-top slds-icon slds-icon_xx-small slds-icon-text-default" aria-hidden="true">
+          <div class="slds-grid slds-grid_vertical slds-scrollable_none"><a aria-live="polite" style="border-top:0" href="#" role="button" class="slds-split-view__list-header slds-grid slds-text-link_reset"><span><span class="slds-assistive-text">Sorted by: </span><span>Lead Score<span><svg class="slds-align-top slds-icon slds-icon_xx-small slds-icon-text-default" aria-hidden="true">
                       <use href="/assets/icons/utility-sprite/svg/symbols.svg#arrowdown"></use>
                     </svg></span></span><span class="slds-assistive-text">- Descending</span></span></a>
             <ul class="slds-scrollable_y" aria-label="Select an item to open it in a new workspace tab." aria-multiselectable="true" role="listbox">

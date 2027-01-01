@@ -4,9 +4,13 @@
 // Type-level regression tests, checked by `npm run typecheck`. Each
 // `@ts-expect-error` fails the build if the line below it stops erroring.
 
-import Combobox, { type ComboboxOption } from '../index';
+import Combobox, {
+	type ComboboxOpenData,
+	type ComboboxOption,
+	type ComboboxRequestCloseData,
+} from '../index';
 import Icon from '../../icon';
-import Popover from '../../popover';
+import Popover, { type PopoverRequestCloseTrigger } from '../../popover';
 
 export const options: ComboboxOption[] = [
 	{ id: 'heading', label: 'Accounts', type: 'separator' },
@@ -102,6 +106,31 @@ export const controlledOpen = (
 		selection={[]}
 	/>
 );
+
+export const callbackData = (
+	<Combobox
+		events={{
+			onOpen: (_event, data) => {
+				// @ts-expect-error `ComboboxOpenData` has no `foo`
+				return data.foo;
+			},
+			onRequestClose: (_event, data) => {
+				const trigger: PopoverRequestCloseTrigger | undefined = data.trigger;
+				return trigger === 'cancel';
+			},
+		}}
+		options={options}
+		selection={[]}
+	/>
+);
+
+export const requestCloseTrigger: ComboboxRequestCloseData = {
+	// @ts-expect-error `trigger` is a `PopoverRequestCloseTrigger`
+	trigger: 'escape',
+};
+
+// Later releases can add optional fields to the `object` placeholders.
+export const openDataWithField: ComboboxOpenData = { later: true };
 
 export const removedDefaultValue = (
 	// @ts-expect-error `defaultValue` was removed in v11: pass `value`
