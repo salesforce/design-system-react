@@ -223,6 +223,33 @@ app.use(
 );
 ```
 
+### Right-to-left
+
+For a right-to-left language, set `dir="rtl"` on `<html>` and wrap the app in `<DirectionSettings>`:
+
+```tsx
+import ReactDOM from 'react-dom/client';
+import { DirectionSettings } from '@salesforce/design-system-react';
+
+// <html dir="rtl">
+ReactDOM.createRoot(document.getElementById('root')!).render(
+	<DirectionSettings direction="rtl">
+		<App />
+	</DirectionSettings>
+);
+```
+
+`DirectionSettings` sets what the components compute in JavaScript: the Left and Right arrow keys in
+the date picker and the color picker swatches, the placement of popups, and the `symbols-rtl.svg` icon
+sprite. It does not read `dir`, so set both.
+
+- **Layout:** the SLDS stylesheet is left-to-right only. For the layout to mirror, load a
+  right-to-left build of it, for example one made with [rtlcss](https://rtlcss.com/).
+- **One region:** a nested `<DirectionSettings direction="rtl">` makes only its children right-to-left.
+  Set `dir="rtl"` on the root element of that region too.
+- **User text:** the inputs pass native attributes to the input element, so give an input for text in
+  an unknown language `dir="auto"`.
+
 ## Development
 
 ### Prerequisites

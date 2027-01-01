@@ -31,6 +31,7 @@ createRoot(document.getElementById('root')!).render(
 - **Every control needs a label.** Use `labels.label` (or `label`) for a visible label, or `assistiveText.label` when the label is visually hidden. Icon-only buttons need `assistiveText.icon`.
 - **Use SLDS utility classes for layout**, for example `slds-grid`, `slds-col`, `slds-gutters`, `slds-p-around_medium` and `slds-m-bottom_small`. Don't write CSS for layout that a utility class covers.
 - **Don't override component internals** (SLDS class names inside a component). Use SLDS 2 styling hooks (`--slds-g-*` and `--slds-c-*` custom properties) for color, spacing and typography.
+- **For a right-to-left app, set `dir="rtl"` on `<html>` and wrap the app in `<DirectionSettings direction="rtl">`.** `DirectionSettings` sets the arrow keys, the popup placement and the icon sprite. Layout mirroring needs a right-to-left build of the SLDS stylesheet.
 - **Don't use a deprecated prop.** The props tables mark each one and name its replacement. Use the replacement.
 - **Import types from the component entry point**, for example `import type { ComboboxProps } from '@salesforce/design-system-react/components/combobox';`.
 - **Ignore the `SLDS<Name>` exports** (`SLDSButton`). They are older names for the same components.

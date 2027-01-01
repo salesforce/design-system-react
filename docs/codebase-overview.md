@@ -734,6 +734,16 @@ Implement standard keyboard patterns:
 - `Arrow keys` - Navigate menus
 - `Tab` - Move between focusable elements
 
+### Right-to-left
+
+`DirectionSettings` (`components/direction-settings`) puts the direction (`'ltr'` or `'rtl'`) in a React context. With no provider, the direction is `'ltr'`. A component reads it with `useDirection()` (`components/direction-settings/private/use-direction.ts`). It does not read the `dir` attribute or the locale. The app sets `dir="rtl"` on `<html>` for the layout, and loads a right-to-left build of the SLDS stylesheet, because SLDS ships a left-to-right stylesheet only. A nested `DirectionSettings` makes one region right-to-left.
+
+The direction controls only what the components compute in JavaScript:
+
+- **Arrow keys.** Write a Left or Right arrow handler for LTR, and pass the key through `logicalArrowKey(event.key, direction)` (`utilities/key-direction.ts`). In `'rtl'` it swaps `ArrowLeft` and `ArrowRight`.
+- **Popup placement.** `Dialog` flips `left`/`right` and `start`/`end` with `mapPropToPopperPlacement` (`utilities/dialog-helpers.js`). It tells Floating UI that the layout is never right-to-left, so the placement does not flip twice. A `Portal` node gets `dir="rtl"` in a right-to-left region.
+- **Icons.** `UtilityIcon` loads `symbols-rtl.svg` when `IconSettings` uses `iconPath`.
+
 ### Portal-Based Overflow Escape
 
 Components whose rendered output must escape an ancestor's `overflow: hidden` — menus, dialogs, tooltips, popovers — must render through a portal rather than ask consumers to work around clipping with a manual `overflow` CSS override. This is already established practice in this library: `Modal` renders through `react-modal`'s portal (`portalClassName` prop), `DatePicker` exposes a `portalMount` prop so the consumer controls the mount point, and `Tooltip`'s default positioning modes use a portal (its `relative` mode explicitly opts out). Follow this pattern for any new overlay component instead of introducing a new clipping workaround.
