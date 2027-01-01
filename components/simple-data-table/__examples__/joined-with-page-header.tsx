@@ -7,7 +7,7 @@ import {
 import {
 	Button,
 	ButtonGroup,
-	Dropdown,
+	MenuDropdown,
 	Icon,
 	PageHeader,
 	PageHeaderControl,
@@ -82,7 +82,7 @@ const actions = () => (
 		<ButtonGroup id="button-group-page-header-actions">
 			<Button label="New Lead" />
 			<Button label="Import Leads" />
-			<Dropdown
+			<MenuDropdown
 				align="right"
 				assistiveText={{ icon: 'More Options' }}
 				iconCategory="utility"
@@ -104,7 +104,7 @@ const actions = () => (
 const controls = () => (
 	<Fragment>
 		<PageHeaderControl>
-			<Dropdown
+			<MenuDropdown
 				align="right"
 				id="page-header-dropdown-object-home-content-right"
 				options={[
@@ -126,7 +126,7 @@ const controls = () => (
 			/>
 		</PageHeaderControl>
 		<PageHeaderControl>
-			<Dropdown
+			<MenuDropdown
 				align="right"
 				assistiveText={{ icon: 'Change view' }}
 				iconCategory="utility"
@@ -374,7 +374,7 @@ export default function SimpleDataTableJoinedWithPageHeader() {
 				controls={controls()}
 				title={
 					<h1 className="slds-page-header__title slds-p-right_x-small">
-						<Dropdown
+						<MenuDropdown
 							id="page-header-dropdown-object-home-header"
 							options={[
 								{ label: 'Menu Item One', value: 'A0' },
@@ -436,7 +436,7 @@ export default function SimpleDataTableJoinedWithPageHeader() {
 				</SimpleDataTableColumn>
 				<SimpleDataTableRowActions
 					options={rowActionOptions}
-					dropdown={<Dropdown length="7" options={rowActionOptions} />}
+					dropdown={<MenuDropdown length="7" options={rowActionOptions} />}
 				/>
 			</SimpleDataTable>
 		</div>

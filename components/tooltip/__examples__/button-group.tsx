@@ -1,7 +1,7 @@
 import {
 	Button,
 	ButtonGroup,
-	Dropdown,
+	MenuDropdown,
 	Tooltip,
 } from '@salesforce/design-system-react';
 
@@ -32,7 +32,7 @@ export default function TooltipButtonGroup() {
 				content="Buttonbar Tooltip"
 				variant="list-item"
 				trigger={
-					<Dropdown
+					<MenuDropdown
 						id="options"
 						assistiveText={{ icon: 'More Options' }}
 						buttonVariant="icon"

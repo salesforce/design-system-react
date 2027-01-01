@@ -1,7 +1,7 @@
 import { Fragment, useState } from 'react';
 import {
 	Button,
-	Dropdown,
+	MenuDropdown,
 	Icon,
 	PageHeaderControl,
 	SplitView,
@@ -82,7 +82,7 @@ const listOptions = [
 
 const headerActions = () => (
 	<PageHeaderControl>
-		<Dropdown
+		<MenuDropdown
 			id="header-nav-right-more"
 			align="right"
 			assistiveText={{ icon: 'More Options' }}
@@ -101,7 +101,7 @@ const headerActions = () => (
 const DisplayAsDropdown = () => {
 	const [value, setValue] = useState('B0');
 	return (
-		<Dropdown
+		<MenuDropdown
 			id="header-right-refresh"
 			assistiveText={{ icon: 'Checkmark with right icon' }}
 			buttonVariant="icon"
@@ -158,7 +158,7 @@ const headerControls = () => (
 const headerTitle = (
 	<div className="slds-media__body">
 		<h1 className="slds-text-heading_small slds-text-color_default slds-p-right_x-small">
-			<Dropdown
+			<MenuDropdown
 				id="header-title-leads"
 				options={[
 					{ label: 'Menu Item One', value: 'A0' },

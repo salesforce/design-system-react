@@ -9,15 +9,15 @@ import Modal from 'react-modal';
  */
 export type SettingsAppElement = string | HTMLElement;
 
-/** Global settings for the components. */
-export interface GlobalSettings {
+/** The `Settings` object: global settings for the components. */
+export type GlobalSettings = {
 	/**
 	 * Sets the path to the assets folder. A falsy `path` is ignored.
 	 * Defaults to `'assets/'`.
 	 */
-	setAssetsPath: (path?: string | null) => void;
+	readonly setAssetsPath: (path?: string | null) => void;
 	/** Returns the path to the assets folder. */
-	getAssetsPath: () => string;
+	readonly getAssetsPath: () => string;
 	/**
 	 * Sets the part of your app that `Modal` hides from assistive technology
 	 * (with `aria-hidden`) while a modal is open. Pass the root node of your
@@ -25,10 +25,10 @@ export interface GlobalSettings {
 	 * `Modal` hides `body`, and this disables some assistive technologies.
 	 * A falsy `el` is ignored.
 	 */
-	setAppElement: (el?: SettingsAppElement | null) => void;
+	readonly setAppElement: (el?: SettingsAppElement | null) => void;
 	/** Returns the value given to `setAppElement`, or `undefined` if it is not set. */
-	getAppElement: () => SettingsAppElement | undefined;
-}
+	readonly getAppElement: () => SettingsAppElement | undefined;
+};
 
 let assetsPath = 'assets/';
 let appRoot: SettingsAppElement | undefined;

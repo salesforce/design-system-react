@@ -207,15 +207,18 @@ if (!existsSync(rootIndex)) {
 }
 
 // A root export with a `/** @deprecated ... */` comment is left out, so the
-// docs show only the name to use.
+// docs show only the name to use. The comment is on the specifier
+// (`export { /** @deprecated ... */ default as X } from …`), where TypeScript
+// reads it, or before the statement.
 const EXPORT_RE =
-	/(?:\/\*\*((?:(?!\*\/)[^])*)\*\/\s*)?export \{ default as (\w+) \} from '\.\/([^']+)';/g;
+	/(?:\/\*\*((?:(?!\*\/)[^])*)\*\/\s*)?export \{\s*(?:\/\*\*((?:(?!\*\/)[^])*)\*\/\s*)?default as (\w+),?\s*\} from '\.\/([^']+)';/g;
 const byModule = new Map<string, string[]>();
-for (const [, comment, name, modulePath] of readFileSync(
+for (const [, comment, specifierComment, name, modulePath] of readFileSync(
 	rootIndex,
 	'utf8'
 ).matchAll(EXPORT_RE)) {
-	if (comment?.includes('@deprecated')) continue;
+	if (`${comment ?? ''}${specifierComment ?? ''}`.includes('@deprecated'))
+		continue;
 	byModule.set(modulePath, [...(byModule.get(modulePath) ?? []), name]);
 }
 

@@ -12,10 +12,11 @@ export interface MenuDropdownTriggerProps {
     ref: (element: HTMLElement | null) => void;
     tabIndex?: number;
 }
-export interface ButtonTriggerInjectedProps {
+export interface MenuDropdownButtonTriggerInjectedProps {
     trigger?: TriggerRender<MenuDropdownTriggerProps>;
 }
-export interface ButtonTriggerProps {
+export type ButtonTriggerInjectedProps = MenuDropdownButtonTriggerInjectedProps;
+export interface MenuDropdownButtonTriggerProps {
     assistiveText?: Record<string, unknown>;
     children?: ReactElement<ButtonProps>;
     className?: string | string[] | Record<string, boolean>;
@@ -45,13 +46,14 @@ export interface ButtonTriggerProps {
     tabIndex?: number;
     style?: React.CSSProperties;
 }
-declare const _default: React.ForwardRefExoticComponent<ButtonTriggerProps & React.RefAttributes<HTMLDivElement>>;
+export type ButtonTriggerProps = MenuDropdownButtonTriggerProps;
+declare const _default: React.ForwardRefExoticComponent<MenuDropdownButtonTriggerProps & React.RefAttributes<HTMLDivElement>>;
 export default _default;
 
 // ── @salesforce/design-system-react/components/menu-dropdown ──
 import MenuDropdown from "./menu-dropdown.js";
 export default MenuDropdown;
-export type { MenuDropdownProps, MenuDropdownOption, MenuDropdownItemOption, MenuDropdownHeaderOption, MenuDropdownDividerOption, MenuDropdownOptionIcon, DropdownNubbinPosition, MenuDropdownRenderMenuItemData, MenuDropdownSelectData, MenuDropdownOpenData, MenuDropdownOpenEvent, MenuDropdownCloseData, MenuDropdownCloseEvent, MenuDropdownRequestOpenData, MenuDropdownRequestCloseData, MenuDropdownValue, MenuDropdownTriggerProps, } from "./menu-dropdown.js";
+export type { MenuDropdownProps, MenuDropdownOption, MenuDropdownItemOption, MenuDropdownHeaderOption, MenuDropdownDividerOption, MenuDropdownOptionIcon, MenuDropdownNubbinPosition, MenuDropdownRenderMenuItemData, MenuDropdownSelectData, MenuDropdownOpenData, MenuDropdownOpenEvent, MenuDropdownCloseData, MenuDropdownCloseEvent, MenuDropdownRequestOpenData, MenuDropdownRequestCloseData, MenuDropdownValue, MenuDropdownTriggerProps, DropdownNubbinPosition, } from "./menu-dropdown.js";
 export type { TriggerRender } from "../../types/common.js";
 export { DropdownNubbinPositions, ListItem, ListItemLabel, } from "./menu-dropdown.js";
 
@@ -72,8 +74,9 @@ declare const DropdownNubbinPositionsArray: readonly [
     "bottom",
     "bottom right"
 ];
-export type DropdownNubbinPosition = (typeof DropdownNubbinPositionsArray)[number];
-export declare const DropdownNubbinPositions: readonly DropdownNubbinPosition[];
+export type MenuDropdownNubbinPosition = (typeof DropdownNubbinPositionsArray)[number];
+export type DropdownNubbinPosition = MenuDropdownNubbinPosition;
+export declare const DropdownNubbinPositions: readonly MenuDropdownNubbinPosition[];
 export interface MenuDropdownOptionIcon {
     name: string;
     category: IconCategory;
@@ -164,7 +167,7 @@ export interface MenuDropdownBaseProps {
     menuPosition?: "absolute" | "overflowBoundaryElement" | "relative";
     menuStyle?: React.CSSProperties;
     multiple?: boolean;
-    nubbinPosition?: DropdownNubbinPosition;
+    nubbinPosition?: MenuDropdownNubbinPosition;
     onBlur?: (event: FocusEvent) => void;
     onClick?: (event: MouseEvent | KeyboardEvent) => void;
     onClose?: (event: MenuDropdownCloseEvent, data: MenuDropdownCloseData) => void;

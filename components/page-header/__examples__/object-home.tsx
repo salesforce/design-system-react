@@ -3,7 +3,7 @@ import { Fragment } from 'react';
 import {
 	Button,
 	ButtonGroup,
-	Dropdown,
+	MenuDropdown,
 	Icon,
 	PageHeader,
 	PageHeaderControl,
@@ -14,7 +14,7 @@ export default function ObjectHomePageHeader() {
 		<PageHeaderControl>
 			<ButtonGroup variant="list" id="button-group-page-header-actions">
 				<Button label="New" />
-				<Dropdown
+				<MenuDropdown
 					align="right"
 					assistiveText={{ icon: 'More Options' }}
 					iconCategory="utility"
@@ -36,7 +36,7 @@ export default function ObjectHomePageHeader() {
 	const controls = () => (
 		<Fragment>
 			<PageHeaderControl>
-				<Dropdown
+				<MenuDropdown
 					align="right"
 					id="page-header-dropdown-object-home-content-right"
 					options={[
@@ -58,7 +58,7 @@ export default function ObjectHomePageHeader() {
 				/>
 			</PageHeaderControl>
 			<PageHeaderControl>
-				<Dropdown
+				<MenuDropdown
 					align="right"
 					assistiveText={{ icon: 'Change view' }}
 					iconCategory="utility"
@@ -134,7 +134,7 @@ export default function ObjectHomePageHeader() {
 			info="10 items • Updated 13 minutes ago"
 			label="Opportunities"
 			nameSwitcherDropdown={
-				<Dropdown
+				<MenuDropdown
 					assistiveText={{ icon: 'Name Switcher' }}
 					buttonClassName="slds-button_icon-small"
 					buttonVariant="icon"
