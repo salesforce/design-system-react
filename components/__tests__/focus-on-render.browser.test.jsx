@@ -164,7 +164,6 @@ const renderedByStories = [
 const notComponents = [
 	'DirectionSettingsContext',
 	'Settings',
-	'UNSAFE_DirectionSettings',
 	'comboboxAddSubheadings',
 	'comboboxFilterAndLimit',
 	'log',
