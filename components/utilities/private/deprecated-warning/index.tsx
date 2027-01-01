@@ -6,10 +6,10 @@
 // ### React
 
 // ## Constants
-import { DEPRECATED_WARNING } from '../../../utilities/constants';
+import { DEPRECATED_WARNING } from '../../../../utilities/constants';
 
-import Alert from '../../alert';
-import AlertContainer from '../../alert/container';
+import Alert from '../../../alert';
+import AlertContainer from '../../../alert/container';
 
 /**
  * A utility component that is used to highlight a deprecated component.

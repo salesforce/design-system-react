@@ -57,8 +57,8 @@ export { DropdownNubbinPositions, ListItem, ListItemLabel, } from "./menu-dropdo
 
 // ── @salesforce/design-system-react/components/menu-dropdown/menu-dropdown ──
 import React, { type ReactNode, type MouseEvent, type KeyboardEvent, type FocusEvent } from "react";
-import ListItem from "../utilities/menu-list/item.js";
-import ListItemLabel from "../utilities/menu-list/item-label.js";
+import ListItem from "../utilities/private/menu-list/item.js";
+import ListItemLabel from "../utilities/private/menu-list/item-label.js";
 import type { IconCategory } from "../../types/common.js";
 import type { TriggerRender } from "../../types/common.js";
 import type { MenuDropdownTriggerProps } from "./button-trigger.js";

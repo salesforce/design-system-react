@@ -3,13 +3,13 @@
 
 import React, { useContext } from 'react';
 import Svg from './svg';
-import { DIRECTIONS } from '../UNSAFE_direction';
-import LanguageDirection from '../UNSAFE_direction/private/language-direction';
+import { DIRECTIONS } from '../../UNSAFE_direction';
+import LanguageDirection from '../../UNSAFE_direction/private/language-direction';
 import {
 	IconSettingsContext,
 	type IconSettingsContextValue,
-} from '../../icon-settings/index';
-import type { IconInlineData, IconSvgProps } from '../../icon';
+} from '../../../icon-settings/index';
+import type { IconInlineData, IconSvgProps } from '../../../icon';
 
 export type { IconInlineData, IconSvgProps };
 

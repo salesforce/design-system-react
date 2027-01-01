@@ -18,8 +18,7 @@
  *
  * The public files are the ones the `package.json` `exports` map resolves to,
  * with its `null` entries applied (`utilities/`, every `private/` folder,
- * `check-props`, `components/utilities/dialog` and `utility-icon` are
- * blocked). An internal file is included only when a public file imports it,
+ * including `components/utilities/private`, and `check-props` are blocked). An internal file is included only when a public file imports it,
  * directly or transitively, since its declarations are then part of the
  * contract. Comments are stripped so doc edits aren't churn.
  *

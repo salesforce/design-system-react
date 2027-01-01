@@ -3,9 +3,9 @@
 
 import React from 'react';
 import UtilityIcon from './index';
-import exportIsDeprecated from '../../../utilities/warning/export-is-deprecated';
-import { REMOVAL_VERSION } from '../../../utilities/warning/removal-version';
-import type { IconSvgProps } from '../../icon';
+import exportIsDeprecated from '../../../../utilities/warning/export-is-deprecated';
+import { REMOVAL_VERSION } from '../../../../utilities/warning/removal-version';
+import type { IconSvgProps } from '../../../icon';
 
 /**
  * The root `UtilityIcon` export: the internal `UtilityIcon`, with a one-time

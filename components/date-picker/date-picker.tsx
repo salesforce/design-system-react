@@ -17,7 +17,7 @@ import React, {
 import assign from 'lodash.assign';
 import classNames from 'classnames';
 
-import Dialog from '../utilities/dialog';
+import Dialog from '../utilities/private/dialog';
 import CalendarWrapper from './private/calendar-wrapper';
 import InputIcon from '../icon/input-icon';
 import Input from '../input';

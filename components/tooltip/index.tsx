@@ -25,7 +25,7 @@ import { POPOVER_TOOLTIP } from '../../utilities/constants';
 import { renderTrigger } from '../../utilities/merge-props';
 import type { TriggerRender } from '../../types/common';
 
-import Dialog from '../utilities/dialog';
+import Dialog from '../utilities/private/dialog';
 import Icon from '../icon';
 // eslint-disable-next-line import/no-cycle
 import Button from '../button';

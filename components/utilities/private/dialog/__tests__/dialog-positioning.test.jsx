@@ -1,7 +1,7 @@
 import { render, fireEvent, screen, act } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import IconSettings from '../../../icon-settings';
-import Dropdown from '../../../menu-dropdown';
+import IconSettings from '../../../../icon-settings';
+import Dropdown from '../../../../menu-dropdown';
 
 // Count how many times the Dialog asks `@floating-ui/dom` to compute a
 // position, while delegating to the real implementation so behavior is

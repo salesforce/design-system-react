@@ -49,9 +49,7 @@ class Svg extends React.Component<SvgProps> {
 		ellipses: Record<string, unknown> | Record<string, unknown>[]
 	) => {
 		if (ellipses instanceof Array) {
-			return ellipses.map((item, index) => (
-				<ellipse key={index} {...item} />
-			));
+			return ellipses.map((item, index) => <ellipse key={index} {...item} />);
 		}
 		return <ellipse key="ellipseSVG" {...ellipses} />;
 	};

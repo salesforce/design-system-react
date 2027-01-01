@@ -4,8 +4,8 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { render } from '@testing-library/react';
 
-import { UtilityIcon, SLDSUtilityIcon, Icon } from '../../../index';
-import IconSettings from '../../../icon-settings';
+import { UtilityIcon, SLDSUtilityIcon, Icon } from '../../../../index';
+import IconSettings from '../../../../icon-settings';
 
 const renderInSettings = (ui) =>
 	render(<IconSettings iconPath="/assets/icons">{ui}</IconSettings>);

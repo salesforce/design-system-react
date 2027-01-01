@@ -11,7 +11,7 @@ import { describe, it, expect, vi } from 'vitest';
 import Dropdown from '../../menu-dropdown';
 import IconSettings from '../../icon-settings';
 import Tooltip from '../../tooltip';
-import List from '../../utilities/menu-list';
+import List from '../../utilities/private/menu-list';
 import { keyObjects } from '../../../utilities/key-code';
 import EventUtil from '../../../utilities/event';
 

@@ -22,7 +22,7 @@ import findIndex from 'lodash.findindex';
 import classNames from 'classnames';
 
 import Button from '../button';
-import Dialog from '../utilities/dialog';
+import Dialog from '../utilities/private/dialog';
 import InnerInput from '../input/private/inner-input';
 import InputIcon from '../icon/input-icon';
 import Menu, { getOptionLabel } from './private/menu';

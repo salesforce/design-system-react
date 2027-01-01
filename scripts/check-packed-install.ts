@@ -19,11 +19,22 @@
  *                            `.cts` (`require` condition) file;
  *   3. the runtime consumers check each entry point has every value export its
  *      installed types declare; the TypeScript consumers must type-check with
- *      `skipLibCheck: false`, so the published declarations are checked too.
+ *      `skipLibCheck: false`, so the published declarations are checked too;
+ *   4. each consumer also imports every internal `components/utilities`
+ *      module: each module under a `private/` folder there, which the
+ *      `exports` map blocks, and each module of `components/utilities/private`
+ *      at its old path, directly under `components/utilities`. `import()`
+ *      and `require()` must throw `ERR_PACKAGE_PATH_NOT_EXPORTED` (blocked)
+ *      or `ERR_MODULE_NOT_FOUND`/`MODULE_NOT_FOUND` (an old path that no `null`
+ *      entry blocks), and
+ *      TypeScript must report TS2307 ("Cannot find module") for each import,
+ *      and no other error.
  *
  * The entry points are each `exports` key, plus every source module under
- * `components/` that a `./components/*` pattern exports, so a module the build
- * or the `files` field drops is reported rather than silently skipped.
+ * `components/` that a `./components/*` pattern exports, and the bare folder
+ * of each public `components/utilities/<name>` module (`UNSAFE_direction`),
+ * so a module the build or the `files` field drops is reported rather than
+ * silently skipped.
  *
  * Regression check for #3237: alpha.4 shipped types for 18 entry points whose
  * runtime modules were missing.
@@ -46,11 +57,16 @@ import { fileURLToPath } from 'url';
 import ts from 'typescript';
 
 import {
+	type BlockedReason,
+	blockedRuntimeFixtureSource,
+	blockedUtilitySubpaths,
 	componentDirSubpaths,
 	componentFileSubpaths,
 	entryPointSpecifiers,
+	matchExport,
 	runtimeFixtureSource,
 	typesFixtureSource,
+	utilityDirSubpaths,
 	valueExportNames,
 } from './package-entry-points.ts';
 
@@ -153,8 +169,36 @@ try {
 
 	const specs = entryPointSpecifiers(pkg, manifest.exports, [
 		...componentDirSubpaths(root),
+		...utilityDirSubpaths(root),
 		...componentFileSubpaths(root),
 	]).filter((spec) => !NOT_ENTRY_POINTS.has(spec.slice(pkg.length + 1)));
+
+	// The internal `components/utilities` modules: the shared child components
+	// and helpers in `components/utilities/private` (at that path and at their
+	// old path), and the `private/` folders of the public modules.
+	const blockedExpected = new Map<string, BlockedReason>();
+	for (const [subpath, reason] of blockedUtilitySubpaths(
+		componentFileSubpaths(root),
+		manifest.exports
+	)) {
+		if (
+			reason === 'blocked' &&
+			matchExport(manifest.exports, `./${subpath}`) !== null
+		) {
+			failures.push(
+				`${pkg}/${subpath}: the exports map does not block this internal module`
+			);
+		}
+		blockedExpected.set(`${pkg}/${subpath}`, reason);
+	}
+	const blockedSpecs = [...blockedExpected.keys()];
+	if (
+		!blockedSpecs.includes(`${pkg}/components/utilities/private/utility-icon`)
+	) {
+		failures.push(
+			'no components/utilities/private modules found: the blocked-import check would pass vacuously'
+		);
+	}
 
 	// The value exports each entry point's installed types declare, resolved
 	// from a consumer folder so the tarball's `exports` map is the one applied.
@@ -198,23 +242,29 @@ try {
 		const dir = join(temp, kind);
 		write(join(dir, 'package.json'), { private: true, type });
 		write(join(dir, file), runtimeFixtureSource(kind, expected));
-		const result = spawnSync(process.execPath, [file], {
-			cwd: dir,
-			encoding: 'utf8',
-			maxBuffer: 64 * 1024 * 1024,
-		});
-		let reported: string[] | undefined;
-		try {
-			reported = JSON.parse(result.stdout);
-		} catch {
-			reported = undefined;
-		}
-		if (result.status !== 0 || !reported) {
-			failures.push(
-				`${kind} consumer exited ${result.status}: ${result.stderr.trim().split('\n')[0]}`
-			);
-		} else {
-			failures.push(...reported);
+		write(
+			join(dir, 'blocked.js'),
+			blockedRuntimeFixtureSource(kind, blockedExpected)
+		);
+		for (const entry of [file, 'blocked.js']) {
+			const result = spawnSync(process.execPath, [entry], {
+				cwd: dir,
+				encoding: 'utf8',
+				maxBuffer: 64 * 1024 * 1024,
+			});
+			let reported: string[] | undefined;
+			try {
+				reported = JSON.parse(result.stdout);
+			} catch {
+				reported = undefined;
+			}
+			if (result.status !== 0 || !reported) {
+				failures.push(
+					`${kind} consumer ${entry} exited ${result.status}: ${result.stderr.trim().split('\n')[0]}`
+				);
+			} else {
+				failures.push(...reported);
+			}
 		}
 	}
 
@@ -272,6 +322,48 @@ try {
 				...errors.map((line) => `${name}: ${line.replace(`${temp}/`, '')}`)
 			);
 		}
+
+		// The blocked imports, in their own project: every one must fail with
+		// TS2307, and nothing else may fail.
+		const blockedFiles = files.map(
+			(file) => `blocked.${file.split('.').pop()}`
+		);
+		const blockedConfig = join(dir, 'tsconfig.blocked.json');
+		write(blockedConfig, {
+			extends: './tsconfig.json',
+			files: blockedFiles,
+		});
+		for (const file of blockedFiles) {
+			write(join(dir, file), typesFixtureSource(blockedSpecs));
+		}
+		const blocked = spawnSync(tsc, ['-p', blockedConfig, '--pretty', 'false'], {
+			cwd: dir,
+			encoding: 'utf8',
+			maxBuffer: 64 * 1024 * 1024,
+		});
+		const blockedErrors = `${blocked.stdout}${blocked.stderr}`
+			.split('\n')
+			.filter((line) => line.trim());
+		for (const line of blockedErrors) {
+			if (!line.includes('error TS2307:')) {
+				failures.push(`${name} (blocked): ${line.replace(`${temp}/`, '')}`);
+			}
+		}
+		for (const file of blockedFiles) {
+			for (const spec of blockedSpecs) {
+				const reported = blockedErrors.some(
+					(line) =>
+						line.includes(`${file}(`) &&
+						line.includes('error TS2307:') &&
+						line.includes(`'${spec}'`)
+				);
+				if (!reported) {
+					failures.push(
+						`${name} (blocked): ${file} resolves '${spec}', which the exports map blocks`
+					);
+				}
+			}
+		}
 	}
 
 	if (failures.length) {
@@ -283,7 +375,8 @@ try {
 	} else {
 		log(
 			`${specs.length} entry points load from the installed tarball (ESM, CJS) ` +
-				`and type-check (bundler; node16 import and require).`
+				`and type-check (bundler; node16 import and require); ` +
+				`${blockedSpecs.length} internal components/utilities imports fail.`
 		);
 	}
 } finally {

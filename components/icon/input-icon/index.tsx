@@ -18,7 +18,7 @@ import classNames from 'classnames';
 import isFunction from 'lodash.isfunction';
 
 // ## Children
-import UtilityIcon from '../../utilities/utility-icon';
+import UtilityIcon from '../../utilities/private/utility-icon';
 import Button from '../../button';
 import type { IconCategory } from '../../../types/common';
 import type { IconInlineData } from '../index';

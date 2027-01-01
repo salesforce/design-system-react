@@ -6,11 +6,11 @@
  */
 import assign from 'lodash.assign';
 
-import KEYS from '../../../utilities/key-code';
-import mapKeyEventCallbacks from '../../../utilities/key-callbacks';
-import EventUtil from '../../../utilities/event';
+import KEYS from '../../../../utilities/key-code';
+import mapKeyEventCallbacks from '../../../../utilities/key-callbacks';
+import EventUtil from '../../../../utilities/event';
 
-import BaseSLDSPill from '../../../components/pill';
+import BaseSLDSPill from '../../../pill';
 
 // The listbox Pill passes DOM attributes (`tabIndex`, `aria-selected`) and
 // legacy event shapes that the standalone `PillProps` interface does not model.

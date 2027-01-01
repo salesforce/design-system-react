@@ -4,7 +4,7 @@
 import React from 'react';
 import classNames from 'classnames';
 
-import UtilityIcon from '../../utilities/utility-icon';
+import UtilityIcon from '../../utilities/private/utility-icon';
 import { PROGRESS_INDICATOR_PATH } from '../../../utilities/constants';
 import { useRovingTabIndex } from './use-roving-tab-index';
 import {

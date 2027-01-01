@@ -2,8 +2,8 @@
 /* Licensed under BSD 3-Clause - see LICENSE.txt or git.io/sfdc-license */
 /* eslint-disable import/no-mutable-exports */
 
-import urlExists from '../../../utilities/warning/url-exists';
-import { DIRECTIONS } from '../UNSAFE_direction';
+import urlExists from '../../../../utilities/warning/url-exists';
+import { DIRECTIONS } from '../../UNSAFE_direction';
 
 let checkProps = function checkPropsFunction() {};
 

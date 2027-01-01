@@ -13,7 +13,7 @@ import {
 } from 'react';
 import classNames from 'classnames';
 import { PILL } from '../../utilities/constants';
-import UtilityIcon from '../utilities/utility-icon';
+import UtilityIcon from '../utilities/private/utility-icon';
 import KEYS from '../../utilities/key-code';
 import EventUtil from '../../utilities/event';
 
