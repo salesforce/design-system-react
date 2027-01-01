@@ -402,6 +402,7 @@ Removed props are ignored at runtime, kept off the DOM, and log a development wa
 - **Breaking (runtime)**: `events.onClose` on a requested close → `events.onRequestClose` fires for every close path; `events.onClose` on real transitions
 - **Breaking (runtime)**: `input`, `popover` props overwritten → They win over the defaults; `input` `onChange` runs alongside
 - **Breaking**: `events` callbacks typed `data` as `Record<string, unknown>`; `onRequestClose` passed `{}` → Named `Combobox*Data` types, so `data.foo` is a type error. `onRequestClose` passes `{ trigger }`: `'cancel'`, or `'clickOutside'` in the popover variant
+- **Breaking**: `comboboxFilterAndLimit`, `comboboxAddSubheadings` typed `any` → Generic over `ComboboxOption`; `comboboxFilterAndLimit` requires `options` and `selection`
 
 ### `DataTable`
 
