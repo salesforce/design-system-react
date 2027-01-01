@@ -28,7 +28,11 @@
  * triggers the base branch's .github/workflows/npm-publish.yml.
  *
  * `publishConfig.tag` is kept in step with the version: `alpha` / `beta` / `rc`
- * for prereleases, removed for stable releases (so they publish as `latest`).
+ * for prereleases. A stable release on master removes it, so it publishes as
+ * `latest`. A stable release on a maintenance branch keeps the branch's own
+ * non-prerelease tag (0.10.x publishes as `legacy`), and the follow-up
+ * `gh release create` gets `--latest=false` so GitHub's "Latest" release stays
+ * on the current major.
  *
  * ROADMAP.md is updated too: the banner version ("the latest release is
  * `<version>`"), the Status Snapshot date and its counts line (see
@@ -72,6 +76,7 @@ const MIGRATION = 'docs/migration-v11.md';
 const migrationPath = `${root}${MIGRATION}`;
 const REPO = 'salesforce/design-system-react';
 const SEMVER = /^\d+\.\d+\.\d+(-([a-z]+)\.\d+)?$/;
+const PRERELEASE_TAGS = ['alpha', 'beta', 'rc'];
 
 interface PackageJson {
 	publishConfig?: Record<string, unknown>;
@@ -156,7 +161,18 @@ if (version === current) fail(`${base} is already at ${version}`);
 if (git('ls-remote', '--tags', 'origin', `v${version}`))
 	fail(`tag v${version} already exists`);
 
-const distTag = version.match(SEMVER)?.[2]; // undefined for stable
+const prereleaseTag = version.match(SEMVER)?.[2]; // undefined for stable
+// A maintenance branch publishes its stable releases under its own tag
+// (`legacy` for 0.10.x), so they don't take `latest` from the current major.
+const baseTag: unknown = basePkg.publishConfig?.tag;
+const maintenanceTag =
+	!prereleaseTag &&
+	base !== 'master' &&
+	typeof baseTag === 'string' &&
+	!PRERELEASE_TAGS.includes(baseTag)
+		? baseTag
+		: undefined;
+const distTag = prereleaseTag ?? maintenanceTag; // undefined: `latest`
 const branch = `chore/release-${version}`;
 const title = `chore(release): update version to ${version}`;
 const originalBranch = git('rev-parse', '--abbrev-ref', 'HEAD');
@@ -370,7 +386,7 @@ try {
 		...(migration && migrationSummary(migration)
 			? ['', migrationSummary(migration)]
 			: []),
-		...(roadmap && !distTag
+		...(roadmap && !prereleaseTag
 			? [
 					'',
 					'This is a stable release: update the status and the npm tag in the `ROADMAP.md` banner and the Publishing row by hand. The release script changed only the version, the snapshot date and the counts.',
@@ -406,7 +422,7 @@ try {
 		? `--notes-file <(npx tsx scripts/changelog.ts --section ${version})`
 		: '--generate-notes';
 	console.log(
-		`After it merges: gh release create v${version} --target ${base} ${notes}${distTag ? ' --prerelease' : ''}`
+		`After it merges: gh release create v${version} --target ${base} ${notes}${prereleaseTag ? ' --prerelease' : ''}${maintenanceTag ? ' --latest=false' : ''}`
 	);
 } finally {
 	git('switch', originalBranch);
