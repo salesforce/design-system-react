@@ -454,6 +454,18 @@ const components = [
 				data: { trigger: 'cancel' },
 			},
 			{
+				// The native `mousedown` of a click outside the root, as Popover reports it
+				callback: 'onRequestClose',
+				interactions: {
+					outside: {
+						setup: openWith('#combobox'),
+						target: () => document.body,
+					},
+				},
+				eventTypes: ['mousedown'],
+				data: { trigger: 'clickOutside' },
+			},
+			{
 				callback: 'onClose',
 				interactions: {
 					escape: {
