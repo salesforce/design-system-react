@@ -832,9 +832,9 @@ DSR follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html) from 11.0
 **Fix forward.** There are no long-lived maintenance branches for 11.x. Security, accessibility and bug fixes land on `master` and ship in the next patch or minor of the current major. This works because of the rules above and the [testing-query contract](#breaking-change-taxonomy): nothing is removed or renamed within 11, and role- and label-based tests keep passing, so upgrading to the latest 11.x is the way to get fixes. Consumers who want to control when changes arrive should:
 
 - depend on a tilde range (`~11.y.0`) to take patches automatically and minors deliberately;
-- run their own CI against the `rc` dist-tag (`npm install @salesforce/design-system-react@rc`) before each stable release.
+- run their own CI against the `rc` dist-tag (`npm install @salesforce/design-system-react@rc`) when a release candidate is published.
 
-The 0.10.x line predates this policy and gets maintenance releases from the [`0.10.x` branch](https://github.com/salesforce/design-system-react/tree/0.10.x) only.
+The 0.10.x line predates this policy. It gets maintenance releases from the [`0.10.x` branch](https://github.com/salesforce/design-system-react/tree/0.10.x) only, published under the `legacy` npm tag (`npm install @salesforce/design-system-react@legacy`), so they never take `latest` from 11.x. 0.10.x gets no new features; pull requests that fix P0 or P1 issues may be accepted.
 
 ### Breaking-Change Taxonomy
 
