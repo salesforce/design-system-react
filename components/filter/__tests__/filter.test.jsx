@@ -160,4 +160,60 @@ describe('SLDSFilter', () => {
 			});
 		});
 	});
+
+	describe('Remove button name', () => {
+		const removeButton = (props) => {
+			const { container } = render(
+				<IconSettings iconPath="/assets/icons">
+					<Filter {...props}>
+						<div>Filter content</div>
+					</Filter>
+				</IconSettings>
+			);
+			return container.querySelector('.slds-button_icon[title]');
+		};
+
+		it('names the button from string property and predicate', () => {
+			const button = removeButton({
+				property: 'Show Me',
+				predicate: 'All Opportunities',
+			});
+			expect(button).toHaveAttribute(
+				'title',
+				'Remove Filter: Show Me All Opportunities'
+			);
+			expect(button).toHaveTextContent(
+				'Remove Filter: Show Me All Opportunities'
+			);
+		});
+
+		it('leaves "[object Object]" out of the name for an element property', () => {
+			const button = removeButton({
+				property: <b>Show Me</b>,
+				predicate: 'All Opportunities',
+			});
+			expect(button.getAttribute('title')).not.toContain('[object Object]');
+			expect(button).not.toHaveTextContent('[object Object]');
+			expect(button).toHaveAttribute(
+				'title',
+				'Remove Filter: All Opportunities'
+			);
+		});
+
+		it('falls back to "Remove Filter" when no text is left', () => {
+			const button = removeButton({
+				property: <b>Show Me</b>,
+				predicate: <i>All</i>,
+			});
+			expect(button).toHaveAttribute('title', 'Remove Filter');
+		});
+
+		it('uses the removeFilter assistive text when set', () => {
+			const button = removeButton({
+				property: <b>Show Me</b>,
+				assistiveText: { removeFilter: 'Delete it' },
+			});
+			expect(button).toHaveAttribute('title', 'Delete it');
+		});
+	});
 });

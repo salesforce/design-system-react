@@ -59,6 +59,26 @@ export interface FilterProps {
 	property?: React.ReactNode;
 }
 
+// `property` and `predicate` are ReactNodes. Only their text goes in the default name of the
+// remove button: an element would print as "[object Object]".
+const textOf = (node: React.ReactNode): string =>
+	React.Children.toArray(node)
+		.filter(
+			(child): child is string | number =>
+				typeof child === 'string' || typeof child === 'number'
+		)
+		.join('');
+
+const defaultRemoveFilterText = (
+	property: React.ReactNode,
+	predicate: React.ReactNode
+): string => {
+	const parts = [textOf(property), textOf(predicate)].filter(Boolean);
+	return parts.length > 0
+		? `Remove Filter: ${parts.join(' ')}`
+		: 'Remove Filter';
+};
+
 const defaultAssistiveText: FilterAssistiveText = {
 	editFilter: 'Edit filter:',
 	editFilterHeading: 'Choose filter criteria',
@@ -108,7 +128,7 @@ const Filter: React.FC<FilterProps> = ({
 			...assistiveTextProp,
 			removeFilter:
 				assistiveTextProp?.removeFilter ||
-				`Remove Filter: ${property} ${predicate}`,
+				defaultRemoveFilterText(property, predicate),
 		}),
 		[assistiveTextProp, property, predicate]
 	);

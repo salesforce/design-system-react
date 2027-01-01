@@ -4,7 +4,7 @@
  *
  *   npm run eval:llm-docs                       # Sonnet, 3 trials, docs and no-docs runs
  *   npm run eval:llm-docs -- --write            # also record the result in the docs and README
- *   npm run eval:llm-docs -- --reference        # grade the reference answers (no model; runs in CI)
+ *   npm run eval:llm-docs -- --self-test        # test the tasks and graders (no model; runs in CI)
  *   npm run release-pr -- next --eval           # run it on the release branch, score in the PR body
  *   npm run eval:llm-docs -- --model opus --tasks modal-confirm --trials 1 --context llms
  *
@@ -15,10 +15,17 @@
  * type-checks (`tsc`, strict), its task's jsdom tests pass with no console
  * output, and it uses no deprecated API (`@typescript-eslint/no-deprecated`).
  *
+ * `--self-test` grades each `reference.tsx`, which must pass, and each
+ * `rejects/<check>-<name>.tsx`, a bad answer that the named check (`types`,
+ * `tests` or `deprecated`) must fail. Each reject has an `// expect: <text>`
+ * line, and a failure note from that check must contain the text, so a
+ * reject that fails for another reason does not count. It also type-checks the
+ * `check.test.tsx` files. It reuses `.tmp-llm-eval/self-test/`.
+ *
  * The answers, transcripts and `summary.json` stay in `.tmp-llm-eval/<run>/`.
  * The run needs a current `dist/` (`npm run build`, or pass `--build`).
  * Agent runs cost money. Run them by hand, or with `release-pr --eval`,
- * before a release; only `--reference` runs in CI.
+ * before a release; only `--self-test` runs in CI.
  */
 import { execFileSync, spawnSync } from 'child_process';
 import {
@@ -44,16 +51,19 @@ import {
 	attributeTscErrors,
 	attributeVitestResults,
 	contextText,
+	expectedReason,
 	extractTsx,
 	formatRow,
 	insertRows,
 	parseArgs,
 	pathsOutside,
 	readmeLine,
+	rejectProblem,
 	renderTemplate,
 	replaceReadmeLine,
 	summarize,
 	passed,
+	type Check,
 	type Context,
 	type TrialResult,
 } from './llm-docs-eval-lib.ts';
@@ -69,12 +79,21 @@ const SITE = 'https://opensource.salesforce.com/design-system-react/';
 const PACKAGE = '@salesforce/design-system-react';
 const AGENT_TIMEOUT_MS = 10 * 60 * 1000;
 
+/** The checks a reject answer can name (`tasks/<id>/rejects/<check>-<name>.tsx`) */
+const CHECKS = ['types', 'tests', 'deprecated'] as const satisfies Check[];
+
 interface Job {
 	task: string;
 	context: TrialResult['context'];
 	trial: number;
 	/** The answer folder, relative to the run folder */
 	dir: string;
+	/** Self-test mode: the answer file to grade (default `reference.tsx`) */
+	source?: string;
+	/** Self-test mode: a reject answer, which must fail this check */
+	expect?: Check;
+	/** Self-test mode: text that the reject's failure note must contain */
+	reason?: string;
 }
 
 const log = (message: string) => process.stderr.write(`${message}\n`);
@@ -108,10 +127,20 @@ function checkDist() {
 	}
 }
 
-/** The run folder, with the package linked in as a consumer app has it. */
-function makeRunDir(label: string): string {
+/**
+ * The run folder, with the package linked in as a consumer app has it. Agent
+ * runs get a new folder each time. The self-test run (`reuse`) clears and
+ * reuses one folder, so CI and local runs do not pile up. `rmSync` removes the
+ * package link and does not follow it.
+ */
+function makeRunDir(label: string, reuse: boolean): string {
 	const stamp = new Date().toISOString().replace(/[:.]/g, '-');
-	const runDir = join(ROOT, '.tmp-llm-eval', `${stamp}-${label}`);
+	const runDir = join(
+		ROOT,
+		'.tmp-llm-eval',
+		reuse ? label : `${stamp}-${label}`
+	);
+	if (reuse) rmSync(runDir, { recursive: true, force: true });
 	mkdirSync(join(runDir, 'node_modules/@salesforce'), { recursive: true });
 	symlinkSync(ROOT, join(runDir, 'node_modules', PACKAGE), 'dir');
 	writeFileSync(
@@ -169,7 +198,10 @@ async function answer(
 	const taskDir = join(TASKS_DIR, job.task);
 
 	if (job.context === 'reference') {
-		copyFileSync(join(taskDir, 'reference.tsx'), join(out, 'Solution.tsx'));
+		copyFileSync(
+			job.source ?? join(taskDir, 'reference.tsx'),
+			join(out, 'Solution.tsx')
+		);
 		result.answered = true;
 		return result;
 	}
@@ -278,6 +310,69 @@ function gradeTests(runDir: string, results: Map<string, TrialResult>) {
 	}
 }
 
+/**
+ * Self-test mode: type-check each task's `check.test.tsx` against its
+ * reference answer. The checks import `./Solution`, which exists only in the
+ * run folder, so `npm run typecheck` cannot cover them.
+ */
+function typeCheckChecks(runDir: string, dirs: string[]) {
+	const config = join(runDir, 'tsconfig.checks.json');
+	writeFileSync(
+		config,
+		`${JSON.stringify(
+			{
+				extends: './tsconfig.json',
+				compilerOptions: {
+					types: ['vitest/globals', '@testing-library/jest-dom/vitest'],
+				},
+				include: dirs.map((dir) => join(dir, 'check.test.tsx')),
+			},
+			null,
+			'\t'
+		)}\n`
+	);
+	const tsc = spawnSync(
+		join(ROOT, 'node_modules/.bin/tsc'),
+		['-p', config, '--pretty', 'false'],
+		{ cwd: runDir, encoding: 'utf8' }
+	);
+	if (tsc.status !== 0) {
+		throw new Error(`tsc failed in the checks:\n${tsc.stdout}${tsc.stderr}`);
+	}
+}
+
+/** Self-test mode: the reject answers in `tasks/<task>/rejects/`. */
+function rejectJobs(task: string): Job[] {
+	const dir = join(TASKS_DIR, task, 'rejects');
+	if (!existsSync(dir)) return [];
+	return readdirSync(dir)
+		.filter((file) => file.endsWith('.tsx'))
+		.map((file) => {
+			const expect = CHECKS.find((check) => file.startsWith(`${check}-`));
+			if (!expect) {
+				throw new Error(
+					`${task}/rejects/${file}: name it <${CHECKS.join('|')}>-<name>.tsx`
+				);
+			}
+			const source = join(dir, file);
+			const reason = expectedReason(readFileSync(source, 'utf8'));
+			if (!reason) {
+				throw new Error(
+					`${task}/rejects/${file}: add a \`// expect: <text>\` line with text from the failure it must cause`
+				);
+			}
+			return {
+				task,
+				context: 'reference',
+				trial: 1,
+				dir: join('rejects', task, file.replace(/\.tsx$/, '')),
+				source,
+				expect,
+				reason,
+			};
+		});
+}
+
 async function gradeDeprecated(
 	runDir: string,
 	results: Map<string, TrialResult>
@@ -376,19 +471,22 @@ async function main() {
 	}
 	const tasks = options.tasks ?? allTasks;
 
-	const label = options.reference
-		? 'reference'
+	const label = options.selfTest
+		? 'self-test'
 		: options.model.replace(/[^\w.-]+/g, '-');
-	const runDir = makeRunDir(label);
+	const runDir = makeRunDir(label, options.selfTest);
 	log(`Run folder: ${relative(ROOT, runDir)}`);
 
-	const jobs: Job[] = options.reference
-		? tasks.map((task) => ({
-				task,
-				context: 'reference',
-				trial: 1,
-				dir: join('reference', task, '1'),
-			}))
+	const jobs: Job[] = options.selfTest
+		? tasks.flatMap((task): Job[] => [
+				{
+					task,
+					context: 'reference',
+					trial: 1,
+					dir: join('reference', task, '1'),
+				},
+				...rejectJobs(task),
+			])
 		: options.contexts.flatMap((context) =>
 				tasks.flatMap((task) =>
 					Array.from({ length: options.trials }, (_, index) => ({
@@ -404,15 +502,15 @@ async function main() {
 		join(EVAL_DIR, 'system-prompt.md'),
 		'utf8'
 	);
-	const results: TrialResult[] = [];
+	const byDir = new Map<string, TrialResult>();
 	let done = 0;
-	const auth = options.reference
+	const auth = options.selfTest
 		? { file: null, remove: () => {} }
 		: writeAuthSettings();
 	try {
 		await pool(
 			jobs,
-			options.reference ? jobs.length : options.concurrency,
+			options.selfTest ? jobs.length : options.concurrency,
 			async (job) => {
 				const result = await answer(job, runDir, {
 					model: options.model,
@@ -421,9 +519,9 @@ async function main() {
 					version: pkg.version,
 					settingsFile: auth.file,
 				});
-				results.push(result);
+				byDir.set(job.dir, result);
 				done += 1;
-				if (!options.reference) {
+				if (!options.selfTest) {
 					log(
 						`[${done}/${jobs.length}] ${job.dir}: ${result.answered ? 'answered' : 'no answer'} ($${result.costUsd.toFixed(2)}, ${result.turns} turns)${result.notes.length ? ` – ${result.notes[0]}` : ''}`
 					);
@@ -434,29 +532,30 @@ async function main() {
 		auth.remove();
 	}
 
-	const answered = new Map(
-		jobs
-			.map(
-				(job) =>
-					[
-						job.dir,
-						results.find(
-							(result) =>
-								result.task === job.task &&
-								result.context === job.context &&
-								result.trial === job.trial
-						),
-					] as const
-			)
-			.filter((entry): entry is readonly [string, TrialResult] =>
-				Boolean(entry[1]?.answered)
-			)
-	);
+	const answered = new Map([...byDir].filter(([, result]) => result.answered));
 	if (answered.size) {
 		log('Grading: tsc, tests, deprecated APIs…');
 		gradeTypes(runDir, answered);
 		gradeTests(runDir, answered);
 		await gradeDeprecated(runDir, answered);
+	}
+
+	// Rejects show that the checks fail bad answers; they are not in the scores.
+	const rejects = jobs.flatMap((job) => {
+		const result = byDir.get(job.dir);
+		return job.expect && job.reason && result
+			? [{ job, expect: job.expect, reason: job.reason, result }]
+			: [];
+	});
+	const results = jobs.flatMap((job) => {
+		const result = byDir.get(job.dir);
+		return !job.expect && result ? [result] : [];
+	});
+	if (options.selfTest) {
+		typeCheckChecks(
+			runDir,
+			jobs.filter((job) => !job.expect).map((job) => job.dir)
+		);
 	}
 
 	results.sort((a, b) =>
@@ -473,9 +572,15 @@ async function main() {
 	const meta = {
 		version: pkg.version,
 		date: new Date().toISOString().slice(0, 10),
-		model: options.reference ? 'reference' : models.join(', ') || options.model,
+		model: options.selfTest ? 'reference' : models.join(', ') || options.model,
 	};
-	const summaryJson = `${JSON.stringify({ ...meta, options, summaries, results }, null, '\t')}\n`;
+	const rejectResults = rejects.map(({ job, expect, reason, result }) => ({
+		dir: job.dir,
+		expect,
+		reason,
+		...result,
+	}));
+	const summaryJson = `${JSON.stringify({ ...meta, options, summaries, results, rejects: rejectResults }, null, '\t')}\n`;
 	writeFileSync(join(runDir, 'summary.json'), summaryJson);
 	if (options.json) writeFileSync(options.json, summaryJson);
 	log(`\nResults: ${relative(ROOT, join(runDir, 'summary.json'))}`);
@@ -506,7 +611,7 @@ async function main() {
 		log('Updated docs/llm-docs-eval.md and README.md.');
 	}
 
-	if (options.reference) {
+	if (options.selfTest) {
 		const failed = results.filter((result) => !passed(result));
 		if (failed.length) {
 			log(
@@ -515,6 +620,22 @@ async function main() {
 			process.exitCode = 1;
 		} else {
 			log(`\nAll ${results.length} reference answers pass.`);
+		}
+		const missed = rejects.flatMap(({ job, expect, reason, result }) => {
+			const problem = rejectProblem(expect, reason, result);
+			return problem ? [{ job, problem }] : [];
+		});
+		for (const { job, problem } of missed) {
+			log(`MISSED ${job.dir}: ${problem}`);
+		}
+		if (missed.length) {
+			process.exitCode = 1;
+		} else if (rejects.length) {
+			log(
+				`All ${rejects.length} reject answers fail their check for the expected reason (${rejects
+					.map(({ job, expect }) => `${job.task}: ${expect}`)
+					.join(', ')}).`
+			);
 		}
 	}
 }

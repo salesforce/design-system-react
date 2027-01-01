@@ -4,6 +4,7 @@
 import React from 'react';
 import UtilityIcon from './index';
 import exportIsDeprecated from '../../../utilities/warning/export-is-deprecated';
+import { REMOVAL_VERSION } from '../../../utilities/warning/removal-version';
 import type { IconSvgProps } from '../../icon';
 
 /**
@@ -20,7 +21,7 @@ const DeprecatedUtilityIcon = ({
 }: IconSvgProps): React.ReactElement => {
 	exportIsDeprecated(
 		'UtilityIcon',
-		'`UtilityIcon` is internal and is removed from the package root in 11.0.0. Use `Icon`.'
+		`\`UtilityIcon\` is internal and is removed from the package root in ${REMOVAL_VERSION}. Use \`Icon\`.`
 	);
 	return <UtilityIcon {...props} />;
 };

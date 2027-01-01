@@ -4,6 +4,7 @@ import {
 	DEFAULT_OPTIONS,
 	attributeTscErrors,
 	attributeVitestResults,
+	expectedReason,
 	extractTsx,
 	formatRow,
 	insertRows,
@@ -11,6 +12,7 @@ import {
 	parseStreamJson,
 	pathsOutside,
 	readmeLine,
+	rejectProblem,
 	renderTemplate,
 	replaceReadmeLine,
 	summarize,
@@ -86,8 +88,8 @@ describe('parseArgs', () => {
 		expect(() => parseArgs(['--context', 'llms,full'])).toThrow('--context');
 	});
 
-	it('does not record a reference run', () => {
-		expect(() => parseArgs(['--reference', '--write'])).toThrow('--write');
+	it('does not record a self-test run', () => {
+		expect(() => parseArgs(['--self-test', '--write'])).toThrow('--write');
 	});
 });
 
@@ -438,5 +440,84 @@ describe('childEnv', () => {
 			CLAUDE_CODE_USE_BEDROCK: '1',
 			ANTHROPIC_BEDROCK_BASE_URL: 'https://gateway',
 		});
+	});
+});
+
+describe('expectedReason', () => {
+	it('reads the `// expect:` line', () => {
+		expect(
+			expectedReason(
+				"// Reject: bad.\n// expect: Type 'A' is not\nexport {};\n"
+			)
+		).toBe("Type 'A' is not");
+	});
+
+	it('is null with no line', () => {
+		expect(expectedReason('// Reject: bad.\nexport {};\n')).toBeNull();
+	});
+});
+
+describe('rejectProblem', () => {
+	const result = (overrides) => ({
+		task: 'menu',
+		context: 'reference',
+		trial: 1,
+		answered: true,
+		types: true,
+		tests: true,
+		deprecated: true,
+		costUsd: 0,
+		turns: 0,
+		model: null,
+		notes: [],
+		...overrides,
+	});
+
+	it('accepts a failure with the expected reason', () => {
+		expect(
+			rejectProblem(
+				'tests',
+				'console.error: chose',
+				result({
+					tests: false,
+					notes: [
+						'test: picks: Error: Unexpected console output: console.error: chose edit',
+					],
+				})
+			)
+		).toBeNull();
+	});
+
+	it('rejects a check that passed', () => {
+		expect(rejectProblem('types', 'TS2322', result())).toBe(
+			'the types check passed a bad answer'
+		);
+	});
+
+	it('rejects a failure for another reason', () => {
+		expect(
+			rejectProblem(
+				'types',
+				"not assignable to type 'ComboboxOption[]'",
+				result({
+					types: false,
+					notes: ['tsc: Solution.tsx(3,1): error TS1005: ";" expected.'],
+				})
+			)
+		).toContain('no note contains');
+	});
+
+	it('reads only the notes of the named check', () => {
+		expect(
+			rejectProblem(
+				'deprecated',
+				'footerClassName',
+				result({
+					tests: false,
+					deprecated: false,
+					notes: ['test: closes: Error: `footerClassName` will be removed'],
+				})
+			)
+		).toContain('no note contains');
 	});
 });

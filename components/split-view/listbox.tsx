@@ -454,13 +454,7 @@ class SplitViewListbox<
 		const sort = this.props.assistiveText?.sort || {};
 		return this.props.labels?.header
 			? this.headerWrapper(
-					<span
-						aria-sort={
-							(this.props.sortDirection === SORT_OPTIONS.DOWN
-								? sort.descending
-								: sort.ascending) as React.AriaAttributes['aria-sort']
-						}
-					>
+					<span>
 						<span className="slds-assistive-text">
 							{sort.sortedBy}
 							{': '}

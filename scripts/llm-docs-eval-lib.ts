@@ -16,8 +16,8 @@ export interface Options {
 	/** Task ids to run; all tasks when `null` */
 	tasks: string[] | null;
 	contexts: Context[];
-	/** Grade each task's `reference.tsx`, with no model */
-	reference: boolean;
+	/** Test the eval itself, with no model: grade the reference and reject answers */
+	selfTest: boolean;
 	/** Add the result to `docs/llm-docs-eval.md` and `README.md` */
 	write: boolean;
 	/** Run `npm run build` first */
@@ -34,7 +34,7 @@ export const DEFAULT_OPTIONS: Options = {
 	trials: 3,
 	tasks: null,
 	contexts: ['llms', 'none'],
-	reference: false,
+	selfTest: false,
 	write: false,
 	build: false,
 	concurrency: 3,
@@ -97,8 +97,8 @@ export function parseArgs(argv: string[]): Options {
 				options.json = file;
 				break;
 			}
-			case '--reference':
-				options.reference = true;
+			case '--self-test':
+				options.selfTest = true;
 				break;
 			case '--write':
 				options.write = true;
@@ -110,9 +110,9 @@ export function parseArgs(argv: string[]): Options {
 				throw new Error(`unknown argument "${flag}"`);
 		}
 	}
-	if (options.reference && options.write) {
+	if (options.selfTest && options.write) {
 		throw new Error(
-			'--write records an agent run; it does not take --reference'
+			'--write records an agent run; it does not take --self-test'
 		);
 	}
 	return options;
@@ -339,6 +339,39 @@ export interface TrialResult {
 
 export const passed = (result: TrialResult): boolean =>
 	result.answered && result.types && result.tests && result.deprecated;
+
+/** A check that a reject answer must fail */
+export type Check = 'types' | 'tests' | 'deprecated';
+
+/** The prefix of a check's notes in `TrialResult.notes` */
+const NOTE_PREFIX: Record<Check, string> = {
+	types: 'tsc: ',
+	tests: 'test: ',
+	deprecated: 'deprecated: ',
+};
+
+/** The reason a reject must fail with: its `// expect: <text>` comment. */
+export function expectedReason(source: string): string | null {
+	return source.match(/^\/\/ expect: (.+)$/m)?.[1]?.trim() || null;
+}
+
+/**
+ * Why a reject answer does not prove its check works, or null when it does.
+ * The check must fail it, with a note that contains the expected reason, so
+ * a reject that fails for another reason (a typo, say) is not counted.
+ */
+export function rejectProblem(
+	check: Check,
+	reason: string,
+	result: TrialResult
+): string | null {
+	if (result[check]) return `the ${check} check passed a bad answer`;
+	const notes = result.notes.filter((note) =>
+		note.startsWith(NOTE_PREFIX[check])
+	);
+	if (notes.some((note) => note.includes(reason))) return null;
+	return `the ${check} check failed it, but no note contains "${reason}": ${notes.map((note) => note.split('\n')[0]).join(' | ')}`;
+}
 
 export interface Summary {
 	context: TrialResult['context'];
