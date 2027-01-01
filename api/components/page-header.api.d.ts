@@ -89,7 +89,7 @@ declare namespace PageHeader {
     export { PAGE_HEADER as displayName };
 }
 export default PageHeader;
-export { Info, Title, DetailRow, DetailBlock };
+export { Info, Title, DetailRow, DetailBlock, };
 export type { PageHeaderInfoProps, PageHeaderTitleProps, PageHeaderDetailRowProps, PageHeaderDetailBlockProps, };
 
 // ── components/page-header/private/detail-block (internal; referenced by public types) ──

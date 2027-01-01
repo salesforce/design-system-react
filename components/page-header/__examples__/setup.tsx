@@ -1,7 +1,7 @@
 import {
 	Button,
 	ButtonGroup,
-	Dropdown,
+	MenuDropdown,
 	Icon,
 	PageHeader,
 	PageHeaderControl,
@@ -16,7 +16,7 @@ export default function SetupPageHeader() {
 				id="button-group-page-header-actions"
 			>
 				<Button label="Create" />
-				<Dropdown
+				<MenuDropdown
 					align="right"
 					assistiveText={{ icon: 'More Options' }}
 					iconCategory="utility"

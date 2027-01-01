@@ -2,7 +2,7 @@ import { useState } from 'react';
 import {
 	ButtonGroup,
 	ButtonStateful,
-	Dropdown,
+	MenuDropdown,
 } from '@salesforce/design-system-react';
 
 const options = [
@@ -38,7 +38,7 @@ const IconGroup = () => {
 					iconName="filterList"
 					variant="icon"
 				/>
-				<Dropdown
+				<MenuDropdown
 					assistiveText={{ icon: 'Settings' }}
 					checkmark
 					iconCategory="utility"
@@ -68,7 +68,7 @@ const IconGroup = () => {
 					iconName="filterList"
 					variant="icon"
 				/>
-				<Dropdown
+				<MenuDropdown
 					assistiveText={{ icon: 'Settings' }}
 					checkmark
 					iconCategory="utility"

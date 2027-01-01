@@ -34,12 +34,15 @@ export interface MenuDropdownTriggerProps {
 /**
  * Props MenuDropdown passes to its default trigger that aren't part of the public type.
  */
-export interface ButtonTriggerInjectedProps {
+export interface MenuDropdownButtonTriggerInjectedProps {
 	/** MenuDropdown's `trigger` */
 	trigger?: TriggerRender<MenuDropdownTriggerProps>;
 }
 
-export interface ButtonTriggerProps {
+/** @deprecated Use `MenuDropdownButtonTriggerInjectedProps`. 11.0.0 removes `ButtonTriggerInjectedProps`. */
+export type ButtonTriggerInjectedProps = MenuDropdownButtonTriggerInjectedProps;
+
+export interface MenuDropdownButtonTriggerProps {
 	/** Text that is visually hidden but read aloud by screenreaders */
 	assistiveText?: Record<string, unknown>;
 	/** A `Button` element whose props override the ones MenuDropdown passes */
@@ -98,6 +101,9 @@ export interface ButtonTriggerProps {
 	style?: React.CSSProperties;
 }
 
+/** @deprecated Use `MenuDropdownButtonTriggerProps`. 11.0.0 removes `ButtonTriggerProps`. */
+export type ButtonTriggerProps = MenuDropdownButtonTriggerProps;
+
 /**
  * The Dropdown Button Trigger renders the default trigger button for the dropdown menu.
  * If this component has a `Button` child, the child's props override the ones MenuDropdown passes.
@@ -106,7 +112,7 @@ export interface ButtonTriggerProps {
  */
 const ButtonTrigger = forwardRef<
 	HTMLDivElement,
-	ButtonTriggerProps & ButtonTriggerInjectedProps
+	MenuDropdownButtonTriggerProps & MenuDropdownButtonTriggerInjectedProps
 >((props, ref) => {
 	const {
 		assistiveText,
@@ -235,5 +241,5 @@ const ButtonTrigger = forwardRef<
 ButtonTrigger.displayName = MENU_DROPDOWN_TRIGGER;
 
 export default ButtonTrigger as React.ForwardRefExoticComponent<
-	ButtonTriggerProps & React.RefAttributes<HTMLDivElement>
+	MenuDropdownButtonTriggerProps & React.RefAttributes<HTMLDivElement>
 >;

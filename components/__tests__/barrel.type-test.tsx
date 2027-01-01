@@ -12,10 +12,9 @@ import {
 	SimpleDataTableInteractiveElement,
 	SimpleDataTableInteractiveLink,
 	Tree,
-	cssClasses,
 	type ButtonProps,
 	type ComboboxProps,
-	type GlobalSettings,
+	type SettingsApi,
 	type SettingsAppElement,
 	type TooltipPosition,
 	type TreeProps,
@@ -29,7 +28,7 @@ export const treeNodes: TreeProps['nodes'] = [];
 export { Combobox, Tree };
 
 // `./tooltip` and `./progress-indicator` both export `TooltipPosition`; the
-// barrel resolves the collision explicitly so the name is not dropped.
+// barrel lists it once, so the name is not dropped.
 export const tooltipPosition: TooltipPosition = 'overflowBoundaryElement';
 
 // `Settings` sets the element that `Modal` hides from assistive technology.
@@ -39,13 +38,41 @@ export const setModalAppNode = (node: HTMLElement) =>
 	Settings.setAppElement(node);
 export const appElement: SettingsAppElement | undefined =
 	Settings.getAppElement();
-export const globalSettings: GlobalSettings = Settings;
+export const settingsApi: SettingsApi = Settings;
 
 // @ts-expect-error the app element is an element or a selector string
 export const numberAppElement = () => Settings.setAppElement(1);
 
-// @ts-expect-error `export type *` must not add runtime values to the barrel
-export const mediaObjectClasses = cssClasses;
+// The root names each module's types, so it adds no type-only copies of
+// their runtime values. Import a value from its component module.
+// @ts-expect-error `cssClasses` is a value of `components/media-object`, not a root type
+import type { cssClasses as _cssClasses } from '../index';
+// @ts-expect-error `SORT_OPTIONS` is a value of `components/split-view/listbox`, not a root type
+import type { SORT_OPTIONS as _SORT_OPTIONS } from '../index';
+// @ts-expect-error `DIRECTIONS` is a value of `components/utilities/UNSAFE_direction`, not a root type
+import type { DIRECTIONS as _DIRECTIONS } from '../index';
+// @ts-expect-error `IconSettingsContext` is a value of `components/icon-settings`, not a root type
+import type { IconSettingsContext as _IconSettingsContext } from '../index';
+// @ts-expect-error `PortalSettingsContext` is a value of `components/portal-settings`, not a root type
+import type { PortalSettingsContext as _PortalSettingsContext } from '../index';
+// @ts-expect-error `PopoverNubbinPositions` is a value of `components/popover`, not a root type
+import type { PopoverNubbinPositions as _PopoverNubbinPositions } from '../index';
+// @ts-expect-error `Info` is a value of `components/page-header`, not a root type
+import type { Info as _Info } from '../index';
+// @ts-expect-error `Title` is a value of `components/page-header`, not a root type
+import type { Title as _Title } from '../index';
+// @ts-expect-error `DetailRow` is a value of `components/page-header`, not a root type
+import type { DetailRow as _DetailRow } from '../index';
+// @ts-expect-error `DetailBlock` is a value of `components/page-header`, not a root type
+import type { DetailBlock as _DetailBlock } from '../index';
+// @ts-expect-error `idSuffixes` is a value of `components/card`, not a root type
+import type { idSuffixes as _idSuffixes } from '../index';
+// @ts-expect-error `DropdownNubbinPositions` is a value of `components/menu-dropdown`, not a root type
+import type { DropdownNubbinPositions as _DropdownNubbinPositions } from '../index';
+// @ts-expect-error `ListItem` is a value of `components/menu-dropdown`, not a root type
+import type { ListItem as _ListItem } from '../index';
+// @ts-expect-error `ListItemLabel` is a value of `components/menu-dropdown`, not a root type
+import type { ListItemLabel as _ListItemLabel } from '../index';
 
 // `SimpleDataTableInteractiveLink` takes the props of an `a` element, and
 // `SimpleDataTableInteractiveElement` keeps the wrapped component's props.
@@ -65,7 +92,7 @@ export const interactiveButton = (
 export const badVariant = <InteractiveButton label="Edit" variant="nope" />;
 
 // Each component entry point exports the types its props use, and the root
-// barrel reaches them through `export type * from './<dir>'`.
+// barrel exports the same types by name.
 import type {
 	ComboboxOption as EntryComboboxOption,
 	ComboboxProps as EntryComboboxProps,
@@ -97,3 +124,65 @@ export const splitViewItem: SplitViewListItem = { label: 'Acme' };
 export const entrySplitViewItem: EntrySplitViewListItem = splitViewItem;
 export const treeNodeId: TreeNodeId = 1;
 export const entryTreeNodeId: EntryTreeNodeId = treeNodeId;
+
+// The prefixed type names. The deprecated names that 11.0.0 removes are the
+// same types, and only their component module exports them.
+import type {
+	MenuDropdownButtonTriggerInjectedProps,
+	MenuDropdownButtonTriggerProps,
+	MenuDropdownNubbinPosition,
+	VerticalNavigationCategory,
+	VerticalNavigationItem,
+	VerticalNavigationSelectData,
+} from '../index';
+import type { DropdownNubbinPosition } from '../menu-dropdown';
+import type {
+	ButtonTriggerInjectedProps,
+	ButtonTriggerProps,
+} from '../menu-dropdown/button-trigger';
+import type {
+	NavigationCategory,
+	NavigationItem,
+	NavigationSelectData,
+} from '../vertical-navigation';
+
+// The root lists no deprecated type name, because no release shipped one there.
+// @ts-expect-error `DropdownNubbinPosition` is deprecated, so the root does not list it
+import type { DropdownNubbinPosition as _DropdownNubbinPosition } from '../index';
+// @ts-expect-error `NavigationItem` is deprecated, so the root does not list it
+import type { NavigationItem as _NavigationItem } from '../index';
+// @ts-expect-error `IconPosition` is deprecated, so the root does not list it
+import type { IconPosition as _IconPosition } from '../index';
+// @ts-expect-error `TreeSelectData` is deprecated, so the root does not list it
+import type { TreeSelectData as _TreeSelectData } from '../index';
+
+export const nubbinPosition: MenuDropdownNubbinPosition = 'top left';
+export const oldNubbinPosition: DropdownNubbinPosition = nubbinPosition;
+// @ts-expect-error a nubbin position is one of the six positions
+export const badNubbinPosition: MenuDropdownNubbinPosition = 'middle';
+
+export const triggerProps: MenuDropdownButtonTriggerProps = { id: 'trigger' };
+export const oldTriggerProps: ButtonTriggerProps = triggerProps;
+export const triggerInjectedProps: MenuDropdownButtonTriggerInjectedProps = {};
+export const oldTriggerInjectedProps: ButtonTriggerInjectedProps =
+	triggerInjectedProps;
+
+export const navigationItem: VerticalNavigationItem = { id: '1', label: 'A' };
+export const oldNavigationItem: NavigationItem = navigationItem;
+export const navigationCategory: VerticalNavigationCategory = {
+	id: 'c',
+	label: 'C',
+	items: [navigationItem],
+};
+export const oldNavigationCategory: NavigationCategory = navigationCategory;
+export const navigationSelectData: VerticalNavigationSelectData = {
+	item: navigationItem,
+};
+export const oldNavigationSelectData: NavigationSelectData =
+	navigationSelectData;
+export const badNavigationItem: VerticalNavigationItem = {
+	id: '1',
+	label: 'A',
+	// @ts-expect-error a navigation item has no unknown keys
+	badge: 1,
+};

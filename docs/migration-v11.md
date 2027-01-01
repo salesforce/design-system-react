@@ -76,6 +76,22 @@ These deep paths were removed. Import the canonical path instead:
 
 The `SLDS`-prefixed aliases (`SLDSButton`, …) are still exported for every component that remains.
 
+These root exports are deprecated. They still work in 11.0 RC releases, and 11.0.0 removes them. Each one is the same component as its replacement, so only the import name changes. The `SLDS` twin of each name (`SLDSDatepicker`, …) follows the same rule. The subpath imports do not change.
+
+| Deprecated root export                      | Use                                                    |
+| ------------------------------------------- | ------------------------------------------------------ |
+| `Dropdown`                                  | `MenuDropdown`                                         |
+| `DropdownTrigger`                           | `MenuDropdownButtonTrigger`                            |
+| `Datepicker`                                | `DatePicker`                                           |
+| `Splitview`                                 | `SplitView`                                            |
+| `Navigation`                                | `VerticalNavigation`                                   |
+| `PopoverTooltip`                            | `Tooltip`                                              |
+| `UtilityIcon`                               | `Icon`                                                 |
+| `log`                                       | Your own logger                                        |
+| `Info`, `Title`, `DetailRow`, `DetailBlock` | `PageHeader` (these are from `components/page-header`) |
+
+Some type names also got their component's prefix, and the old name is a deprecated alias (for example `DropdownNubbinPosition` → `MenuDropdownNubbinPosition`). The CHANGELOG lists each rename.
+
 ### `DataTable` is `SimpleDataTable`
 
 Every `DataTable` export is renamed, with no alias for the old names:
@@ -328,6 +344,7 @@ Related type changes:
 - **Numbers are numbers.** `tabIndex`, `maxLength` and `minLength` take numbers, not strings.
 - **Props types are type aliases.** Union props types can't be extended with `interface … extends`. Use an intersection: `type MyProps = ButtonProps & { … }`.
 - **Native attributes pass through.** `Button`, `Textarea` and others extend the matching React DOM attribute types, so `name`, `value`, `role` and `aria-*` take their React types.
+- **`Settings` is read-only.** Its methods are `readonly` in its type, `SettingsApi`, so `Settings.setAssetsPath = …` no longer type-checks. Call the methods instead.
 - **Children are typed.** Slots that take library components are typed with those components' props (`Tabs` children are `TabsPanel` elements, `Alert` `icon` is an `Icon` element). Parents match children by component, not by `displayName`, so a wrapper that copies a `displayName` is no longer recognized.
 
 ## Per-component changes

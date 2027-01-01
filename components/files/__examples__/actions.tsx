@@ -1,5 +1,5 @@
 import {
-	Dropdown,
+	MenuDropdown,
 	Files,
 	FilesFile,
 	FilesMoreFiles,
@@ -18,7 +18,7 @@ export default function FilesActions() {
 				}}
 				onClickDownload={() => {}}
 				moreActionsDropdown={
-					<Dropdown
+					<MenuDropdown
 						id="file-more-actions"
 						iconCategory="utility"
 						iconName="down"
@@ -42,7 +42,7 @@ export default function FilesActions() {
 				image="/assets/images/placeholder-img@16x9.jpg"
 				onClickDownload={() => {}}
 				moreActionsDropdown={
-					<Dropdown
+					<MenuDropdown
 						id="file-with-title-more-actions"
 						iconCategory="utility"
 						iconName="down"

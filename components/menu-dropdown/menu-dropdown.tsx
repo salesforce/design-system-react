@@ -94,10 +94,13 @@ const DropdownNubbinPositionsArray = [
 	'bottom right',
 ] as const;
 
-export type DropdownNubbinPosition =
+export type MenuDropdownNubbinPosition =
 	(typeof DropdownNubbinPositionsArray)[number];
 
-export const DropdownNubbinPositions: readonly DropdownNubbinPosition[] =
+/** @deprecated Use `MenuDropdownNubbinPosition`. 11.0.0 removes `DropdownNubbinPosition`. */
+export type DropdownNubbinPosition = MenuDropdownNubbinPosition;
+
+export const DropdownNubbinPositions: readonly MenuDropdownNubbinPosition[] =
 	DropdownNubbinPositionsArray;
 
 const noop = () => {};
@@ -317,7 +320,7 @@ export interface MenuDropdownBaseProps {
 	/** Whether this dropdown supports multi select */
 	multiple?: boolean;
 	/** Positions dropdown menu with a nubbin */
-	nubbinPosition?: DropdownNubbinPosition;
+	nubbinPosition?: MenuDropdownNubbinPosition;
 	/** Called when the triggering button loses focus */
 	onBlur?: (event: FocusEvent) => void;
 	/**
