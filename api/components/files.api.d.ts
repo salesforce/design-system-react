@@ -4,6 +4,7 @@
 import React, { type ReactElement, type ReactNode } from "react";
 import type { IconProps } from "../icon/index.js";
 import type { MenuDropdownProps } from "../menu-dropdown/index.js";
+import type { ClassNameValue } from "../../types/common.js";
 export interface FileAssistiveText {
     download?: string;
     image?: string;
@@ -13,7 +14,7 @@ export interface FileAssistiveText {
 }
 export interface FileProps {
     assistiveText?: FileAssistiveText;
-    className?: unknown[] | Record<string, unknown> | string;
+    className?: ClassNameValue;
     crop?: "16-by-9" | "4-by-3" | "1-by-1";
     externalIcon?: ReactElement<IconProps>;
     hasNoVisibleTitle?: boolean;
@@ -63,6 +64,7 @@ export default Files;
 
 // ── @salesforce/design-system-react/components/files/more-files ──
 import React from "react";
+import type { ClassNameValue } from "../../types/common.js";
 export interface MoreFilesAssistiveText {
     count?: string;
     image?: string;
@@ -70,7 +72,7 @@ export interface MoreFilesAssistiveText {
 }
 export interface MoreFilesProps {
     assistiveText?: MoreFilesAssistiveText;
-    className?: unknown[] | Record<string, unknown> | string;
+    className?: ClassNameValue;
     count?: string;
     crop?: "16-by-9" | "4-by-3" | "1-by-1";
     href?: string;

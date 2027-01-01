@@ -17,6 +17,7 @@ export interface Labels {
     help?: string;
     required?: string;
 }
+export type ClassNameValue = string | string[] | Record<string, boolean>;
 export type IconCategory = "action" | "custom" | "doctype" | "standard" | "utility";
 export type IconSize = "xx-small" | "x-small" | "small" | "medium" | "large";
 export type ComponentSize = "small" | "medium" | "large";

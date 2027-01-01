@@ -119,11 +119,13 @@ class CarouselIndicators extends React.Component<CarouselIndicatorsProps> {
 							i < startItemIndex + (props.itemsPerPanel ?? 0);
 							i += 1
 						) {
-							if (props.items[i] && props.items[i].heading) {
+							const heading = props.items[i]?.heading;
+							// An element heading has no text to read here
+							if (heading && typeof heading === 'string') {
 								autoIndicatorText = !autoIndicatorText
 									? ''
 									: `${autoIndicatorText}, `;
-								autoIndicatorText += props.items[i].heading;
+								autoIndicatorText += heading;
 							}
 						}
 

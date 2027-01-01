@@ -164,6 +164,12 @@ const defaultStateThree: ButtonStatefulState = {
 	label: 'Unfollow',
 };
 
+/** Props that `ButtonGroup` injects. They are not part of the public type. */
+interface ButtonStatefulInjectedProps {
+	/** Set by `ButtonGroup` on its last child. Ignored. */
+	triggerClassName?: string;
+}
+
 /**
  * The ButtonStateful component is a variant of the Lightning Design System Button component.
  * It is used for buttons that have a state of unselected or selected.
@@ -195,10 +201,7 @@ const ButtonStateful = ({
 	// Injected by `ButtonGroup` into its last child; keep it off the DOM.
 	triggerClassName: _triggerClassName,
 	...rest
-}: ButtonStatefulProps & {
-	/** Set by `ButtonGroup` on its last child. Ignored. */
-	triggerClassName?: unknown;
-}): React.ReactElement => {
+}: ButtonStatefulProps & ButtonStatefulInjectedProps): React.ReactElement => {
 	useEffect(() => {
 		checkProps(
 			BUTTON_STATEFUL,
@@ -410,4 +413,10 @@ const ButtonStateful = ({
 
 ButtonStateful.displayName = BUTTON_STATEFUL;
 
-export default ButtonStateful;
+// The public type leaves out the props that `ButtonGroup` injects
+const PublicButtonStateful: {
+	(props: ButtonStatefulProps): React.ReactElement;
+	displayName: string;
+} = ButtonStateful;
+
+export default PublicButtonStateful;

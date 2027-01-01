@@ -259,7 +259,12 @@ export {
 } from '../utilities/log';
 
 // Shared types used in public prop signatures.
-export type { ChildrenOf, IconCategory, TriggerRender } from '../types/common';
+export type {
+	ChildrenOf,
+	ClassNameValue,
+	IconCategory,
+	TriggerRender,
+} from '../types/common';
 export type {
 	HighlighterProps,
 	TextTruncateProps,
@@ -440,6 +445,7 @@ export type {
 	MenuDropdownTriggerProps,
 } from './menu-dropdown';
 export type {
+	MenuDropdownButtonTriggerAssistiveText,
 	MenuDropdownButtonTriggerInjectedProps,
 	MenuDropdownButtonTriggerProps,
 } from './menu-dropdown/button-trigger';
@@ -471,6 +477,7 @@ export type {
 } from './filter';
 export type {
 	IconInlineData,
+	IconInlineShape,
 	IconSvgProps,
 	IconColorVariant,
 	IconSize,

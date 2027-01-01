@@ -2,7 +2,7 @@
 
 // ── @salesforce/design-system-react/components/menu-dropdown/button-trigger ──
 import React, { type ReactElement, type ReactNode } from "react";
-import { type ButtonProps } from "../button/index.js";
+import { type ButtonAssistiveText, type ButtonProps } from "../button/index.js";
 import type { TriggerRender } from "../../types/common.js";
 export interface MenuDropdownTriggerProps {
     "aria-expanded"?: boolean;
@@ -15,9 +15,10 @@ export interface MenuDropdownTriggerProps {
 export interface MenuDropdownButtonTriggerInjectedProps {
     trigger?: TriggerRender<MenuDropdownTriggerProps>;
 }
+export type MenuDropdownButtonTriggerAssistiveText = ButtonAssistiveText;
 export type ButtonTriggerInjectedProps = MenuDropdownButtonTriggerInjectedProps;
 export interface MenuDropdownButtonTriggerProps {
-    assistiveText?: Record<string, unknown>;
+    assistiveText?: MenuDropdownButtonTriggerAssistiveText;
     children?: ReactElement<ButtonProps>;
     className?: string | string[] | Record<string, boolean>;
     id?: string;

@@ -4,7 +4,7 @@
 // Type-level regression tests, checked by `npm run typecheck`. Each
 // `@ts-expect-error` fails the build if the line below it stops erroring.
 
-import PageHeader from '../index';
+import PageHeader, { type PageHeaderInfoProps } from '../index';
 
 export const base = <PageHeader title="Accounts" info="10 items" />;
 
@@ -54,3 +54,8 @@ export const badFlavor = (
 		details={[{ flavor: 'wide' }]}
 	/>
 );
+
+export const infoVariant: PageHeaderInfoProps['variant'] = 'object-home';
+
+// @ts-expect-error the Info `variant` is a page-header variant
+export const infoBadVariant: PageHeaderInfoProps['variant'] = 'objectHome';

@@ -2,7 +2,6 @@
 
 // ── @salesforce/design-system-react/components/button-stateful ──
 import React, { type ReactNode, type MouseEvent, type FocusEvent, type KeyboardEvent, type ButtonHTMLAttributes } from "react";
-import { BUTTON_STATEFUL } from "../../utilities/constants.js";
 export type ButtonStatefulVariant = "base" | "neutral" | "brand" | "destructive" | "icon" | "icon-filled" | "inverse" | "success" | "text";
 export interface ButtonStatefulState {
     icon?: ReactNode;
@@ -47,10 +46,8 @@ interface ButtonStatefulBaseProps extends Omit<ButtonHTMLAttributes<HTMLButtonEl
     variant?: ButtonStatefulVariant;
 }
 export type ButtonStatefulProps = ButtonStatefulBaseProps & ButtonStatefulClickProps;
-declare function ButtonStateful({ isActive: isActiveProp, active, assistiveText: propAssistiveText, className, disabled, icon, iconName, iconSize, id, onBlur, onClick, onFocus, onKeyDown, onKeyPress, onKeyUp, onMouseDown, onMouseEnter, responsive, stateOne, stateTwo, stateThree, tabIndex, variant, triggerClassName: _triggerClassName, ...rest }: ButtonStatefulProps & {
-    triggerClassName?: unknown;
-}): React.ReactElement;
-declare namespace ButtonStateful {
-    export { BUTTON_STATEFUL as displayName };
-}
-export default ButtonStateful;
+declare const PublicButtonStateful: {
+    (props: ButtonStatefulProps): React.ReactElement;
+    displayName: string;
+};
+export default PublicButtonStateful;

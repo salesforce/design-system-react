@@ -34,6 +34,7 @@ export default SetupAssistant;
 
 // ── @salesforce/design-system-react/components/setup-assistant/step ──
 import React, { type ReactNode, type SyntheticEvent } from "react";
+import type { ClassNameValue } from "../../types/common.js";
 export interface SetupAssistantStepAssistiveText {
     expandStep?: string;
 }
@@ -46,7 +47,7 @@ export interface SetupAssistantStepToggleData {
 export type StepToggleData = SetupAssistantStepToggleData;
 export interface SetupAssistantStepProps {
     assistiveText?: SetupAssistantStepAssistiveText;
-    className?: unknown[] | Record<string, unknown> | string;
+    className?: ClassNameValue;
     description?: string | ReactNode;
     estimatedTime?: string | ReactNode;
     heading?: string | ReactNode;
