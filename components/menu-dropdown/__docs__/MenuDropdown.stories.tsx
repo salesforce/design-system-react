@@ -6,7 +6,7 @@ import IconSettings from '../../icon-settings';
 import Button from '../../button';
 import Tooltip from '../../tooltip';
 // eslint-disable-next-line camelcase
-import UNSAFE_DirectionSettings from '../../utilities/UNSAFE_direction';
+import DirectionSettings from '../../direction-settings';
 import { recipeParameters } from '../../../.storybook/recipe';
 import WithCheckmarkExample from '../__examples__/with-checkmark';
 import withCheckmarkSource from '../__examples__/with-checkmark?raw';
@@ -87,11 +87,11 @@ const darkBackgroundDecorator: Decorator = (Story) => (
 );
 
 const rtlDecorator: Decorator = (Story) => (
-	<UNSAFE_DirectionSettings.Provider value="rtl">
+	<DirectionSettings direction="rtl">
 		<div dir="rtl">
 			<Story />
 		</div>
-	</UNSAFE_DirectionSettings.Provider>
+	</DirectionSettings>
 );
 
 const meta = {

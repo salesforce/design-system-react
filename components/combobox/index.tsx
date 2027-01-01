@@ -1,8 +1,6 @@
 /* Copyright (c) 2015-present, salesforce.com, inc. All rights reserved */
 /* Licensed under BSD 3-Clause - see LICENSE.txt or git.io/sfdc-license */
 
-import type React from 'react';
-import LanguageDirection from '../utilities/UNSAFE_direction/private/language-direction';
 import Combobox, { type ComboboxProps } from './combobox';
 
 export type {
@@ -45,7 +43,4 @@ const ComboboxWrapper = (props: ComboboxProps) => (
 
 ComboboxWrapper.displayName = 'ComboboxWithClickOutside';
 
-// Wrap with LanguageDirection for RTL support
-export default LanguageDirection(
-	ComboboxWrapper
-) as unknown as React.FC<ComboboxProps>;
+export default ComboboxWrapper;

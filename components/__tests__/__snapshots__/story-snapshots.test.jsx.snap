@@ -4285,6 +4285,73 @@ exports[`Story HTML snapshots > DatePicker > RightToLeft 1`] = `
 </div>"
 `;
 
+exports[`Story HTML snapshots > DirectionSettings > LeftToRight 1`] = `
+"<div class="slds-p-around_medium">
+  <div dir="ltr" style="width:240px">
+    <div>
+      <div class="slds-dropdown-trigger slds-dropdown-trigger_click ignore-react-onclickoutside">
+        <div class="slds-form-element"><label class="slds-form-element__label" for="_R_0_">Date</label>
+          <div class="slds-form-element__control slds-input-has-icon slds-input-has-icon_right"><input class="slds-input" id="_R_0_" placeholder="Pick a Date" type="text" value="6/14/2024" /><button class="slds-button slds-button_icon slds-input__icon slds-input__icon_right" tabindex="0" type="button" aria-haspopup="true" aria-expanded="false"><svg class="slds-button__icon" aria-hidden="true">
+                <use href="/assets/icons/utility-sprite/svg/symbols.svg#event"></use>
+              </svg><span class="slds-assistive-text">Open Calendar</span></button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>"
+`;
+
+exports[`Story HTML snapshots > DirectionSettings > NestedRegion 1`] = `
+"<div class="slds-p-around_medium">
+  <div class="slds-grid slds-grid_align-spread">
+    <div class="slds-dropdown-trigger slds-dropdown-trigger_click" id="slds-snapshot-id-1"><button class="slds-button slds-button_neutral ignore-click-slds-snapshot-id-1" tabindex="0" type="button" aria-expanded="false" aria-haspopup="true">Left-to-right</button></div>
+    <div dir="rtl">
+      <div class="slds-dropdown-trigger slds-dropdown-trigger_click" id="slds-snapshot-id-2"><button class="slds-button slds-button_neutral ignore-click-slds-snapshot-id-2" tabindex="0" type="button" aria-expanded="false" aria-haspopup="true">Right-to-left</button></div>
+    </div>
+  </div>
+</div>"
+`;
+
+exports[`Story HTML snapshots > DirectionSettings > RightToLeft 1`] = `
+"<div class="slds-p-around_medium">
+  <div dir="rtl" style="width:240px">
+    <div>
+      <div class="slds-dropdown-trigger slds-dropdown-trigger_click ignore-react-onclickoutside">
+        <div class="slds-form-element"><label class="slds-form-element__label" for="_R_0_">Date</label>
+          <div class="slds-form-element__control slds-input-has-icon slds-input-has-icon_right"><input class="slds-input" id="_R_0_" placeholder="Pick a Date" type="text" value="6/14/2024" /><button class="slds-button slds-button_icon slds-input__icon slds-input__icon_right" tabindex="0" type="button" aria-haspopup="true" aria-expanded="false"><svg class="slds-button__icon" aria-hidden="true">
+                <use href="/assets/icons/utility-sprite/svg/symbols-rtl.svg#event"></use>
+              </svg><span class="slds-assistive-text">Open Calendar</span></button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>"
+`;
+
+exports[`Story HTML snapshots > DirectionSettings > RightToLeftApp 1`] = `
+"<div class="slds-p-around_medium">
+  <div dir="rtl" class="slds-grid slds-grid_vertical-align-end">
+    <div class="slds-col_padded">
+      <div>
+        <div class="slds-dropdown-trigger slds-dropdown-trigger_click ignore-react-onclickoutside">
+          <div class="slds-form-element"><label class="slds-form-element__label" for="_R_1_">Date</label>
+            <div class="slds-form-element__control slds-input-has-icon slds-input-has-icon_right"><input class="slds-input" id="_R_1_" placeholder="Pick a Date" type="text" value="14/6/2024" /><button class="slds-button slds-button_icon slds-input__icon slds-input__icon_right" tabindex="0" type="button" aria-haspopup="true" aria-expanded="false"><svg class="slds-button__icon" aria-hidden="true">
+                  <use href="/assets/icons/utility-sprite/svg/symbols-rtl.svg#event"></use>
+                </svg><span class="slds-assistive-text">Open Calendar</span></button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="slds-col_padded">
+      <div class="slds-dropdown-trigger slds-dropdown-trigger_click" id="slds-snapshot-id-1"><button class="slds-button slds-button_neutral ignore-click-slds-snapshot-id-1" tabindex="0" type="button" aria-expanded="false" aria-haspopup="true">Actions</button></div>
+    </div>
+    <div class="slds-col_padded"><span><svg class="slds-icon slds-icon_small slds-icon-text-default" aria-hidden="true">
+          <use href="/assets/icons/utility-sprite/svg/symbols-rtl.svg#forward"></use>
+        </svg><span class="slds-assistive-text">Forward</span></span></div>
+  </div>
+</div>"
+`;
+
 exports[`Story HTML snapshots > DockedComposer > Base 1`] = `
 "<div class="slds-p-around_medium" style="min-height:300px;position:relative">
   <div style="height:500px;position:relative">

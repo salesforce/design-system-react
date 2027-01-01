@@ -3,8 +3,7 @@
 
 import React, { useContext } from 'react';
 import Svg from './svg';
-import { DIRECTIONS } from '../UNSAFE_direction';
-import LanguageDirection from '../UNSAFE_direction/private/language-direction';
+import useDirection from '../../direction-settings/private/use-direction';
 import {
 	IconSettingsContext,
 	type IconSettingsContextValue,
@@ -27,10 +26,13 @@ const UtilityIcon = ({
 	category = 'utility',
 	icon,
 	path,
-	direction,
+	// `DirectionSettings` sets the direction; the prop is ignored, as it was
+	// when the `LanguageDirection` HOC overrode it
+	direction: _direction, // eslint-disable-line @typescript-eslint/no-unused-vars
 	...rest
 }: IconSvgProps): React.ReactElement | null => {
 	const context = useContext<IconSettingsContextValue>(IconSettingsContext);
+	const direction = useDirection();
 
 	const inlineData = icon;
 
@@ -50,7 +52,7 @@ const UtilityIcon = ({
 	} else if (context.iconPath) {
 		// Otherwise, use external URLs for icons
 		const svgAssetName =
-			direction === DIRECTIONS.RTL ? 'symbols-rtl.svg' : 'symbols.svg';
+			direction === 'rtl' ? 'symbols-rtl.svg' : 'symbols.svg';
 		modifiedPath = `${context.iconPath}/${category}-sprite/svg/${svgAssetName}#${name}`;
 	}
 
@@ -82,4 +84,4 @@ const UtilityIcon = ({
 
 UtilityIcon.displayName = 'UtilityIcon';
 
-export default LanguageDirection(UtilityIcon);
+export default UtilityIcon;

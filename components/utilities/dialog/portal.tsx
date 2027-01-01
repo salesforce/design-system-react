@@ -12,6 +12,7 @@ import React, {
 } from 'react';
 import { createPortal } from 'react-dom';
 import { PortalSettingsContext } from '../../portal-settings';
+import useDirection from '../../direction-settings/private/use-direction';
 
 /*
  * This component mounts its children within a disconnected render tree (portal).
@@ -76,6 +77,7 @@ const Portal = (props: PortalProps): React.ReactPortal | null => {
 	} = props;
 
 	const context = useContext(PortalSettingsContext);
+	const direction = useDirection();
 	const portalNodeRef = useRef<HTMLElement | null>(null);
 	const portalNodeInstanceRef = useRef<unknown>(null);
 	// The attached container node, for render; the effects use `portalNodeRef`
@@ -147,6 +149,15 @@ const Portal = (props: PortalProps): React.ReactPortal | null => {
 		const node = portalNodeRef.current;
 		if (!node) {
 			return;
+		}
+
+		// The node is a child of `document.body`, so it gets the page `dir`.
+		// Inside a right-to-left `DirectionSettings`, set `dir` so the popup
+		// mirrors with the region that opened it.
+		if (direction === 'rtl') {
+			node.setAttribute('dir', 'rtl');
+		} else {
+			node.removeAttribute('dir');
 		}
 
 		if (id) {

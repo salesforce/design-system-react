@@ -70,3 +70,4 @@ export type DataAttributes = {
 export type AriaAttributes = {
     [key: `aria-${string}`]: string | number | boolean;
 };
+export type Direction = "ltr" | "rtl";

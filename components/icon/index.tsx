@@ -44,7 +44,7 @@ export interface IconSvgProps extends Omit<SVGProps<SVGSVGElement>, 'name'> {
 	name?: string;
 	/** Direct path to the icon sprite */
 	path?: string;
-	/** Text direction for RTL support */
+	/** Ignored: `DirectionSettings` sets the direction. */
 	direction?: string;
 	/** CSS class name */
 	className?: string;

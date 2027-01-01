@@ -1,0 +1,7 @@
+{
+	"component": "direction-settings",
+	"status": "prod",
+	"display-name": "Direction Settings",
+	"classKey": "DirectionSettings",
+	"url-slug": "direction-settings"
+}

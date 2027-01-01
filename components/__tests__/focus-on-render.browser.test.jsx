@@ -162,6 +162,7 @@ const renderedByStories = [
 	'WelcomeMatTile',
 ];
 const notComponents = [
+	'DirectionSettingsContext',
 	'Settings',
 	'UNSAFE_DirectionSettings',
 	'comboboxAddSubheadings',

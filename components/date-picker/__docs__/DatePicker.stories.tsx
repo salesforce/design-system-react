@@ -4,7 +4,7 @@ import { fn } from 'storybook/test';
 
 import DatePicker from '../index';
 import IconSettings from '../../icon-settings';
-import UNSAFE_DirectionSettings from '../../utilities/UNSAFE_direction';
+import DirectionSettings from '../../direction-settings';
 import { recipeParameters } from '../../../.storybook/recipe';
 import DefaultExample from '../__examples__/default';
 import defaultSource from '../__examples__/default?raw';
@@ -44,11 +44,11 @@ const iconSettingsDecorator: Decorator = (Story) => (
 );
 
 const rtlDecorator: Decorator = (Story) => (
-	<UNSAFE_DirectionSettings.Provider value="rtl">
+	<DirectionSettings direction="rtl">
 		<div dir="rtl">
 			<Story />
 		</div>
-	</UNSAFE_DirectionSettings.Provider>
+	</DirectionSettings>
 );
 
 const rightAlignedDecorator: Decorator = (Story) => (

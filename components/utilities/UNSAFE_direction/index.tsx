@@ -1,7 +1,15 @@
 /* Copyright (c) 2015-present, salesforce.com, inc. All rights reserved */
 /* Licensed under BSD 3-Clause - see LICENSE.txt or git.io/sfdc-license */
 
-import { createContext } from 'react';
+import React, { type Consumer, type ReactNode } from 'react';
+import DirectionSettings, {
+	DirectionSettingsContext,
+} from '../../direction-settings';
+import exportIsDeprecated from '../../../utilities/warning/export-is-deprecated';
+import { REMOVAL_VERSION } from '../../../utilities/warning/removal-version';
+import type { Direction } from '../../../types/common';
+
+export type { Direction };
 
 // Constants to specify directions: Left-to-Right (ltr) or Right-to-Left (rtl)
 export const DIRECTIONS = {
@@ -9,24 +17,37 @@ export const DIRECTIONS = {
 	RTL: 'rtl',
 } as const;
 
-export type Direction = (typeof DIRECTIONS)[keyof typeof DIRECTIONS];
+const DeprecatedDirectionProvider = ({
+	value,
+	children,
+}: {
+	value: Direction;
+	children?: ReactNode;
+}): React.ReactElement => {
+	exportIsDeprecated(
+		'UNSAFE_DirectionSettings',
+		`Use \`<DirectionSettings direction>\` in place of \`<UNSAFE_DirectionSettings.Provider value>\`. ${REMOVAL_VERSION} removes \`UNSAFE_DirectionSettings\`.`
+	);
+	return <DirectionSettings direction={value}>{children}</DirectionSettings>;
+};
 
-/*
- * Use this React context to wrap your component(s) to specify direction. Use either `DIRECTIONS.LTR` (ltr) or `DIRECTIONS.LTR` (rtl).
- * It's also expected that the `HTML` document of your markup has `dir='ltr'` or `dir='rtl'` attribute set.
- * The dir attribute is essential to set the direction of text to display and enable HTML in right-to-left.
- * For instance, setting `dir='rtl'` will cause block elements and table columns to start on the right and flow from right to left.
+DeprecatedDirectionProvider.displayName = 'UNSAFE_DirectionSettings.Provider';
+
+/**
+ * The old direction context. `Provider` renders `DirectionSettings` and warns
+ * once; `Consumer` reads `DirectionSettingsContext`. In 11.0.0, delete this
+ * object and its root re-export.
  *
- * Note: (1) This context is prefixed with UNSAFE because it is not a publicly supported feature.
- *       (2) When testing this feature in the storybooks, styles consumed from `salesforce-lightning-design-system.css` may appear broken.
- *           This is expected since Design System React loads only the LTR version since SLDS doesn't ship a static version of RTL.
- * Example on how to use the context to set your component right-to-left:
- * <UNSAFE_DirectionSettings.Provider value="rtl">
- *      <Combobox ... />
- * </UNSAFE_DirectionSettings.Provider>
+ * @deprecated The `UNSAFE_DirectionSettings` export is deprecated. Use `DirectionSettings` (`<DirectionSettings direction="rtl">`). 11.0.0 removes the export.
  */
 // eslint-disable-next-line camelcase
-const UNSAFE_DirectionSettings = createContext<Direction>('ltr');
+const UNSAFE_DirectionSettings: {
+	Provider: typeof DeprecatedDirectionProvider;
+	Consumer: Consumer<Direction>;
+} = {
+	Provider: DeprecatedDirectionProvider,
+	Consumer: DirectionSettingsContext.Consumer,
+};
 
 // eslint-disable-next-line camelcase
 export { UNSAFE_DirectionSettings as default };

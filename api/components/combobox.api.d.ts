@@ -153,14 +153,16 @@ declare const filter: <T extends ComboboxOption>({ inputValue, limit, options, s
 export default filter;
 
 // ── @salesforce/design-system-react/components/combobox ──
-import type React from "react";
 import { type ComboboxProps } from "./combobox.js";
 export type { ComboboxProps, ComboboxActionItem, ComboboxAssistiveText, ComboboxLabels, ComboboxEvents, ComboboxRenderMenuItemData, ComboboxOpenData, ComboboxCloseData, ComboboxFocusData, ComboboxRequestOpenData, ComboboxRequestCloseData, } from "./combobox.js";
 export type { ComboboxOption, ComboboxItemOption, ComboboxSeparatorOption, ComboboxActionOption, ComboboxActionOptionFields, ComboboxDeselectOption, ComboboxOptionIcon, ComboboxOptionLabelRenderer, ComboboxMenuRenderMenuItemData, } from "./types.js";
 export type { ComboboxFilterArgs } from "./filter.js";
 export type { ComboboxAddSubheadingsArgs } from "./add-subheadings.js";
-declare const _default: React.FC<ComboboxProps>;
-export default _default;
+declare function ComboboxWrapper(props: ComboboxProps): import("react").JSX.Element;
+declare namespace ComboboxWrapper {
+    var displayName: string;
+}
+export default ComboboxWrapper;
 
 // ── @salesforce/design-system-react/components/combobox/types ──
 import type { MouseEvent, ReactElement, ReactNode } from "react";

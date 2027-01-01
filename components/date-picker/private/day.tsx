@@ -14,8 +14,9 @@ import EventUtil from '../../../utilities/event';
 import DateUtil from '../../../utilities/date';
 import KEYS from '../../../utilities/key-code';
 
-import { DIRECTIONS } from '../../utilities/UNSAFE_direction';
-import LanguageDirection from '../../utilities/UNSAFE_direction/private/language-direction';
+import useDirection from '../../direction-settings/private/use-direction';
+import logicalArrowKey from '../../../utilities/key-direction';
+import type { Direction } from '../../../types/common';
 
 export interface DayProps {
 	/** If elements within the calendar have focus */
@@ -66,8 +67,6 @@ export interface DayProps {
 	selectedDateRef?: (ref: HTMLElement | null) => void;
 	/** Label for today shortcut */
 	todayLabel: string;
-	/** Text direction */
-	direction?: 'ltr' | 'rtl';
 }
 
 type DayHandlerProps = Pick<
@@ -79,8 +78,7 @@ type DayHandlerProps = Pick<
 	| 'onKeyboardNavigateToNextDay'
 	| 'onKeyboardNavigateToPreviousWeek'
 	| 'onKeyboardNavigateToNextWeek'
-	| 'direction'
->;
+> & { direction: Direction };
 
 const handleClick = (
 	event: SyntheticEvent,
@@ -113,18 +111,10 @@ const handleKeyDown = (
 			onCalendarBlur(event, { direction: 'next' });
 		},
 		[KEYS.LEFT]: () => {
-			if (direction === DIRECTIONS.RTL) {
-				onKeyboardNavigateToNextDay(event, { date });
-			} else {
-				onKeyboardNavigateToPreviousDay(event, { date });
-			}
+			onKeyboardNavigateToPreviousDay(event, { date });
 		},
 		[KEYS.RIGHT]: () => {
-			if (direction === DIRECTIONS.RTL) {
-				onKeyboardNavigateToPreviousDay(event, { date });
-			} else {
-				onKeyboardNavigateToNextDay(event, { date });
-			}
+			onKeyboardNavigateToNextDay(event, { date });
 		},
 		[KEYS.UP]: () => {
 			onKeyboardNavigateToPreviousWeek(event, { date });
@@ -140,18 +130,20 @@ const handleKeyDown = (
 		},
 	};
 
-	if (event.key) {
-		if (event.shiftKey && shiftKeyDownCallbacks[event.key]) {
+	const key = logicalArrowKey(event.key, direction);
+	if (key) {
+		if (event.shiftKey && shiftKeyDownCallbacks[key]) {
 			EventUtil.trapEvent(event);
-			shiftKeyDownCallbacks[event.key]();
-		} else if (keyDownCallbacks[event.key]) {
+			shiftKeyDownCallbacks[key]();
+		} else if (keyDownCallbacks[key]) {
 			EventUtil.trapEvent(event);
-			keyDownCallbacks[event.key]();
+			keyDownCallbacks[key]();
 		}
 	}
 };
 
 const DatepickerCalendarDay = (props: DayProps) => {
+	const direction = useDirection();
 	const isCurrentMonth = DateUtil.isSameMonth(
 		props.date,
 		props.initialDateForCalendarRender
@@ -180,6 +172,7 @@ const DatepickerCalendarDay = (props: DayProps) => {
 			onKeyDown={(event) => {
 				handleKeyDown(event, {
 					...props,
+					direction,
 				});
 			}}
 			ref={(component) => {
@@ -216,4 +209,4 @@ const DatepickerCalendarDay = (props: DayProps) => {
 
 DatepickerCalendarDay.displayName = 'SLDSDatepickerCalendarDay';
 
-export default LanguageDirection(DatepickerCalendarDay);
+export default DatepickerCalendarDay;

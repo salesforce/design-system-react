@@ -230,6 +230,8 @@ const fixtures = {
 			/>
 		),
 	},
+	DirectionSettings: { kind: 'utility' },
+	DirectionSettingsContext: { kind: 'utility' },
 	DockedComposer: {
 		render: (props) => <library.DockedComposer isOpen {...props} />,
 	},
@@ -729,8 +731,6 @@ const NO_FORWARD_REF =
 	'function component without `forwardRef`, so `ref` is dropped (additive, ROADMAP P2)';
 const CLASS_COMPONENT =
 	'class component: `ref` resolves to the instance, not a DOM node (ROADMAP: convert to a function component)';
-const LANGUAGE_DIRECTION =
-	'wrapped in the `LanguageDirection` class HOC, so `ref` resolves to the HOC instance';
 const TEXTAREA_TARGET =
 	'`className`, `style` and `ref` all target the `<textarea>`, as `className` did in 0.10.x; the `.slds-form-element` wrapper takes `classNameContainer`. Moving them is breaking (#3301)';
 
@@ -963,7 +963,7 @@ const exemptions = {
 		Checkbox:
 			'forwarded to the `<input>` by design (documented on the `ref` type and the deprecated focus props)',
 		ColorPicker: NO_FORWARD_REF,
-		Combobox: LANGUAGE_DIRECTION,
+		Combobox: NO_FORWARD_REF,
 		DockedComposer: NO_FORWARD_REF,
 		DynamicIcon: NO_FORWARD_REF,
 		EditDialog: CLASS_COMPONENT,
@@ -973,7 +973,6 @@ const exemptions = {
 		FilesMoreFiles: CLASS_COMPONENT,
 		Filter: NO_FORWARD_REF,
 		Icon: NO_FORWARD_REF,
-		InputIcon: LANGUAGE_DIRECTION,
 		MediaObject: NO_FORWARD_REF,
 		MenuDropdown: NO_FORWARD_REF,
 		PageHeader: NO_FORWARD_REF,
@@ -1009,7 +1008,8 @@ const exemptions = {
 		Tooltip: NO_FORWARD_REF,
 		TrialBar: NO_FORWARD_REF,
 		TrialBarDropdown: NO_FORWARD_REF,
-		UtilityIcon: LANGUAGE_DIRECTION,
+		UtilityIcon:
+			'the deprecated root export drops `ref` (11.0.0 removes the export)',
 		VisualPicker: NO_FORWARD_REF,
 		WelcomeMatInfoBadge: CLASS_COMPONENT,
 		WelcomeMatTile: CLASS_COMPONENT,

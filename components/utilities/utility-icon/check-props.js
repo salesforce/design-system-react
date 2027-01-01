@@ -3,7 +3,6 @@
 /* eslint-disable import/no-mutable-exports */
 
 import urlExists from '../../../utilities/warning/url-exists';
-import { DIRECTIONS } from '../UNSAFE_direction';
 
 let checkProps = function checkPropsFunction() {};
 
@@ -15,7 +14,7 @@ if (process.env.NODE_ENV !== 'production') {
 		) {
 			const modifiedPath = props.path || props.context.iconPath;
 			const svgAssetName =
-				props.direction === DIRECTIONS.RTL ? 'symbols-rtl.svg' : 'symbols.svg';
+				props.direction === 'rtl' ? 'symbols-rtl.svg' : 'symbols.svg';
 			urlExists(
 				COMPONENT,
 				`${modifiedPath}/${props.category}-sprite/svg/${svgAssetName}#${props.name}`

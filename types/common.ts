@@ -208,3 +208,8 @@ export type DataAttributes = {
 export type AriaAttributes = {
 	[key: `aria-${string}`]: string | number | boolean;
 };
+
+/**
+ * Text direction: left-to-right (`'ltr'`) or right-to-left (`'rtl'`)
+ */
+export type Direction = 'ltr' | 'rtl';

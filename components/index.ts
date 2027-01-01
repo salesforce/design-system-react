@@ -60,6 +60,9 @@ export { default as DatePicker } from './date-picker';
 export { default as SLDSDatePicker } from './date-picker';
 export { default as Datepicker } from './date-picker';
 export { default as SLDSDatepicker } from './date-picker';
+export { default as DirectionSettings } from './direction-settings';
+export { default as SLDSDirectionSettings } from './direction-settings';
+export { DirectionSettingsContext } from './direction-settings';
 export { default as DockedComposer } from './docked-composer';
 export { default as SLDSDockedComposer } from './docked-composer';
 export { default as Dropdown } from './menu-dropdown';
@@ -197,6 +200,8 @@ export { default as TrialBarButton } from './trial-bar/button';
 export { default as SLDSTrialBarButton } from './trial-bar/button';
 export { default as TrialBarDropdown } from './trial-bar/dropdown';
 export { default as SLDSTrialBarDropdown } from './trial-bar/dropdown';
+/** @deprecated The `UNSAFE_DirectionSettings` export is deprecated. Use `DirectionSettings` (`<DirectionSettings direction="rtl">`). 11.0.0 removes the export. */
+// eslint-disable-next-line local/no-deprecated -- re-exports the deprecated `UNSAFE_DirectionSettings` until 11.0
 export { default as UNSAFE_DirectionSettings } from './utilities/UNSAFE_direction';
 /** @deprecated The root `UtilityIcon` export is deprecated. Use `Icon`. 11.0.0 removes the export, not the internal component. */
 // eslint-disable-next-line local/no-deprecated -- re-exports the deprecated `UtilityIcon` until 11.0
@@ -221,7 +226,12 @@ export { default as comboboxFilterAndLimit } from './combobox/filter';
 export { default as log } from '../utilities/log';
 
 // Shared types used in public prop signatures.
-export type { ChildrenOf, IconCategory, TriggerRender } from '../types/common';
+export type {
+	ChildrenOf,
+	Direction,
+	IconCategory,
+	TriggerRender,
+} from '../types/common';
 
 // Every component module's types. Types only: `export type *` adds no runtime
 // values. TypeScript silently drops a name that two `export *` sources both
@@ -255,6 +265,7 @@ export type * from './checkbox';
 export type * from './color-picker';
 export type * from './combobox';
 export type * from './date-picker';
+export type * from './direction-settings';
 export type * from './docked-composer';
 // Named, so the root leaves out the `DropdownNubbinPositions`, `ListItem` and
 // `ListItemLabel` values.
