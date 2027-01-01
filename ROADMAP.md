@@ -753,16 +753,19 @@ open-state axe test, the keyboard test and the screen-reader check. A script mak
 
 - [ ] `input` (field-level help tooltip), `filter`, `button-group` (more-actions menu),
       `simple-data-table` (row actions) and `breadcrumb` (overflow menu)
+
 - [ ] `builder-header`, `docked-composer`, `files`, `progress-indicator`, `setup-assistant`,
       `split-view`, `trial-bar` and `welcome-mat`, and `EditDialog` (in `popover`)
 
 **Agent screen-reader check** (VoiceOver with Safari, driven by an agent):
 
 - [ ] Create the check tool, `npm run a11y:screen-reader`
+
 - [ ] Run it for the components with an open-state axe test and the five above: `accordion`,
       `color-picker`, `combobox`, `date-picker`, `expandable-section`, `menu-dropdown`, `modal`,
       `popover`, `tooltip`, `tree`, `input`, `filter`, `button-group`, `simple-data-table` and
       `breadcrumb`
+
 - [ ] Run it for the other components that open or expand: `EditDialog`, `welcome-mat`,
       `builder-header`, `trial-bar`, `files`, `progress-indicator`, `setup-assistant`,
       `split-view` and `docked-composer`
@@ -772,27 +775,49 @@ open-state axe test, the keyboard test and the screen-reader check. A script mak
 with your GitHub login as `by`:
 
 - [ ] `accordion`
+
 - [ ] `breadcrumb`
+
 - [ ] `builder-header`
+
 - [ ] `button-group`
+
 - [ ] `color-picker`
+
 - [ ] `combobox`
+
 - [ ] `date-picker`
+
 - [ ] `docked-composer`
+
 - [ ] `expandable-section`
+
 - [ ] `files`
+
 - [ ] `filter`
+
 - [ ] `input`
+
 - [ ] `menu-dropdown`
+
 - [ ] `modal`
+
 - [ ] `popover` (and `EditDialog`)
+
 - [ ] `progress-indicator`
+
 - [ ] `setup-assistant`
+
 - [ ] `simple-data-table`
+
 - [ ] `split-view`
+
 - [ ] `tooltip`
+
 - [ ] `tree`
+
 - [ ] `trial-bar`
+
 - [ ] `welcome-mat`
 
 ### P3 — Cleanup
