@@ -680,8 +680,8 @@ ascending, descending, selectAllRows, selectRow)` but the call passes `selectAll
 - [ ] `badge`, `breadcrumb`, `checkbox`, `dynamic-icon`, `files`, `grid`, `icon-settings`,
       `menu-list`, `panel`, `portal-settings`, `progress-bar`, `progress-ring`, `radio`,
       `scoped-notification`, `trial-bar`
-      **Partly done:** tests exist for badge, checkbox, dynamic-icon, files, grid, panel, radio,
-      scoped-notification and trial-bar; still none for breadcrumb, icon-settings, menu-list,
+      **Partly done:** tests exist for badge, breadcrumb, checkbox, dynamic-icon, files, grid,
+      panel, radio, scoped-notification and trial-bar; still none for icon-settings, menu-list,
       portal-settings, progress-bar and progress-ring.
 
 **Stories missing from the HTML snapshot suite:** the snapshot test only globs
@@ -751,7 +751,7 @@ open-state axe test, the keyboard test and the screen-reader check. A script mak
 
 **Open-state axe tests** for the components that open or expand and have none (the "Gap" column):
 
-- [ ] `input` (field-level help tooltip), `filter`, `button-group` (more-actions menu),
+- [x] `input` (field-level help tooltip), `filter`, `button-group` (more-actions menu),
       `simple-data-table` (row actions) and `breadcrumb` (overflow menu)
 
 - [ ] `builder-header`, `docked-composer`, `files`, `progress-indicator`, `setup-assistant`,
