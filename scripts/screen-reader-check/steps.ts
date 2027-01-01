@@ -604,7 +604,7 @@ export const CHECKS: Check[] = [
 		component: 'builder-header',
 		title: 'Components/BuilderHeader',
 		story: 'Base',
-		group: 'composite',
+		group: 'basic',
 		steps: [
 			{
 				do: 'Press VO+Right until VoiceOver says "navigation" or "banner" (at most 10 times).',
@@ -726,7 +726,7 @@ export const CHECKS: Check[] = [
 		component: 'split-view',
 		title: 'Components/SplitView',
 		story: 'Default',
-		group: 'composite',
+		group: 'basic',
 		steps: [
 			{
 				do: 'Tab to the toggle button.',
