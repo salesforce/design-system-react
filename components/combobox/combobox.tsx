@@ -830,7 +830,10 @@ const Combobox: React.FC<ComboboxProps> = (props) => {
 		undefined
 	);
 	// Set when a click outside already asked to close while the input had
-	// focus. The blur that follows must not ask a second time.
+	// focus. The blur that the click causes must not ask a second time. A mouse
+	// click moves focus before a timer can run, so the click clears the flag on
+	// the next tick: a blur that comes later (the clicked control kept focus in
+	// the input) asks to close again.
 	const closedByPointerRef = useRef(false);
 	const clearBlurTimer = useCallback(() => {
 		if (blurTimerRef.current !== undefined) {
@@ -842,11 +845,12 @@ const Combobox: React.FC<ComboboxProps> = (props) => {
 
 	const handleInputBlur = useCallback(
 		(event: React.FocusEvent) => {
+			const closedByPointer = closedByPointerRef.current;
+			closedByPointerRef.current = false;
 			clearBlurTimer();
 			blurTimerRef.current = setTimeout(() => {
 				blurTimerRef.current = undefined;
-				if (closedByPointerRef.current) {
-					closedByPointerRef.current = false;
+				if (closedByPointer) {
 					return;
 				}
 				const activeElement = documentDefined ? document.activeElement : null;
@@ -1458,6 +1462,11 @@ const Combobox: React.FC<ComboboxProps> = (props) => {
 			clearBlurTimer();
 			closedByPointerRef.current =
 				documentDefined && document.activeElement === inputRef.current;
+			if (closedByPointerRef.current) {
+				setTimeout(() => {
+					closedByPointerRef.current = false;
+				}, 0);
+			}
 			// Popover passes the native event the same way for `clickOutside`.
 			// eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- native event, as Popover reports it
 			requestClose(event as unknown as React.SyntheticEvent, {

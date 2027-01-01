@@ -1927,5 +1927,42 @@ describe('SLDSCombobox', () => {
 
 			expect(onRequestClose).not.toHaveBeenCalled();
 		});
+
+		it('requests close once when a click outside moves focus out of the input', () => {
+			vi.useFakeTimers();
+			const onRequestClose = vi.fn();
+			const { container } = renderOpen(onRequestClose);
+			const { input } = getNodes(container);
+
+			input.focus();
+			// A mouse click moves focus in the mousedown default action, before
+			// any timer runs.
+			fireEvent.mouseDown(document.body);
+			input.blur();
+			vi.advanceTimersByTime(400);
+
+			expect(onRequestClose).toHaveBeenCalledTimes(1);
+			expect(onRequestClose.mock.calls[0][1]).toEqual({
+				trigger: 'clickOutside',
+			});
+		});
+
+		it('requests close on a later blur when a click outside left focus in the input', () => {
+			vi.useFakeTimers();
+			const onRequestClose = vi.fn();
+			const { container } = renderOpen(onRequestClose);
+			const { input } = getNodes(container);
+
+			input.focus();
+			// The clicked control prevents the mousedown default, so no blur
+			// follows, and the controlled parent keeps the menu open.
+			fireEvent.mouseDown(document.body);
+			vi.advanceTimersByTime(50);
+			input.blur();
+			vi.advanceTimersByTime(400);
+
+			expect(onRequestClose).toHaveBeenCalledTimes(2);
+			expect(onRequestClose.mock.calls[1][1]).toEqual({});
+		});
 	});
 });
