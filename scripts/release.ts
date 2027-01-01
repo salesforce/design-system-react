@@ -386,7 +386,7 @@ try {
 		...(migration && migrationSummary(migration)
 			? ['', migrationSummary(migration)]
 			: []),
-		...(roadmap && !distTag
+		...(roadmap && !prereleaseTag
 			? [
 					'',
 					'This is a stable release: update the status and the npm tag in the `ROADMAP.md` banner and the Publishing row by hand. The release script changed only the version, the snapshot date and the counts.',
