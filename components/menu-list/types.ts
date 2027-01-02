@@ -7,14 +7,16 @@
 // `components/utilities/private/menu-list`, which is not an entry point.
 
 import type { ComponentType, MouseEvent, ReactElement, ReactNode } from 'react';
+import type { ClassNameValue } from '../../types/common';
+import type { MenuDropdownOption } from '../menu-dropdown/menu-dropdown';
 
 /**
  * Props a menu item passes to its label renderer (`renderLabel` or
  * `labelRenderer`), taken from the menu option.
  */
 export interface ListItemLabelProps {
-	/** The option's `data`. */
-	data?: Record<string, unknown>;
+	/** The menu option. */
+	data?: MenuDropdownOption;
 	/** The rendered left icon, or the checkmark in the checkmark variant. */
 	icon?: ReactNode;
 	/** Index of the item in the menu. */
@@ -28,7 +30,7 @@ export interface ListItemLabelProps {
 	/** Whether the item shows a checkmark when selected. */
 	checkmark?: boolean;
 	/** The option's `value`. */
-	value?: unknown;
+	value?: MenuDropdownOption['value'] | null;
 }
 
 export interface MenuListIconConfig {
@@ -40,11 +42,11 @@ export interface ListItemProps {
 	/** Sets `aria-disabled` on the item's link. */
 	'aria-disabled'?: boolean;
 	/** Classes on the root `<li>`. */
-	className?: unknown[] | Record<string, unknown> | string;
+	className?: ClassNameValue;
 	/** Renders the link as a `menuitemcheckbox`, checked when `isSelected` is set. */
 	checkmark?: boolean;
 	/** The option the item renders. Passed to the label renderer. Defaults to `{}`. */
-	data?: Record<string, unknown>;
+	data?: MenuDropdownOption;
 	/** Stops a click from calling `onSelect`. */
 	disabled?: boolean;
 	/** For a `header` item, adds space and a divider above (`top`) or below (`bottom`). */
@@ -89,15 +91,15 @@ export interface ListItemProps {
 	 * `header` renders a group heading, `divider` a separator, and `link` a link that a
 	 * click follows when `href` is not `'#'`. Other values render a menu item.
 	 */
-	type?: string;
+	type?: MenuDropdownOption['type'] | 'link';
 	/** The option value. Passed to the label renderer. Defaults to `null`. */
-	value?: unknown;
+	value?: MenuDropdownOption['value'] | null;
 }
 
-export type ListOption = { disabled?: boolean; value?: unknown } & Record<
-	string,
-	unknown
->;
+/**
+ * @deprecated Use `MenuDropdownOption`. 11.0.0 removes this alias.
+ */
+export type ListOption = MenuDropdownOption;
 
 export interface MenuListProps {
 	/**
@@ -135,7 +137,7 @@ export interface MenuListProps {
 	/**
 	 * An array of items to render in the list.
 	 */
-	options?: ListOption[];
+	options?: MenuDropdownOption[];
 	/**
 	 * The index of the currently selected item in the list.
 	 */

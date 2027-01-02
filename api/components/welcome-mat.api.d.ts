@@ -5,7 +5,7 @@ import React, { type ReactNode, type ReactElement } from "react";
 import { type ModalRequestCloseData, type ModalRequestCloseEvent, type ModalRequestCloseTrigger } from "../modal/index.js";
 import type { WelcomeMatTileProps } from "./tile.js";
 import type { WelcomeMatInfoBadgeProps } from "./info-badge.js";
-import type { ChildrenOf } from "../../types/common.js";
+import type { ChildrenOf, ClassNameValue } from "../../types/common.js";
 export type WelcomeMatVariant = "steps" | "info-only" | "splash" | "trailhead-connected";
 export interface WelcomeMatLabels {
     title?: string;
@@ -16,7 +16,7 @@ export type WelcomeMatRequestCloseTrigger = ModalRequestCloseTrigger;
 export type WelcomeMatRequestCloseData = ModalRequestCloseData;
 export type WelcomeMatRequestCloseEvent = ModalRequestCloseEvent;
 interface WelcomeMatBaseProps {
-    className?: string | string[] | Record<string, boolean>;
+    className?: ClassNameValue;
     id?: string;
     isOpen?: boolean;
     labels?: WelcomeMatLabels;
@@ -57,6 +57,7 @@ export default WelcomeMat;
 
 // ── @salesforce/design-system-react/components/welcome-mat/info-badge ──
 import React, { type ReactNode } from "react";
+import type { ClassNameValue } from "../../types/common.js";
 export interface WelcomeMatInfoBadgeProps {
     assistiveText?: {
         completed?: string;
@@ -64,7 +65,7 @@ export interface WelcomeMatInfoBadgeProps {
     };
     children?: ReactNode;
     completeActions?: ReactNode;
-    className?: unknown[] | Record<string, unknown> | string;
+    className?: ClassNameValue;
     id?: string;
     image?: string;
     isComplete?: boolean;
@@ -85,12 +86,13 @@ export default InfoBadge;
 
 // ── @salesforce/design-system-react/components/welcome-mat/tile ──
 import React, { type ReactNode } from "react";
+import type { ClassNameValue } from "../../types/common.js";
 export type WelcomeMatTileVariant = "steps" | "info-only" | "splash" | "trailhead-connected";
 export interface WelcomeMatTileProps {
     assistiveText?: {
         completedIcon?: string;
     };
-    className?: unknown[] | Record<string, unknown> | string;
+    className?: ClassNameValue;
     description?: string;
     href?: string;
     icon?: ReactNode;

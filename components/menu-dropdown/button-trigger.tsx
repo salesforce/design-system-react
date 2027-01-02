@@ -6,11 +6,11 @@
 import React, { forwardRef, type ReactElement, type ReactNode } from 'react';
 import classnames from 'classnames';
 
-import Button, { type ButtonProps } from '../button';
+import Button, { type ButtonAssistiveText, type ButtonProps } from '../button';
 import { MENU_DROPDOWN_TRIGGER } from '../../utilities/constants';
 import isElementOfType from '../../utilities/is-element-of-type';
 import mergeProps, { renderTrigger } from '../../utilities/merge-props';
-import type { TriggerRender } from '../../types/common';
+import type { ClassNameValue, TriggerRender } from '../../types/common';
 
 /**
  * Props MenuDropdown passes to a `trigger` that isn't a `Button`. The trigger `div` handles
@@ -39,16 +39,22 @@ export interface MenuDropdownButtonTriggerInjectedProps {
 	trigger?: TriggerRender<MenuDropdownTriggerProps>;
 }
 
+/**
+ * Assistive text of the default trigger. MenuDropdown passes its own
+ * `assistiveText`, and the trigger passes it to its `Button`.
+ */
+export type MenuDropdownButtonTriggerAssistiveText = ButtonAssistiveText;
+
 /** @deprecated Use `MenuDropdownButtonTriggerInjectedProps`. 11.0.0 removes `ButtonTriggerInjectedProps`. */
 export type ButtonTriggerInjectedProps = MenuDropdownButtonTriggerInjectedProps;
 
 export interface MenuDropdownButtonTriggerProps {
 	/** Text that is visually hidden but read aloud by screenreaders */
-	assistiveText?: Record<string, unknown>;
+	assistiveText?: MenuDropdownButtonTriggerAssistiveText;
 	/** A `Button` element whose props override the ones MenuDropdown passes */
 	children?: ReactElement<ButtonProps>;
 	/** CSS classes to be added to triggering button */
-	className?: string | string[] | Record<string, boolean>;
+	className?: ClassNameValue;
 	/** A unique ID for accessibility support */
 	id?: string;
 	/** Informs the trigger on the open/close state of the dropdown menu */
@@ -74,7 +80,7 @@ export interface MenuDropdownButtonTriggerProps {
 	/** The ref of the actual triggering button */
 	triggerRef?: (element: HTMLButtonElement | null) => void;
 	/** CSS classes to be added to wrapping trigger div */
-	triggerClassName?: string | string[] | Record<string, boolean>;
+	triggerClassName?: ClassNameValue;
 	/** Icon category passed from MenuDropdown */
 	iconCategory?: 'action' | 'custom' | 'doctype' | 'standard' | 'utility';
 	/** Icon name passed from MenuDropdown */
@@ -221,7 +227,7 @@ const ButtonTrigger = forwardRef<
 				{
 					'slds-is-open': isOpen,
 				},
-				triggerClassName as string | string[] | Record<string, boolean>
+				triggerClassName
 			)}
 			id={id}
 			onBlur={onBlur}

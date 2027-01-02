@@ -253,7 +253,12 @@ export {
 } from '../utilities/log';
 
 // Shared types used in public prop signatures.
-export type { ChildrenOf, IconCategory, TriggerRender } from '../types/common';
+export type {
+	ChildrenOf,
+	ClassNameValue,
+	IconCategory,
+	TriggerRender,
+} from '../types/common';
 
 // Every component module's types, by name. `export type *` would also add
 // each runtime value of a module as a type-only name, and it silently drops a
@@ -429,6 +434,7 @@ export type {
 	MenuDropdownTriggerProps,
 } from './menu-dropdown';
 export type {
+	MenuDropdownButtonTriggerAssistiveText,
 	MenuDropdownButtonTriggerInjectedProps,
 	MenuDropdownButtonTriggerProps,
 } from './menu-dropdown/button-trigger';
@@ -460,6 +466,7 @@ export type {
 } from './filter';
 export type {
 	IconInlineData,
+	IconInlineShape,
 	IconSvgProps,
 	IconColorVariant,
 	IconSize,

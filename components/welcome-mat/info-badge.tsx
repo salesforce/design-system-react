@@ -10,6 +10,7 @@ import { WELCOME_MAT_BADGE } from '../../utilities/constants';
 import generateId from '../../utilities/generate-id';
 import checkProps from './check-props';
 import componentDoc from './component.json';
+import type { ClassNameValue } from '../../types/common';
 
 const displayName = WELCOME_MAT_BADGE;
 
@@ -49,7 +50,7 @@ export interface WelcomeMatInfoBadgeProps {
 	/**
 	 * CSS class names to be added to the container element. `array`, `object`, or `string` are accepted.
 	 */
-	className?: unknown[] | Record<string, unknown> | string;
+	className?: ClassNameValue;
 	/**
 	 * HTML id for component.
 	 */

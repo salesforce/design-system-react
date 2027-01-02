@@ -3,8 +3,9 @@
 // ── @salesforce/design-system-react/components/page-header/control ──
 import React, { type ReactNode } from "react";
 import { PAGE_HEADER_CONTROL } from "../../utilities/constants.js";
+import type { ClassNameValue } from "../../types/common.js";
 export interface PageHeaderControlProps {
-    className?: unknown[] | Record<string, unknown> | string;
+    className?: ClassNameValue;
     children?: ReactNode;
 }
 export type ControlProps = PageHeaderControlProps;
@@ -22,6 +23,7 @@ import Title from "./private/title.js";
 import DetailRow from "./private/detail-row.js";
 import DetailBlock from "./private/detail-block.js";
 import type { PageHeaderInfoProps, PageHeaderTitleProps, PageHeaderDetailRowProps, PageHeaderDetailBlockProps } from "./types.js";
+import type { ClassNameValue } from "../../types/common.js";
 export type PageHeaderVariant = "base" | "object-home" | "record-home" | "related-list";
 export interface PageHeaderDetail {
     label?: ReactNode;
@@ -31,7 +33,7 @@ export interface PageHeaderDetail {
     id?: string;
 }
 interface PageHeaderCommonProps {
-    className?: string | string[] | Record<string, boolean>;
+    className?: ClassNameValue;
     joined?: boolean;
     title?: ReactNode;
 }
@@ -136,20 +138,22 @@ export default Title;
 
 // ── @salesforce/design-system-react/components/page-header/types ──
 import type { ReactNode } from "react";
+import type { ClassNameValue } from "../../types/common.js";
+import type { PageHeaderVariant } from "./index.js";
 export interface PageHeaderInfoProps {
-    className?: unknown[] | Record<string, unknown> | string;
+    className?: ClassNameValue;
     content?: ReactNode;
-    variant?: string;
+    variant?: PageHeaderVariant;
 }
 export interface PageHeaderTitleProps {
     align?: "top" | "middle" | "bottom";
-    className?: unknown[] | Record<string, unknown> | string;
+    className?: ClassNameValue;
     content?: ReactNode;
     label?: ReactNode;
     truncate?: boolean;
 }
 export interface PageHeaderDetailBlockProps {
-    className?: unknown[] | Record<string, unknown> | string;
+    className?: ClassNameValue;
     content?: ReactNode;
     flavor?: `${number}-of-${number}`;
     label?: ReactNode;
@@ -157,7 +161,7 @@ export interface PageHeaderDetailBlockProps {
 }
 export interface PageHeaderDetailRowProps {
     children?: ReactNode;
-    className?: unknown[] | Record<string, unknown> | string;
+    className?: ClassNameValue;
     details?: (PageHeaderDetailBlockProps & {
         id?: string;
     })[];

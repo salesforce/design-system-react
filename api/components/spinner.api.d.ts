@@ -2,6 +2,7 @@
 
 // ── @salesforce/design-system-react/components/spinner ──
 import { type CSSProperties } from "react";
+import type { ClassNameValue } from "../../types/common.js";
 export type SpinnerSize = "xx-small" | "x-small" | "small" | "medium" | "large";
 export type SpinnerVariant = "base" | "brand" | "inverse";
 export type SpinnerPlacement = "container" | "inline" | "input";
@@ -10,9 +11,9 @@ export interface SpinnerAssistiveText {
 }
 interface SpinnerBaseProps {
     assistiveText?: SpinnerAssistiveText;
-    className?: string | string[] | Record<string, boolean>;
-    classNameSpinner?: string | string[] | Record<string, boolean>;
-    containerClassName?: string | string[] | Record<string, boolean>;
+    className?: ClassNameValue;
+    classNameSpinner?: ClassNameValue;
+    containerClassName?: ClassNameValue;
     containerStyle?: CSSProperties;
     hasContainer?: boolean;
     id?: string;

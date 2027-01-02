@@ -2,8 +2,9 @@
 
 // ── @salesforce/design-system-react/components/toast/container ──
 import React, { type ReactNode } from "react";
+import type { ClassNameValue } from "../../types/common.js";
 export interface ToastContainerProps {
-    className?: unknown[] | Record<string, unknown> | string;
+    className?: ClassNameValue;
     children?: ReactNode;
 }
 declare class ToastContainer extends React.Component<ToastContainerProps> {
@@ -16,6 +17,7 @@ export default ToastContainer;
 import React, { type ReactElement, type ReactNode, type CSSProperties } from "react";
 import { type IconProps } from "../icon/index.js";
 import { TOAST } from "../../utilities/constants.js";
+import type { ClassNameValue } from "../../types/common.js";
 export type ToastVariant = "error" | "info" | "success" | "warning";
 export interface ToastAssistiveText {
     closeButton?: string;
@@ -35,7 +37,7 @@ export interface ToastRequestCloseData {
 }
 export interface ToastProps {
     assistiveText?: ToastAssistiveText;
-    className?: string | string[] | Record<string, boolean>;
+    className?: ClassNameValue;
     dismissible?: boolean;
     duration?: number;
     icon?: ReactElement<IconProps>;

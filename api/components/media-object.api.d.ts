@@ -3,6 +3,7 @@
 // ── @salesforce/design-system-react/components/media-object ──
 import React, { type ReactNode } from "react";
 import { MEDIA_OBJECT } from "../../utilities/constants.js";
+import type { ClassNameValue } from "../../types/common.js";
 export declare const cssClasses: {
     base: string;
     figure: string;
@@ -11,7 +12,7 @@ export declare const cssClasses: {
 export interface MediaObjectProps {
     body?: ReactNode;
     canTruncate?: boolean;
-    className?: string | string[] | Record<string, boolean>;
+    className?: ClassNameValue;
     figure?: ReactNode;
     verticalCenter?: boolean;
 }

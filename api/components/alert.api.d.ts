@@ -2,8 +2,9 @@
 
 // ── @salesforce/design-system-react/components/alert/container ──
 import React, { type ReactNode } from "react";
+import type { ClassNameValue } from "../../types/common.js";
 export interface AlertContainerProps {
-    className?: unknown[] | Record<string, unknown> | string;
+    className?: ClassNameValue;
     children?: ReactNode;
 }
 declare class AlertContainer extends React.Component<AlertContainerProps> {
@@ -16,6 +17,7 @@ export default AlertContainer;
 import React, { type ReactElement, type ReactNode, type CSSProperties } from "react";
 import { type IconProps } from "../icon/index.js";
 import { ALERT } from "../../utilities/constants.js";
+import type { ClassNameValue } from "../../types/common.js";
 export type AlertVariant = "error" | "info" | "offline" | "warning";
 export interface AlertAssistiveText {
     closeButton?: ReactNode;
@@ -26,7 +28,7 @@ export interface AlertLabels {
 }
 export interface AlertProps {
     assistiveText?: AlertAssistiveText;
-    className?: string | string[] | Record<string, boolean>;
+    className?: ClassNameValue;
     dismissible?: boolean;
     icon?: ReactElement<IconProps>;
     labels?: AlertLabels;

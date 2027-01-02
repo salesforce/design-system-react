@@ -14,6 +14,7 @@ import { type ReactNode } from 'react';
 import classNames from 'classnames';
 import { TABS_LIST } from '../../../utilities/constants';
 import { type TabsVariant } from '../index';
+import type { ClassNameValue } from '../../../types/common';
 
 export interface TabsListProps {
 	/**
@@ -23,7 +24,7 @@ export interface TabsListProps {
 	/**
 	 * Class names to be added to the tabs list element.
 	 */
-	className?: unknown[] | Record<string, unknown> | string;
+	className?: ClassNameValue;
 	/**
 	 * Inherits the `id` from the parent `<Tabs />` component and appends `-tabs__nav`. Becomes the HTML `id` attribute of UL element that has the class `.slds-tabs_default__nav` on it.
 	 */

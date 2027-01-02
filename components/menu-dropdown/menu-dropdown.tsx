@@ -56,7 +56,7 @@ import {
 import { useControllableState } from '../../utilities/hooks/use-controllable-state';
 import { useLatestRef } from '../../utilities/hooks/use-latest-ref';
 import { IconSettingsContext } from '../icon-settings';
-import type { IconCategory } from '../../types/common';
+import type { ClassNameValue, IconCategory } from '../../types/common';
 import isElementOfType from '../../utilities/is-element-of-type';
 import type { TriggerRender } from '../../types/common';
 import type { MenuDropdownTriggerProps } from './button-trigger';
@@ -244,7 +244,7 @@ export interface MenuDropdownBaseProps {
 	/** Text that is visually hidden but read aloud by screenreaders */
 	assistiveText?: ButtonAssistiveText;
 	/** CSS classes to be added to triggering button */
-	buttonClassName?: string | string[] | Record<string, boolean>;
+	buttonClassName?: ClassNameValue;
 	/** If true, button/icon is white. Meant for buttons on dark backgrounds */
 	buttonInverse?: boolean;
 	/** Determines variant of the Button component that triggers dropdown */
@@ -262,9 +262,9 @@ export interface MenuDropdownBaseProps {
 	 */
 	defaultIsOpen?: boolean;
 	/** CSS classes to be added to dropdown menu */
-	className?: string | string[] | Record<string, boolean>;
+	className?: ClassNameValue;
 	/** Class names added to the Dialog component */
-	containerClassName?: string | string[] | Record<string, boolean>;
+	containerClassName?: ClassNameValue;
 	/** Prevent dropdown menu from opening */
 	disabled?: boolean;
 	/** Prevents the dropdown from changing position based on the viewport */
@@ -417,7 +417,7 @@ export interface MenuDropdownBaseProps {
 	 */
 	tooltipMenuItem?: ReactNode;
 	/** CSS classes to be added to wrapping trigger div */
-	triggerClassName?: string | string[] | Record<string, boolean>;
+	triggerClassName?: ClassNameValue;
 	/**
 	 * The selected option `value` (an array of values when `multiple`). This
 	 * is the only source of the selection shown with `checkmark` or

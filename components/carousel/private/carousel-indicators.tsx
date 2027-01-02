@@ -12,6 +12,8 @@ import classnames from 'classnames';
 
 import { CAROUSEL_INDICATORS } from '../../../utilities/constants';
 import { type CarouselItemData } from '../index';
+import headingText from './heading-text';
+import type { ClassNameValue } from '../../../types/common';
 
 export interface CarouselIndicatorsProps {
 	/**
@@ -21,7 +23,7 @@ export interface CarouselIndicatorsProps {
 	/**
 	 * CSS classes that are applied to the component
 	 */
-	className?: string | string[] | Record<string, boolean>;
+	className?: ClassNameValue;
 	/**
 	 * Selected indicator
 	 */
@@ -119,11 +121,13 @@ class CarouselIndicators extends React.Component<CarouselIndicatorsProps> {
 							i < startItemIndex + (props.itemsPerPanel ?? 0);
 							i += 1
 						) {
-							if (props.items[i] && props.items[i].heading) {
+							// An element heading gives the text of its children
+							const heading = headingText(props.items[i]?.heading).trim();
+							if (heading) {
 								autoIndicatorText = !autoIndicatorText
 									? ''
 									: `${autoIndicatorText}, `;
-								autoIndicatorText += props.items[i].heading;
+								autoIndicatorText += heading;
 							}
 						}
 

@@ -442,6 +442,11 @@ Don't concatenate strings within a component to build visible text — that assu
 
 Use non-optional (required) properties in your `types.ts` interface whenever a prop has no sensible default. This is the TypeScript equivalent of the old `PropTypes.isRequired` convention: it keeps a component's API explicit, minimizes internal conditionals, and pushes complexity to the caller rather than hiding it in fallback logic.
 
+Make the decision when you add the prop. After 11.0.0, a change from optional to required is a breaking change, so the decision is permanent:
+
+- A prop that the component always needs is required (VerticalNavigation `selectedId: string | null`, VisualPickerLink `href`, the Tabs `value`/`selectedIndex` union).
+- A prop that the component needs only in some states stays optional, and `check-props` warns at runtime when it is missing. Examples: `onChange` unless `disabled` (Checkbox, Slider, DatePicker, RadioGroup, ColorPicker, ButtonStateful) and Tree `onSelect`. Do not add a discriminated union only to make such a prop required. The extra type complexity costs more than the check adds.
+
 ### Boolean Props & Defaults
 
 - Never default a boolean prop to `true`. HTML attributes like `checked` default to a truthy presence, but JSX should not force consumers to write `propName={false}`; prefer the inverse wording instead (`isInline` rather than `isModal`, defaulting to `false`).
@@ -451,6 +456,7 @@ Use non-optional (required) properties in your `types.ts` interface whenever a p
 
 - `className`, `style`, and the forwarded `ref` all land on the same node: the outermost element the component renders. For most components that's the node carrying `.slds-[COMPONENT]`. Where the component adds a wrapper around it (Popover's trigger wrapper, Spinner's `.slds-spinner_container`), the wrapper is the root and the SLDS node gets a suffixed prop (`classNameDialog`, `classNameSpinner`). For portal-rendered components, the root is the outermost element the component renders inside the portal (Modal's `section.slds-modal`), and the portal node gets `classNamePortal`.
 - Every other node's classes and inline styles use a suffixed prop named for the part: `classNameMenu`, `classNameContainer`, `styleFooter`. Never prefix (`menuClassName`, `footerStyle`).
+- Type a class prop as `ClassNameValue` (`types/common.ts`), the argument that `classnames` accepts (as `clsx` `ClassValue` does): a string, an object of class names, or a nested array of them, with `false`, `null` and `undefined` adding no class. Pass the prop to `classnames`; do not type it as `string` only, or as `string | string[] | Record<string, boolean>`, which rejects `['a', isActive && 'b']`.
 - Limit `ref` usage to tasks like measuring or focusing a DOM node — not as a general escape hatch.
 - No global `window`/`document` access without checking for existence first; their presence isn't guaranteed (e.g. SSR).
 - Don't attach listeners directly to `window` inside a component. If a component needs to respond to viewport changes, let the consuming application listen and drive it via props.

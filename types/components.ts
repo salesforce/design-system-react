@@ -6,19 +6,20 @@
 
 import type { ReactNode, CSSProperties, MouseEvent } from 'react';
 import type {
+	AriaAttributes,
 	AssistiveText,
 	BaseComponentProps,
-	ButtonVariant,
 	ButtonIconVariant,
 	ButtonType,
-	IconCategory,
-	IconSize,
-	IconPosition,
-	DisableableProps,
-	TooltipProps,
+	ButtonVariant,
+	ClassNameValue,
 	ComponentCallbacks,
 	DataAttributes,
-	AriaAttributes,
+	DisableableProps,
+	IconCategory,
+	IconPosition,
+	IconSize,
+	TooltipProps,
 } from './common';
 
 /**
@@ -41,7 +42,7 @@ export interface ButtonProps
 	/** Name of the icon category */
 	iconCategory?: IconCategory;
 	/** CSS classes to be added to icon */
-	iconClassName?: string | string[] | Record<string, boolean>;
+	iconClassName?: ClassNameValue;
 	/** Name of the icon */
 	iconName?: string;
 	/** Path to the icon (overrides iconCategory/iconName) */

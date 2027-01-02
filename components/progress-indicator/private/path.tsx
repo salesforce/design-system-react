@@ -13,6 +13,7 @@ import {
 	type ProgressIndicatorStep,
 	type ProgressIndicatorStepEventData,
 } from '../index';
+import type { ClassNameValue } from '../../../types/common';
 
 export interface PathStepState {
 	isCompleted: boolean;
@@ -28,7 +29,7 @@ export interface PathProps {
 	/**
 	 * CSS class names to be added to the `slds-path` element.
 	 */
-	className?: string | string[] | Record<string, boolean>;
+	className?: ClassNameValue;
 	/**
 	 * HTML id for component.
 	 */

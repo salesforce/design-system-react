@@ -3,10 +3,11 @@
 // ── @salesforce/design-system-react/components/color-picker/color-picker ──
 import React from "react";
 import { ColorPickerAssistiveText, ColorPickerLabels, ColorPickerChangeHandler, ColorPickerEvents } from "./types.js";
+import type { ClassNameValue } from "../../types/common.js";
 interface ColorPickerBaseProps {
     assistiveText?: ColorPickerAssistiveText;
-    className?: string | string[] | Record<string, boolean>;
-    classNameMenu?: string | string[] | Record<string, boolean>;
+    className?: ClassNameValue;
+    classNameMenu?: ClassNameValue;
     id?: string;
     disabled?: boolean;
     errorText?: string;

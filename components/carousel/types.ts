@@ -4,6 +4,7 @@
 import type { FocusEvent, MouseEvent, ReactNode } from 'react';
 
 import type { CarouselRenderItemData } from './index';
+import type { ClassNameValue } from '../../types/common';
 
 export interface CarouselItemProps {
 	/**
@@ -17,7 +18,7 @@ export interface CarouselItemProps {
 	/**
 	 * CSS classes that are applied to the component
 	 */
-	className?: string | string[] | Record<string, boolean>;
+	className?: ClassNameValue;
 	/**
 	 * Visible paragraph text to be displayed on the carousel item
 	 */
@@ -27,9 +28,11 @@ export interface CarouselItemProps {
 	 */
 	getPanelId?: (params: { carouselId: string; itemId: string }) => string;
 	/**
-	 * Carousel Item's visible heading
+	 * Carousel Item's visible heading. It can be formatted text. A string heading
+	 * is also the image `alt` (without `imageAssistiveText`). The text of the
+	 * heading is the indicator assistive text.
 	 */
-	heading?: string | Record<string, unknown>;
+	heading?: ReactNode;
 	/**
 	 * Link URL
 	 */

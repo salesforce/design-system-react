@@ -2,8 +2,8 @@
 
 // ── @salesforce/design-system-react/components/menu-dropdown/button-trigger ──
 import React, { type ReactElement, type ReactNode } from "react";
-import { type ButtonProps } from "../button/index.js";
-import type { TriggerRender } from "../../types/common.js";
+import { type ButtonAssistiveText, type ButtonProps } from "../button/index.js";
+import type { ClassNameValue, TriggerRender } from "../../types/common.js";
 export interface MenuDropdownTriggerProps {
     "aria-expanded"?: boolean;
     "aria-haspopup": true;
@@ -15,11 +15,12 @@ export interface MenuDropdownTriggerProps {
 export interface MenuDropdownButtonTriggerInjectedProps {
     trigger?: TriggerRender<MenuDropdownTriggerProps>;
 }
+export type MenuDropdownButtonTriggerAssistiveText = ButtonAssistiveText;
 export type ButtonTriggerInjectedProps = MenuDropdownButtonTriggerInjectedProps;
 export interface MenuDropdownButtonTriggerProps {
-    assistiveText?: Record<string, unknown>;
+    assistiveText?: MenuDropdownButtonTriggerAssistiveText;
     children?: ReactElement<ButtonProps>;
-    className?: string | string[] | Record<string, boolean>;
+    className?: ClassNameValue;
     id?: string;
     isOpen?: boolean;
     menu?: ReactNode;
@@ -32,7 +33,7 @@ export interface MenuDropdownButtonTriggerProps {
     onMouseLeave?: React.MouseEventHandler<HTMLDivElement>;
     openOn?: "hover" | "click" | "hybrid";
     triggerRef?: (element: HTMLButtonElement | null) => void;
-    triggerClassName?: string | string[] | Record<string, boolean>;
+    triggerClassName?: ClassNameValue;
     iconCategory?: "action" | "custom" | "doctype" | "standard" | "utility";
     iconName?: string;
     iconPosition?: "left" | "right";
@@ -61,7 +62,7 @@ export { DropdownNubbinPositions, ListItem, ListItemLabel, } from "./menu-dropdo
 import React, { type ReactNode, type MouseEvent, type KeyboardEvent, type FocusEvent } from "react";
 import ListItem from "../utilities/private/menu-list/item.js";
 import ListItemLabel from "../utilities/private/menu-list/item-label.js";
-import type { IconCategory } from "../../types/common.js";
+import type { ClassNameValue, IconCategory } from "../../types/common.js";
 import type { TriggerRender } from "../../types/common.js";
 import type { MenuDropdownTriggerProps } from "./button-trigger.js";
 import type { ButtonAssistiveText } from "../button/index.js";
@@ -142,13 +143,13 @@ export type MenuDropdownCloseEvent = React.SyntheticEvent | Event | undefined;
 export interface MenuDropdownBaseProps {
     align?: "center" | "left" | "right";
     assistiveText?: ButtonAssistiveText;
-    buttonClassName?: string | string[] | Record<string, boolean>;
+    buttonClassName?: ClassNameValue;
     buttonInverse?: boolean;
     checkmark?: boolean;
     children?: ReactNode;
     defaultIsOpen?: boolean;
-    className?: string | string[] | Record<string, boolean>;
-    containerClassName?: string | string[] | Record<string, boolean>;
+    className?: ClassNameValue;
+    containerClassName?: ClassNameValue;
     disabled?: boolean;
     hasStaticAlignment?: boolean;
     hint?: boolean;
@@ -188,7 +189,7 @@ export interface MenuDropdownBaseProps {
     tabIndex?: number;
     trigger?: TriggerRender<MenuDropdownTriggerProps>;
     tooltipMenuItem?: ReactNode;
-    triggerClassName?: string | string[] | Record<string, boolean>;
+    triggerClassName?: ClassNameValue;
     value?: MenuDropdownValue;
     width?: "xx-small" | "x-small" | "small" | "medium" | "large";
     requestFocus?: boolean;

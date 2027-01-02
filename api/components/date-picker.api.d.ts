@@ -2,6 +2,7 @@
 
 // ── @salesforce/design-system-react/components/date-picker/date-picker ──
 import React, { type ReactNode, type ReactElement, type KeyboardEvent } from "react";
+import type { ClassNameValue } from "../../types/common.js";
 export interface DatePickerAssistiveText {
     nextMonth?: string;
     openCalendar?: string;
@@ -43,7 +44,7 @@ export type DatePickerChangeProps = {
 interface DatePickerBaseProps {
     assistiveText?: DatePickerAssistiveText;
     align?: "left" | "right";
-    className?: string | string[] | Record<string, boolean>;
+    className?: ClassNameValue;
     disabled?: boolean;
     dateDisabled?: (data: {
         date: Date;
@@ -73,7 +74,7 @@ interface DatePickerBaseProps {
     portalMount?: (element: ReactNode, container: HTMLElement) => void;
     relativeYearFrom?: number;
     relativeYearTo?: number;
-    triggerClassName?: string | string[] | Record<string, boolean>;
+    triggerClassName?: ClassNameValue;
     value: Date | null;
     required?: boolean;
     onBlur?: (event: React.FocusEvent) => void;

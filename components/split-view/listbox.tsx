@@ -15,6 +15,7 @@ import listItemWithContent from './private/list-item-with-content';
 import checkProps, { checkSelectionProps } from './listbox-check-props';
 import componentDoc from './component.json';
 import type { SplitViewListItem } from './types';
+import type { ClassNameValue } from '../../types/common';
 
 export type { SplitViewListItem };
 
@@ -114,7 +115,7 @@ export interface SplitViewListboxProps<
 	/**
 	 * CSS classes to be added to the parent `div` tag.
 	 */
-	className?: string | string[] | Record<string, boolean>;
+	className?: ClassNameValue;
 	/**
 	 * Event Callbacks
 	 * * `onSelect` (required): Called with `(event, { selection, selectedItems, item })` when the selection is asked to change. `selection` is the requested selection as item ids.
