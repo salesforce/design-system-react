@@ -184,7 +184,13 @@ const Alert = ({
 					iconSize="medium"
 					inverse
 					onClick={onRequestClose}
-					title={assistiveText.closeButton}
+					// JavaScript callers can still pass a node. Leave the title out
+					// for it, so the button does not get "[object Object]".
+					title={
+						typeof assistiveText.closeButton === 'string'
+							? assistiveText.closeButton
+							: undefined
+					}
 					variant="icon"
 				/>
 			)}
