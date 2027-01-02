@@ -10,14 +10,16 @@ const displayName = 'PageHeaderInfo';
 const Info = (props: PageHeaderInfoProps) => {
 	if (!props.content) return null;
 
+	// A JavaScript caller can still pass the camelCase names of 0.10.x
+	const variant: string | undefined = props.variant;
 	const classes = classnames(
 		{
-			'slds-page-header__name-meta': props.variant === 'base',
+			'slds-page-header__name-meta': variant === 'base',
 			'slds-page-header__meta-text':
-				props.variant === 'object-home' ||
-				props.variant === 'objectHome' ||
-				props.variant === 'related-list' ||
-				props.variant === 'relatedList',
+				variant === 'object-home' ||
+				variant === 'objectHome' ||
+				variant === 'related-list' ||
+				variant === 'relatedList',
 		},
 		props.className
 	);

@@ -136,10 +136,11 @@ export default Title;
 
 // ── @salesforce/design-system-react/components/page-header/types ──
 import type { ReactNode } from "react";
+import type { PageHeaderVariant } from "./index.js";
 export interface PageHeaderInfoProps {
     className?: unknown[] | Record<string, unknown> | string;
     content?: ReactNode;
-    variant?: string;
+    variant?: PageHeaderVariant;
 }
 export interface PageHeaderTitleProps {
     align?: "top" | "middle" | "bottom";
