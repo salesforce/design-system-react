@@ -246,7 +246,7 @@ export type { FileAssistiveText, FileProps } from "./files/file.js";
 export type { FilesCropRatio, FilesProps } from "./files/index.js";
 export type { MoreFilesAssistiveText, MoreFilesProps, } from "./files/more-files.js";
 export type { FilterProps, FilterAssistiveText, FilterChangeData, FilterChangeHandler, FilterRemoveHandler, } from "./filter/index.js";
-export type { IconInlineData, IconSvgProps, IconColorVariant, IconSize, IconProps, } from "./icon/index.js";
+export type { IconInlineData, IconInlineShape, IconSvgProps, IconColorVariant, IconSize, IconProps, } from "./icon/index.js";
 export type { IconSettingsContextValue, IconSettingsProps, } from "./icon-settings/index.js";
 export type { InputType, InputVariant, InputAssistiveText, InputChangeData, InputBaseProps, InputProps, } from "./input/index.js";
 export type { InputIconClickableProps, InputIconDecorativeProps, InputIconProps, } from "./icon/input-icon/index.js";
