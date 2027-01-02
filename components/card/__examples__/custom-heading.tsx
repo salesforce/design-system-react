@@ -1,10 +1,4 @@
-import {
-	Card,
-	Icon,
-	SimpleDataTable,
-	SimpleDataTableColumn,
-	SimpleDataTableHighlightCell,
-} from '@salesforce/design-system-react';
+import { Card, Icon, SimpleDataTable } from '@salesforce/design-system-react';
 
 const sampleItems = [
 	{ id: '0', name: 'Cloudhub' },
@@ -23,11 +17,18 @@ const CustomHeading = () => (
 		icon={<Icon category="standard" name="document" size="small" />}
 		footer="Card Footer"
 	>
-		<SimpleDataTable id="SLDSSimpleDataTableExample-4" items={sampleItems}>
-			<SimpleDataTableColumn label="Opportunity Name" property="name" truncate>
-				<SimpleDataTableHighlightCell />
-			</SimpleDataTableColumn>
-		</SimpleDataTable>
+		<SimpleDataTable
+			id="SLDSSimpleDataTableExample-4"
+			items={sampleItems}
+			columns={[
+				{
+					label: 'Opportunity Name',
+					property: 'name',
+					truncate: true,
+					highlight: true,
+				},
+			]}
+		/>
 	</Card>
 );
 

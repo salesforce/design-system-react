@@ -3,29 +3,34 @@ import {
 	Button,
 	Checkbox,
 	SimpleDataTable,
-	SimpleDataTableCell,
-	SimpleDataTableColumn,
 	SimpleDataTableInteractiveElement,
 	SimpleDataTableInteractiveLink,
 	type CheckboxChangeHandler,
-	type SimpleDataTableCellProps,
-	type SimpleDataTableRow,
+	type SimpleDataTableColumnDef,
 } from '@salesforce/design-system-react';
+
+type Opportunity = {
+	id: string;
+	opportunityName: string;
+	accountName: string;
+	closeDate: string;
+	stage: string;
+	confidence: string;
+	amount: string;
+	contact: string;
+};
 
 const InteractiveButton = SimpleDataTableInteractiveElement(Button);
 const InteractiveCheckBox = SimpleDataTableInteractiveElement(Checkbox);
 
-// The table passes each cell an `id`, which `SimpleDataTableCellProps` does
-// not declare.
-const CustomSimpleDataTableCell = ({
-	id,
-	...props
-}: SimpleDataTableCellProps & { id?: string }) => {
+// A component, so that each cell keeps its own checkbox state. `renderCell`
+// passes the cell's `id`, which makes the checkbox id unique.
+const InteractiveCellContent = ({ id }: { id: string }) => {
 	const [checked, setChecked] = useState(false);
 	const handleChange: CheckboxChangeHandler = (event, data) =>
 		setChecked(data.checked);
-	const cell = (
-		<SimpleDataTableCell {...props}>
+	return (
+		<>
 			<InteractiveCheckBox
 				id={`${id}-checkbox`}
 				labels={{ label: 'Option' }}
@@ -38,32 +43,27 @@ const CustomSimpleDataTableCell = ({
 					Click me
 				</SimpleDataTableInteractiveLink>
 			</div>
-		</SimpleDataTableCell>
+		</>
 	);
-	return cell;
 };
 
-const columns = [
-	<SimpleDataTableColumn
-		key="opportunity"
-		label="Opportunity Name"
-		property="opportunityName"
-		primaryColumn
-	>
-		<CustomSimpleDataTableCell />
-	</SimpleDataTableColumn>,
-	<SimpleDataTableColumn
-		key="account-name"
-		label="Account Name"
-		property="accountName"
-	/>,
-	<SimpleDataTableColumn key="amount" label="Amount" property="amount" />,
-	<SimpleDataTableColumn key="contact" label="Contact" property="contact">
-		<CustomSimpleDataTableCell />
-	</SimpleDataTableColumn>,
+const renderInteractiveCell = (item: Opportunity, { id }: { id: string }) => (
+	<InteractiveCellContent id={id} />
+);
+
+const columns: SimpleDataTableColumnDef<Opportunity>[] = [
+	{
+		label: 'Opportunity Name',
+		property: 'opportunityName',
+		primaryColumn: true,
+		renderCell: renderInteractiveCell,
+	},
+	{ label: 'Account Name', property: 'accountName' },
+	{ label: 'Amount', property: 'amount' },
+	{ label: 'Contact', property: 'contact', renderCell: renderInteractiveCell },
 ];
 
-const items: SimpleDataTableRow[] = [
+const items: Opportunity[] = [
 	{
 		id: '8IKZHZZV80',
 		opportunityName: 'Cloudhub',
@@ -107,9 +107,8 @@ export default function SimpleDataTableInteractiveElementsTable() {
 				id="SimpleDataTableExample-1-default"
 				fixedLayout
 				keyboardNavigation
-			>
-				{columns}
-			</SimpleDataTable>
+				columns={columns}
+			/>
 
 			<h3 className="slds-text-heading_medium slds-m-vertical_medium">
 				Striped
@@ -120,9 +119,8 @@ export default function SimpleDataTableInteractiveElementsTable() {
 				striped
 				fixedLayout
 				keyboardNavigation
-			>
-				{columns}
-			</SimpleDataTable>
+				columns={columns}
+			/>
 
 			<h3 className="slds-text-heading_medium slds-m-vertical_medium">
 				No Row Hover
@@ -133,9 +131,8 @@ export default function SimpleDataTableInteractiveElementsTable() {
 				noRowHover
 				fixedLayout
 				keyboardNavigation
-			>
-				{columns}
-			</SimpleDataTable>
+				columns={columns}
+			/>
 
 			<h3 className="slds-text-heading_medium slds-m-vertical_medium">
 				Column Bordered
@@ -146,9 +143,8 @@ export default function SimpleDataTableInteractiveElementsTable() {
 				id="SimpleDataTableExample-columnBordered"
 				fixedLayout
 				keyboardNavigation
-			>
-				{columns}
-			</SimpleDataTable>
+				columns={columns}
+			/>
 		</div>
 	);
 }

@@ -3,8 +3,6 @@ import {
 	Card,
 	Icon,
 	SimpleDataTable,
-	SimpleDataTableColumn,
-	SimpleDataTableHighlightCell,
 } from '@salesforce/design-system-react';
 
 const sampleItems = [
@@ -22,15 +20,18 @@ const WithItems = () => (
 			headerActions={<Button label="New" />}
 			footer="Card Footer"
 		>
-			<SimpleDataTable id="SLDSSimpleDataTableExample-1" items={sampleItems}>
-				<SimpleDataTableColumn
-					label="Opportunity Name"
-					property="name"
-					truncate
-				>
-					<SimpleDataTableHighlightCell />
-				</SimpleDataTableColumn>
-			</SimpleDataTable>
+			<SimpleDataTable
+				id="SLDSSimpleDataTableExample-1"
+				items={sampleItems}
+				columns={[
+					{
+						label: 'Opportunity Name',
+						property: 'name',
+						truncate: true,
+						highlight: true,
+					},
+				]}
+			/>
 		</Card>
 	</div>
 );

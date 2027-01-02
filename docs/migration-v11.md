@@ -80,13 +80,14 @@ The `SLDS`-prefixed aliases (`SLDSButton`, …) are still exported for every com
 
 Every `DataTable` export is renamed, with no alias for the old names:
 
-| 0.10.x                                                                                                                                         | v11                                                             |
-| ---------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
-| `DataTable`                                                                                                                                    | `SimpleDataTable`                                               |
-| `DataTableColumn`, `DataTableCell`, `DataTableHighlightCell`, `DataTableRowActions`, `DataTableInteractiveElement`, `DataTableInteractiveLink` | `SimpleDataTableColumn`, `SimpleDataTableCell`, … (same suffix) |
-| `DataTable*` types                                                                                                                             | `SimpleDataTable*` types                                        |
-| `components/data-table`                                                                                                                        | `components/simple-data-table`                                  |
-| `DATA_TABLE*` constants, `SLDSDataTable*` display names                                                                                        | `SIMPLE_DATA_TABLE*`, `SLDSSimpleDataTable*`                    |
+| 0.10.x                                                                              | v11                                                                   |
+| ----------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| `DataTable`                                                                         | `SimpleDataTable`                                                     |
+| `DataTableInteractiveElement`, `DataTableInteractiveLink`                           | `SimpleDataTableInteractiveElement`, `SimpleDataTableInteractiveLink` |
+| `DataTableColumn`, `DataTableCell`, `DataTableHighlightCell`, `DataTableRowActions` | The `columns` and `rowActions` props (see below)                      |
+| `DataTable*` types                                                                  | `SimpleDataTable*` types                                              |
+| `components/data-table`                                                             | `components/simple-data-table`                                        |
+| `DATA_TABLE*` constants, `SLDSDataTable*` display names                             | `SIMPLE_DATA_TABLE*`, `SLDSSimpleDataTable*`                          |
 
 Column resizing is gone: `resizable`, `resizableOptions` and the `column-resizer` dependency were removed. `resizable` also turned on `fixedHeader`, `fixedLayout` and `keyboardNavigation`, so set those explicitly to keep the layout. The deprecated `onChange(selection, event)` was removed; selection is controlled and reported through `onRowChange(event, data)`:
 
@@ -103,35 +104,48 @@ Column resizing is gone: `resizable`, `resizableOptions` and the `column-resizer
 	selectRows="checkbox"
 	selection={selection}
 	onRowChange={(event, data) => setSelection(data.selection)}
->
-	<SimpleDataTableColumn label="Name" property="name" />
-</SimpleDataTable>
+	columns={[{ label: 'Name', property: 'name' }]}
+/>
 ```
 
 Items need a string `id`: selection is matched by `id`, not by deep comparison.
 
-The table is generic over the row type, and `SimpleDataTableItem` has no index signature. Type your rows: `SimpleDataTable<MyRow>` infers `MyRow` from `items`, or use `SimpleDataTableRow` for untyped rows:
+The columns and the row menu are props, not children. `columns` is an array of column objects, and `rowActions` configures the row menu. The table is generic over the row type and infers it from `items`, so a wrong `property` name fails to compile:
+
+| 0.10.x child                                         | v11                                                                  |
+| ---------------------------------------------------- | -------------------------------------------------------------------- |
+| `<DataTableColumn label="Name" property="name" />`   | `columns={[{ label: 'Name', property: 'name' }]}`                    |
+| A custom `DataTableCell` child of a column           | `renderCell: (item, { id }) => …` on the column                      |
+| `<DataTableHighlightCell />` with the table `search` | `highlight: true` on the column, with the table `search`             |
+| `<DataTableRowActions options={…} onAction={…} />`   | `rowActions={{ options, onAction: (event, { item, option }) => … }}` |
 
 ```tsx
-type Account = SimpleDataTableItem & { name: string };
+type Account = { id: string; name: string; revenue: number };
 
-const AccountCell = ({ item }: SimpleDataTableCellProps<Account>) => (
-	<SimpleDataTableCell>{item?.name}</SimpleDataTableCell>
-);
-
-<SimpleDataTable
-	items={accounts}
-	selectRows="checkbox"
-	selection={selection}
-	onRowChange={(event, data) => setSelection(data.selection)} // Account[]
->
-	<SimpleDataTableColumn<Account> label="Name" property="name">
+// 0.10.x
+<DataTable items={accounts}>
+	<DataTableColumn label="Name" property="name">
 		<AccountCell />
-	</SimpleDataTableColumn>
-</SimpleDataTable>;
+	</DataTableColumn>
+	<DataTableRowActions options={options} onAction={(item, action) => {}} />
+</DataTable>;
+
+// v11
+<SimpleDataTable
+	items={accounts} // the row type is Account
+	columns={[
+		{ label: 'Name', property: 'name', renderCell: (item) => item.name },
+		{
+			label: 'Revenue',
+			property: 'revenue',
+			renderCell: (item) => item.revenue.toFixed(2),
+		},
+	]}
+	rowActions={{ options, onAction: (event, { item, option }) => {} }}
+/>;
 ```
 
-Code that read extra keys from `SimpleDataTableItem` (`item.name`) fails to compile; type the item as your row type or as `SimpleDataTableRow`.
+`SimpleDataTableItem` has no index signature, so code that read extra keys from it (`item.name`) fails to compile. Type the items as your row type. A row that renders as a sub-heading has `type: 'header-row'`; give `items` a union type, such as `(Account | HeadingRow)[]`.
 
 ### Removed components
 
@@ -590,7 +604,6 @@ Removed props are ignored at runtime, kept off the DOM, and log a development wa
 - **Breaking (runtime)**: `fixedLayout` added `slds-table_resizable-cols` and `role="grid"` → `role="grid"`/`"gridcell"` only with both `fixedLayout` and `keyboardNavigation`; no resizable class
 - **Deprecated**: `onRenderSubHeadingRow` → `renderSubHeadingRow`
 - **Deprecated**: `onFixedHeaderResize`, `onToggleFixedHeaderListeners` → No replacement (a `ResizeObserver` handles it)
-- **Breaking**: `SimpleDataTableItem` with any keys → Rows typed by `items`: `SimpleDataTable<MyRow>`, or `SimpleDataTableRow`
 
 ### `Slider`
 

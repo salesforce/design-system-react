@@ -6,7 +6,6 @@ import {
 	CardFilter,
 	Icon,
 	SimpleDataTable,
-	SimpleDataTableColumn,
 } from '@salesforce/design-system-react';
 
 const sampleItems = [
@@ -63,13 +62,13 @@ const RelatedListWithTable = () => {
 					) : null
 				}
 			>
-				<SimpleDataTable items={items} id="SimpleDataTableExample-1">
-					<SimpleDataTableColumn
-						label="Opportunity Name"
-						property="name"
-						truncate
-					/>
-				</SimpleDataTable>
+				<SimpleDataTable
+					items={items}
+					id="SimpleDataTableExample-1"
+					columns={[
+						{ label: 'Opportunity Name', property: 'name', truncate: true },
+					]}
+				/>
 			</Card>
 		</div>
 	);

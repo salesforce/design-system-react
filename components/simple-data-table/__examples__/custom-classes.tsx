@@ -1,41 +1,32 @@
 import {
 	SimpleDataTable,
-	SimpleDataTableColumn,
-	type SimpleDataTableRow,
+	type SimpleDataTableColumnDef,
 } from '@salesforce/design-system-react';
 
-const columns = [
-	<SimpleDataTableColumn
-		key="opportunity"
-		label="Opportunity Name"
-		property="opportunityName"
-	/>,
-	<SimpleDataTableColumn
-		key="account-name"
-		label="Account Name"
-		property="accountName"
-	/>,
+// `classNameRow` adds classes to the row's `tr`.
+type Opportunity = {
+	id: string;
+	opportunityName: string;
+	accountName: string;
+	closeDate: string;
+	stage: string;
+	confidence: string;
+	amount: string;
+	contact: string;
+	classNameRow: string;
+};
 
-	<SimpleDataTableColumn
-		key="close-date"
-		label="Close Date"
-		property="closeDate"
-	/>,
-
-	<SimpleDataTableColumn key="stage" label="Stage" property="stage" />,
-
-	<SimpleDataTableColumn
-		key="confidence"
-		label="Confidence"
-		property="confidence"
-	/>,
-
-	<SimpleDataTableColumn key="amount" label="Amount" property="amount" />,
-
-	<SimpleDataTableColumn key="contact" label="Contact" property="contact" />,
+const columns: SimpleDataTableColumnDef<Opportunity>[] = [
+	{ label: 'Opportunity Name', property: 'opportunityName' },
+	{ label: 'Account Name', property: 'accountName' },
+	{ label: 'Close Date', property: 'closeDate' },
+	{ label: 'Stage', property: 'stage' },
+	{ label: 'Confidence', property: 'confidence' },
+	{ label: 'Amount', property: 'amount' },
+	{ label: 'Contact', property: 'contact' },
 ];
 
-const items: SimpleDataTableRow[] = [
+const items: Opportunity[] = [
 	{
 		id: '8IKZHZZV80',
 		opportunityName: 'Cloudhub',
@@ -74,9 +65,11 @@ const items: SimpleDataTableRow[] = [
 export default function SimpleDataTableCustomClasses() {
 	return (
 		<div style={{ overflow: 'auto' }}>
-			<SimpleDataTable items={items} id="CustomClasses-Example">
-				{columns}
-			</SimpleDataTable>
+			<SimpleDataTable
+				columns={columns}
+				items={items}
+				id="CustomClasses-Example"
+			/>
 		</div>
 	);
 }

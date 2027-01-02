@@ -1,35 +1,60 @@
 import { useState } from 'react';
 import {
 	SimpleDataTable,
-	SimpleDataTableColumn,
-	type SimpleDataTableRow,
 	type SimpleDataTableRenderSubHeadingRowData,
 } from '@salesforce/design-system-react';
+
+type Opportunity = {
+	id: string;
+	opportunityName: string;
+	accountName: string;
+	closeDate: string;
+	stage: string;
+	confidence: string;
+	amount: string;
+	contact: string;
+	headerId?: string;
+};
+
+// A sub-heading row. `renderSubHeadingRow` renders the rows with
+// `type: 'header-row'`; the other rows name their heading in `headerId`.
+type HeaderRow = {
+	type: 'header-row';
+	id: string;
+	heading: string;
+	ariaLevel: number;
+};
+
+type Row = HeaderRow | Opportunity;
+
+const isHeaderRow = (item: Row): item is HeaderRow =>
+	'type' in item && item.type === 'header-row';
 
 const renderHeaderRow = ({
 	columns,
 	item,
-}: SimpleDataTableRenderSubHeadingRowData) => (
-	// +1 colSpan due to selection.
-	<tr>
-		<th
-			style={{ backgroundColor: '#fff', padding: '0.5rem 1.25rem' }}
-			id={item.id}
-			colSpan={columns.length + 1}
-			scope="colgroup"
-		>
-			<p
-				style={{ fontWeight: 700 }}
-				role="heading"
-				aria-level={Number(item.ariaLevel)}
+}: SimpleDataTableRenderSubHeadingRowData<Row>) =>
+	isHeaderRow(item) ? (
+		// +1 colSpan due to selection.
+		<tr>
+			<th
+				style={{ backgroundColor: '#fff', padding: '0.5rem 1.25rem' }}
+				id={item.id}
+				colSpan={columns.length + 1}
+				scope="colgroup"
 			>
-				{String(item.heading)}
-			</p>
-		</th>
-	</tr>
-);
+				<p
+					style={{ fontWeight: 700 }}
+					role="heading"
+					aria-level={item.ariaLevel}
+				>
+					{item.heading}
+				</p>
+			</th>
+		</tr>
+	) : null;
 
-const items: SimpleDataTableRow[] = [
+const items: Row[] = [
 	{
 		type: 'header-row',
 		id: 'header-row-example-id-1',
@@ -106,7 +131,7 @@ const items: SimpleDataTableRow[] = [
 ];
 
 export default function SimpleDataTableAdvancedHeaderRow() {
-	const [selection, setSelection] = useState<SimpleDataTableRow[]>([]);
+	const [selection, setSelection] = useState<Row[]>([]);
 
 	return (
 		<div>
@@ -126,24 +151,25 @@ export default function SimpleDataTableAdvancedHeaderRow() {
 				selection={selection}
 				selectRows="checkbox"
 				renderSubHeadingRow={renderHeaderRow}
-			>
-				<SimpleDataTableColumn
-					label="Name"
-					primaryColumn
-					property="opportunityName"
-					width="10rem"
-				/>
-				<SimpleDataTableColumn
-					label="Account Name"
-					property="accountName"
-					width="8rem"
-				/>
-				<SimpleDataTableColumn label="Close Date" property="closeDate" />
-				<SimpleDataTableColumn label="Stage" property="stage" />
-				<SimpleDataTableColumn label="Confidence" property="confidence" />
-				<SimpleDataTableColumn label="Amount" property="amount" />
-				<SimpleDataTableColumn label="Contact" property="contact" />
-			</SimpleDataTable>
+				columns={[
+					{
+						label: 'Name',
+						primaryColumn: true,
+						property: 'opportunityName',
+						width: '10rem',
+					},
+					{
+						label: 'Account Name',
+						property: 'accountName',
+						width: '8rem',
+					},
+					{ label: 'Close Date', property: 'closeDate' },
+					{ label: 'Stage', property: 'stage' },
+					{ label: 'Confidence', property: 'confidence' },
+					{ label: 'Amount', property: 'amount' },
+					{ label: 'Contact', property: 'contact' },
+				]}
+			/>
 		</div>
 	);
 }

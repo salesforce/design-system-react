@@ -1578,6 +1578,9 @@ SimpleDataTableColumn.displayName` (cells and `RowActions` likewise), the row ac
       **Re-scoped by the child-contract rule:** children here are library components, so the `cloneElement`/child-props contract is allowed. Keep the other findings. Child contract done (theme 3): children are typed, injected props are internal, and no child is matched by `displayName`.
       **Done:** columns, cells and `RowActions` are matched by reference (`isElementOfType`);
       keyboard navigation no longer uses `React.Children.count`.
+      **Done in #3471:** the `columns` prop (with `renderCell` and `highlight`) and the
+      `rowActions` prop replace the column, cell, highlight-cell and row-actions children,
+      and a wrong column `property` fails to compile.
 - [x] `simple-data-table` — selection is data: `selection` and `disabledSelection` are optional
       with `[]` defaults and compared by reference (`item` identity); make `selection` +
       one `onChange(event, { selection })` required and key by `id`. Two callbacks fire
