@@ -22,22 +22,17 @@ export interface ToastContainerProps {
 /**
  * A fixed container for toast banners.
  */
-
-class ToastContainer extends React.Component<ToastContainerProps> {
-	static displayName = TOAST_CONTAINER;
-
-	render() {
-		return (
-			<div
-				className={classNames(
-					'slds-notify_container',
-					this.props.className as string
-				)}
-			>
-				{this.props.children}
-			</div>
-		);
-	}
+function ToastContainer({
+	className,
+	children,
+}: ToastContainerProps): React.ReactElement {
+	return (
+		<div className={classNames('slds-notify_container', className as string)}>
+			{children}
+		</div>
+	);
 }
+
+ToastContainer.displayName = TOAST_CONTAINER;
 
 export default ToastContainer;

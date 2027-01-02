@@ -3,7 +3,8 @@
 
 // Implements the [Welcome Mat InfoBadge design pattern](https://lightningdesignsystem.com/components/welcome-mat/) in React.
 // Based on SLDS v2.4.0
-import React, { type ReactNode } from 'react';
+import React, { useEffect, useState, type ReactNode } from 'react';
+import classNames from 'classnames';
 import Icon from '../icon';
 
 import { WELCOME_MAT_BADGE } from '../../utilities/constants';
@@ -67,76 +68,52 @@ export interface WelcomeMatInfoBadgeProps {
 	onCompleteRenderActions?: () => ReactNode;
 }
 
-const defaultProps: Partial<WelcomeMatInfoBadgeProps> = {
-	isComplete: false,
-};
-
 /**
  * InfoBadge component item represents a tile in a Welcome Mat
  */
-class InfoBadge extends React.Component<WelcomeMatInfoBadgeProps> {
-	static displayName = displayName;
+function InfoBadge(props: WelcomeMatInfoBadgeProps): React.ReactElement {
+	const {
+		assistiveText,
+		children,
+		className,
+		completeActions,
+		id,
+		image,
+		isComplete = false,
+		onCompleteRenderActions,
+	} = props;
+	const [generatedId] = useState(generateId);
 
-	static defaultProps = defaultProps;
+	useEffect(() => {
+		checkProps(WELCOME_MAT_BADGE, { ...props }, componentDoc);
+	});
 
-	generatedId: string;
-
-	constructor(props: WelcomeMatInfoBadgeProps) {
-		super(props);
-
-		this.generatedId = generateId();
-	}
-
-	componentDidMount() {
-		checkProps(WELCOME_MAT_BADGE, this.props, componentDoc);
-	}
-
-	componentDidUpdate() {
-		checkProps(WELCOME_MAT_BADGE, this.props, componentDoc);
-	}
-
-	/**
-	 * Get the Welcome Mat Info Badge's HTML id. Generate a new one if no ID present.
-	 */
-	getId() {
-		return this.props.id || this.generatedId;
-	}
-
-	getCompletedText() {
-		return this.props.assistiveText && this.props.assistiveText.completed
-			? this.props.assistiveText.completed
-			: 'Completed';
-	}
-
-	render() {
-		return (
-			<div id={this.getId()} className={this.props.className as string}>
-				<div className="slds-welcome-mat__info-badge-container">
-					<img
-						className="slds-welcome-mat__info-badge"
-						src={this.props.image}
-						width="50"
-						height="50"
-						alt={this.props.assistiveText?.image ?? ''}
+	return (
+		<div id={id || generatedId} className={classNames(className) || undefined}>
+			<div className="slds-welcome-mat__info-badge-container">
+				<img
+					className="slds-welcome-mat__info-badge"
+					src={image}
+					width="50"
+					height="50"
+					alt={assistiveText?.image ?? ''}
+				/>
+				{isComplete ? (
+					<Icon
+						category="action"
+						name="check"
+						assistiveText={{ label: assistiveText?.completed || 'Completed' }}
+						containerStyle={completeCheckStyle}
+						size="xx-small"
 					/>
-					{this.props.isComplete ? (
-						<Icon
-							category="action"
-							name="check"
-							assistiveText={{ label: this.getCompletedText() }}
-							containerStyle={completeCheckStyle}
-							size="xx-small"
-						/>
-					) : null}
-				</div>
-				{this.props.children}
-				{this.props.isComplete
-					? (this.props.completeActions ??
-						this.props.onCompleteRenderActions?.())
-					: null}
+				) : null}
 			</div>
-		);
-	}
+			{children}
+			{isComplete ? (completeActions ?? onCompleteRenderActions?.()) : null}
+		</div>
+	);
 }
+
+InfoBadge.displayName = displayName;
 
 export default InfoBadge;

@@ -261,7 +261,7 @@
   },
   "components/popover/edit-dialog.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 5
+      "count": 2
     }
   },
   "components/popover/popover.tsx": {
@@ -507,11 +507,6 @@
   "components/welcome-mat/index.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 2
-    }
-  },
-  "components/welcome-mat/info-badge.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 1
     }
   },
   "components/welcome-mat/tile.tsx": {
