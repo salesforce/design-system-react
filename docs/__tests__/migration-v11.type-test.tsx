@@ -20,7 +20,6 @@ import {
 	Radio,
 	RadioGroup,
 	SimpleDataTable,
-	SimpleDataTableColumn,
 	Spinner,
 	Tabs,
 	TabsPanel,
@@ -38,16 +37,15 @@ const nodes: TreeNode[] = [{ id: 'a', label: 'A', type: 'item' }];
 // ## Platform: DataTable is SimpleDataTable
 
 export function DataTableAfter() {
-	const [selection, setSelection] = useState<{ id: string }[]>([]);
+	const [selection, setSelection] = useState<typeof items>([]);
 	return (
 		<SimpleDataTable
 			items={items}
 			selectRows="checkbox"
 			selection={selection}
 			onRowChange={(event, data) => setSelection(data.selection)}
-		>
-			<SimpleDataTableColumn label="Name" property="name" />
-		</SimpleDataTable>
+			columns={[{ label: 'Name', property: 'name' }]}
+		/>
 	);
 }
 
@@ -57,6 +55,7 @@ export const dataTableBefore = (
 		selectRows="checkbox"
 		selection={[]}
 		onRowChange={() => {}}
+		columns={[{ label: 'Name', property: 'name' }]}
 		// @ts-expect-error onChange(selection, event) was removed; use onRowChange
 		onChange={(selection: { id: string }[]) => selection}
 	/>
