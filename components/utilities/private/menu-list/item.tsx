@@ -22,7 +22,7 @@ import type {
 	ListItemLabelProps,
 	ListItemProps,
 	MenuListIconConfig,
-} from '../../../menu-list/types';
+} from '../../../menu-dropdown/types';
 
 // ### Event Helpers
 import EventUtil from '../../../../utilities/event';

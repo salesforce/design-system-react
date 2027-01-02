@@ -28,7 +28,7 @@ import Dialog from '../utilities/private/dialog';
 import BaseList from '../utilities/private/menu-list';
 import ListItem from '../utilities/private/menu-list/item';
 import ListItemLabel from '../utilities/private/menu-list/item-label';
-import type { ListItemLabelProps } from '../menu-list/types';
+import type { ListItemLabelProps } from './types';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any, @typescript-eslint/consistent-type-assertions -- existing mismatch: MenuDropdown passes props that the public menu-list `List` type does not take (the option union, `onCancel`, and a `ref` typed as the list element, though it gets the List instance); aligning them changes the public MenuList and MenuDropdown types
 const List = BaseList as unknown as React.ComponentType<any>;

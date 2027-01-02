@@ -436,6 +436,8 @@ export type {
 	MenuDropdownRequestCloseData,
 	MenuDropdownValue,
 	MenuDropdownTriggerProps,
+	ListItemProps,
+	ListItemLabelProps,
 } from './menu-dropdown';
 export type {
 	MenuDropdownButtonTriggerAssistiveText,

@@ -434,7 +434,8 @@ under "Several components".
 
 #### `menu-list`
 
-- [ ] `menu-list` — convert `List` (breaking after GA) and the private `ListItemClass` (not
+- [ ] `menu-list` — convert `List` (not breaking once 11.0.0 removes
+      `components/menu-list/list`) and the private `ListItemClass` (not
       breaking: `ListItem` wraps it) to function components; `ListItem` has
       `href: '#'` default and an inline `<style>` block in `List`.
 
@@ -805,6 +806,15 @@ is below `coverage.thresholds` in `vitest.config.ts`.
     `utilities/warning/export-is-deprecated.ts` (if nothing else uses it). Keep
     `components/utilities/utility-icon/index.tsx`: `Icon`, `InputIcon` and
     `ButtonIcon` render it.
+  - Delete the deprecated `components/menu-list` folder (`list`, `list-item`,
+    `list-item-label` and `types`), as `feat!:`. They warn once in the 11.0 RC
+    releases. Use `MenuDropdown`, or `ListItem`, `ListItemLabel`, `ListItemProps`
+    and `ListItemLabelProps` from `components/menu-dropdown`. Keep
+    `components/utilities/private/menu-list`, and move `MenuListProps` from
+    `components/menu-dropdown/types` to it. Change the `components/menu-list/list`
+    fixtures in `scripts/__tests__/api-declarations.test.mjs` and
+    `package-entry-points.test.mjs` to another file subpath, such as
+    `components/radio-group/radio`.
 
 - [ ] `combobox` — remove `variant="inline-listbox"` with `multiple` in 11.0.0, with the other
       release-candidate deprecations (#3412). It is deprecated in the 11.0.0 release candidates

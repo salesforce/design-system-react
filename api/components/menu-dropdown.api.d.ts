@@ -56,6 +56,7 @@ import MenuDropdown from "./menu-dropdown.js";
 export default MenuDropdown;
 export type { MenuDropdownProps, MenuDropdownOption, MenuDropdownItemOption, MenuDropdownHeaderOption, MenuDropdownDividerOption, MenuDropdownOptionIcon, MenuDropdownNubbinPosition, MenuDropdownRenderMenuItemData, MenuDropdownSelectData, MenuDropdownOpenData, MenuDropdownOpenEvent, MenuDropdownCloseData, MenuDropdownCloseEvent, MenuDropdownRequestOpenData, MenuDropdownRequestCloseData, MenuDropdownValue, MenuDropdownTriggerProps, DropdownNubbinPosition, } from "./menu-dropdown.js";
 export type { TriggerRender } from "../../types/common.js";
+export type { ListItemProps, ListItemLabelProps } from "./types.js";
 export { DropdownNubbinPositions, ListItem, ListItemLabel, } from "./menu-dropdown.js";
 
 // ── @salesforce/design-system-react/components/menu-dropdown/menu-dropdown ──
@@ -230,3 +231,63 @@ declare const MenuDropdown: React.FC<MenuDropdownProps> & {
 };
 export default MenuDropdown;
 export { ListItem, ListItemLabel };
+
+// ── @salesforce/design-system-react/components/menu-dropdown/types ──
+import type { ComponentType, MouseEvent, ReactElement, ReactNode } from "react";
+import type { ClassNameValue, IconCategory } from "../../types/common.js";
+import type { MenuDropdownOption } from "./menu-dropdown.js";
+export interface ListItemLabelProps {
+    data?: MenuDropdownOption;
+    icon?: ReactNode;
+    index?: number;
+    inverted?: boolean;
+    isSelected?: boolean;
+    label?: string;
+    checkmark?: boolean;
+    value?: MenuDropdownOption["value"] | null;
+}
+export interface MenuListIconConfig {
+    category?: IconCategory;
+    name?: string;
+}
+export interface ListItemProps {
+    "aria-disabled"?: boolean;
+    className?: ClassNameValue;
+    checkmark?: boolean;
+    data?: MenuDropdownOption;
+    disabled?: boolean;
+    divider?: "top" | "bottom";
+    groupedBy?: string;
+    href?: string;
+    id: string;
+    index: number;
+    inverted?: boolean;
+    isSelected?: boolean;
+    isCheckmarkVariant?: boolean;
+    label?: string;
+    labelRenderer?: ComponentType<ListItemLabelProps>;
+    renderLabel?: (props: ListItemLabelProps) => ReactNode;
+    leftIcon?: MenuListIconConfig;
+    nodeRef?: (node: HTMLLIElement | null) => void;
+    onSelect: (index: number, event: MouseEvent) => void;
+    rightIcon?: MenuListIconConfig;
+    tooltipContent?: ReactNode | string;
+    tooltipTemplate?: ReactElement;
+    type?: MenuDropdownOption["type"] | "link";
+    value?: MenuDropdownOption["value"] | null;
+}
+export interface MenuListProps {
+    checkmark?: boolean;
+    className?: string;
+    getListItemId?: (index: number) => string;
+    itemRefs?: (listItem: HTMLLIElement | null, index: number) => void;
+    itemRenderer?: ComponentType<ListItemLabelProps>;
+    renderItemLabel?: (props: ListItemLabelProps) => ReactNode;
+    length?: null | "5" | "7" | "10" | 5 | 7 | 10;
+    onSelect?: (index: number, event?: MouseEvent) => void;
+    options?: MenuDropdownOption[];
+    selectedIndex?: number;
+    selectedIndices?: number[];
+    tooltipMenuItem?: ReactElement;
+    triggerId?: string;
+}

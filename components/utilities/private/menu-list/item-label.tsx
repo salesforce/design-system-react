@@ -8,7 +8,7 @@
 // ## Constants
 import { LIST_ITEM_LABEL } from '../../../../utilities/constants';
 
-import type { ListItemLabelProps } from '../../../menu-list/types';
+import type { ListItemLabelProps } from '../../../menu-dropdown/types';
 
 /**
  * Component description.

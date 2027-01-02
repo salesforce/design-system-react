@@ -13,7 +13,7 @@ import classNames from 'classnames';
 
 // ## Children
 import ListItem from './item';
-import type { MenuListProps } from '../../../menu-list/types';
+import type { MenuListProps } from '../../../menu-dropdown/types';
 
 // ## Constants
 import { LIST } from '../../../../utilities/constants';

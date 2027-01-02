@@ -9,7 +9,8 @@ import BuilderHeaderNavDropdown from '../../builder-header/nav-dropdown';
 import MenuDropdownButtonTrigger, {
 	type MenuDropdownButtonTriggerAssistiveText,
 } from '../button-trigger';
-import type { ListItemProps, MenuListProps } from '../../menu-list/types';
+import type { MenuListProps } from '../types';
+import type { ListItemProps } from '../index';
 import type { MenuDropdownOption } from '../index';
 
 export const triggerAssistiveText = (

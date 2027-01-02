@@ -29,6 +29,8 @@ export type {
 	DropdownNubbinPosition,
 } from './menu-dropdown';
 export type { TriggerRender } from '../../types/common';
+// The props of the `ListItem` and `ListItemLabel` exports below.
+export type { ListItemProps, ListItemLabelProps } from './types';
 export {
 	DropdownNubbinPositions,
 	ListItem,
