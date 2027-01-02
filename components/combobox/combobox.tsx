@@ -63,6 +63,7 @@ import {
 	useControllableState,
 	useLatestRef,
 } from '../../utilities/hooks';
+import type { ClassNameValue } from '../../types/common';
 
 const documentDefined = typeof document !== 'undefined';
 
@@ -288,13 +289,13 @@ interface ComboboxBaseProps {
 	/** aria-describedby attribute */
 	'aria-describedby'?: string;
 	/** CSS classes for combobox container */
-	className?: string | string[] | Record<string, boolean>;
+	className?: ClassNameValue;
 	/** CSS classes for top level container */
-	classNameContainer?: string | string[] | Record<string, boolean>;
+	classNameContainer?: ClassNameValue;
 	/** CSS classes for dropdown menu */
-	classNameMenu?: string | string[] | Record<string, boolean>;
+	classNameMenu?: ClassNameValue;
 	/** CSS classes for menu sub header */
-	classNameMenuSubHeader?: string | string[] | Record<string, boolean>;
+	classNameMenuSubHeader?: ClassNameValue;
 	/**
 	 * Initial open state when `isOpen` is not set. Ignored when `isOpen` is
 	 * set.

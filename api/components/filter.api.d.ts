@@ -3,11 +3,12 @@
 // ── @salesforce/design-system-react/components/filter/filter ──
 import React from "react";
 import { FilterAssistiveText, FilterChangeHandler, FilterRemoveHandler } from "./types.js";
+import type { ClassNameValue } from "../../types/common.js";
 export interface FilterProps {
     align?: "left" | "right";
     assistiveText?: FilterAssistiveText;
     children?: React.ReactNode;
-    className?: string | string[] | Record<string, boolean>;
+    className?: ClassNameValue;
     errorLabel?: string;
     isError?: boolean;
     id?: string;

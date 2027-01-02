@@ -5,9 +5,10 @@ import { type KeyboardEvent, type MouseEvent, type FocusEvent, type ReactElement
 import { CAROUSEL } from "../../utilities/constants.js";
 import type { CarouselItemProps } from "./types.js";
 export type { CarouselItemProps };
+import type { ClassNameValue } from "../../types/common.js";
 export interface CarouselItemData {
     id: string;
-    heading?: string;
+    heading?: ReactNode;
     description?: string;
     buttonLabel?: string;
     imageAssistiveText?: string;
@@ -38,7 +39,7 @@ export interface CarouselItemClickData {
 export interface CarouselProps {
     assistiveText?: CarouselAssistiveText;
     autoplayInterval?: number;
-    className?: string | string[] | Record<string, boolean>;
+    className?: ClassNameValue;
     currentPanel?: number;
     defaultCurrentPanel?: number;
     hasAutoplay?: boolean;
@@ -64,10 +65,11 @@ export default Carousel;
 // ── @salesforce/design-system-react/components/carousel/types ──
 import type { FocusEvent, MouseEvent, ReactNode } from "react";
 import type { CarouselRenderItemData } from "./index.js";
+import type { ClassNameValue } from "../../types/common.js";
 export interface CarouselItemProps {
     buttonLabel?: string;
     carouselId?: string;
-    className?: string | string[] | Record<string, boolean>;
+    className?: ClassNameValue;
     description?: string | ReactNode;
     getPanelId?: (params: {
         carouselId: string;

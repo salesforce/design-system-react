@@ -14,6 +14,7 @@ import { SPLIT_VIEW } from '../../utilities/constants';
 import checkProps from './check-props';
 import { useControllableState } from '../../utilities/hooks';
 import componentDoc from './component.json';
+import type { ClassNameValue } from '../../types/common';
 
 /**
  * Assistive text for SplitView
@@ -68,7 +69,7 @@ export interface SplitViewProps {
 	/** Assistive text for accessibility */
 	assistiveText?: SplitViewAssistiveText;
 	/** CSS classes */
-	className?: string | string[] | Record<string, boolean>;
+	className?: ClassNameValue;
 	/** Detail panel content (required) */
 	detail: ReactNode;
 	/**

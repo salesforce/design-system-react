@@ -16,6 +16,7 @@ import Button from '../button';
 import Icon, { type IconProps } from '../icon';
 import { TOAST } from '../../utilities/constants';
 import DOMElementFocus from '../../utilities/dom-element-focus';
+import type { ClassNameValue } from '../../types/common';
 
 /**
  * Toast variant types
@@ -70,7 +71,7 @@ export interface ToastProps {
 	/** Assistive text for accessibility */
 	assistiveText?: ToastAssistiveText;
 	/** CSS classes for the toast */
-	className?: string | string[] | Record<string, boolean>;
+	className?: ClassNameValue;
 	/** Show the close button. `onRequestClose` is called with `trigger: 'close-button'` when it is clicked. */
 	dismissible?: boolean;
 	/** Auto-dismiss duration in milliseconds */

@@ -9,6 +9,8 @@ import DefaultExample from '../__examples__/default';
 import defaultSource from '../__examples__/default?raw';
 import DefaultWithNavigationExample from '../__examples__/default-with-navigation';
 import defaultWithNavigationSource from '../__examples__/default-with-navigation?raw';
+import FormattedHeadingExample from '../__examples__/formatted-heading';
+import formattedHeadingSource from '../__examples__/formatted-heading?raw';
 import ThreeItemsExample from '../__examples__/three-items';
 import threeItemsSource from '../__examples__/three-items?raw';
 
@@ -121,6 +123,13 @@ export const ThreeItemsPerPanel: Story = {
 		itemsPerPanel: 3,
 		hasPreviousNextPanelNavigation: true,
 	},
+};
+
+/** Formatted text in the headings */
+export const FormattedHeading: Story = {
+	render: () => <FormattedHeadingExample />,
+	tags: ['!controls', 'recipe'],
+	parameters: recipeParameters(formattedHeadingSource),
 };
 
 /** Controlled carousel */

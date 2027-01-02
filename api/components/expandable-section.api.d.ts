@@ -3,13 +3,14 @@
 // ── @salesforce/design-system-react/components/expandable-section ──
 import React, { type ReactNode, type MouseEvent } from "react";
 import { EXPANDABLE_SECTION } from "../../utilities/constants.js";
+import type { ClassNameValue } from "../../types/common.js";
 export interface ExpandableSectionAssistiveText {
     toggleSection?: string;
 }
 interface ExpandableSectionBaseProps {
     assistiveText?: ExpandableSectionAssistiveText;
     children?: ReactNode;
-    className?: string | string[] | Record<string, boolean>;
+    className?: ClassNameValue;
     id?: string;
     onToggleOpen?: (event: MouseEvent<HTMLButtonElement>, data: {
         isOpen: boolean;

@@ -923,7 +923,7 @@ describe('Carousel item image alt', () => {
 		).toHaveAttribute('alt', 'App Exchange logo');
 	});
 
-	it('renders a JSX heading in the item, but not in the indicator text', () => {
+	it('renders a JSX heading in the item, and its text in the indicator', () => {
 		const { container } = render(
 			<IconSettings iconPath="/assets/icons">
 				<Carousel
@@ -941,8 +941,42 @@ describe('Carousel item image alt', () => {
 		const titles = [
 			...container.querySelectorAll('.slds-carousel__indicator-action'),
 		].map((indicator) => indicator.getAttribute('title'));
-		expect(titles[1]).toBe('Customize');
-		expect(titles.join()).not.toContain('[object Object]');
+		expect(titles).toEqual(['Visit', 'Customize']);
+	});
+
+	it('reads the indicator text from nested JSX headings on a panel', () => {
+		const { container } = render(
+			<IconSettings iconPath="/assets/icons">
+				<Carousel
+					id="carousel-jsx-headings"
+					itemsPerPanel={2}
+					items={[
+						{
+							id: 'item-1',
+							src: 'a.png',
+							heading: (
+								<>
+									<strong>Visit</strong> App {3}
+								</>
+							),
+						},
+						{ id: 'item-2', src: 'b.png', heading: <em>Customize</em> },
+						{ id: 'item-3', src: 'c.png', heading: <span /> },
+					]}
+				/>
+			</IconSettings>
+		);
+		const indicators = [
+			...container.querySelectorAll('.slds-carousel__indicator-action'),
+		];
+		expect(
+			indicators.map((indicator) => indicator.getAttribute('title'))
+		).toEqual([
+			'Visit App 3, Customize',
+			// A heading with no text keeps the panel number
+			'1',
+		]);
+		expect(indicators[0]).toHaveTextContent('Visit App 3, Customize');
 	});
 
 	it('renders an empty alt for a JSX heading, which is shown as text', () => {

@@ -17,6 +17,7 @@ import classNames from 'classnames';
 
 import Spinner from '../../spinner';
 import getAriaProps from '../../../utilities/get-aria-props';
+import type { ClassNameValue } from '../../../types/common';
 
 const COUNTER = 'counter';
 
@@ -89,9 +90,9 @@ export interface InnerInputProps {
 	/** Browser autocomplete attribute */
 	autoComplete?: string;
 	/** CSS classes for the input element */
-	className?: string | string[] | Record<string, boolean>;
+	className?: ClassNameValue;
 	/** CSS classes for the container div */
-	containerClassName?: string | string[] | Record<string, boolean>;
+	containerClassName?: ClassNameValue;
 	/** Props for the container div */
 	containerProps?: InnerInputContainerProps;
 	/** Disables the input */

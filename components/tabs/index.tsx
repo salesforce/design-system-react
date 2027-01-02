@@ -17,7 +17,7 @@ import TabsList from './private/tabs-list';
 import Tab from './private/tab';
 import TabPanel from './private/tab-panel';
 import type { TabsPanelProps } from './panel';
-import type { ChildrenOf } from '../../types/common';
+import type { ChildrenOf, ClassNameValue } from '../../types/common';
 
 import { TABS } from '../../utilities/constants';
 import KEYS from '../../utilities/key-code';
@@ -61,7 +61,7 @@ interface TabsBaseProps {
 	/** `TabsPanel` elements, one per tab. Tabs reads each panel's `label`, `value`, `disabled`, `hasError` and `assistiveText`. */
 	children: ChildrenOf<TabsPanelProps>;
 	/** CSS classes */
-	className?: string | string[] | Record<string, boolean>;
+	className?: ClassNameValue;
 	/** HTML id */
 	id?: string;
 	/**

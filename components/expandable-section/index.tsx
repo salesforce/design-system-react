@@ -11,6 +11,7 @@ import classNames from 'classnames';
 import Button from '../button';
 import { EXPANDABLE_SECTION } from '../../utilities/constants';
 import { useControllableState } from '../../utilities/hooks';
+import type { ClassNameValue } from '../../types/common';
 
 /**
  * Open state of an uncontrolled section when `defaultIsOpen` is not set: sections start open.
@@ -35,7 +36,7 @@ interface ExpandableSectionBaseProps {
 	/** Content of the section */
 	children?: ReactNode;
 	/** CSS classes */
-	className?: string | string[] | Record<string, boolean>;
+	className?: ClassNameValue;
 	/** Unique identifier */
 	id?: string;
 	/**

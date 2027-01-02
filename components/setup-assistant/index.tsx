@@ -5,7 +5,7 @@ import React, { useId, type ReactNode, type MouseEvent } from 'react';
 import classNames from 'classnames';
 import { SETUP_ASSISTANT } from '../../utilities/constants';
 import isElementOfType from '../../utilities/is-element-of-type';
-import type { ChildrenOf } from '../../types/common';
+import type { ChildrenOf, ClassNameValue } from '../../types/common';
 import SetupAssistantStep, {
 	type SetupAssistantStepProps,
 	type SetupAssistantStepInjectedProps,
@@ -33,7 +33,7 @@ interface SetupAssistantBaseProps {
 	/** `SetupAssistantStep` elements. Other children are ignored. */
 	children?: ChildrenOf<SetupAssistantStepProps>;
 	/** CSS classes */
-	className?: string | string[] | Record<string, boolean>;
+	className?: ClassNameValue;
 	/** HTML id */
 	id?: string;
 	/** Called when a step requests to expand / collapse. `data.isOpen` is the requested (next) state. */

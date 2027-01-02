@@ -4,6 +4,7 @@
 import React, { useId, type ReactNode, type CSSProperties } from 'react';
 import classNames from 'classnames';
 import { PROGRESS_BAR } from '../../utilities/constants';
+import type { ClassNameValue } from '../../types/common';
 
 /**
  * Progress bar thickness options
@@ -50,7 +51,7 @@ export interface ProgressBarProps {
 	/** Assistive text for accessibility */
 	assistiveText?: ProgressBarAssistiveText;
 	/** CSS classes for the progress bar */
-	className?: string | string[] | Record<string, boolean>;
+	className?: ClassNameValue;
 	/** Color variant */
 	color?: ProgressBarColor;
 	/** Unique identifier */

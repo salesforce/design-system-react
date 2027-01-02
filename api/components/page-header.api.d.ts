@@ -23,6 +23,7 @@ import Title from "./private/title.js";
 import DetailRow from "./private/detail-row.js";
 import DetailBlock from "./private/detail-block.js";
 import type { PageHeaderInfoProps, PageHeaderTitleProps, PageHeaderDetailRowProps, PageHeaderDetailBlockProps } from "./types.js";
+import type { ClassNameValue } from "../../types/common.js";
 export type PageHeaderVariant = "base" | "object-home" | "record-home" | "related-list";
 export interface PageHeaderDetail {
     label?: ReactNode;
@@ -32,7 +33,7 @@ export interface PageHeaderDetail {
     id?: string;
 }
 interface PageHeaderCommonProps {
-    className?: string | string[] | Record<string, boolean>;
+    className?: ClassNameValue;
     joined?: boolean;
     title?: ReactNode;
 }

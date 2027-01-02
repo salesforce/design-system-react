@@ -3,7 +3,7 @@
 // ── @salesforce/design-system-react/components/pill-container ──
 import React, { type ReactNode, type CSSProperties, type MouseEvent, type KeyboardEvent } from "react";
 import { PILL_CONTAINER } from "../../utilities/constants.js";
-import type { IconCategory } from "../../types/common.js";
+import type { ClassNameValue, IconCategory } from "../../types/common.js";
 export interface PillOption {
     avatar?: ReactNode | {
         imgSrc?: string;
@@ -38,7 +38,7 @@ export interface PillContainerEvents {
 }
 export interface PillContainerProps {
     assistiveText?: PillContainerAssistiveText;
-    className?: string | string[] | Record<string, boolean>;
+    className?: ClassNameValue;
     events?: PillContainerEvents;
     id?: string;
     labels?: PillContainerLabels;

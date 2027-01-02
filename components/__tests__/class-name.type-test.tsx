@@ -3,7 +3,7 @@
 
 // Type-level regression tests for the `className` props that took
 // `unknown[] | Record<string, unknown> | string`. They take `ClassNameValue`,
-// the form that `classnames` accepts. Checked by `npm run typecheck`. Each
+// the argument that `classnames` accepts. Checked by `npm run typecheck`. Each
 // `@ts-expect-error` fails the build if the line below it stops erroring.
 
 import type {
@@ -72,11 +72,24 @@ export const asString: ClassNameOf['alertContainer'] = 'a b';
 export const asArray: ClassNameOf['toastContainer'] = ['a', 'b'];
 export const asObject: ClassNameOf['file'] = { a: true, b: false };
 
-// @ts-expect-error an array of class names takes strings only
-export const numberArray: ClassNameOf['alertContainer'] = [1];
+declare const isActive: boolean;
+declare const maybe: boolean | undefined;
+declare const readonlyList: readonly string[];
 
-// @ts-expect-error an object of class names maps to booleans
-export const stringObject: ClassNameOf['pageHeaderInfo'] = { a: 'yes' };
+// The forms that `classnames` and `clsx` accept
+export const conditionalArray: ClassNameOf['alertContainer'] = [
+	'a',
+	isActive && 'b',
+	null,
+	undefined,
+];
+export const maybeObject: ClassNameOf['pageHeaderInfo'] = { a: maybe };
+export const nested: ClassNameOf['listItem'] = ['a', ['b', { c: isActive }]];
+export const fromReadonly: ClassNameOf['label'] = readonlyList;
+export const conditional: ClassNameOf['file'] = isActive && 'a';
 
-// @ts-expect-error a number is not a class name
-export const numberClassName: ClassNameOf['listItem'] = 1;
+// @ts-expect-error a symbol is not a class name
+export const symbolClassName: ClassNameOf['listItem'] = Symbol('a');
+
+// @ts-expect-error an array of symbols is not a list of class names
+export const symbolArray: ClassNameOf['alertContainer'] = [Symbol('a')];

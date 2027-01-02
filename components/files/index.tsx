@@ -5,7 +5,7 @@ import React, { useId } from 'react';
 import classNames from 'classnames';
 import { FILES } from '../../utilities/constants';
 import type { FileProps } from './file';
-import type { ChildrenOf } from '../../types/common';
+import type { ChildrenOf, ClassNameValue } from '../../types/common';
 
 /**
  * Crop ratio options for file preview
@@ -22,7 +22,7 @@ export interface FilesProps {
 	/** `File` elements */
 	children?: ChildrenOf<FileProps>;
 	/** CSS classes */
-	className?: string | string[] | Record<string, boolean>;
+	className?: ClassNameValue;
 	/** Column class names for each file */
 	columnClassName?: string;
 	/** Crop ratio for files that don't set their own `crop`. Defaults to `4-by-3`. */

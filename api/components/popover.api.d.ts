@@ -37,6 +37,7 @@ export default Popover;
 
 // ── @salesforce/design-system-react/components/popover/popover ──
 import React, { type ReactNode, type MouseEvent, type KeyboardEvent, type FocusEvent, type CSSProperties } from "react";
+import type { ClassNameValue } from "../../types/common.js";
 export type PopoverAlign = "top" | "top left" | "top right" | "right" | "right top" | "right bottom" | "bottom" | "bottom left" | "bottom right" | "left" | "left top" | "left bottom";
 export type PopoverPosition = "absolute" | "overflowBoundaryElement" | "relative";
 export type PopoverVariant = "base" | "error" | "feature" | "walkthrough" | "walkthrough-action" | "warning";
@@ -64,12 +65,12 @@ export interface PopoverBaseProps {
     assistiveText?: PopoverAssistiveText;
     children: ReactNode;
     body: ReactNode;
-    classNameBody?: string | string[] | Record<string, boolean>;
-    classNameFooter?: string | string[] | Record<string, boolean>;
-    footerClassName?: string | string[] | Record<string, boolean>;
-    className?: string | string[] | Record<string, boolean>;
-    classNameDialog?: string | string[] | Record<string, boolean>;
-    contentsClassName?: string | string[] | Record<string, boolean>;
+    classNameBody?: ClassNameValue;
+    classNameFooter?: ClassNameValue;
+    footerClassName?: ClassNameValue;
+    className?: ClassNameValue;
+    classNameDialog?: ClassNameValue;
+    contentsClassName?: ClassNameValue;
     disabled?: boolean;
     footer?: ReactNode;
     footerStyle?: CSSProperties;
@@ -99,7 +100,7 @@ export interface PopoverBaseProps {
     style?: CSSProperties;
     styleDialog?: CSSProperties;
     styleFooter?: CSSProperties;
-    triggerClassName?: string | string[] | Record<string, boolean>;
+    triggerClassName?: ClassNameValue;
     hoverCloseDelay?: number;
 }
 interface PopoverFeatureVariantProps {

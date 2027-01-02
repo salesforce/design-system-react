@@ -10,7 +10,7 @@ import Button, { type ButtonAssistiveText, type ButtonProps } from '../button';
 import { MENU_DROPDOWN_TRIGGER } from '../../utilities/constants';
 import isElementOfType from '../../utilities/is-element-of-type';
 import mergeProps, { renderTrigger } from '../../utilities/merge-props';
-import type { TriggerRender } from '../../types/common';
+import type { ClassNameValue, TriggerRender } from '../../types/common';
 
 /**
  * Props MenuDropdown passes to a `trigger` that isn't a `Button`. The trigger `div` handles
@@ -54,7 +54,7 @@ export interface MenuDropdownButtonTriggerProps {
 	/** A `Button` element whose props override the ones MenuDropdown passes */
 	children?: ReactElement<ButtonProps>;
 	/** CSS classes to be added to triggering button */
-	className?: string | string[] | Record<string, boolean>;
+	className?: ClassNameValue;
 	/** A unique ID for accessibility support */
 	id?: string;
 	/** Informs the trigger on the open/close state of the dropdown menu */
@@ -80,7 +80,7 @@ export interface MenuDropdownButtonTriggerProps {
 	/** The ref of the actual triggering button */
 	triggerRef?: (element: HTMLButtonElement | null) => void;
 	/** CSS classes to be added to wrapping trigger div */
-	triggerClassName?: string | string[] | Record<string, boolean>;
+	triggerClassName?: ClassNameValue;
 	/** Icon category passed from MenuDropdown */
 	iconCategory?: 'action' | 'custom' | 'doctype' | 'standard' | 'utility';
 	/** Icon name passed from MenuDropdown */

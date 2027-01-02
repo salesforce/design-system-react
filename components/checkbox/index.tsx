@@ -17,6 +17,7 @@ import { CHECKBOX } from '../../utilities/constants';
 import Icon from '../icon/index';
 import { checkDeprecatedProps, checkRequiredProps } from './check-props';
 import componentDoc from './component.json';
+import type { ClassNameValue } from '../../types/common';
 
 /**
  * Checkbox variant types
@@ -163,7 +164,7 @@ interface CheckboxCommonProps {
 /** Props of the standalone `base` and `toggle` checkboxes (not the picker variants). */
 interface CheckboxFieldProps {
 	/** CSS class for container */
-	className?: string | string[] | Record<string, boolean>;
+	className?: ClassNameValue;
 	/** Error message */
 	errorText?: string;
 	/** Mark as required */

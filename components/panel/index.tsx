@@ -4,6 +4,7 @@
 import React, { type ReactNode } from 'react';
 import classNames from 'classnames';
 import { PANEL } from '../../utilities/constants';
+import type { ClassNameValue } from '../../types/common';
 
 /**
  * Panel variant types
@@ -17,7 +18,7 @@ export interface PanelProps {
 	/** Panel content */
 	children?: ReactNode;
 	/** CSS classes */
-	className?: string | string[] | Record<string, boolean>;
+	className?: ClassNameValue;
 	/** Panel variant */
 	variant?: PanelVariant;
 }

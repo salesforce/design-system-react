@@ -2,6 +2,7 @@
 
 // ── @salesforce/design-system-react/components/pill ──
 import { type ReactNode, type KeyboardEvent, type MouseEvent, type FocusEvent } from "react";
+import type { ClassNameValue } from "../../types/common.js";
 export type PillVariant = "link" | "option";
 export interface PillAssistiveText {
     remove?: string;
@@ -14,7 +15,7 @@ export interface PillLabels {
 interface PillBaseProps {
     assistiveText?: PillAssistiveText;
     bare?: boolean;
-    className?: string | string[] | Record<string, boolean>;
+    className?: ClassNameValue;
     hasError?: boolean;
     onBlur?: (event: FocusEvent<HTMLSpanElement>) => void;
     onClick?: (event?: MouseEvent<HTMLSpanElement | HTMLAnchorElement>) => void;

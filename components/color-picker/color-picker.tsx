@@ -38,14 +38,15 @@ import {
 	ColorPickerRequestCloseData,
 	ColorPickerRequestCloseEvent,
 } from './types';
+import type { ClassNameValue } from '../../types/common';
 
 interface ColorPickerBaseProps {
 	/** Assistive text for accessibility */
 	assistiveText?: ColorPickerAssistiveText;
 	/** CSS classes for the color-picker container */
-	className?: string | string[] | Record<string, boolean>;
+	className?: ClassNameValue;
 	/** CSS classes for the popover menu */
-	classNameMenu?: string | string[] | Record<string, boolean>;
+	classNameMenu?: ClassNameValue;
 	/** Unique ID for the component */
 	id?: string;
 	/** Disables the input and button */

@@ -3,11 +3,11 @@
 // ── @salesforce/design-system-react/components/accordion ──
 import React from "react";
 import { ACCORDION } from "../../utilities/constants.js";
-import type { ChildrenOf } from "../../types/common.js";
+import type { ChildrenOf, ClassNameValue } from "../../types/common.js";
 import type { AccordionPanelProps } from "./panel.js";
 export interface AccordionProps {
     children: ChildrenOf<AccordionPanelProps>;
-    className?: string | string[] | Record<string, boolean>;
+    className?: ClassNameValue;
     id?: string | number;
 }
 declare function Accordion({ children, className, id: propId, }: AccordionProps): React.ReactElement;

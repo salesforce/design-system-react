@@ -18,7 +18,7 @@ import SelectedListBox from './private/selected-listbox';
 import type { PillRef } from '../pill';
 import { PILL_CONTAINER } from '../../utilities/constants';
 import checkProps from './check-props';
-import type { IconCategory } from '../../types/common';
+import type { ClassNameValue, IconCategory } from '../../types/common';
 import componentDoc from './component.json';
 
 /**
@@ -102,7 +102,7 @@ export interface PillContainerProps {
 	/** Assistive text for accessibility */
 	assistiveText?: PillContainerAssistiveText;
 	/** CSS classes */
-	className?: string | string[] | Record<string, boolean>;
+	className?: ClassNameValue;
 	/**
 	 * **Event callbacks**
 	 * * `onClickPill`: Called when a pill is clicked.

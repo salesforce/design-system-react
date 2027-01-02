@@ -2,9 +2,10 @@
 
 // ── @salesforce/design-system-react/components/simple-data-table/cell ──
 import React, { ReactNode } from "react";
+import type { ClassNameValue } from "../../types/common.js";
 export interface SimpleDataTableCellProps {
     children?: ReactNode;
-    className?: string | string[] | Record<string, boolean>;
+    className?: ClassNameValue;
     fixedLayout?: boolean;
     item?: Record<string, unknown>;
     primaryColumn?: boolean;
@@ -168,7 +169,7 @@ export * from "./types.js";
 // ── @salesforce/design-system-react/components/simple-data-table/types ──
 import { ReactElement, ReactNode, CSSProperties, SyntheticEvent, AnchorHTMLAttributes } from "react";
 import type { MenuDropdownOption, MenuDropdownProps } from "../menu-dropdown/index.js";
-import type { ChildrenOf } from "../../types/common.js";
+import type { ChildrenOf, ClassNameValue } from "../../types/common.js";
 export interface SimpleDataTableItem {
     id: string;
     classNameRow?: string;
@@ -230,7 +231,7 @@ export interface SimpleDataTableNonSelectableProps {
 export interface SimpleDataTableBaseProps {
     assistiveText?: SimpleDataTableAssistiveText;
     children?: ChildrenOf<SimpleDataTableColumnProps | SimpleDataTableRowActionsProps>;
-    className?: string | string[] | Record<string, boolean>;
+    className?: ClassNameValue;
     columnBordered?: boolean;
     fixedHeader?: boolean;
     fixedLayout?: boolean;
@@ -286,7 +287,7 @@ export interface SimpleDataTableColumnProps {
 }
 export interface SimpleDataTableCellProps {
     children?: ReactNode;
-    className?: string | string[] | Record<string, boolean>;
+    className?: ClassNameValue;
     fixedLayout?: boolean;
     item?: SimpleDataTableItem;
     primaryColumn?: boolean;

@@ -2,6 +2,7 @@
 
 // ── @salesforce/design-system-react/components/slider ──
 import { type ChangeEvent, type InputEvent, type ReactNode } from "react";
+import type { ClassNameValue } from "../../types/common.js";
 export type SliderSize = "x-small" | "small" | "medium" | "large";
 export interface SliderAssistiveText {
     disabled?: string;
@@ -23,8 +24,8 @@ export type SliderChangeProps = {
 interface SliderBaseProps {
     "aria-describedby"?: string;
     assistiveText?: SliderAssistiveText;
-    className?: string | string[] | Record<string, boolean>;
-    classNameContainer?: string | string[] | Record<string, boolean>;
+    className?: ClassNameValue;
+    classNameContainer?: ClassNameValue;
     disabled?: boolean;
     errorText?: string;
     hasError?: boolean;

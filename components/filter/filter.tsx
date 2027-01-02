@@ -18,6 +18,7 @@ import {
 	FilterChangeHandler,
 	FilterRemoveHandler,
 } from './types';
+import type { ClassNameValue } from '../../types/common';
 
 export interface FilterProps {
 	/** Aligns the popover with the respective side of the trigger */
@@ -27,7 +28,7 @@ export interface FilterProps {
 	/** Contents of popover - dropdowns and inputs that set filter criteria */
 	children?: React.ReactNode;
 	/** Custom CSS classes for slds-filters__item node */
-	className?: string | string[] | Record<string, boolean>;
+	className?: ClassNameValue;
 	/**
 	 * Error message for a Filter inside a `PanelFilterList`. The list shows it below the
 	 * filter and sets `isError`. A standalone Filter doesn't render it.

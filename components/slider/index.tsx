@@ -15,6 +15,7 @@ import { SLIDER } from '../../utilities/constants';
 import getAriaProps from '../../utilities/get-aria-props';
 import checkProps from './check-props';
 import componentDoc from './component.json';
+import type { ClassNameValue } from '../../types/common';
 
 /**
  * Slider size options
@@ -76,9 +77,9 @@ interface SliderBaseProps {
 	 */
 	assistiveText?: SliderAssistiveText;
 	/** CSS classes for the root `.slds-form-element` div */
-	className?: string | string[] | Record<string, boolean>;
+	className?: ClassNameValue;
 	/** @deprecated Use `className`, which lands on the same element. */
-	classNameContainer?: string | string[] | Record<string, boolean>;
+	classNameContainer?: ClassNameValue;
 	/** Whether the slider is disabled */
 	disabled?: boolean;
 	/** @deprecated Use `labels.error` and `hasError` instead. */

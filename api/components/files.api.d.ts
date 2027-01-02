@@ -41,12 +41,12 @@ export default File;
 import React from "react";
 import { FILES } from "../../utilities/constants.js";
 import type { FileProps } from "./file.js";
-import type { ChildrenOf } from "../../types/common.js";
+import type { ChildrenOf, ClassNameValue } from "../../types/common.js";
 export type FilesCropRatio = "16-by-9" | "4-by-3" | "1-by-1";
 export type FileChildProps = Pick<FileProps, "crop">;
 export interface FilesProps {
     children?: ChildrenOf<FileProps>;
-    className?: string | string[] | Record<string, boolean>;
+    className?: ClassNameValue;
     columnClassName?: string;
     crop?: FilesCropRatio;
     id?: string;

@@ -4,6 +4,7 @@
 import React, { useId, type ReactNode, type CSSProperties } from 'react';
 import classNames from 'classnames';
 import { BADGE } from '../../utilities/constants';
+import type { ClassNameValue } from '../../types/common';
 
 /**
  * Badge color variants
@@ -21,7 +22,7 @@ export type BadgeIconAlignment = 'left' | 'right';
  */
 export interface BadgeProps {
 	/** CSS classes for the badge */
-	className?: string | string[] | Record<string, boolean>;
+	className?: ClassNameValue;
 	/** Color variant */
 	color?: BadgeColor;
 	/** Content inside the badge */

@@ -21,7 +21,7 @@ import checkProps from './check-props';
 import componentDoc from './component.json';
 import type { WelcomeMatTileInjectedProps, WelcomeMatTileProps } from './tile';
 import type { WelcomeMatInfoBadgeProps } from './info-badge';
-import type { ChildrenOf } from '../../types/common';
+import type { ChildrenOf, ClassNameValue } from '../../types/common';
 
 /**
  * Welcome mat variant types
@@ -58,7 +58,7 @@ export type WelcomeMatRequestCloseEvent = ModalRequestCloseEvent;
 
 interface WelcomeMatBaseProps {
 	/** CSS classes for the root `.slds-welcome-mat` div */
-	className?: string | string[] | Record<string, boolean>;
+	className?: ClassNameValue;
 	/** HTML id */
 	id?: string;
 	/** Whether modal is open */

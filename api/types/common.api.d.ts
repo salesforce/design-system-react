@@ -17,7 +17,7 @@ export interface Labels {
     help?: string;
     required?: string;
 }
-export type ClassNameValue = string | string[] | Record<string, boolean>;
+export type ClassNameValue = string | number | boolean | null | undefined | Record<string, unknown> | readonly ClassNameValue[];
 export type IconCategory = "action" | "custom" | "doctype" | "standard" | "utility";
 export type IconSize = "xx-small" | "x-small" | "small" | "medium" | "large";
 export type ComponentSize = "small" | "medium" | "large";
@@ -38,7 +38,7 @@ export interface ComponentCallbacks {
     onMouseLeave?: (event: React.MouseEvent<HTMLElement>) => void;
 }
 export interface BaseComponentProps {
-    className?: string | string[] | Record<string, boolean>;
+    className?: ClassNameValue;
     style?: CSSProperties;
     id?: string;
     children?: ReactNode;

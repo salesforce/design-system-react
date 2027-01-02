@@ -18,7 +18,7 @@ import BuilderHeaderUtilities, {
 } from './utilities';
 import BuilderHeaderNavLink from './nav-link';
 import isElementOfType from '../../utilities/is-element-of-type';
-import type { ChildrenOf } from '../../types/common';
+import type { ChildrenOf, ClassNameValue } from '../../types/common';
 import Icon from '../icon';
 import type { IconCategory } from '../../types/common';
 import { BUILDER_HEADER } from '../../utilities/constants';
@@ -73,13 +73,13 @@ export interface BuilderHeaderProps {
 		| BuilderHeaderUtilitiesProps
 	>;
 	/** CSS classes */
-	className?: string | string[] | Record<string, boolean>;
+	className?: ClassNameValue;
 	/** Event handlers */
 	events?: BuilderHeaderEvents;
 	/** Icon category */
 	iconCategory?: IconCategory;
 	/** Icon CSS classes */
-	iconClassName?: string | string[] | Record<string, boolean>;
+	iconClassName?: ClassNameValue;
 	/** Icon name */
 	iconName?: string;
 	/** Icon path (overrides global settings) */

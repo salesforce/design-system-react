@@ -23,6 +23,7 @@ import type {
 	PageHeaderDetailRowProps,
 	PageHeaderDetailBlockProps,
 } from './types';
+import type { ClassNameValue } from '../../types/common';
 
 /**
  * Page header variant types
@@ -49,7 +50,7 @@ export interface PageHeaderDetail {
 /** Props every variant takes. */
 interface PageHeaderCommonProps {
 	/** CSS classes */
-	className?: string | string[] | Record<string, boolean>;
+	className?: ClassNameValue;
 	/** Whether joined with SimpleDataTable */
 	joined?: boolean;
 	/** Title text or element */

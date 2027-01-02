@@ -6,7 +6,7 @@ import { type BuilderHeaderMiscProps } from "./misc.js";
 import { type BuilderHeaderNavProps } from "./nav.js";
 import { type BuilderHeaderToolbarProps } from "./toolbar.js";
 import { type BuilderHeaderUtilitiesProps } from "./utilities.js";
-import type { ChildrenOf } from "../../types/common.js";
+import type { ChildrenOf, ClassNameValue } from "../../types/common.js";
 import type { IconCategory } from "../../types/common.js";
 import { BUILDER_HEADER } from "../../utilities/constants.js";
 export interface BuilderHeaderAssistiveText {
@@ -27,10 +27,10 @@ export interface BuilderHeaderLabels {
 export interface BuilderHeaderProps {
     assistiveText?: BuilderHeaderAssistiveText;
     children?: ChildrenOf<BuilderHeaderNavProps | BuilderHeaderToolbarProps | BuilderHeaderMiscProps | BuilderHeaderUtilitiesProps>;
-    className?: string | string[] | Record<string, boolean>;
+    className?: ClassNameValue;
     events?: BuilderHeaderEvents;
     iconCategory?: IconCategory;
-    iconClassName?: string | string[] | Record<string, boolean>;
+    iconClassName?: ClassNameValue;
     iconName?: string;
     iconPath?: string;
     labels?: BuilderHeaderLabels;

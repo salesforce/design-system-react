@@ -3,12 +3,13 @@
 // ── @salesforce/design-system-react/components/progress-ring ──
 import React, { type ReactNode } from "react";
 import { PROGRESS_RING } from "../../utilities/constants.js";
+import type { ClassNameValue } from "../../types/common.js";
 export type ProgressRingTheme = "active" | "warning" | "expired" | "complete";
 export type ProgressRingFlowDirection = "drain" | "fill";
 export type ProgressRingSize = "medium" | "large";
 interface ProgressRingBaseProps {
     id?: string;
-    className?: string | string[] | Record<string, boolean>;
+    className?: ClassNameValue;
     theme?: ProgressRingTheme;
     value: number;
     flowDirection?: ProgressRingFlowDirection;

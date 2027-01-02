@@ -35,14 +35,15 @@ import {
 	TreeExpandData,
 	TreeScrollData,
 } from './types';
+import type { ClassNameValue } from '../../types/common';
 
 interface TreeBaseProps {
 	/** Class names for the root `.slds-tree_container` div */
-	className?: string | string[] | Record<string, boolean>;
+	className?: ClassNameValue;
 	/** Class names for the top-level `ul.slds-tree` element */
-	classNameList?: string | string[] | Record<string, boolean>;
+	classNameList?: ClassNameValue;
 	/** @deprecated Use `classNameList`. */
-	listClassName?: string | string[] | Record<string, boolean>;
+	listClassName?: ClassNameValue;
 	/**
 	 * Resolves a node's children, for trees that store child ids instead of `nodes`. Used at every level.
 	 */

@@ -32,6 +32,7 @@ export default Filter;
 // ── @salesforce/design-system-react/components/card ──
 import React, { type CSSProperties, type ReactElement, type ReactNode } from "react";
 import { CARD } from "../../utilities/constants.js";
+import type { ClassNameValue } from "../../types/common.js";
 export declare const idSuffixes: {
     body: string;
     headerActions: string;
@@ -39,9 +40,9 @@ export declare const idSuffixes: {
     filter: string;
 };
 export interface CardProps {
-    bodyClassName?: string | string[] | Record<string, boolean>;
+    bodyClassName?: ClassNameValue;
     children?: ReactNode;
-    className?: string | string[] | Record<string, boolean>;
+    className?: ClassNameValue;
     empty?: ReactNode;
     filter?: ReactElement<{
         id?: string;

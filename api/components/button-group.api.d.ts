@@ -6,7 +6,7 @@ import { BUTTON_GROUP } from "../../utilities/constants.js";
 import type { ButtonProps } from "../button/index.js";
 import type { CheckboxProps } from "../checkbox/index.js";
 import type { MenuDropdownProps } from "../menu-dropdown/index.js";
-import type { ChildrenOf } from "../../types/common.js";
+import type { ChildrenOf, ClassNameValue } from "../../types/common.js";
 export type ButtonGroupVariant = "base" | "checkbox" | "list";
 export interface ButtonGroupLabels {
     error?: ReactNode;
@@ -14,8 +14,8 @@ export interface ButtonGroupLabels {
 }
 export interface ButtonGroupProps {
     children: ChildrenOf<ButtonProps | MenuDropdownProps | CheckboxProps>;
-    className?: string | string[] | Record<string, boolean>;
-    classNameContainer?: string | string[] | Record<string, boolean>;
+    className?: ClassNameValue;
+    classNameContainer?: ClassNameValue;
     id?: string;
     labels?: ButtonGroupLabels;
     variant?: ButtonGroupVariant;

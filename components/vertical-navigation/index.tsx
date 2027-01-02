@@ -15,6 +15,7 @@ import componentDoc from './component.json';
 import type { BadgeProps } from '../badge';
 import type { IconProps } from '../icon';
 import Item from './private/item';
+import type { ClassNameValue } from '../../types/common';
 
 /**
  * Navigation item structure
@@ -67,7 +68,7 @@ export interface VerticalNavigationProps {
 	/** Array of navigation categories */
 	categories: VerticalNavigationCategory[];
 	/** CSS classes for the root `nav.slds-nav-vertical` element */
-	className?: string | string[] | Record<string, boolean>;
+	className?: ClassNameValue;
 	/** HTML id */
 	id?: string;
 	/**

@@ -6,6 +6,7 @@ import classNames from 'classnames';
 import { PROGRESS_RING } from '../../utilities/constants';
 import Icon from '../icon';
 import ProgressRingShape from './private/ring-shape';
+import type { ClassNameValue } from '../../types/common';
 
 export type ProgressRingTheme = 'active' | 'warning' | 'expired' | 'complete';
 export type ProgressRingFlowDirection = 'drain' | 'fill';
@@ -28,7 +29,7 @@ interface ProgressRingBaseProps {
 	/** HTML id attribute */
 	id?: string;
 	/** CSS classes */
-	className?: string | string[] | Record<string, boolean>;
+	className?: ClassNameValue;
 	/** Theme applied to the ring */
 	theme?: ProgressRingTheme;
 	/** Progress percentage (0-100) */

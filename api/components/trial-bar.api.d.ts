@@ -25,6 +25,7 @@ export default TrialBarDropdown;
 // ── @salesforce/design-system-react/components/trial-bar ──
 import React, { type ReactNode, type CSSProperties } from "react";
 import { TRIAL_BAR } from "../../utilities/constants.js";
+import type { ClassNameValue } from "../../types/common.js";
 export interface TrialBarLabels {
     timeLeft?: ReactNode;
     timeLeftAfter?: ReactNode;
@@ -34,7 +35,7 @@ export interface TrialBarLabels {
 export interface TrialBarProps {
     actions?: ReactNode;
     children?: ReactNode;
-    className?: string | string[] | Record<string, boolean>;
+    className?: ClassNameValue;
     labels?: TrialBarLabels;
     onRenderActions?: () => ReactNode;
     style?: CSSProperties;
