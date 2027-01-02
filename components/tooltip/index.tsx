@@ -23,7 +23,7 @@ import EventUtil from '../../utilities/event';
 import { useClickOutside, useControllableState } from '../../utilities/hooks';
 import { POPOVER_TOOLTIP } from '../../utilities/constants';
 import { renderTrigger } from '../../utilities/merge-props';
-import type { TriggerRender } from '../../types/common';
+import type { ClassNameValue, TriggerRender } from '../../types/common';
 
 import Dialog from '../utilities/private/dialog';
 import Icon from '../icon';
@@ -149,7 +149,7 @@ export interface TooltipProps {
 	/**
 	 * CSS classes to be added to the popover dialog. That is the element with `.slds-popover` on it.
 	 */
-	dialogClassName?: string | string[] | Record<string, boolean>;
+	dialogClassName?: ClassNameValue;
 	/**
 	 * Enabling this hides the default nubbin, replacing it with one attached directly to the tooltip trigger.
 	 */
@@ -231,7 +231,7 @@ export interface TooltipProps {
 	/**
 	 * CSS classes to be added to tag with `slds-tooltip-trigger`.
 	 */
-	triggerClassName?: string | string[] | Record<string, boolean>;
+	triggerClassName?: ClassNameValue;
 	/**
 	 * Please select one of the following:
 	 * * `absolute` - (default) The dialog will use `position: absolute` and style attributes to position itself.

@@ -31,6 +31,7 @@ import sunsetProperty from '../../utilities/warning/sunset-property';
 import mergeProps from '../../utilities/merge-props';
 import getComponentDocFn from '../../utilities/get-component-doc';
 import componentDoc from './component.json';
+import type { ClassNameValue } from '../../types/common';
 
 const documentDefined = typeof document !== 'undefined';
 
@@ -176,20 +177,20 @@ export interface PopoverBaseProps {
 	/** Popover body content */
 	body: ReactNode;
 	/** CSS classes for the `.slds-popover__body` element */
-	classNameBody?: string | string[] | Record<string, boolean>;
+	classNameBody?: ClassNameValue;
 	/** CSS classes for the `.slds-popover__footer` element */
-	classNameFooter?: string | string[] | Record<string, boolean>;
+	classNameFooter?: ClassNameValue;
 	/** @deprecated Use `classNameFooter`. */
-	footerClassName?: string | string[] | Record<string, boolean>;
+	footerClassName?: ClassNameValue;
 	/**
 	 * CSS classes for the root element: the `div` that wraps the trigger. To style the
 	 * `.slds-popover` dialog (for example `slds-popover_large`), use `classNameDialog`.
 	 */
-	className?: string | string[] | Record<string, boolean>;
+	className?: ClassNameValue;
 	/** CSS classes for the `.slds-popover` dialog element */
-	classNameDialog?: string | string[] | Record<string, boolean>;
+	classNameDialog?: ClassNameValue;
 	/** @deprecated Use `classNameDialog`, which lands on the same element. */
-	contentsClassName?: string | string[] | Record<string, boolean>;
+	contentsClassName?: ClassNameValue;
 	/** Disable the popover */
 	disabled?: boolean;
 	/** Footer content */
@@ -274,7 +275,7 @@ export interface PopoverBaseProps {
 	/** Styles for the `.slds-popover__footer` element */
 	styleFooter?: CSSProperties;
 	/** @deprecated Use `className`, which lands on the same element. */
-	triggerClassName?: string | string[] | Record<string, boolean>;
+	triggerClassName?: ClassNameValue;
 	/** Delay before closing on hover (ms) */
 	hoverCloseDelay?: number;
 }

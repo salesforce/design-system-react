@@ -32,6 +32,7 @@ import lowPriorityWarning from '../../utilities/warning/low-priority-warning';
 import { DATE_PICKER } from '../../utilities/constants';
 import { IconSettingsContext } from '../icon-settings';
 import { useClickOutside, useControllableState } from '../../utilities/hooks';
+import type { ClassNameValue } from '../../types/common';
 
 // ===== Types =====
 
@@ -148,7 +149,7 @@ interface DatePickerBaseProps {
 	/** Alignment of dropdown */
 	align?: 'left' | 'right';
 	/** CSS classes for datepicker */
-	className?: string | string[] | Record<string, boolean>;
+	className?: ClassNameValue;
 	/** Whether component is disabled */
 	disabled?: boolean;
 	/** Function to determine if a date should be disabled. Receives `{ date }`. */
@@ -234,7 +235,7 @@ interface DatePickerBaseProps {
 	/** Years after current year in dropdown */
 	relativeYearTo?: number;
 	/** CSS classes for trigger wrapper */
-	triggerClassName?: string | string[] | Record<string, boolean>;
+	triggerClassName?: ClassNameValue;
 	/**
 	 * Selected date, or `null` for no date. Required and controlled: the input and calendar
 	 * always reflect it, and the input's typed text is reset from it whenever it changes.

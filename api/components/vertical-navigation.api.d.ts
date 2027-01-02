@@ -4,6 +4,7 @@
 import { type MouseEvent, type ReactElement } from "react";
 import type { BadgeProps } from "../badge/index.js";
 import type { IconProps } from "../icon/index.js";
+import type { ClassNameValue } from "../../types/common.js";
 export interface VerticalNavigationItem {
     id: string;
     label: string;
@@ -24,7 +25,7 @@ export interface VerticalNavigationSelectData {
 export type NavigationSelectData = VerticalNavigationSelectData;
 export interface VerticalNavigationProps {
     categories: VerticalNavigationCategory[];
-    className?: string | string[] | Record<string, boolean>;
+    className?: ClassNameValue;
     id?: string;
     onSelect: (event: MouseEvent<HTMLAnchorElement | HTMLButtonElement>, data: VerticalNavigationSelectData) => void;
     selectedId: string | null;

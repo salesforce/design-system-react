@@ -56,6 +56,7 @@ export interface ListItemProps {
     type?: MenuDropdownOption["type"] | "link";
     value?: MenuDropdownOption["value"] | null;
 }
+export type ListOption = MenuDropdownOption;
 export interface MenuListProps {
     checkmark?: boolean;
     className?: string;

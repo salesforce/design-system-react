@@ -96,6 +96,11 @@ export interface ListItemProps {
 	value?: MenuDropdownOption['value'] | null;
 }
 
+/**
+ * @deprecated Use `MenuDropdownOption`. 11.0.0 removes this alias.
+ */
+export type ListOption = MenuDropdownOption;
+
 export interface MenuListProps {
 	/**
 	 * Determines whether or not to show a checkmark for selected items.

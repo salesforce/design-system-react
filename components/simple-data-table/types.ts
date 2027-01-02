@@ -10,7 +10,7 @@ import {
 	AnchorHTMLAttributes,
 } from 'react';
 import type { MenuDropdownOption, MenuDropdownProps } from '../menu-dropdown';
-import type { ChildrenOf } from '../../types/common';
+import type { ChildrenOf, ClassNameValue } from '../../types/common';
 
 // ============================================================================
 // Core Types
@@ -148,7 +148,7 @@ export interface SimpleDataTableBaseProps {
 		SimpleDataTableColumnProps | SimpleDataTableRowActionsProps
 	>;
 	/** Class names to be added to the table */
-	className?: string | string[] | Record<string, boolean>;
+	className?: ClassNameValue;
 	/** A variant which adds border to the vertical columns */
 	columnBordered?: boolean;
 	/** Enable fixed headers and scrolling */
@@ -282,7 +282,7 @@ export interface SimpleDataTableCellProps {
 	/** The contents of the cell */
 	children?: ReactNode;
 	/** Class names to be added to the cell */
-	className?: string | string[] | Record<string, boolean>;
+	className?: ClassNameValue;
 	/** Set by `SimpleDataTable` from its own `fixedLayout`. Set `fixedLayout` on the table, not here. */
 	fixedLayout?: boolean;
 	/** The item from items which represents this row */

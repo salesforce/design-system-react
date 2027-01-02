@@ -5,7 +5,7 @@ import React, { type ReactNode, type ReactElement } from "react";
 import { type ModalRequestCloseData, type ModalRequestCloseEvent, type ModalRequestCloseTrigger } from "../modal/index.js";
 import type { WelcomeMatTileProps } from "./tile.js";
 import type { WelcomeMatInfoBadgeProps } from "./info-badge.js";
-import type { ChildrenOf } from "../../types/common.js";
+import type { ChildrenOf, ClassNameValue } from "../../types/common.js";
 export type WelcomeMatVariant = "steps" | "info-only" | "splash" | "trailhead-connected";
 export interface WelcomeMatLabels {
     title?: string;
@@ -16,7 +16,7 @@ export type WelcomeMatRequestCloseTrigger = ModalRequestCloseTrigger;
 export type WelcomeMatRequestCloseData = ModalRequestCloseData;
 export type WelcomeMatRequestCloseEvent = ModalRequestCloseEvent;
 interface WelcomeMatBaseProps {
-    className?: string | string[] | Record<string, boolean>;
+    className?: ClassNameValue;
     id?: string;
     isOpen?: boolean;
     labels?: WelcomeMatLabels;

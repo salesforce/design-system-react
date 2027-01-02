@@ -3,14 +3,14 @@
 // ── @salesforce/design-system-react/components/visual-picker ──
 import React from "react";
 import { VISUAL_PICKER } from "../../utilities/constants.js";
-import type { ChildrenOf } from "../../types/common.js";
+import type { ChildrenOf, ClassNameValue } from "../../types/common.js";
 import type { CheckboxProps } from "../checkbox/index.js";
 import type { RadioProps } from "../radio/index.js";
 import type { VisualPickerLinkProps } from "./link.js";
 export type VisualPickerSize = "medium" | "large";
 interface VisualPickerOptionsProps {
     children?: ChildrenOf<CheckboxProps | RadioProps>;
-    className?: string | string[] | Record<string, boolean>;
+    className?: ClassNameValue;
     coverable?: boolean;
     id?: string;
     label?: string;

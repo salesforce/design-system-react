@@ -7,7 +7,7 @@ import { BUTTON_GROUP } from '../../utilities/constants';
 import type { ButtonProps } from '../button';
 import type { CheckboxProps } from '../checkbox';
 import type { MenuDropdownProps } from '../menu-dropdown';
-import type { ChildrenOf } from '../../types/common';
+import type { ChildrenOf, ClassNameValue } from '../../types/common';
 
 /**
  * Button group variant types
@@ -35,9 +35,9 @@ export interface ButtonGroupProps {
 	 */
 	children: ChildrenOf<ButtonProps | MenuDropdownProps | CheckboxProps>;
 	/** CSS classes for the button group */
-	className?: string | string[] | Record<string, boolean>;
+	className?: ClassNameValue;
 	/** CSS classes for the fieldset container */
-	classNameContainer?: string | string[] | Record<string, boolean>;
+	classNameContainer?: ClassNameValue;
 	/** Unique identifier */
 	id?: string;
 	/** Text labels */

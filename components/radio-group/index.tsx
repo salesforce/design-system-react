@@ -18,7 +18,7 @@ import type {
 } from '../radio/index';
 import checkProps from './check-props';
 import componentDoc from './component.json';
-import type { ChildrenOf } from '../../types/common';
+import type { ChildrenOf, ClassNameValue } from '../../types/common';
 
 /**
  * Radio group variant types
@@ -101,7 +101,7 @@ interface RadioGroupBaseProps {
 	 */
 	children: ChildrenOf<RadioGroupItemProps>;
 	/** CSS classes */
-	className?: string | string[] | Record<string, boolean>;
+	className?: ClassNameValue;
 	/** Disable all radio inputs */
 	disabled?: boolean;
 	/** ID for error message element */

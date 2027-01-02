@@ -6,10 +6,11 @@ import classNames from 'classnames';
 import isFunction from 'lodash.isfunction';
 
 import { TreeScrollData } from '../types';
+import type { ClassNameValue } from '../../../types/common';
 
 export interface RenderInitialBranchProps {
 	htmlId: string | number;
-	initalClassName?: string | string[] | Record<string, boolean>;
+	initalClassName?: ClassNameValue;
 	initialStyle?: React.CSSProperties;
 	onScroll?: (
 		event: React.UIEvent<HTMLUListElement>,

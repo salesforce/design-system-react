@@ -15,6 +15,7 @@ import getAriaProps from '../../utilities/get-aria-props';
 import { TEXTAREA } from '../../utilities/constants';
 import checkProps from './check-props';
 import componentDoc from './component.json';
+import type { ClassNameValue } from '../../types/common';
 
 /**
  * Assistive text for Textarea
@@ -70,9 +71,9 @@ export interface TextareaProps extends Omit<
 	/** Elements rendered after the textarea, inside the form element */
 	children?: ReactNode;
 	/** CSS class for textarea element */
-	className?: string | string[] | Record<string, boolean>;
+	className?: ClassNameValue;
 	/** CSS class for container */
-	classNameContainer?: string | string[] | Record<string, boolean>;
+	classNameContainer?: ClassNameValue;
 	/** @deprecated Use `labels.error` and `hasError` instead. */
 	errorText?: string;
 	/** Puts the textarea in an error state and shows `labels.error` */

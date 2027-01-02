@@ -20,6 +20,7 @@ import Swatch from '../../components/color-picker/private/swatch';
 import Icon from '../icon';
 import { checkDeprecatedProps } from './check-props';
 import componentDoc from './component.json';
+import type { ClassNameValue } from '../../types/common';
 
 /**
  * Radio variant types
@@ -100,7 +101,7 @@ interface RadioBaseProps {
 	 */
 	checked: boolean;
 	/** CSS classes */
-	className?: string | string[] | Record<string, boolean>;
+	className?: ClassNameValue;
 	/** Whether radio can be deselected */
 	deselectable?: boolean;
 	/** Whether radio is disabled */

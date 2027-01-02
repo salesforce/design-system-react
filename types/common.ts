@@ -48,10 +48,20 @@ export interface Labels {
 }
 
 /**
- * A `className` value. It is the form that `classnames` accepts: a string, an
- * array of strings, or an object that maps each class name to a boolean.
+ * A `className` value: any argument that `classnames` accepts. It is a string
+ * (or a number), an object whose keys are class names that are added when the
+ * value is truthy, or an array of these, nested to any depth. `false`, `null`
+ * and `undefined` add no class, so `['a', isActive && 'b']` works. This is the
+ * `Argument` type of `classnames` and the `ClassValue` type of `clsx`.
  */
-export type ClassNameValue = string | string[] | Record<string, boolean>;
+export type ClassNameValue =
+	| string
+	| number
+	| boolean
+	| null
+	| undefined
+	| Record<string, unknown>
+	| readonly ClassNameValue[];
 
 /**
  * Icon category types matching SLDS icon categories
@@ -126,7 +136,7 @@ export interface ComponentCallbacks {
  */
 export interface BaseComponentProps {
 	/** Additional CSS classes */
-	className?: string | string[] | Record<string, boolean>;
+	className?: ClassNameValue;
 	/** Inline styles */
 	style?: CSSProperties;
 	/** Unique identifier */

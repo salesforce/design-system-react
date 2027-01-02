@@ -35,6 +35,7 @@ import warning from 'warning';
 import KEYS from '../../utilities/key-code';
 import EventUtil from '../../utilities/event';
 import { useControllableState } from '../../utilities/hooks';
+import type { ClassNameValue } from '../../types/common';
 
 /**
  * Carousel item data structure
@@ -42,8 +43,12 @@ import { useControllableState } from '../../utilities/hooks';
 export interface CarouselItemData {
 	/** Unique identifier for the item */
 	id: string;
-	/** Primary heading text */
-	heading?: string;
+	/**
+	 * Visible heading. It can be formatted text, such as `<strong>`. A string
+	 * heading is also the image `alt` (without `imageAssistiveText`). The text
+	 * of the heading is the indicator assistive text.
+	 */
+	heading?: ReactNode;
 	/** Description text */
 	description?: string;
 	/** Button label for call to action */
@@ -136,7 +141,7 @@ export interface CarouselProps {
 	 */
 	autoplayInterval?: number;
 	/** CSS classes */
-	className?: string | string[] | Record<string, boolean>;
+	className?: ClassNameValue;
 	/**
 	 * Current panel index when the panel is controlled. When set, the carousel only changes panel when
 	 * this prop changes: update it from `onRequestPanelChange`. Leave it `undefined` for an uncontrolled

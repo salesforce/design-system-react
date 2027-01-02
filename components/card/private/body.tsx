@@ -9,6 +9,7 @@ import { type ReactNode } from 'react';
 import classNames from 'classnames';
 
 import { CARD_BODY } from '../../../utilities/constants';
+import type { ClassNameValue } from '../../../types/common';
 
 export interface CardBodyProps {
 	/**
@@ -18,7 +19,7 @@ export interface CardBodyProps {
 	/**
 	 * CSS classes to be added to the card.
 	 */
-	className?: string | string[] | Record<string, boolean>;
+	className?: ClassNameValue;
 	/**
 	 * Set the HTML `id` of the body.
 	 */

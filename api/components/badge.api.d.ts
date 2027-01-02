@@ -3,10 +3,11 @@
 // ── @salesforce/design-system-react/components/badge ──
 import React, { type ReactNode, type CSSProperties } from "react";
 import { BADGE } from "../../utilities/constants.js";
+import type { ClassNameValue } from "../../types/common.js";
 export type BadgeColor = "default" | "inverse" | "light" | "info" | "success" | "warning" | "error";
 export type BadgeIconAlignment = "left" | "right";
 export interface BadgeProps {
-    className?: string | string[] | Record<string, boolean>;
+    className?: ClassNameValue;
     color?: BadgeColor;
     content?: ReactNode;
     icon?: ReactNode;

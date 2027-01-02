@@ -14,6 +14,7 @@ export default SplitViewHeader;
 // ── @salesforce/design-system-react/components/split-view ──
 import React, { type ReactNode, type MouseEvent } from "react";
 import { SPLIT_VIEW } from "../../utilities/constants.js";
+import type { ClassNameValue } from "../../types/common.js";
 export interface SplitViewAssistiveText {
     closeToggle?: string;
     openToggle?: string;
@@ -30,7 +31,7 @@ export interface SplitViewEvents {
 }
 export interface SplitViewProps {
     assistiveText?: SplitViewAssistiveText;
-    className?: string | string[] | Record<string, boolean>;
+    className?: ClassNameValue;
     detail: ReactNode;
     events?: SplitViewEvents;
     id?: string;
@@ -49,6 +50,7 @@ export type { SplitViewListItem } from "./types.js";
 // ── @salesforce/design-system-react/components/split-view/listbox ──
 import React, { type ReactNode, type SyntheticEvent } from "react";
 import type { SplitViewListItem } from "./types.js";
+import type { ClassNameValue } from "../../types/common.js";
 export type { SplitViewListItem };
 export declare const SORT_OPTIONS: Readonly<{
     UP: "up";
@@ -88,7 +90,7 @@ export interface SplitViewListboxRenderListItemData<T extends SplitViewListboxIt
 }
 export interface SplitViewListboxProps<T extends SplitViewListboxItem = SplitViewListboxItem> {
     assistiveText?: SplitViewListboxAssistiveText;
-    className?: string | string[] | Record<string, boolean>;
+    className?: ClassNameValue;
     events: SplitViewListboxEvents<T>;
     id?: string;
     labels?: SplitViewListboxLabels;

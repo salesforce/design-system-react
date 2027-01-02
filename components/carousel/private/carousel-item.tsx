@@ -5,7 +5,7 @@
 
 // Implements the [CarouselItem design pattern](https://www.lightningdesignsystem.com/components/carousel/) in React.
 
-import { type MouseEvent, type ReactNode } from 'react';
+import { type MouseEvent } from 'react';
 
 import Button from '../../button';
 
@@ -100,9 +100,7 @@ const CarouselItem = ({
 						/>
 					</div>
 					<div className="slds-carousel__content" style={{ height: 'auto' }}>
-						<h2 className="slds-carousel__content-title">
-							{heading as ReactNode}
-						</h2>
+						<h2 className="slds-carousel__content-title">{heading}</h2>
 						<div
 							className="slds-p-bottom_x-small slds-text-body_small"
 							style={{ minHeight: '40px' }}

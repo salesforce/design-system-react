@@ -66,3 +66,10 @@ export const itemBadType: ListItemProps['type'] = 'section';
 
 // @ts-expect-error options are menu options, with no unknown keys
 export const listBadOption: MenuListProps['options'] = [{ label: 'x', foo: 1 }];
+
+// The deprecated `ListOption` alias is the menu option
+// eslint-disable-next-line @typescript-eslint/no-deprecated -- checks the deprecated alias
+export const listOption: import('../../menu-list/types').ListOption = {
+	label: 'One',
+	value: 'one',
+};

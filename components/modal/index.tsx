@@ -24,6 +24,7 @@ import { MODAL } from '../../utilities/constants';
 import generateId from '../../utilities/generate-id';
 import checkProps from './check-props';
 import componentDoc from './component.json';
+import type { ClassNameValue } from '../../types/common';
 
 const documentDefined = typeof document !== 'undefined';
 const windowDefined = typeof window !== 'undefined';
@@ -76,21 +77,21 @@ export interface ModalProps {
 	/** Modal content. */
 	children: ReactNode;
 	/** Custom CSS classes for the root `section.slds-modal` node. */
-	className?: string | string[] | Record<string, boolean>;
+	className?: ClassNameValue;
 	/** Custom CSS classes for the `.slds-modal__container` node. */
-	classNameContainer?: string | string[] | Record<string, boolean>;
+	classNameContainer?: ClassNameValue;
 	/** Custom CSS classes for the `.slds-modal__content` (body) node. */
-	classNameContent?: string | string[] | Record<string, boolean>;
+	classNameContent?: ClassNameValue;
 	/** Custom CSS classes for the `footer.slds-modal__footer` node. */
-	classNameFooter?: string | string[] | Record<string, boolean>;
+	classNameFooter?: ClassNameValue;
 	/** Custom CSS classes for the `header.slds-modal__header` node. */
-	classNameHeader?: string | string[] | Record<string, boolean>;
+	classNameHeader?: ClassNameValue;
 	/** Custom CSS classes for the portal DOM node that react-modal appends to `parentSelector()`. */
-	classNamePortal?: string | string[] | Record<string, boolean>;
+	classNamePortal?: ClassNameValue;
 	/** @deprecated Use `classNameContainer`. */
-	containerClassName?: string | string[] | Record<string, boolean>;
+	containerClassName?: ClassNameValue;
 	/** @deprecated Use `classNameContent`. */
-	contentClassName?: string | string[] | Record<string, boolean>;
+	contentClassName?: ClassNameValue;
 	/** @deprecated Use `styleContent`. */
 	contentStyle?: CSSProperties;
 	/** If true, modal footer buttons render left and right. */
@@ -111,11 +112,11 @@ export interface ModalProps {
 	/** Modal footer content, typically buttons. */
 	footer?: ReactNode | ReactNode[];
 	/** @deprecated Use `classNameFooter`. */
-	footerClassName?: string | string[] | Record<string, boolean>;
+	footerClassName?: ClassNameValue;
 	/** Allows for a custom modal header that does not scroll with modal content. */
 	header?: ReactNode;
 	/** @deprecated Use `classNameHeader`. */
-	headerClassName?: string | string[] | Record<string, boolean>;
+	headerClassName?: ClassNameValue;
 	/** Unique identifier for the modal. The id is automatically generated if not provided. */
 	id?: string;
 	/** Forces the modal to be open or closed. */
@@ -123,7 +124,7 @@ export interface ModalProps {
 	/** Function whose return value is the mount node to insert the Modal element into. */
 	parentSelector?: () => HTMLElement;
 	/** @deprecated Use `classNamePortal`. */
-	portalClassName?: string | string[] | Record<string, boolean>;
+	portalClassName?: ClassNameValue;
 	/** Styles the modal as a prompt. */
 	prompt?: ModalPrompt;
 	/** Specifies the modal's width. */

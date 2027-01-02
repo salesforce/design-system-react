@@ -2,6 +2,7 @@
 
 // ── @salesforce/design-system-react/components/textarea ──
 import { type ChangeEvent, type KeyboardEvent, type ReactNode, type TextareaHTMLAttributes } from "react";
+import type { ClassNameValue } from "../../types/common.js";
 export interface TextareaAssistiveText {
     label?: string;
 }
@@ -15,8 +16,8 @@ export interface TextareaChangeData {
 export interface TextareaProps extends Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, "children" | "className" | "defaultValue" | "onChange" | "value"> {
     assistiveText?: TextareaAssistiveText;
     children?: ReactNode;
-    className?: string | string[] | Record<string, boolean>;
-    classNameContainer?: string | string[] | Record<string, boolean>;
+    className?: ClassNameValue;
+    classNameContainer?: ClassNameValue;
     errorText?: string;
     hasError?: boolean;
     label?: string;

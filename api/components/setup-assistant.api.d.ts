@@ -3,7 +3,7 @@
 // ── @salesforce/design-system-react/components/setup-assistant ──
 import React, { type ReactNode, type MouseEvent } from "react";
 import { SETUP_ASSISTANT } from "../../utilities/constants.js";
-import type { ChildrenOf } from "../../types/common.js";
+import type { ChildrenOf, ClassNameValue } from "../../types/common.js";
 import { type SetupAssistantStepProps } from "./step.js";
 export interface SetupAssistantStepToggleEventData {
     index: number;
@@ -13,7 +13,7 @@ export interface SetupAssistantStepToggleEventData {
 export type StepToggleEventData = SetupAssistantStepToggleEventData;
 interface SetupAssistantBaseProps {
     children?: ChildrenOf<SetupAssistantStepProps>;
-    className?: string | string[] | Record<string, boolean>;
+    className?: ClassNameValue;
     id?: string;
     onStepToggleIsOpen?: (event: MouseEvent, data: SetupAssistantStepToggleEventData) => void;
 }

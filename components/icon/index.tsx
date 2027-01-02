@@ -8,7 +8,7 @@ import IconBackgrounds from '../../utilities/product-tokens/icon-backgrounds';
 import { ICON } from '../../utilities/constants';
 import checkProps from './check-props';
 import componentDoc from './component.json';
-import type { IconCategory } from '../../types/common';
+import type { ClassNameValue, IconCategory } from '../../types/common';
 import type { Direction } from '../utilities/UNSAFE_direction';
 
 /**
@@ -102,11 +102,11 @@ export interface IconProps {
 	/** Icon category from SLDS */
 	category?: IconCategory;
 	/** CSS classes for the SVG element */
-	className?: string | string[] | Record<string, boolean>;
+	className?: ClassNameValue;
 	/** Icon color variant */
 	colorVariant?: IconColorVariant;
 	/** CSS classes for the container span */
-	containerClassName?: string | string[] | Record<string, boolean>;
+	containerClassName?: ClassNameValue;
 	/** Styles for the container span */
 	containerStyle?: CSSProperties;
 	/** Custom SVG icon data */

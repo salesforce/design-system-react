@@ -6,6 +6,7 @@ import classNames from 'classnames';
 import { SPINNER } from '../../utilities/constants';
 import checkProps from './check-props';
 import componentDoc from './component.json';
+import type { ClassNameValue } from '../../types/common';
 
 /**
  * Spinner size options
@@ -41,11 +42,11 @@ interface SpinnerBaseProps {
 	 * CSS classes for the root element: the `.slds-spinner_container` div, or the
 	 * `.slds-spinner` div when `hasContainer` is `false`.
 	 */
-	className?: string | string[] | Record<string, boolean>;
+	className?: ClassNameValue;
 	/** CSS classes for the `.slds-spinner` div */
-	classNameSpinner?: string | string[] | Record<string, boolean>;
+	classNameSpinner?: ClassNameValue;
 	/** @deprecated Use `className`, which lands on the container when `hasContainer` is `true`. */
-	containerClassName?: string | string[] | Record<string, boolean>;
+	containerClassName?: ClassNameValue;
 	/** @deprecated Use `style`, which lands on the container when `hasContainer` is `true`. */
 	containerStyle?: CSSProperties;
 	/** Render inside a container div */

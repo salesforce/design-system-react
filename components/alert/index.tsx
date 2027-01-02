@@ -16,6 +16,7 @@ import Icon, { type IconProps } from '../icon';
 import { ALERT } from '../../utilities/constants';
 import DOMElementFocus from '../../utilities/dom-element-focus';
 import EventUtil from '../../utilities/event';
+import type { ClassNameValue } from '../../types/common';
 
 /**
  * Alert variant types
@@ -47,7 +48,7 @@ export interface AlertProps {
 	/** Assistive text for accessibility */
 	assistiveText?: AlertAssistiveText;
 	/** CSS classes for the alert container */
-	className?: string | string[] | Record<string, boolean>;
+	className?: ClassNameValue;
 	/** Show close button */
 	dismissible?: boolean;
 	/**
