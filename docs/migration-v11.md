@@ -203,7 +203,7 @@ Visible text goes in `labels`, and screen-reader-only text goes in `assistiveTex
 </Modal>
 ```
 
-The flat `assistiveText*` props on `DatePicker`, `PanelFilterGroup`, `Popover`, `Modal` and `SimpleDataTable` are removed; use the matching key in `assistiveText`. `PanelFilterGroup` `assistiveTextCloseFilterPanel` is ignored. It still compiles in the 11.0.0 release candidates (it is typed `@deprecated`), and 11.0.0 removes it from the types.
+The flat `assistiveText*` props on `DatePicker`, `PanelFilterGroup`, `Popover`, `Modal` and `SimpleDataTable` are removed; use the matching key in `assistiveText`. `PanelFilterGroup` `assistiveTextCloseFilterPanel` is ignored, and it is typed `never`, so passing it is a type error.
 
 ### The control model
 
@@ -500,7 +500,7 @@ Removed props are ignored at runtime, kept off the DOM, and log a development wa
 
 ### `PanelFilterGroup`
 
-- **Breaking (runtime)**: `assistiveTextCloseFilterPanel` → Ignored (typed `@deprecated` until 11.0.0); use `assistiveText.closeButton`
+- **Breaking**: `assistiveTextCloseFilterPanel` → A type error (`never`); still ignored at runtime, with a development warning. Use `assistiveText.closeButton`
 - **Breaking**: `header`/`footer` with `variant="panel"`; panel callbacks without it → Rejected
 
 ### `Pill`
