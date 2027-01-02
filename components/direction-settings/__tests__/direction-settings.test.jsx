@@ -16,7 +16,7 @@ import {
 } from '../../index';
 import UNSAFE_DirectionSettingsFromPath from '../../utilities/UNSAFE_direction';
 import useDirection from '../private/use-direction';
-import Portal from '../../utilities/dialog/portal';
+import Portal from '../../utilities/private/dialog/portal';
 
 const ShowDirection = () => (
 	<span data-testid="direction">{useDirection()}</span>
