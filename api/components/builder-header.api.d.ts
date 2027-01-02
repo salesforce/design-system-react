@@ -60,7 +60,7 @@ import { BUILDER_HEADER_NAV_DROPDOWN } from "../../utilities/constants.js";
 export interface BuilderHeaderNavDropdownProps extends Omit<MenuDropdownBaseProps, "assistiveText"> {
     assistiveText?: {
         icon?: string;
-    } & Record<string, unknown>;
+    };
     iconCategory?: IconCategory;
     iconName?: string;
     label?: string;

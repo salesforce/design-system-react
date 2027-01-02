@@ -19,7 +19,7 @@ export interface BuilderHeaderNavDropdownProps extends Omit<
 	assistiveText?: {
 		/** Label of the leading icon. */
 		icon?: string;
-	} & Record<string, unknown>;
+	};
 	/**
 	 * Category of the leading icon.
 	 */
