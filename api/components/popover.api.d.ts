@@ -2,7 +2,7 @@
 
 // ── @salesforce/design-system-react/components/popover/edit-dialog ──
 import React, { type ReactNode } from "react";
-import { type PopoverProps } from "./index.js";
+import { POPOVER_EDIT_DIALOG } from "../../utilities/constants.js";
 import type { PopoverBaseProps, PopoverLabelProps } from "./popover.js";
 export interface EditDialogLabels {
     cancel?: ReactNode;
@@ -18,21 +18,14 @@ interface EditDialogOwnProps {
     onCancel?: (event: React.MouseEvent) => void;
     onSave?: (event: React.MouseEvent) => void;
     popover?: ReactNode;
+    ref?: React.Ref<HTMLDivElement>;
 }
 export type EditDialogProps = EditDialogOwnProps & Omit<PopoverBaseProps, "children" | "disabled" | "id" | "body"> & {
     body: PopoverBaseProps["body"];
 } & PopoverLabelProps;
-interface EditDialogState {
-    isOpen: boolean;
-}
-declare class EditDialog extends React.Component<EditDialogProps, EditDialogState> {
-    static displayName: string;
-    static defaultProps: Pick<EditDialogOwnProps, "labels">;
-    state: EditDialogState;
-    handleOpen: (...args: Parameters<NonNullable<PopoverProps["onOpen"]>>) => void;
-    handleClose: (...args: Parameters<NonNullable<PopoverProps["onClose"]>>) => void;
-    handleRequestClose: (...args: Parameters<NonNullable<PopoverProps["onRequestClose"]>>) => void;
-    render(): React.JSX.Element;
+declare function EditDialog(props: EditDialogProps): React.ReactElement;
+declare namespace EditDialog {
+    export { POPOVER_EDIT_DIALOG as displayName };
 }
 export default EditDialog;
 

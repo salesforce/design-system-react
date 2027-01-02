@@ -95,25 +95,22 @@ export { Info, Title, DetailRow, DetailBlock, };
 export type { PageHeaderInfoProps, PageHeaderTitleProps, PageHeaderDetailRowProps, PageHeaderDetailBlockProps, };
 
 // ── components/page-header/private/detail-block (internal; referenced by public types) ──
-import { Component } from "react";
+import type { ReactElement } from "react";
 import type { PageHeaderDetailBlockProps } from "../types.js";
-declare class DetailBlock extends Component<PageHeaderDetailBlockProps> {
-    static displayName: string;
-    static defaultProps: Partial<PageHeaderDetailBlockProps>;
-    fieldContentRef: HTMLDivElement | null;
-    renderContent(): number | bigint | boolean | import("react").JSX.Element | Iterable<import("react").ReactNode> | Promise<string | number | bigint | boolean | Iterable<import("react").ReactNode> | import("react").ReactElement<unknown, string | import("react").JSXElementConstructor<any>> | import("react").ReactPortal | null | undefined> | null | undefined;
-    renderLabel(): number | bigint | boolean | import("react").JSX.Element | Iterable<import("react").ReactNode> | Promise<string | number | bigint | boolean | Iterable<import("react").ReactNode> | import("react").ReactElement<unknown, string | import("react").JSXElementConstructor<any>> | import("react").ReactPortal | null | undefined> | null | undefined;
-    render(): import("react").JSX.Element;
+declare const displayName = "PageHeaderDetailRow";
+declare function DetailBlock({ className, content, flavor, label, truncate, }: PageHeaderDetailBlockProps): ReactElement;
+declare namespace DetailBlock {
+    export { displayName };
 }
 export default DetailBlock;
 
 // ── components/page-header/private/detail-row (internal; referenced by public types) ──
-import { Component } from "react";
+import type { ReactElement } from "react";
 import type { PageHeaderDetailRowProps } from "../types.js";
-declare class DetailRow extends Component<PageHeaderDetailRowProps> {
-    static displayName: string;
-    renderDetails(): string | number | bigint | boolean | import("react").JSX.Element[] | Iterable<import("react").ReactNode> | Promise<string | number | bigint | boolean | Iterable<import("react").ReactNode> | import("react").ReactElement<unknown, string | import("react").JSXElementConstructor<any>> | import("react").ReactPortal | null | undefined> | import("react").ReactElement<unknown, string | import("react").JSXElementConstructor<any>> | null;
-    render(): import("react").JSX.Element;
+declare const displayName = "PageHeaderDetailRow";
+declare function DetailRow(props: PageHeaderDetailRowProps): ReactElement;
+declare namespace DetailRow {
+    export { displayName };
 }
 export default DetailRow;
 
@@ -127,12 +124,12 @@ declare namespace Info {
 export default Info;
 
 // ── components/page-header/private/title (internal; referenced by public types) ──
-import { Component } from "react";
+import type { ReactElement } from "react";
 import type { PageHeaderTitleProps } from "../types.js";
-declare class Title extends Component<PageHeaderTitleProps> {
-    static displayName: string;
-    static defaultProps: Partial<PageHeaderTitleProps>;
-    render(): import("react").JSX.Element | null;
+declare const displayName = "PageHeaderTitle";
+declare function Title({ align, className, content, label, truncate, }: PageHeaderTitleProps): ReactElement | null;
+declare namespace Title {
+    export { displayName };
 }
 export default Title;
 

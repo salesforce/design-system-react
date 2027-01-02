@@ -22,18 +22,17 @@ export interface AlertContainerProps {
 /**
  * A fixed container for alert banners.
  */
-class AlertContainer extends React.Component<AlertContainerProps> {
-	static displayName = ALERT_CONTAINER;
-
-	render() {
-		return (
-			<div
-				className={classNames('slds-notify_container', this.props.className)}
-			>
-				{this.props.children}
-			</div>
-		);
-	}
+function AlertContainer({
+	className,
+	children,
+}: AlertContainerProps): React.ReactElement {
+	return (
+		<div className={classNames('slds-notify_container', className)}>
+			{children}
+		</div>
+	);
 }
+
+AlertContainer.displayName = ALERT_CONTAINER;
 
 export default AlertContainer;

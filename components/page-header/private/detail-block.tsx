@@ -3,78 +3,52 @@
 
 /* eslint-disable jsx-a11y/no-noninteractive-tabindex */
 
-import { Component } from 'react';
+import type { ReactElement } from 'react';
 import classnames from 'classnames';
 
 import type { PageHeaderDetailBlockProps } from '../types';
 
 const displayName = 'PageHeaderDetailRow';
 
-class DetailBlock extends Component<PageHeaderDetailBlockProps> {
-	static displayName = displayName;
+function DetailBlock({
+	className,
+	content = '',
+	flavor,
+	label = '',
+	truncate = true,
+}: PageHeaderDetailBlockProps): ReactElement {
+	const classes = classnames('slds-page-header__detail-block', className, {
+		[`slds-size_${flavor}`]: flavor,
+	});
 
-	static defaultProps: Partial<PageHeaderDetailBlockProps> = {
-		content: '',
-		label: '',
-		truncate: true,
-	};
-
-	fieldContentRef: HTMLDivElement | null = null;
-
-	renderContent() {
-		const { content, truncate } = this.props;
-
-		if (typeof content === 'string') {
-			const labelClasses = classnames({ 'slds-truncate': truncate });
-
-			return (
+	return (
+		<li className={classes}>
+			{typeof label === 'string' ? (
 				<div
-					className={labelClasses}
-					ref={(field) => {
-						this.fieldContentRef = field;
-					}}
+					className={classnames('slds-text-title', {
+						'slds-truncate': truncate,
+					})}
+					title={label}
+				>
+					{label}
+				</div>
+			) : (
+				label
+			)}
+			{typeof content === 'string' ? (
+				<div
+					className={classnames({ 'slds-truncate': truncate })}
 					title={content}
 				>
 					{content}
 				</div>
-			);
-		}
-
-		return content;
-	}
-
-	renderLabel() {
-		const { label, truncate } = this.props;
-
-		if (typeof label === 'string') {
-			const labelClasses = classnames('slds-text-title', {
-				'slds-truncate': truncate,
-			});
-
-			return (
-				<div className={labelClasses} title={label}>
-					{label}
-				</div>
-			);
-		}
-
-		return label;
-	}
-
-	render() {
-		const { className, flavor } = this.props;
-
-		const classes = classnames('slds-page-header__detail-block', className, {
-			[`slds-size_${flavor}`]: flavor,
-		});
-
-		return (
-			<li className={classes}>
-				{this.renderLabel()}
-				{this.renderContent()}
-			</li>
-		);
-	}
+			) : (
+				content
+			)}
+		</li>
+	);
 }
+
+DetailBlock.displayName = displayName;
 
 export default DetailBlock;
