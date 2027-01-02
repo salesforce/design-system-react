@@ -299,7 +299,7 @@ const Pill = forwardRef<PillRef, PillProps>(
 						'slds-has-error': hasError,
 						'slds-pill_bare': bare,
 					},
-					className as string
+					className
 				)}
 				onClick={!labels.label || variant !== 'link' ? onClick : undefined}
 				onKeyDown={onRemove ? handleKeyDown : undefined}

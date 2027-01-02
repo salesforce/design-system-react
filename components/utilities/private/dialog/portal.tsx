@@ -156,10 +156,7 @@ const Portal = (props: PortalProps): React.ReactPortal | null => {
 			node.className = className;
 		}
 		if (style) {
-			(Object.keys(style) as Array<keyof CSSProperties>).forEach((key) => {
-				(node.style as unknown as Record<string, unknown>)[key as string] =
-					style[key] as unknown as string;
-			});
+			Object.assign(node.style, style);
 		}
 		if (onUpdate) {
 			portalNodeInstanceRef.current = onUpdate(portalNodeInstanceRef.current);

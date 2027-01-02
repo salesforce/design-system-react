@@ -127,7 +127,7 @@ const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
 			// Removed in v11: destructured so it doesn't reach the DOM. check-props warns.
 			defaultValue: _defaultValue,
 			...restProps
-		} = props as TextareaProps & TextareaRemovedProps;
+		}: TextareaProps & TextareaRemovedProps = props;
 
 		checkProps(TEXTAREA, { ...props }, componentDoc);
 
@@ -164,7 +164,7 @@ const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
 					{
 						'slds-has-error': hasError,
 					},
-					classNameContainer as string
+					classNameContainer
 				)}
 			>
 				{labelText && (
@@ -186,7 +186,7 @@ const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
 					<textarea
 						{...restProps}
 						{...ariaProps}
-						className={classNames('slds-textarea', className as string)}
+						className={classNames('slds-textarea', className)}
 						id={getId()}
 						maxLength={
 							// Strings are still accepted at runtime for untyped callers; check-props warns.

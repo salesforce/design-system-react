@@ -7,7 +7,7 @@
 // `components/utilities/private/menu-list`, which is not an entry point.
 
 import type { ComponentType, MouseEvent, ReactElement, ReactNode } from 'react';
-import type { ClassNameValue } from '../../types/common';
+import type { ClassNameValue, IconCategory } from '../../types/common';
 import type { MenuDropdownOption } from '../menu-dropdown/menu-dropdown';
 
 /**
@@ -34,7 +34,7 @@ export interface ListItemLabelProps {
 }
 
 export interface MenuListIconConfig {
-	category?: string;
+	category?: IconCategory;
 	name?: string;
 }
 

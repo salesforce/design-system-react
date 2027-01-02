@@ -1,6 +1,7 @@
 declare function checkProps(
 	componentName: string,
-	props: Record<string, unknown>,
+	// The props of the component. The checks read them by name.
+	props: object,
 	jsonDoc?: unknown
 ): void;
 

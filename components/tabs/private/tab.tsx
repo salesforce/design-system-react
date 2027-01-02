@@ -8,7 +8,7 @@
 // ## Dependencies
 
 // ### React
-import React, { forwardRef, useEffect, useRef, type ReactNode } from 'react';
+import { forwardRef, useEffect, useRef, type ReactNode } from 'react';
 
 // ### classNames
 import classNames from 'classnames';
@@ -97,7 +97,7 @@ const Tab = forwardRef<HTMLElement, TabProps>((props, ref) => {
 		if (typeof ref === 'function') {
 			ref(node);
 		} else if (ref) {
-			(ref as React.RefObject<HTMLElement | null>).current = node;
+			ref.current = node;
 		}
 	};
 

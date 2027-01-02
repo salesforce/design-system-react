@@ -95,7 +95,7 @@ const ScopedNotification = ({
 					'slds-scoped-notification_light': theme === 'light',
 					'slds-scoped-notification_dark': theme === 'dark',
 				},
-				className as string
+				className
 			)}
 			role="status"
 		>

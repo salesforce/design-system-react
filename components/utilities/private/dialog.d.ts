@@ -37,7 +37,7 @@ export interface DialogProps {
 	/** Prevents the dialog from repositioning based on viewport */
 	hasStaticAlignment?: boolean;
 	/** Element to inherit width from */
-	inheritWidthOf?: 'target' | 'none';
+	inheritWidthOf?: 'target' | 'menu' | 'none';
 	/** Offset from the target element */
 	offset?: string;
 	/** Called when the dialog is closed */
@@ -58,14 +58,14 @@ export interface DialogProps {
 	/** Container props passed to the wrapper element */
 	containerProps?: Record<string, unknown>;
 	/** Called when mouse enters the dialog */
-	onMouseEnter?: (event: React.MouseEvent) => void;
+	onMouseEnter?: (event: React.MouseEvent<HTMLElement>) => void;
 	/** Called when mouse leaves the dialog */
-	onMouseLeave?: (event: React.MouseEvent) => void;
+	onMouseLeave?: (event: React.MouseEvent<HTMLElement>) => void;
 	/** Variant of the dialog */
 	variant?: 'base' | 'tooltip' | 'popover' | 'modal';
 	/** Called when the dialog is opened */
 	// eslint-disable-next-line @typescript-eslint/no-explicit-any
-	onOpen?: (event?: any, data?: { portal?: HTMLElement }) => void;
+	onOpen?: (event: any, data: { portal?: HTMLElement }) => void;
 }
 
 declare const Dialog: React.ForwardRefExoticComponent<

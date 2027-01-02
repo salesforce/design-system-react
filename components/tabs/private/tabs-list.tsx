@@ -38,7 +38,7 @@ export interface TabsListProps {
 const TabsList = ({ id, className, children, variant }: TabsListProps) => (
 	<ul
 		id={`${id}-slds-tabs__nav`}
-		className={classNames(className as string, {
+		className={classNames(className, {
 			'slds-tabs_default__nav': variant === 'default',
 			'slds-tabs_scoped__nav': variant === 'scoped',
 			'slds-vertical-tabs__nav': variant === 'vertical',

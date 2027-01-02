@@ -27,7 +27,7 @@ function ToastContainer({
 	children,
 }: ToastContainerProps): React.ReactElement {
 	return (
-		<div className={classNames('slds-notify_container', className as string)}>
+		<div className={classNames('slds-notify_container', className)}>
 			{children}
 		</div>
 	);

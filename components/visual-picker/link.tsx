@@ -60,7 +60,7 @@ const VisualPickerLink = forwardRef<HTMLAnchorElement, VisualPickerLinkProps>(
 					'slds-box_x-small',
 					'slds-media',
 					'slds-visual-picker_vertical',
-					className as string
+					className
 				)}
 			>
 				<div className="slds-media__figure slds-media__figure_fixed-width slds-align_absolute-center slds-m-left_xx-small">

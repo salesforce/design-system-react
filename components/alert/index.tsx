@@ -28,7 +28,7 @@ export type AlertVariant = 'error' | 'info' | 'offline' | 'warning';
  */
 export interface AlertAssistiveText {
 	/** Close button assistive text */
-	closeButton?: ReactNode;
+	closeButton?: string;
 }
 
 /**
@@ -157,7 +157,7 @@ const Alert = ({
 					'slds-alert_error': variant === 'error',
 					'slds-alert_offline': variant === 'offline',
 				},
-				className as string
+				className
 			)}
 			role="alert"
 			style={style}
@@ -177,7 +177,7 @@ const Alert = ({
 			</h2>
 			{dismissible && (
 				<Button
-					assistiveText={{ icon: assistiveText.closeButton as string }}
+					assistiveText={{ icon: assistiveText.closeButton }}
 					buttonRef={saveButtonRef}
 					className="slds-notify__close"
 					iconCategory="utility"
@@ -185,6 +185,8 @@ const Alert = ({
 					iconSize="medium"
 					inverse
 					onClick={onRequestClose}
+					// JavaScript callers can still pass a node. Leave the title out
+					// for it, so the button does not get "[object Object]".
 					title={
 						typeof assistiveText.closeButton === 'string'
 							? assistiveText.closeButton

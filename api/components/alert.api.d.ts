@@ -21,7 +21,7 @@ import { ALERT } from "../../utilities/constants.js";
 import type { ClassNameValue } from "../../types/common.js";
 export type AlertVariant = "error" | "info" | "offline" | "warning";
 export interface AlertAssistiveText {
-    closeButton?: ReactNode;
+    closeButton?: string;
 }
 export interface AlertLabels {
     heading?: ReactNode;

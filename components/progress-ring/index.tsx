@@ -100,7 +100,7 @@ const ProgressRing = ({
 		<ProgressRingShape
 			id={id}
 			size={size}
-			className={classNames(className as string, themeClass, {
+			className={classNames(className, themeClass, {
 				'slds-progress-ring_large': size === 'large',
 			})}
 			fillPercentDecimal={percentDecimal}

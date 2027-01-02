@@ -220,7 +220,7 @@ export type { BreadcrumbAssistiveText, BreadcrumbProps } from "./breadcrumb/inde
 export type { BuilderHeaderAssistiveText, BuilderHeaderEvents, BuilderHeaderLabels, BuilderHeaderProps, } from "./builder-header/index.js";
 export type { BuilderHeaderMiscProps } from "./builder-header/misc.js";
 export type { BuilderHeaderNavProps } from "./builder-header/nav.js";
-export type { BuilderHeaderNavDropdownProps } from "./builder-header/nav-dropdown.js";
+export type { BuilderHeaderNavDropdownOwnProps, BuilderHeaderNavDropdownProps, } from "./builder-header/nav-dropdown.js";
 export type { BuilderHeaderNavLinkAssistiveText, BuilderHeaderNavLinkProps, } from "./builder-header/nav-link.js";
 export type { BuilderHeaderToolbarAssistiveText, BuilderHeaderToolbarProps, } from "./builder-header/toolbar.js";
 export type { BuilderHeaderUtilitiesProps } from "./builder-header/utilities.js";
@@ -233,7 +233,7 @@ export type { CardEmptyProps } from "./card/empty.js";
 export type { CardFilterProps } from "./card/filter.js";
 export type { CarouselItemProps, CarouselItemData, CarouselAssistiveText, CarouselPanelChangeData, CarouselAutoplayData, CarouselPanelChangeEvent, CarouselAutoplayToggleEvent, CarouselRenderItem, CarouselRenderItemData, CarouselItemClickData, CarouselProps, } from "./carousel/index.js";
 export type { CheckboxVariant, CheckboxSize, CheckboxAssistiveText, CheckboxLabels, CheckboxChangeData, CheckboxChangeHandler, CheckboxChangeProps, CheckboxProps, } from "./checkbox/index.js";
-export type { ColorPickerEventsProps, ColorPickerProps, ColorPickerVariantProps, ColorPickerWorkingColor, ColorPickerAssistiveText, ColorPickerLabels, ColorPickerChangeHandler, ColorPickerEvents, ColorPickerRequestCloseData, ColorPickerRequestCloseTrigger, ColorPickerHSV, ColorPickerRGB, ColorPickerErrors, } from "./color-picker/index.js";
+export type { ColorPickerEventsProps, ColorPickerProps, ColorPickerVariantProps, ColorPickerWorkingColor, ColorPickerAssistiveText, ColorPickerLabels, ColorPickerChangeHandler, ColorPickerEvents, ColorPickerRequestCloseData, ColorPickerRequestCloseTrigger, ColorPickerHSV, ColorPickerRGB, ColorPickerErrors, ColorPickerRequestCloseEvent, } from "./color-picker/index.js";
 export type { ComboboxProps, ComboboxActionItem, ComboboxAssistiveText, ComboboxLabels, ComboboxEvents, ComboboxRenderMenuItemData, ComboboxOption, ComboboxItemOption, ComboboxSeparatorOption, ComboboxActionOption, ComboboxActionOptionFields, ComboboxDeselectOption, ComboboxOptionIcon, ComboboxOptionLabelRenderer, ComboboxMenuRenderMenuItemData, ComboboxOpenData, ComboboxCloseData, ComboboxFocusData, ComboboxRequestOpenData, ComboboxRequestCloseData, ComboboxFilterArgs, ComboboxAddSubheadingsArgs, } from "./combobox/index.js";
 export type { DatePickerProps, DatePickerAssistiveText, DatePickerLabels, DatePickerChangeData, DatePickerChangeHandler, DatePickerChangeProps, DatePickerCloseData, DatePickerFocusDirection, DatePickerRequestCloseData, DatePickerRequestCloseTrigger, DatePickerRequestOpenData, DatePickerRequestOpenTrigger, } from "./date-picker/index.js";
 export type { DockedComposerAssistiveText, DockedComposerEvents, DockedComposerProps, } from "./docked-composer/index.js";
@@ -263,7 +263,7 @@ export type { PanelFilterListHeadingProps } from "./panel/filtering/list-heading
 export type { PillVariant, PillAssistiveText, PillLabels, PillProps, PillRef, } from "./pill/index.js";
 export type { PillOption, PillContainerAssistiveText, PillContainerLabels, PillEventData, PillContainerEvents, PillContainerProps, } from "./pill-container/index.js";
 export type { PopoverProps, PopoverAlign, PopoverPosition, PopoverVariant, PopoverAssistiveText, PopoverRequestCloseTrigger, PopoverRequestCloseData, PopoverRequestCloseEvent, PopoverRequestOpenTrigger, PopoverRequestOpenData, PopoverOpenData, PopoverCloseData, } from "./popover/index.js";
-export type { TooltipAlign, TooltipPosition, TooltipTheme, TooltipIconVariant, TooltipVariant, TooltipAssistiveText, TooltipLabels, TooltipRequestOpenTrigger, TooltipRequestOpenData, TooltipRequestCloseTrigger, TooltipRequestCloseData, TooltipTriggerProps, TooltipProps, TooltipInjectedProps, } from "./tooltip/index.js";
+export type { TooltipAlign, TooltipPosition, TooltipTheme, TooltipIconVariant, TooltipVariant, TooltipAssistiveText, TooltipLabels, TooltipRequestOpenTrigger, TooltipRequestOpenData, TooltipRequestCloseTrigger, TooltipRequestCloseData, TooltipTriggerProps, TooltipProps, TooltipInjectedProps, TooltipRequestCloseEvent, } from "./tooltip/index.js";
 export type { PortalSettingsContextValue, PortalSettingsProps, } from "./portal-settings/index.js";
 export type { ProgressBarThickness, ProgressBarRadius, ProgressBarColor, ProgressBarOrientation, ProgressBarAssistiveText, ProgressBarLabels, ProgressBarProps, } from "./progress-bar/index.js";
 export type { ProgressIndicatorOrientation, ProgressIndicatorType, ProgressIndicatorVariant, ProgressIndicatorStepStatus, ProgressIndicatorStep, ProgressIndicatorAssistiveText, ProgressIndicatorLabels, ProgressIndicatorStepEventData, ProgressIndicatorProps, } from "./progress-indicator/index.js";
@@ -290,7 +290,7 @@ export type { ToastVariant, ToastAssistiveText, ToastLabels, ToastRequestCloseTr
 export type { ToastContainerProps } from "./toast/container.js";
 export type { TreeProps, TreeNodeId, TreeNode, TreeBranchNode, TreeItemNode, TreeAssistiveText, TreeLabels, TreeNodeSelectData, TreeRequestToggleData, TreeScrollData, TreeNodeSelectHandler, TreeRequestToggleHandler, TreeScrollHandler, } from "./tree/index.js";
 export type { TrialBarLabels, TrialBarProps } from "./trial-bar/index.js";
-export type { TrialBarDropdownProps } from "./trial-bar/dropdown.js";
+export type { TrialBarDropdownOwnProps, TrialBarDropdownProps, } from "./trial-bar/dropdown.js";
 export type { Direction } from "./utilities/UNSAFE_direction/index.js";
 export type { VisualPickerSize, VisualPickerProps } from "./visual-picker/index.js";
 export type { VisualPickerLinkProps } from "./visual-picker/link.js";

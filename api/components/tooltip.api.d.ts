@@ -22,6 +22,7 @@ export interface TooltipRequestOpenData {
     trigger: TooltipRequestOpenTrigger;
 }
 export type TooltipRequestCloseTrigger = "blur" | "cancel" | "clickOutside" | "mouseLeave";
+export type TooltipRequestCloseEvent = MouseEvent<HTMLElement> | FocusEvent<HTMLElement> | KeyboardEvent<HTMLElement> | globalThis.MouseEvent | globalThis.TouchEvent | undefined;
 export interface TooltipRequestCloseData {
     trigger: TooltipRequestCloseTrigger;
 }
@@ -50,7 +51,7 @@ export interface TooltipProps {
     defaultIsOpen?: boolean;
     isDisabled?: boolean;
     onRequestOpen?: (event: MouseEvent<HTMLElement> | FocusEvent<HTMLElement>, data: TooltipRequestOpenData) => void;
-    onRequestClose?: (event: MouseEvent<HTMLElement> | FocusEvent<HTMLElement> | KeyboardEvent<HTMLElement> | undefined, data: TooltipRequestCloseData) => void;
+    onRequestClose?: (event: TooltipRequestCloseEvent, data: TooltipRequestCloseData) => void;
     onRequestTargetElement?: () => HTMLElement | null;
     onClickTrigger?: (event: MouseEvent<HTMLAnchorElement>) => void;
     triggerClassName?: ClassNameValue;
@@ -63,5 +64,5 @@ export interface TooltipProps {
 export interface TooltipInjectedProps {
     silenceTriggerTabbableWarning?: boolean;
 }
-declare const _default: React.FC<TooltipProps>;
-export default _default;
+declare const PublicTooltip: React.FC<TooltipProps>;
+export default PublicTooltip;

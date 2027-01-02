@@ -5,7 +5,7 @@ import React, {
 	useCallback,
 	useEffect,
 	useState,
-	type ReactNode,
+	type ReactElement,
 	type MouseEvent,
 	type FocusEvent,
 	type KeyboardEvent,
@@ -13,7 +13,8 @@ import React, {
 } from 'react';
 import classNames from 'classnames';
 
-import ButtonIcon from '../icon/button-icon';
+import ButtonIcon, { type ButtonIconProps } from '../icon/button-icon';
+import cloneWithDefaults from '../../utilities/clone-with-defaults';
 import getAriaProps from '../../utilities/get-aria-props';
 import { BUTTON_STATEFUL } from '../../utilities/constants';
 import checkProps from './check-props';
@@ -37,8 +38,8 @@ export type ButtonStatefulVariant =
  * State configuration for stateful button
  */
 export interface ButtonStatefulState {
-	/** Icon component or icon name */
-	icon?: ReactNode;
+	/** Icon element. It gets the default icon props that it does not set. */
+	icon?: ReactElement;
 	/** Icon name (if not using icon prop) */
 	iconName?: string;
 	/** Button label */
@@ -104,12 +105,12 @@ interface ButtonStatefulBaseProps extends Omit<
 	className?: string;
 	/** Disabled state */
 	disabled?: boolean;
-	/** Icon component */
-	icon?: ReactNode;
+	/** Icon element. It gets the default icon props that it does not set. */
+	icon?: ReactElement;
 	/** Icon name */
 	iconName?: string;
 	/** Icon size */
-	iconSize?: string;
+	iconSize?: ButtonIconProps['size'];
 	/** HTML id */
 	id?: string;
 	/** Blur handler */
@@ -293,18 +294,11 @@ const ButtonStateful = ({
 				type="button"
 			>
 				{icon ? (
-					React.cloneElement(
-						icon as React.ReactElement<Record<string, unknown>>,
-						{
-							...defaultIconProps,
-							...((icon as React.ReactElement<Record<string, unknown>>).props ||
-								{}),
-						}
-					)
+					cloneWithDefaults(icon, defaultIconProps)
 				) : (
 					<ButtonIcon
 						name={iconName}
-						size={iconSize as 'x-small' | 'small' | 'medium' | 'large'}
+						size={iconSize}
 						className="slds-button__icon_stateful"
 					/>
 				)}
@@ -345,15 +339,9 @@ const ButtonStateful = ({
 		>
 			<span className="slds-text-not-selected">
 				{stateOne.icon ? (
-					React.cloneElement(
-						stateOne.icon as React.ReactElement<Record<string, unknown>>,
-						{
-							...defaultIconPropsWithPosition,
-							...((stateOne.icon as React.ReactElement<Record<string, unknown>>)
-								.props || {}),
-							size: 'small',
-						}
-					)
+					cloneWithDefaults(stateOne.icon, defaultIconPropsWithPosition, {
+						size: 'small',
+					})
 				) : (
 					<ButtonIcon
 						name={stateOne.iconName}
@@ -366,15 +354,9 @@ const ButtonStateful = ({
 			</span>
 			<span className="slds-text-selected">
 				{stateTwo.icon ? (
-					React.cloneElement(
-						stateTwo.icon as React.ReactElement<Record<string, unknown>>,
-						{
-							...defaultIconPropsWithPosition,
-							...((stateTwo.icon as React.ReactElement<Record<string, unknown>>)
-								.props || {}),
-							size: 'small',
-						}
-					)
+					cloneWithDefaults(stateTwo.icon, defaultIconPropsWithPosition, {
+						size: 'small',
+					})
 				) : (
 					<ButtonIcon
 						name={stateTwo.iconName}
@@ -387,16 +369,9 @@ const ButtonStateful = ({
 			</span>
 			<span className="slds-text-selected-focus">
 				{stateThree.icon ? (
-					React.cloneElement(
-						stateThree.icon as React.ReactElement<Record<string, unknown>>,
-						{
-							...defaultIconPropsWithPosition,
-							...((
-								stateThree.icon as React.ReactElement<Record<string, unknown>>
-							).props || {}),
-							size: 'small',
-						}
-					)
+					cloneWithDefaults(stateThree.icon, defaultIconPropsWithPosition, {
+						size: 'small',
+					})
 				) : (
 					<ButtonIcon
 						name={stateThree.iconName}

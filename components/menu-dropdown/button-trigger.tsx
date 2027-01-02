@@ -154,13 +154,16 @@ const ButtonTrigger = forwardRef<
 
 	const openOn = openOnProp === 'hover' ? 'click' : openOnProp;
 
-	// The `trigger` element, or (deprecated) the Button child of this component
-	const buttonElement: ReactNode =
-		trigger === undefined
-			? React.Children.toArray(children).find((child) =>
-					isElementOfType<ButtonProps>(child, Button)
-				)
-			: (trigger as ReactNode);
+	// The `trigger` element, or (deprecated) the Button child of this component. A render
+	// function is not a Button: the custom trigger branch below renders it.
+	let buttonElement: ReactNode;
+	if (trigger === undefined) {
+		buttonElement = React.Children.toArray(children).find((child) =>
+			isElementOfType<ButtonProps>(child, Button)
+		);
+	} else if (typeof trigger !== 'function') {
+		buttonElement = trigger;
+	}
 
 	const buttonDefaults: Record<string, unknown> = {
 		assistiveText,
@@ -182,19 +185,26 @@ const ButtonTrigger = forwardRef<
 	};
 
 	let renderedTrigger: ReactNode;
-	if (trigger !== undefined && !isElementOfType(trigger as ReactNode, Button)) {
+	if (
+		trigger !== undefined &&
+		(typeof trigger === 'function' || !isElementOfType(trigger, Button))
+	) {
 		renderedTrigger = renderTrigger(trigger, {
 			'aria-expanded': isOpen,
 			'aria-haspopup': true,
-			className: classnames(className as string) || undefined,
+			className: classnames(className) || undefined,
 			disabled,
+			// eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- existing bug: a custom trigger passes its own element (not always a button) to `triggerRef`, but the public `triggerRef` and MenuDropdown `onRequestFocus` types take an HTMLButtonElement; widening them is a breaking change
 			ref: triggerRef as (element: HTMLElement | null) => void,
 			tabIndex,
 		});
 	} else {
 		// The Button's own props override MenuDropdown's
-		const childProps = isElementOfType<ButtonProps>(buttonElement, Button)
-			? (buttonElement.props as Record<string, unknown>)
+		const childProps: ButtonProps = isElementOfType<ButtonProps>(
+			buttonElement,
+			Button
+		)
+			? buttonElement.props
 			: {};
 		// A labelled Button keeps its label. Otherwise the Dropdown's
 		// `assistiveText.icon` makes Button render icon-only.
@@ -202,10 +212,10 @@ const ButtonTrigger = forwardRef<
 			childProps.label && childProps.assistiveText === undefined
 				? { assistiveText: { icon: '' }, ...childProps }
 				: childProps;
-		const consumerButtonRef = buttonProps.buttonRef as ButtonProps['buttonRef'];
+		const consumerButtonRef = buttonProps.buttonRef;
 		renderedTrigger = (
 			<Button
-				{...(mergeProps(buttonDefaults, buttonProps) as ButtonProps)}
+				{...mergeProps(buttonDefaults, buttonProps)}
 				buttonRef={
 					consumerButtonRef
 						? (element: HTMLButtonElement | null) => {
@@ -246,6 +256,9 @@ const ButtonTrigger = forwardRef<
 
 ButtonTrigger.displayName = MENU_DROPDOWN_TRIGGER;
 
-export default ButtonTrigger as React.ForwardRefExoticComponent<
+// The public type hides the props that `MenuDropdown` injects
+const PublicButtonTrigger: React.ForwardRefExoticComponent<
 	MenuDropdownButtonTriggerProps & React.RefAttributes<HTMLDivElement>
->;
+> = ButtonTrigger;
+
+export default PublicButtonTrigger;

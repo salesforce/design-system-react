@@ -81,10 +81,7 @@ const SetupAssistant = ({
 	const id = propId || generatedId;
 
 	const steps = (
-		<ol
-			id={id}
-			className={classNames('slds-setup-assistant', className as string)}
-		>
+		<ol id={id} className={classNames('slds-setup-assistant', className)}>
 			{React.Children.map(children, (child, i) => {
 				if (
 					!isElementOfType<SetupAssistantStepProps>(child, SetupAssistantStep)
@@ -98,7 +95,9 @@ const SetupAssistant = ({
 					index: i,
 					// `data.index` is always set for steps inside a SetupAssistant
 					onToggleIsOpen:
-						onStepToggleIsOpen as SetupAssistantStepProps['onToggleIsOpen'],
+						onStepToggleIsOpen &&
+						((event, data) =>
+							onStepToggleIsOpen(event, { ...data, index: data.index ?? i })),
 					stepNumber: i + 1,
 					...child.props,
 				});

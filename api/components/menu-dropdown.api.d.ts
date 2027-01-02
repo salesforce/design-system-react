@@ -48,8 +48,8 @@ export interface MenuDropdownButtonTriggerProps {
     style?: React.CSSProperties;
 }
 export type ButtonTriggerProps = MenuDropdownButtonTriggerProps;
-declare const _default: React.ForwardRefExoticComponent<MenuDropdownButtonTriggerProps & React.RefAttributes<HTMLDivElement>>;
-export default _default;
+declare const PublicButtonTrigger: React.ForwardRefExoticComponent<MenuDropdownButtonTriggerProps & React.RefAttributes<HTMLDivElement>>;
+export default PublicButtonTrigger;
 
 // ── @salesforce/design-system-react/components/menu-dropdown ──
 import MenuDropdown from "./menu-dropdown.js";
@@ -218,7 +218,8 @@ interface MenuDropdownMultipleSelectionProps {
     onSelect?: (event: MouseEvent | KeyboardEvent | undefined, data: MenuDropdownSelectData<(number | string)[]>) => void;
     value?: (number | string)[];
 }
-type MenuDropdownContentProps = {
+export type MenuDropdownSelectionProps = MenuDropdownSingleSelectionProps | MenuDropdownMultipleSelectionProps;
+export type MenuDropdownContentProps = {
     options: MenuDropdownOption[];
 } | {
     children: ReactNode;

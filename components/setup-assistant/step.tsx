@@ -4,7 +4,7 @@
 import React, {
 	type ReactNode,
 	type CSSProperties,
-	type SyntheticEvent,
+	type MouseEvent,
 } from 'react';
 import classNames from 'classnames';
 
@@ -113,7 +113,7 @@ export interface SetupAssistantStepProps {
 	 * step passes its own.
 	 */
 	onToggleIsOpen?: (
-		event: SyntheticEvent,
+		event: MouseEvent,
 		data: SetupAssistantStepToggleData
 	) => void;
 	/**
@@ -182,7 +182,7 @@ class Step extends React.Component<
 	}
 
 	// Controlled when `isOpen` is set: the step reports the requested state and waits for the prop.
-	toggleIsOpen = (event: SyntheticEvent) => {
+	toggleIsOpen = (event: MouseEvent) => {
 		const isOpen = !this.getIsOpen();
 
 		if (this.props.isOpen === undefined) {
@@ -274,7 +274,7 @@ class Step extends React.Component<
 					...figureProps,
 					containerStyle,
 					size: 'small',
-				} as Partial<unknown>);
+				});
 				figure = <div className="slds-media__figure">{clonedFigure}</div>;
 			} else {
 				figure = renderedFigure;
@@ -320,7 +320,7 @@ class Step extends React.Component<
 			<li
 				className={classNames(
 					'slds-setup-assistant__item',
-					this.props.className as string
+					this.props.className
 				)}
 				id={this.getId()}
 			>
@@ -367,4 +367,7 @@ class Step extends React.Component<
 	}
 }
 
-export default Step as React.ComponentType<SetupAssistantStepProps>;
+// The public type hides the props that `SetupAssistant` injects
+const PublicStep: React.ComponentType<SetupAssistantStepProps> = Step;
+
+export default PublicStep;

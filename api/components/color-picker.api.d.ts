@@ -56,9 +56,10 @@ export default ColorPicker;
 export { default } from "./color-picker.js";
 export { default as ColorPicker } from "./color-picker.js";
 export type { ColorPickerEventsProps, ColorPickerProps, ColorPickerVariantProps, } from "./color-picker.js";
-export type { ColorPickerWorkingColor, ColorPickerAssistiveText, ColorPickerLabels, ColorPickerChangeHandler, ColorPickerEvents, ColorPickerRequestCloseData, ColorPickerRequestCloseTrigger, ColorPickerHSV, ColorPickerRGB, ColorPickerErrors, WorkingColor, HSV, RGB, ColorErrors, } from "./types.js";
+export type { ColorPickerWorkingColor, ColorPickerAssistiveText, ColorPickerLabels, ColorPickerChangeHandler, ColorPickerEvents, ColorPickerRequestCloseData, ColorPickerRequestCloseEvent, ColorPickerRequestCloseTrigger, ColorPickerHSV, ColorPickerRGB, ColorPickerErrors, WorkingColor, HSV, RGB, ColorErrors, } from "./types.js";
 
 // ── @salesforce/design-system-react/components/color-picker/types ──
+import type { PopoverRequestCloseEvent } from "../popover/popover.js";
 export interface ColorPickerHSV {
     hue: number | "";
     saturation: number | "";
@@ -112,19 +113,20 @@ export type ColorPickerChangeHandler = (event: React.SyntheticEvent, data: {
     isValid?: boolean;
 }) => void;
 export type ColorPickerRequestCloseTrigger = "cancel" | "submit" | "clickOutside" | "triggerClick" | "newPopover";
+export type ColorPickerRequestCloseEvent = React.SyntheticEvent | PopoverRequestCloseEvent;
 export interface ColorPickerRequestCloseData {
     trigger: ColorPickerRequestCloseTrigger;
 }
 export interface ColorPickerEvents {
     onChange?: ColorPickerChangeHandler;
-    onClose?: (event: React.SyntheticEvent, data: {
+    onClose?: (event: undefined, data: {
         trigger?: string;
         componentWillUnmount?: boolean;
     }) => void;
-    onOpen?: (event: React.SyntheticEvent, data: {
+    onOpen?: (event: undefined, data: {
         portal?: HTMLElement;
     }) => void;
-    onRequestClose?: (event: React.SyntheticEvent, data: ColorPickerRequestCloseData) => void;
+    onRequestClose?: (event: ColorPickerRequestCloseEvent, data: ColorPickerRequestCloseData) => void;
     onRequestOpen?: () => void;
     onValidateColor?: (hex: string) => boolean;
     onValidateWorkingColor?: (hex: string) => boolean;

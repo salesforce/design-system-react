@@ -366,6 +366,7 @@ const InnerInput = ({
 						'slds-grid_align-spread': variant !== COUNTER,
 					})}
 					onClick={
+						// eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- existing bug: a static Input renders this span, so `onClick` gets a span event, but the public `onClick` type takes an input event; widening it is a breaking change
 						onClick as unknown as (event: MouseEvent<HTMLSpanElement>) => void
 					}
 				>

@@ -153,7 +153,7 @@ const ExpandableSection = ({
 			className={classNames(
 				'slds-section',
 				{ 'slds-is-open': isOpen },
-				className as string
+				className
 			)}
 		>
 			<h3

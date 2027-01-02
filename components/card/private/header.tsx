@@ -14,6 +14,7 @@ import classnames from 'classnames';
 import MediaObject from '../../media-object';
 
 import { CARD_HEADER } from '../../../utilities/constants';
+import cloneWithDefaults from '../../../utilities/clone-with-defaults';
 
 // Allow for predicatable DOM queries with `querySelectorAll(cssClasses.base)`
 const idSuffixes = {
@@ -39,9 +40,9 @@ renderFilter.displayName = 'renderFilter';
 
 export interface CardHeaderProps {
 	/**
-	 * Adds a filter input to the card header
+	 * Adds a filter input to the card header. `false` and `null` render no filter.
 	 */
-	filter?: ReactNode;
+	filter?: ReactElement<{ id?: string }> | false | null;
 	/**
 	 * Set the HTML `id` of the card filter.
 	 */
@@ -49,7 +50,7 @@ export interface CardHeaderProps {
 	/**
 	 * Allows a custom header (the media object with the icon in the first column). `icon`, `heading` and other props are passed in the media object from Card. Use `design-system-react/components/media-object` to create your own.
 	 */
-	header?: ReactNode;
+	header?: ReactElement;
 	/**
 	 * Actions performed on selected items or that relate to the entire group of items such as "Add Item.""
 	 */
@@ -78,8 +79,10 @@ export interface CardHeaderProps {
 const CardHeader = (props: CardHeaderProps) => {
 	let title: string | undefined;
 
-	if (typeof props.heading === 'string' || props.heading instanceof String) {
-		title = props.heading as string;
+	if (typeof props.heading === 'string') {
+		title = props.heading;
+	} else if (props.heading instanceof String) {
+		title = props.heading.toString();
 	}
 
 	const heading = (
@@ -95,13 +98,11 @@ const CardHeader = (props: CardHeaderProps) => {
 	let Header: ReactNode;
 
 	if (props.header) {
-		const customHeader = props.header as ReactElement<Record<string, unknown>>;
-		Header = React.cloneElement(customHeader, {
+		Header = cloneWithDefaults(props.header, {
 			figure: props.icon,
 			body: heading,
 			verticalCenter: true,
 			canTruncate: true,
-			...customHeader.props,
 		});
 	} else {
 		Header = (
@@ -119,12 +120,7 @@ const CardHeader = (props: CardHeaderProps) => {
 	return (
 		<div className={classnames('slds-card__header', 'slds-grid')}>
 			{Header}
-			{props.filter
-				? renderFilter(
-						props.filter as ReactElement<{ id?: string }>,
-						props.filterId
-					)
-				: null}
+			{props.filter ? renderFilter(props.filter, props.filterId) : null}
 			<div
 				id={props.headerActionsId}
 				className={classnames('slds-no-flex', {

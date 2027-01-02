@@ -10,6 +10,7 @@ import Popover from '../popover';
 import { FILTER } from '../../utilities/constants';
 import generateId from '../../utilities/generate-id';
 import { useControllableState } from '../../utilities/hooks';
+import { getElementProp } from '../../utilities/element-prop';
 import FilterErrorIdContext from './private/error-id-context';
 
 import {
@@ -115,11 +116,12 @@ const Filter: React.FC<FilterProps> = ({
 
 	// Popover state: controlled when the custom popover sets `isOpen`, otherwise internal and seeded
 	// from its `defaultIsOpen`
-	const popoverOpenProps = popover?.props as
-		{ isOpen?: boolean; defaultIsOpen?: boolean } | undefined;
+	const popoverIsOpenProp = popover && getElementProp(popover, 'isOpen');
+	const popoverDefaultIsOpen =
+		popover && getElementProp(popover, 'defaultIsOpen');
 	const [popoverIsOpen, setPopoverIsOpen] = useControllableState(
-		popoverOpenProps?.isOpen,
-		popoverOpenProps?.defaultIsOpen ?? false
+		typeof popoverIsOpenProp === 'boolean' ? popoverIsOpenProp : undefined,
+		typeof popoverDefaultIsOpen === 'boolean' ? popoverDefaultIsOpen : false
 	);
 
 	// Merge assistive text with defaults

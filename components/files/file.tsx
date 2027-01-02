@@ -155,7 +155,7 @@ function FileComponent({
 				'slds-file',
 				'slds-file_card',
 				!hasNoVisibleTitle ? 'slds-has-title' : null,
-				className as string
+				className
 			)}
 		>
 			<figure>

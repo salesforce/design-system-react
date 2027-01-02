@@ -155,9 +155,9 @@ class CarouselIndicators extends React.Component<CarouselIndicatorsProps> {
 								tabIndex={isSelectedPanel ? 0 : -1}
 								aria-selected={isSelectedPanel}
 								aria-controls={props.getPanelId?.({
-									carouselId: props.carouselId,
-									itemId: id,
-								} as { carouselId: string; itemId: string })}
+									carouselId: `${props.carouselId}`,
+									itemId: `${id}`,
+								})}
 								title={title}
 								onBlur={props.onBlur}
 								onClick={(event) => props.onClick?.(event, index)}

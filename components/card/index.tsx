@@ -1,7 +1,11 @@
 /* Copyright (c) 2015-present, salesforce.com, inc. All rights reserved */
 /* Licensed under BSD 3-Clause - see LICENSE.txt or git.io/sfdc-license */
 
-import React, { type ReactNode, type CSSProperties } from 'react';
+import React, {
+	type CSSProperties,
+	type ReactElement,
+	type ReactNode,
+} from 'react';
 import classnames from 'classnames';
 import Header from './private/header';
 import Body from './private/body';
@@ -35,8 +39,8 @@ export interface CardProps {
 	className?: ClassNameValue;
 	/** Custom empty state content. For the default empty state, use `isEmpty`. */
 	empty?: ReactNode;
-	/** Filter input in the header */
-	filter?: ReactNode;
+	/** Filter input in the header. `false` and `null` render no filter. */
+	filter?: ReactElement<{ id?: string }> | false | null;
 	/** Footer content (often pagination) */
 	footer?: ReactNode;
 	/** Show the default empty state (heading from `heading`). `empty` takes precedence. */
@@ -48,7 +52,7 @@ export interface CardProps {
 	 * merges `figure` (the `icon`), `body` (the `heading`), `verticalCenter` and `canTruncate`
 	 * into it; props set on the element win.
 	 */
-	header?: ReactNode;
+	header?: ReactElement;
 	/** Actions in the header */
 	headerActions?: ReactNode;
 	/** Heading text or node */
@@ -109,7 +113,7 @@ const Card = ({
 	return (
 		<article
 			id={id}
-			className={classnames('slds-card', className as string)}
+			className={classnames('slds-card', className)}
 			style={style}
 			{...ariaProps}
 			{...dataProps}

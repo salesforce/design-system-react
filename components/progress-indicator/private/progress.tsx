@@ -75,7 +75,7 @@ class Progress extends React.Component<ProgressProps> {
 					},
 					{ 'slds-progress_vertical': this.props.orientation === 'vertical' },
 					{ 'slds-progress_success': this.props.variant === 'setup-assistant' },
-					this.props.className as string
+					this.props.className
 				)}
 			>
 				<ol

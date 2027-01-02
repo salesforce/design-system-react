@@ -97,5 +97,5 @@ export interface WelcomeMatTileProps {
 export interface WelcomeMatTileInjectedProps {
     variant?: WelcomeMatTileVariant;
 }
-declare const _default: React.ComponentType<WelcomeMatTileProps>;
-export default _default;
+declare const PublicTile: React.ComponentType<WelcomeMatTileProps>;
+export default PublicTile;

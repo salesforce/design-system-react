@@ -169,7 +169,7 @@ const WelcomeMat = forwardRef<HTMLDivElement, WelcomeMatProps>(
 		const { totalSteps, completedSteps, progress } = useMemo(() => {
 			const tiles = React.Children.toArray(children).filter((c) =>
 				React.isValidElement<WelcomeMatTileProps>(c)
-			) as ReactElement<WelcomeMatTileProps>[];
+			);
 			const total = tiles.length;
 			const completed = tiles.filter((tile) => tile.props.isComplete).length;
 			return {
@@ -270,12 +270,10 @@ const WelcomeMat = forwardRef<HTMLDivElement, WelcomeMatProps>(
 									)}
 								>
 									{React.Children.map(children, (child) =>
-										React.isValidElement(child)
-											? React.cloneElement<
-													WelcomeMatTileProps & WelcomeMatTileInjectedProps
-												>(child as ReactElement<WelcomeMatTileProps>, {
-													variant,
-												})
+										React.isValidElement<
+											WelcomeMatTileProps & WelcomeMatTileInjectedProps
+										>(child)
+											? React.cloneElement(child, { variant })
 											: child
 									)}
 								</div>

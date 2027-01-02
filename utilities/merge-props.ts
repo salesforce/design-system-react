@@ -1,8 +1,10 @@
 /* Copyright (c) 2015-present, salesforce.com, inc. All rights reserved */
 /* Licensed under BSD 3-Clause - see LICENSE.txt or git.io/sfdc-license */
 
-import React, { type ReactNode, type Ref } from 'react';
+import React, { type ReactNode } from 'react';
 import classNames from 'classnames';
+
+import { toClassValue } from './element-prop';
 
 import type { TriggerRender } from '../types/common';
 
@@ -11,16 +13,22 @@ export type { TriggerRender };
 // Props that hold space-separated lists, so both sides' values are kept
 const JOINED_PROPS = ['className', 'aria-describedby', 'aria-labelledby'];
 
-const isHandler = (key: string, value: unknown) =>
-	/^on[A-Z]/.test(key) && typeof value === 'function';
+const isHandlerKey = (key: string) => /^on[A-Z]/.test(key);
 
-const setRef = <T>(ref: Ref<T> | undefined, node: T | null) => {
+// A ref from either side: a callback ref, or an object ref to set `current` on
+const setRef = (ref: unknown, node: unknown) => {
 	if (typeof ref === 'function') {
 		ref(node);
 	} else if (ref) {
-		(ref as React.RefObject<T | null>).current = node;
+		Object.assign(ref, { current: node });
 	}
 };
+
+const toStyle = (value: unknown): object =>
+	typeof value === 'object' && value !== null ? value : {};
+
+const ownProps = (props: object): Record<string, unknown> =>
+	Object.fromEntries(Object.entries(props));
 
 /**
  * Merges a component's props into the props of an element a consumer passed it.
@@ -32,9 +40,11 @@ const setRef = <T>(ref: Ref<T> | undefined, node: T | null) => {
  * An `undefined` consumer value never overrides the component's.
  */
 const mergeProps = (
-	componentProps: Record<string, unknown>,
-	consumerProps: Record<string, unknown>
+	componentPropsArg: object,
+	consumerPropsArg: object
 ): Record<string, unknown> => {
+	const componentProps = ownProps(componentPropsArg);
+	const consumerProps = ownProps(consumerPropsArg);
 	const merged: Record<string, unknown> = { ...componentProps };
 
 	Object.keys(consumerProps).forEach((key) => {
@@ -43,27 +53,31 @@ const mergeProps = (
 
 		if (consumerValue === undefined) return;
 
-		if (isHandler(key, consumerValue) && typeof componentValue === 'function') {
+		if (
+			isHandlerKey(key) &&
+			typeof consumerValue === 'function' &&
+			typeof componentValue === 'function'
+		) {
 			merged[key] = (...args: unknown[]) => {
-				(consumerValue as (...a: unknown[]) => void)(...args);
-				(componentValue as (...a: unknown[]) => void)(...args);
+				consumerValue(...args);
+				componentValue(...args);
 			};
 		} else if (key === 'ref' && componentValue) {
 			merged.ref = (node: unknown) => {
-				setRef(consumerValue as Ref<unknown>, node);
-				setRef(componentValue as Ref<unknown>, node);
+				setRef(consumerValue, node);
+				setRef(componentValue, node);
 			};
 		} else if (JOINED_PROPS.includes(key)) {
 			const tokens = classNames(
-				componentValue as string,
-				consumerValue as string
+				toClassValue(componentValue),
+				toClassValue(consumerValue)
 			).split(' ');
 			merged[key] =
 				Array.from(new Set(tokens)).filter(Boolean).join(' ') || undefined;
 		} else if (key === 'style' && componentValue) {
 			merged.style = {
-				...(componentValue as object),
-				...(consumerValue as object),
+				...toStyle(componentValue),
+				...toStyle(consumerValue),
 			};
 		} else {
 			merged[key] = consumerValue;
@@ -84,12 +98,10 @@ export const renderTrigger = <P extends object>(
 		return trigger(props);
 	}
 	if (React.isValidElement(trigger)) {
+		const triggerProps: unknown = trigger.props;
 		return React.cloneElement(
 			trigger,
-			mergeProps(
-				props as Record<string, unknown>,
-				trigger.props as Record<string, unknown>
-			)
+			mergeProps(props, toStyle(triggerProps))
 		);
 	}
 	return trigger;

@@ -201,7 +201,7 @@ const EMPTY: never[] = [];
  */
 const toKey = (entry: unknown): unknown =>
 	entry !== null && typeof entry === 'object'
-		? ((entry as { id?: unknown }).id ?? entry)
+		? (('id' in entry ? entry.id : undefined) ?? entry)
 		: entry;
 
 // The listbox. `SplitViewListbox` wraps it, so the class stays private.
@@ -214,7 +214,7 @@ class SplitViewListboxClass<
 
 	listItemComponents: Record<number, HTMLAnchorElement>;
 
-	ListItemWithContent: ReturnType<typeof listItemWithContent>;
+	ListItemWithContent: ReturnType<typeof listItemWithContent<T>>;
 
 	constructor(props: SplitViewListboxProps<T>) {
 		super(props);
@@ -232,13 +232,8 @@ class SplitViewListboxClass<
 		checkProps(SPLIT_VIEW_LISTBOX, props, componentDoc);
 
 		// Generates the list item template
-		this.ListItemWithContent = listItemWithContent(
-			(props.listItem as unknown as React.ComponentType<
-				import('./private/list-item-with-content').ListItemWithContentProps
-			>) ||
-				(SplitViewListItemContent as unknown as React.ComponentType<
-					import('./private/list-item-with-content').ListItemWithContentProps
-				>)
+		this.ListItemWithContent = listItemWithContent<T>(
+			props.listItem || SplitViewListItemContent
 		);
 	}
 
@@ -383,11 +378,11 @@ class SplitViewListboxClass<
 			} else if (event.shiftKey) {
 				const itemIndex = this.indexOfItem(item);
 				// Without an earlier click, the range starts at the first selected item
-				const anchorIndex = [
-					this.indexOfItem(this.state.anchorItem),
-					this.indexOfItem(currentItems[0] ?? null),
-					itemIndex,
-				].find((index) => index !== -1) as number;
+				const anchorIndex =
+					[
+						this.indexOfItem(this.state.anchorItem),
+						this.indexOfItem(currentItems[0] ?? null),
+					].find((index) => index !== -1) ?? itemIndex;
 				const begin = Math.min(anchorIndex, itemIndex);
 				const end = Math.max(anchorIndex, itemIndex);
 
@@ -499,7 +494,7 @@ class SplitViewListboxClass<
 				events={{
 					onClick: (event, meta) =>
 						this.handleOnSelect(event, {
-							item: meta.item as T,
+							item: meta.item,
 						}),
 				}}
 				multiple={this.props.multiple}

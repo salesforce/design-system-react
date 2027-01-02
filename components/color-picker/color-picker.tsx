@@ -19,7 +19,10 @@ import Button from '../button';
 import Input, { type InputChangeData } from '../input';
 import TabsPanel from '../tabs/panel';
 import ColorPickerTabs from './private/color-picker-tabs';
-import Popover from '../popover';
+import Popover, {
+	type PopoverRequestCloseData,
+	type PopoverRequestCloseEvent,
+} from '../popover';
 import type { RadioGroupChangeHandler } from '../radio-group';
 
 import ColorUtils from '../../utilities/color';
@@ -33,6 +36,7 @@ import {
 	ColorPickerChangeHandler,
 	ColorPickerEvents,
 	ColorPickerRequestCloseData,
+	ColorPickerRequestCloseEvent,
 } from './types';
 import type { ClassNameValue } from '../../types/common';
 
@@ -222,9 +226,9 @@ const getWorkingColorFromValue = (
 		{
 			hex: namedColorHex || color,
 			name: namedColorHex ? color.toLowerCase() : null,
-		} as { hex: string; name?: string | null },
+		},
 		validator
-	) as ColorPickerWorkingColor;
+	);
 };
 
 /** Whether `color` is valid for the summary input. */
@@ -329,10 +333,10 @@ const ColorPicker: React.FC<ColorPickerProps> = ({
 	const workingColor = useMemo(
 		() =>
 			valueWorkingProp !== undefined && draftColor.hex !== valueWorkingProp
-				? (ColorUtils.getNewColor(
+				? ColorUtils.getNewColor(
 						{ hex: valueWorkingProp },
 						validateWorkingColor
-					) as ColorPickerWorkingColor)
+					)
 				: draftColor,
 		[valueWorkingProp, draftColor, validateWorkingColor]
 	);
@@ -348,8 +352,7 @@ const ColorPicker: React.FC<ColorPickerProps> = ({
 	// Check props on mount (development only)
 	useEffect(() => {
 		// checkProps is a no-op in production
-		// eslint-disable-next-line @typescript-eslint/no-explicit-any
-		(checkProps as any)(
+		checkProps(
 			COLOR_PICKER,
 			{
 				assistiveText: assistiveTextProp,
@@ -407,11 +410,7 @@ const ColorPicker: React.FC<ColorPickerProps> = ({
 		) => {
 			setNextWorkingColor(
 				event,
-				ColorUtils.getNewColor(
-					colorOptions,
-					validateWorkingColor,
-					workingColor
-				) as ColorPickerWorkingColor
+				ColorUtils.getNewColor(colorOptions, validateWorkingColor, workingColor)
 			);
 		},
 		[setNextWorkingColor, validateWorkingColor, workingColor]
@@ -428,7 +427,10 @@ const ColorPicker: React.FC<ColorPickerProps> = ({
 	// Request a close before it happens. Uncontrolled, the popover then closes itself; controlled,
 	// the parent decides.
 	const requestClose = useCallback(
-		(event: React.SyntheticEvent, data: ColorPickerRequestCloseData) => {
+		(
+			event: ColorPickerRequestCloseEvent,
+			data: ColorPickerRequestCloseData
+		) => {
 			eventsRef.current.onRequestClose?.(event, data);
 			deprecatedEventsRef.current.onRequestClose?.(event, data);
 
@@ -439,7 +441,7 @@ const ColorPicker: React.FC<ColorPickerProps> = ({
 
 	const handleClose = useCallback(
 		(
-			event: React.SyntheticEvent,
+			event: undefined,
 			data: { trigger?: string; componentWillUnmount?: boolean }
 		) => {
 			eventsRef.current.onClose?.(event, data);
@@ -449,11 +451,22 @@ const ColorPicker: React.FC<ColorPickerProps> = ({
 	);
 
 	const handleOpen = useCallback(
-		(event: React.SyntheticEvent, data: { portal?: HTMLElement }) => {
+		(event: undefined, data: { portal?: HTMLElement }) => {
 			eventsRef.current.onOpen?.(event, data);
 			deprecatedEventsRef.current.onOpen?.(event, data);
 		},
 		[eventsRef, deprecatedEventsRef]
+	);
+
+	// The popover asks to close with `mouseLeave` only when it opens on hover, which this
+	// popover does not.
+	const handlePopoverRequestClose = useCallback(
+		(event: PopoverRequestCloseEvent, data: PopoverRequestCloseData) => {
+			if (data.trigger !== 'mouseLeave') {
+				requestClose(event, { trigger: data.trigger });
+			}
+		},
+		[requestClose]
 	);
 
 	const handleCancel = useCallback(
@@ -501,7 +514,7 @@ const ColorPicker: React.FC<ColorPickerProps> = ({
 						colorProperties,
 						validateWorkingColor,
 						workingColor
-					) as ColorPickerWorkingColor
+					)
 				);
 			},
 		[setNextWorkingColor, validateWorkingColor, workingColor]
@@ -680,23 +693,9 @@ const ColorPicker: React.FC<ColorPickerProps> = ({
 					hasStaticAlignment={hasStaticAlignment}
 					id={`slds-color-picker__selector-${componentId}`}
 					isOpen={isOpen}
-					onClose={
-						handleClose as unknown as (
-							event?: unknown,
-							data?: { componentWillUnmount?: boolean }
-						) => void
-					}
-					onOpen={
-						handleOpen as unknown as (
-							event?: unknown,
-							data?: { portal?: HTMLElement }
-						) => void
-					}
-					onRequestClose={
-						requestClose as unknown as
-							| ((event?: unknown, data?: { trigger?: string }) => void)
-							| undefined
-					}
+					onClose={handleClose}
+					onOpen={handleOpen}
+					onRequestClose={handlePopoverRequestClose}
 					position={menuPosition}
 				>
 					<Button

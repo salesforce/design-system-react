@@ -139,12 +139,12 @@ Rules for this file, so that PRs in different areas do not conflict:
       `@rc`. Left for GA: the plain install, the `legacy` tag, and dropping the note.
 
 - [ ] Prune the `@typescript-eslint/consistent-type-assertions` suppressions in
-      `eslint-suppressions.json` (404 casts across 110 files when the rule landed; the
-      biggest are `combobox`, `pill-container`'s `selected-listbox`, `menu-dropdown`,
-      `simple-data-table`, `popover`, `color-picker` and `utilities/merge-props`).
-      Narrow, annotate or use `satisfies`; where a cast is the only option, leave an
-      `eslint-disable-next-line` comment that says why. Then run
-      `npx eslint . --prune-suppressions`.
+      `eslint-suppressions.json` (404 casts across 110 files when the rule landed, 391
+      before the prune).
+      **Partly done in #3475:** the file lists only the 36 `simple-data-table` casts,
+      which the table rewrite (#3471) removes. 14 casts remain, each with an
+      `eslint-disable-next-line` comment that says why; most mark an existing public type
+      bug that a breaking change can fix.
 
 **Release checklist (in order).**
 

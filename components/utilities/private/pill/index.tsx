@@ -10,12 +10,12 @@ import KEYS from '../../../../utilities/key-code';
 import mapKeyEventCallbacks from '../../../../utilities/key-callbacks';
 import EventUtil from '../../../../utilities/event';
 
-import BaseSLDSPill from '../../../pill';
+import BaseSLDSPill, { type PillRef } from '../../../pill';
 
-// The listbox Pill passes DOM attributes (`tabIndex`, `aria-selected`) and
-// legacy event shapes that the standalone `PillProps` interface does not model.
-// Alias to a permissive component type so this wrapper compiles.
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
+// The listbox pill passes props that the standalone `PillProps` type rejects:
+// a string `tabIndex`, a JSX `labels.label`, `icon` and `avatar` together
+// (one is `null`), a `null` `onClick`, and an `onRemove` that reads the event.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any, @typescript-eslint/consistent-type-assertions -- the listbox pill props above do not match the standalone PillProps union; typing them changes the base Pill API
 const SLDSPill = BaseSLDSPill as unknown as React.ComponentType<any>;
 
 export interface PillAssistiveText {
@@ -23,23 +23,39 @@ export interface PillAssistiveText {
 }
 
 export interface PillLabels {
-	label?: string;
+	label?: React.ReactNode;
 	remove?: string;
 	removeTitle?: string;
 	title?: string;
 }
 
-export interface PillEvents {
-	onBlur?: (event: React.FocusEvent, data?: unknown) => void;
-	onClick?: (event: React.MouseEvent, data?: unknown) => void;
-	onFocus?: (event: React.FocusEvent, data?: unknown) => void;
-	onRequestFocus?: (event: unknown, data: { ref: unknown }) => void;
-	onRequestFocusOnNextPill?: (event: unknown, data: unknown) => void;
-	onRequestFocusOnPreviousPill?: (event: unknown, data: unknown) => void;
-	onRequestRemove?: (event: unknown, data: unknown) => void;
+/**
+ * Callbacks of the listbox pill. `D` is the type of `eventData`, which the
+ * pill copies into the `data` argument.
+ */
+export interface PillEvents<D extends object = object> {
+	onBlur?: (event: React.FocusEvent) => void;
+	/** `event` is `undefined` when Enter activates the pill. */
+	onClick?: (event: React.MouseEvent | undefined, data: Partial<D>) => void;
+	onFocus?: (event: React.FocusEvent, data: Partial<D>) => void;
+	/** Called on render of the active pill when `requestFocus` is set. */
+	onRequestFocus?: (event: undefined, data: { ref: PillRef | null }) => void;
+	onRequestFocusOnNextPill?: (
+		event: React.KeyboardEvent,
+		data: Partial<D> & { direction: 'next' }
+	) => void;
+	onRequestFocusOnPreviousPill?: (
+		event: React.KeyboardEvent,
+		data: Partial<D> & { direction: 'previous' }
+	) => void;
+	/** `data` is `eventData` itself, so it is `undefined` without `eventData`. */
+	onRequestRemove?: (
+		event: React.MouseEvent | React.KeyboardEvent,
+		data: D | undefined
+	) => void;
 }
 
-export interface PillProps {
+export interface PillProps<D extends object = object> {
 	/**
 	 * Pill is the actively focused pill within a pill container. This will request focus on the DOM node.
 	 */
@@ -52,7 +68,7 @@ export interface PillProps {
 	/**
 	 * SLDSAvatar component to show on the left of the pill.
 	 */
-	avatar?: React.ReactElement;
+	avatar?: React.ReactNode;
 	/**
 	 * Applies the bare style to the component.
 	 */
@@ -60,11 +76,11 @@ export interface PillProps {
 	/**
 	 * Pills are often used for selection of a type of entity such as days in a daypicker. This prop allows you to pass in data that will be passed back to the event handler.
 	 */
-	eventData?: object;
+	eventData?: D;
 	/**
 	 * Callbacks for various pill events such as click, focus, etc
 	 */
-	events?: PillEvents;
+	events?: PillEvents<D>;
 	/**
 	 * Applies the error style to the component.
 	 */
@@ -72,7 +88,7 @@ export interface PillProps {
 	/**
 	 * The icon next to the pill label.
 	 */
-	icon?: React.ReactElement;
+	icon?: React.ReactNode;
 	/**
 	 * Pill Label
 	 */
@@ -97,9 +113,9 @@ const defaultProps: Partial<PillProps> = {
 	events: {},
 };
 
-const handleKeyDown = (
+const handleKeyDown = <D extends object>(
 	event: React.KeyboardEvent,
-	{ events, data }: { events: PillEvents; data?: unknown }
+	{ events, data }: { events: PillEvents<D>; data?: D }
 ) => {
 	// Helper function that takes an object literal of callbacks that are triggered with a key event
 	mapKeyEventCallbacks(event, {
@@ -108,28 +124,30 @@ const handleKeyDown = (
 			[KEYS.DELETE]: { callback: events.onRequestRemove, data },
 			[KEYS.LEFT]: {
 				callback: events.onRequestFocusOnPreviousPill,
-				data: { ...(data as object), direction: 'previous' },
+				data: { ...data, direction: 'previous' },
 			},
 			[KEYS.RIGHT]: {
 				callback: events.onRequestFocusOnNextPill,
-				data: { ...(data as object), direction: 'next' },
+				data: { ...data, direction: 'next' },
 			},
 		},
 	});
 };
 
-const handleClickRemove = (
+const handleClickRemove = <D extends object>(
 	event: React.MouseEvent,
-	{ events, data }: { events: PillEvents; data?: unknown }
+	{ events, data }: { events: PillEvents<D>; data?: D }
 ) => {
 	EventUtil.trap(event);
 	events.onRequestRemove?.(event, data);
 };
 
-const Pill = ({
+const noEvents = {};
+
+const Pill = <D extends object = object>({
 	assistiveText = defaultProps.assistiveText,
 	labels = defaultProps.labels,
-	events = defaultProps.events as PillEvents,
+	events = noEvents,
 	avatar,
 	bare,
 	hasError,
@@ -138,7 +156,7 @@ const Pill = ({
 	eventData,
 	requestFocus,
 	active,
-}: PillProps) => {
+}: PillProps<D>) => {
 	const mergedAssistiveText = assign(
 		{},
 		defaultProps.assistiveText,
@@ -191,7 +209,7 @@ const Pill = ({
 					data: eventData,
 				});
 			}}
-			ref={(component: unknown) => {
+			ref={(component: PillRef | null) => {
 				if (requestFocus && active) {
 					events.onRequestFocus?.(undefined, { ref: component });
 				}

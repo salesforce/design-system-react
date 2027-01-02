@@ -7,6 +7,7 @@ import { type BuilderHeaderNavProps } from "./nav.js";
 import { type BuilderHeaderToolbarProps } from "./toolbar.js";
 import { type BuilderHeaderUtilitiesProps } from "./utilities.js";
 import type { ChildrenOf, ClassNameValue } from "../../types/common.js";
+import type { IconCategory } from "../../types/common.js";
 import { BUILDER_HEADER } from "../../utilities/constants.js";
 export interface BuilderHeaderAssistiveText {
     backIcon?: string;
@@ -28,7 +29,7 @@ export interface BuilderHeaderProps {
     children?: ChildrenOf<BuilderHeaderNavProps | BuilderHeaderToolbarProps | BuilderHeaderMiscProps | BuilderHeaderUtilitiesProps>;
     className?: ClassNameValue;
     events?: BuilderHeaderEvents;
-    iconCategory?: string;
+    iconCategory?: IconCategory;
     iconClassName?: ClassNameValue;
     iconName?: string;
     iconPath?: string;
@@ -54,18 +55,19 @@ declare namespace BuilderHeaderMisc {
 export default BuilderHeaderMisc;
 
 // ── @salesforce/design-system-react/components/builder-header/nav-dropdown ──
-import { type MenuDropdownBaseProps } from "../menu-dropdown/menu-dropdown.js";
+import { type MenuDropdownBaseProps, type MenuDropdownContentProps, type MenuDropdownSelectionProps } from "../menu-dropdown/menu-dropdown.js";
 import type { IconCategory } from "../../types/common.js";
 import { BUILDER_HEADER_NAV_DROPDOWN } from "../../utilities/constants.js";
-export interface BuilderHeaderNavDropdownProps extends Omit<MenuDropdownBaseProps, "assistiveText"> {
+export interface BuilderHeaderNavDropdownOwnProps {
     assistiveText?: {
         icon?: string;
     };
     iconCategory?: IconCategory;
     iconName?: string;
     label?: string;
-    buttonVariant?: "base" | "neutral" | "brand" | "destructive" | "icon";
+    buttonVariant?: "base" | "neutral" | "brand" | "destructive";
 }
+export type BuilderHeaderNavDropdownProps = Omit<MenuDropdownBaseProps, "assistiveText" | "multiple" | "onSelect" | "value"> & MenuDropdownSelectionProps & MenuDropdownContentProps & BuilderHeaderNavDropdownOwnProps;
 declare function BuilderHeaderNavDropdown(props: BuilderHeaderNavDropdownProps): import("react").JSX.Element;
 declare namespace BuilderHeaderNavDropdown {
     export { BUILDER_HEADER_NAV_DROPDOWN as displayName };
@@ -91,7 +93,7 @@ declare namespace BuilderHeaderNavLink {
     export { BUILDER_HEADER_NAV_LINK as displayName };
     export var defaultProps: {
         assistiveText: {};
-        iconCategory: BuilderHeaderNavLinkProps["iconCategory"];
+        iconCategory: "action" | "custom" | "doctype" | "standard" | "utility" | undefined;
         iconName: string;
         label: string;
     };

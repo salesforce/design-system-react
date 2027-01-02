@@ -3,13 +3,14 @@
 // ── @salesforce/design-system-react/components/breadcrumb ──
 import React, { type ReactNode, type ReactElement, type CSSProperties } from "react";
 import { BREADCRUMB } from "../../utilities/constants.js";
+import { type MenuDropdownProps } from "../menu-dropdown/index.js";
 export interface BreadcrumbAssistiveText {
     label?: string;
 }
 export interface BreadcrumbProps {
     assistiveText?: BreadcrumbAssistiveText;
     id?: string;
-    overflowDropdownMenu?: ReactElement;
+    overflowDropdownMenu?: ReactElement<MenuDropdownProps>;
     styleContainer?: CSSProperties;
     trail: ReactNode[];
 }

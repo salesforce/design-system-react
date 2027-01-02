@@ -180,33 +180,43 @@ type GetNodes = (node: { nodes?: TreeNode[] }) => TreeNode[] | undefined;
 
 const EMPTY_IDS: TreeNodeId[] = [];
 
+/** Flattens a node and its visible descendants (expanded branches only). */
+const flattenNode = (
+	node: TreeNode,
+	getNodes: GetNodes,
+	isExpanded: (node: TreeNode) => boolean,
+	treeIndex: string
+): FlattenedNode[] => {
+	let nodes: FlattenedNode[] = [{ node, treeIndex }];
+	if (node.nodes && isExpanded(node)) {
+		for (let index = 0; index < node.nodes.length; index += 1) {
+			const curNode = getNodes(node)?.[index];
+			if (curNode) {
+				nodes = nodes.concat(
+					flattenNode(curNode, getNodes, isExpanded, `${treeIndex}-${index}`)
+				);
+			}
+		}
+	}
+	return nodes;
+};
+
 /**
  * Flattens the visible part of the tree (expanded branches only) into a flat array.
- * The first item is the root and should be removed with slice(1).
+ * The root itself is not included.
  */
 const flattenTree = (
 	root: { nodes?: TreeNode[] },
 	getNodes: GetNodes,
-	isExpanded: (node: TreeNode) => boolean,
-	treeIndex = '',
-	firstLevel = true
+	isExpanded: (node: TreeNode) => boolean
 ): FlattenedNode[] => {
-	if (!root.nodes) {
-		return [{ node: root as TreeNode, treeIndex }];
-	}
-	let nodes: FlattenedNode[] = [{ node: root as TreeNode, treeIndex }];
-	if (firstLevel || isExpanded(root as TreeNode)) {
+	let nodes: FlattenedNode[] = [];
+	if (root.nodes) {
 		for (let index = 0; index < root.nodes.length; index += 1) {
-			const curNode = firstLevel ? root.nodes[index] : getNodes(root)?.[index];
+			const curNode = root.nodes[index];
 			if (curNode) {
 				nodes = nodes.concat(
-					flattenTree(
-						curNode,
-						getNodes,
-						isExpanded,
-						treeIndex ? `${treeIndex}-${index}` : `${index}`,
-						false
-					)
+					flattenNode(curNode, getNodes, isExpanded, `${index}`)
 				);
 			}
 		}
@@ -321,11 +331,7 @@ const Tree = forwardRef<HTMLDivElement, TreeProps>(
 		// Visible nodes in display order
 		const flattenedNodes = useMemo(
 			() =>
-				flattenTree(
-					{ nodes: getNodes({ nodes }) },
-					getNodes,
-					isNodeExpanded
-				).slice(1),
+				flattenTree({ nodes: getNodes({ nodes }) }, getNodes, isNodeExpanded),
 			[getNodes, nodes, isNodeExpanded]
 		);
 
@@ -385,10 +391,10 @@ const Tree = forwardRef<HTMLDivElement, TreeProps>(
 
 		const getSelectedIds = useCallback(
 			() =>
-				isLegacySelection
+				selectedIds === undefined
 					? collectNodeIds(nodes, getNodes, (node) => !!node.selected)
-					: (selectedIds as TreeNodeId[]),
-			[isLegacySelection, nodes, getNodes, selectedIds]
+					: selectedIds,
+			[nodes, getNodes, selectedIds]
 		);
 
 		const getExpandedIds = useCallback(

@@ -405,11 +405,8 @@ const Menu: React.FC<MenuProps> = ({
 
 		let item: ReactNode;
 		if (optionData.disabled && tooltipMenuItemDisabled) {
-			const tooltipPropsFromElement = tooltipMenuItemDisabled.props as {
-				content?: ReactNode;
-				[key: string]: unknown;
-			};
-			const { content, ...userDefinedTooltipProps } = tooltipPropsFromElement;
+			const { content, ...userDefinedTooltipProps } =
+				tooltipMenuItemDisabled.props;
 			const tooltipProps: Record<string, unknown> = {
 				align: 'top',
 				content: optionData.tooltipContent || content,

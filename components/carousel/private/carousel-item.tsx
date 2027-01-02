@@ -45,10 +45,7 @@ const CarouselItem = ({
 
 	return (
 		<div
-			id={getPanelId?.({ carouselId, itemId: id } as {
-				carouselId: string;
-				itemId: string;
-			})}
+			id={getPanelId?.({ carouselId: `${carouselId}`, itemId: `${id}` })}
 			className="slds-carousel__panel slds-m-horizontal_xx-small slds-list_horizontal"
 			role="tabpanel"
 			aria-hidden="false"
