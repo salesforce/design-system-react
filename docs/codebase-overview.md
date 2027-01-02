@@ -442,6 +442,11 @@ Don't concatenate strings within a component to build visible text — that assu
 
 Use non-optional (required) properties in your `types.ts` interface whenever a prop has no sensible default. This is the TypeScript equivalent of the old `PropTypes.isRequired` convention: it keeps a component's API explicit, minimizes internal conditionals, and pushes complexity to the caller rather than hiding it in fallback logic.
 
+Make the decision when you add the prop. After 11.0.0, a change from optional to required is a breaking change, so the decision is permanent:
+
+- A prop that the component always needs is required (VerticalNavigation `selectedId: string | null`, VisualPickerLink `href`, the Tabs `value`/`selectedIndex` union).
+- A prop that the component needs only in some states stays optional, and `check-props` warns at runtime when it is missing. Examples: `onChange` unless `disabled` (Checkbox, Slider, DatePicker, RadioGroup, ColorPicker, ButtonStateful) and Tree `onSelect`. Do not add a discriminated union only to make such a prop required. The extra type complexity costs more than the check adds.
+
 ### Boolean Props & Defaults
 
 - Never default a boolean prop to `true`. HTML attributes like `checked` default to a truthy presence, but JSX should not force consumers to write `propName={false}`; prefer the inverse wording instead (`isInline` rather than `isModal`, defaulting to `false`).
