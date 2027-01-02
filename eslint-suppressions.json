@@ -514,11 +514,6 @@
       "count": 2
     }
   },
-  "components/welcome-mat/info-badge.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 1
-    }
-  },
   "components/welcome-mat/tile.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 2

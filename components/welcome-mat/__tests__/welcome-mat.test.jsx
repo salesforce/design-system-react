@@ -656,6 +656,35 @@ describe('SLDSWelcomeMat', () => {
 			);
 		});
 
+		it('joins an array or object className on the badge root', () => {
+			const { container, rerender } = render(
+				<IconSettings iconPath="/assets/icons">
+					<WelcomeMatInfoBadge image="/badge.png" className={['a', 'b']} />
+				</IconSettings>
+			);
+
+			expect(container.firstChild).toHaveAttribute('class', 'a b');
+
+			rerender(
+				<IconSettings iconPath="/assets/icons">
+					<WelcomeMatInfoBadge
+						image="/badge.png"
+						className={{ active: true, hidden: false }}
+					/>
+				</IconSettings>
+			);
+
+			expect(container.firstChild).toHaveAttribute('class', 'active');
+
+			rerender(
+				<IconSettings iconPath="/assets/icons">
+					<WelcomeMatInfoBadge image="/badge.png" />
+				</IconSettings>
+			);
+
+			expect(container.firstChild).not.toHaveAttribute('class');
+		});
+
 		it('renders the complete check only when complete', () => {
 			const { container, rerender } = render(
 				<IconSettings iconPath="/assets/icons">
