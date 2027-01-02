@@ -434,6 +434,8 @@ const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>((props, ref) => {
 		required,
 		type: 'checkbox' as const,
 		...ariaProps,
+		// Only the base and toggle variants accept `errorText`
+		...(errorText ? { 'aria-invalid': true } : {}),
 	};
 
 	// Set ref
