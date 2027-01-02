@@ -1,8 +1,14 @@
 /* Copyright (c) 2015-present, salesforce.com, inc. All rights reserved */
 /* Licensed under BSD 3-Clause - see LICENSE.txt or git.io/sfdc-license */
 
-import React, { type ReactElement } from 'react';
+import React from 'react';
 import classnames from 'classnames';
+
+import cloneWithDefaults from '../../../../utilities/clone-with-defaults';
+import {
+	getElementProp,
+	toClassValue,
+} from '../../../../utilities/element-prop';
 
 import Controls from '../controls';
 import Info from '../info';
@@ -18,21 +24,12 @@ const ObjectHome = (props: PageHeaderVariantProps) => {
 	let icon;
 
 	if (props.icon) {
-		let iconClasses = 'slds-page-header__icon';
-
-		if (props.icon.props) {
-			iconClasses = classnames(
-				(props.icon.props as { className?: string }).className,
-				iconClasses
-			);
-		}
-
-		icon = React.cloneElement(
-			props.icon as ReactElement,
-			{
-				className: iconClasses,
-			} as { className: string }
+		const iconClasses = classnames(
+			toClassValue(getElementProp(props.icon, 'className')),
+			'slds-page-header__icon'
 		);
+
+		icon = cloneWithDefaults(props.icon, {}, { className: iconClasses });
 	}
 
 	return (

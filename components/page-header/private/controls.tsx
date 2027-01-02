@@ -38,15 +38,17 @@ class Controls extends Component<PageHeaderControlsProps> {
 		let vettedControls: ReactNode;
 
 		if (controls) {
-			const controlsElement = controls as React.ReactElement & {
-				props?: { children?: ReactNode };
-			};
+			const controlsChildren = React.isValidElement<{ children?: ReactNode }>(
+				controls
+			)
+				? controls.props.children
+				: undefined;
 			if (isElementOfType(controls, PageHeaderControl)) {
 				vettedControls = controls;
-			} else if (controlsElement.props && controlsElement.props.children) {
+			} else if (controlsChildren) {
 				const collected: ReactNode[] = [];
 
-				React.Children.forEach(controlsElement.props.children, (child) => {
+				React.Children.forEach(controlsChildren, (child) => {
 					if (isElementOfType(child, PageHeaderControl)) {
 						collected.push(child);
 					}

@@ -151,7 +151,7 @@ class Tile extends React.Component<
 					this.props.isComplete && this.props.variant !== 'info-only'
 						? 'slds-welcome-mat__tile_complete'
 						: null,
-					this.props.className as string
+					this.props.className
 				)}
 			>
 				{this.props.variant === 'info-only' ? (
@@ -169,4 +169,7 @@ class Tile extends React.Component<
 	}
 }
 
-export default Tile as React.ComponentType<WelcomeMatTileProps>;
+// The public type hides the props that `WelcomeMat` injects
+const PublicTile: React.ComponentType<WelcomeMatTileProps> = Tile;
+
+export default PublicTile;

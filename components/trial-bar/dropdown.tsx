@@ -3,21 +3,28 @@ import classNames from 'classnames';
 import Dropdown from '../menu-dropdown';
 import {
 	type MenuDropdownBaseProps,
-	type MenuDropdownProps,
+	type MenuDropdownContentProps,
+	type MenuDropdownSelectionProps,
 } from '../menu-dropdown/menu-dropdown';
 import Button from '../button';
 
 import { TRIAL_BAR_DROPDOWN } from '../../utilities/constants';
 
-export interface TrialBarDropdownProps extends Omit<
-	MenuDropdownBaseProps,
-	'inverse' | 'label' | 'trigger'
-> {
+/** The props that TrialBarDropdown adds to the MenuDropdown props */
+export interface TrialBarDropdownOwnProps {
 	/**
 	 * Label rendered on the dropdown trigger button.
 	 */
 	label?: string;
 }
+
+export type TrialBarDropdownProps = Omit<
+	MenuDropdownBaseProps,
+	'inverse' | 'label' | 'trigger' | 'multiple' | 'onSelect' | 'value'
+> &
+	MenuDropdownSelectionProps &
+	MenuDropdownContentProps &
+	TrialBarDropdownOwnProps;
 
 /**
  *  A `MenuDropdown` within the Trial Bar.
@@ -26,7 +33,7 @@ const TrialBarDropdown = (props: TrialBarDropdownProps) => {
 	const { label, triggerClassName, ...rest } = props;
 	return (
 		<Dropdown
-			{...(rest as MenuDropdownProps)}
+			{...rest}
 			inverse
 			triggerClassName={classNames('slds-grid', triggerClassName)}
 			trigger={

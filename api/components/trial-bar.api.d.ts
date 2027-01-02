@@ -10,11 +10,12 @@ declare namespace TrialBarButton {
 export default TrialBarButton;
 
 // ── @salesforce/design-system-react/components/trial-bar/dropdown ──
-import { type MenuDropdownBaseProps } from "../menu-dropdown/menu-dropdown.js";
+import { type MenuDropdownBaseProps, type MenuDropdownContentProps, type MenuDropdownSelectionProps } from "../menu-dropdown/menu-dropdown.js";
 import { TRIAL_BAR_DROPDOWN } from "../../utilities/constants.js";
-export interface TrialBarDropdownProps extends Omit<MenuDropdownBaseProps, "inverse" | "label" | "trigger"> {
+export interface TrialBarDropdownOwnProps {
     label?: string;
 }
+export type TrialBarDropdownProps = Omit<MenuDropdownBaseProps, "inverse" | "label" | "trigger" | "multiple" | "onSelect" | "value"> & MenuDropdownSelectionProps & MenuDropdownContentProps & TrialBarDropdownOwnProps;
 declare function TrialBarDropdown(props: TrialBarDropdownProps): import("react").JSX.Element;
 declare namespace TrialBarDropdown {
     export { TRIAL_BAR_DROPDOWN as displayName };

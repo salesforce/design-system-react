@@ -126,6 +126,8 @@ const AccordionPanel = ({
 
 AccordionPanel.displayName = ACCORDION_PANEL;
 
-export default AccordionPanel as (
-	props: AccordionPanelProps
-) => React.ReactElement;
+// The public type hides the props that `Accordion` injects
+const PublicAccordionPanel: (props: AccordionPanelProps) => React.ReactElement =
+	AccordionPanel;
+
+export default PublicAccordionPanel;

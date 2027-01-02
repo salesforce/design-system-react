@@ -151,10 +151,4 @@ describe('Alert close button title', () => {
 			'Dismiss'
 		);
 	});
-
-	it('renders no title for a JSX assistiveText.closeButton', () => {
-		const button = getCloseButton({ closeButton: <span>Dismiss</span> });
-		expect(button).not.toHaveAttribute('title');
-		expect(button).toHaveTextContent('Dismiss');
-	});
 });

@@ -104,6 +104,18 @@ export type TooltipRequestCloseTrigger =
 /**
  * Data passed to `onRequestClose`
  */
+/**
+ * The event passed to `onRequestClose`. For `clickOutside` it is the native `mousedown` or
+ * `touchstart` event. It is `undefined` when the dialog closes without an event.
+ */
+export type TooltipRequestCloseEvent =
+	| MouseEvent<HTMLElement>
+	| FocusEvent<HTMLElement>
+	| KeyboardEvent<HTMLElement>
+	| globalThis.MouseEvent
+	| globalThis.TouchEvent
+	| undefined;
+
 export interface TooltipRequestCloseData {
 	/** What caused the close request */
 	trigger: TooltipRequestCloseTrigger;
@@ -209,15 +221,11 @@ export interface TooltipProps {
 	) => void;
 	/**
 	 * Called when the tooltip requests to close (mouse leave, blur, Escape, click outside), controlled
-	 * or not. `data.trigger` says why. `event` is `undefined` for `clickOutside`. A controlled tooltip
-	 * closes only if the parent sets `isOpen` to `false`.
+	 * or not. `data.trigger` says why. For `clickOutside`, `event` is the native `mousedown` or
+	 * `touchstart` event. A controlled tooltip closes only if the parent sets `isOpen` to `false`.
 	 */
 	onRequestClose?: (
-		event:
-			| MouseEvent<HTMLElement>
-			| FocusEvent<HTMLElement>
-			| KeyboardEvent<HTMLElement>
-			| undefined,
+		event: TooltipRequestCloseEvent,
 		data: TooltipRequestCloseData
 	) => void;
 	/**
@@ -432,14 +440,7 @@ const Tooltip = ({
 	);
 
 	const requestClose = useCallback(
-		(
-			event:
-				| MouseEvent<HTMLElement>
-				| FocusEvent<HTMLElement>
-				| KeyboardEvent<HTMLElement>
-				| undefined,
-			trigger: TooltipRequestCloseTrigger
-		) => {
+		(event: TooltipRequestCloseEvent, trigger: TooltipRequestCloseTrigger) => {
 			if (isUnmountingRef.current || !isOpenRef.current) {
 				return;
 			}
@@ -470,7 +471,7 @@ const Tooltip = ({
 	const handleClickOutside = useCallback(
 		(event: globalThis.MouseEvent | TouchEvent) => {
 			clearTooltipTimeout();
-			requestClose(event as unknown as MouseEvent<HTMLElement>, 'clickOutside');
+			requestClose(event, 'clickOutside');
 		},
 		[requestClose]
 	);
@@ -479,9 +480,9 @@ const Tooltip = ({
 	});
 
 	const handleDialogMouseLeave = useCallback(
-		(event: MouseEvent) => {
+		(event: MouseEvent<HTMLElement>) => {
 			clearTooltipTimeout();
-			requestClose(event as MouseEvent<HTMLElement>, 'mouseLeave');
+			requestClose(event, 'mouseLeave');
 		},
 		[requestClose]
 	);
@@ -518,11 +519,11 @@ const Tooltip = ({
 			clearTooltipTimeout();
 
 			tooltipTimeoutRef.current = setTimeout(() => {
-				const relatedTarget = (e as MouseEvent<HTMLElement>)
-					.relatedTarget as HTMLElement | null;
+				const { relatedTarget } = e;
 				const isHoveringTooltip =
-					relatedTarget?.classList?.contains('slds-popover_tooltip') ||
-					relatedTarget?.classList?.contains('slds-popover__body');
+					relatedTarget instanceof Element &&
+					(relatedTarget.classList.contains('slds-popover_tooltip') ||
+						relatedTarget.classList.contains('slds-popover__body'));
 
 				if (!isHoveringTooltip) {
 					requestClose(e, trigger);
@@ -561,8 +562,7 @@ const Tooltip = ({
 	const saveTriggerRef = useCallback(
 		(component: HTMLDivElement | null) => {
 			if (component && triggerRef.current !== component) {
-				(triggerRef as React.RefObject<HTMLDivElement | null>).current =
-					component;
+				triggerRef.current = component;
 				// Dialog/Popper.js cannot place the popover until
 				// the trigger/target DOM node is mounted.
 				if (!triggerRendered) {
@@ -594,8 +594,7 @@ const Tooltip = ({
 			return null;
 		}
 
-		const alignment = align.split(' ')[0] as
-			'top' | 'bottom' | 'left' | 'right';
+		const alignment = align.split(' ')[0];
 		const nubbinContainerStyles: CSSProperties = {
 			height: '0',
 			position: 'relative',
@@ -689,14 +688,7 @@ const Tooltip = ({
 				<TooltipTrigger
 					render={
 						// eslint-disable-next-line jsx-a11y/anchor-is-valid -- SLDS tooltip markup uses an anchor for the clickable trigger
-						<a
-							href="#"
-							onClick={
-								EventUtil.trappedHandler(
-									onClickTrigger
-								) as React.MouseEventHandler<HTMLAnchorElement>
-							}
-						>
+						<a href="#" onClick={EventUtil.trappedHandler(onClickTrigger)}>
 							<Icon
 								category="utility"
 								colorVariant={iconColorVariant}
@@ -822,4 +814,7 @@ const Tooltip = ({
 
 Tooltip.displayName = POPOVER_TOOLTIP;
 
-export default Tooltip as React.FC<TooltipProps>;
+// The public type hides the injected props
+const PublicTooltip: React.FC<TooltipProps> = Tooltip;
+
+export default PublicTooltip;

@@ -77,7 +77,7 @@ export interface BuilderHeaderProps {
 	/** Event handlers */
 	events?: BuilderHeaderEvents;
 	/** Icon category */
-	iconCategory?: string;
+	iconCategory?: IconCategory;
 	/** Icon CSS classes */
 	iconClassName?: string | string[] | Record<string, boolean>;
 	/** Icon name */
@@ -158,17 +158,13 @@ const BuilderHeader = ({
 	});
 
 	const resolvedIconPath = iconPath || undefined;
-	const resolvedIconCategory = (iconPath ? undefined : iconCategory) as
-		IconCategory | undefined;
+	const resolvedIconCategory = iconPath ? undefined : iconCategory;
 	const resolvedIconName = iconPath ? undefined : iconName;
 
 	return (
 		<div style={{ position: 'relative', height: '100px' }}>
 			<div
-				className={classNames(
-					'slds-builder-header_container',
-					className as string
-				)}
+				className={classNames('slds-builder-header_container', className)}
 				style={style}
 			>
 				<header className="slds-builder-header">
@@ -182,7 +178,7 @@ const BuilderHeader = ({
 										'slds-icon_container',
 										'slds-icon-utility-builder',
 										'slds-current-color',
-										iconClassName as string
+										iconClassName
 									)}
 									name={resolvedIconName}
 									path={resolvedIconPath}

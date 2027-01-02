@@ -118,9 +118,12 @@ export type DynamicIconProps =
 const DynamicIcon = (props: DynamicIconProps): React.ReactElement => {
 	const { assistiveText, className, isPaused, isStatic, title, variant } =
 		props;
-	const { scorePolarity } = props as DynamicIconScoreProps;
-	const { strengthLevel } = props as DynamicIconStrengthProps;
-	const { trendDirection } = props as DynamicIconTrendProps;
+	const scorePolarity =
+		props.variant === 'score' ? props.scorePolarity : undefined;
+	const strengthLevel =
+		props.variant === 'strength' ? props.strengthLevel : undefined;
+	const trendDirection =
+		props.variant === 'trend' ? props.trendDirection : undefined;
 	const getIconChildren = (): ReactNode[] => {
 		const children: ReactNode[] = [];
 		let defaultAssistiveText =
@@ -240,7 +243,7 @@ const DynamicIcon = (props: DynamicIconProps): React.ReactElement => {
 
 	let element: 'span' | 'div' | 'button' = 'span';
 
-	if (variant === 'waffle') {
+	if (props.variant === 'waffle') {
 		classes.unshift('slds-button', 'slds-icon-waffle_container');
 		element = 'button';
 		// Pass `onClick` and the other `<button>` attributes through
@@ -252,7 +255,7 @@ const DynamicIcon = (props: DynamicIconProps): React.ReactElement => {
 			title: _title,
 			variant: _variant,
 			...buttonProps
-		} = props as DynamicIconWaffleProps;
+		} = props;
 		Object.assign(iconProps, buttonProps);
 		iconProps.type = 'button';
 	} else {

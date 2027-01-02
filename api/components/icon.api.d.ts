@@ -96,7 +96,7 @@ export interface InputIconClickableProps extends InputIconBaseProps, Omit<Button
     buttonRef?: (node: HTMLButtonElement | null) => void;
     type?: "button" | "submit" | "reset";
 }
-export interface InputIconDecorativeProps extends InputIconBaseProps, Omit<SVGProps<SVGSVGElement>, "name" | "path" | "onClick"> {
+export interface InputIconDecorativeProps extends InputIconBaseProps, Omit<SVGProps<SVGSVGElement>, "name" | "path" | "onClick" | "ref"> {
     assistiveText?: Record<string, string>;
     icon?: IconInlineData;
     direction?: Direction;
@@ -106,7 +106,7 @@ export interface InputIconDecorativeProps extends InputIconBaseProps, Omit<SVGPr
     title?: string;
 }
 export type InputIconProps = InputIconClickableProps | InputIconDecorativeProps;
-declare function InputIcon({ category, variant, iconPosition, name, path, onClick, ...restProps }: InputIconProps): React.ReactElement;
+declare function InputIcon(props: InputIconProps): React.ReactElement;
 declare namespace InputIcon {
     export { ICON_INPUT as displayName };
 }

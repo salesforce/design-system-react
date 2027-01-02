@@ -11,7 +11,6 @@ import React, {
 	type ReactNode,
 	type ReactElement,
 	type KeyboardEvent,
-	type ChangeEvent,
 } from 'react';
 
 import assign from 'lodash.assign';
@@ -20,7 +19,7 @@ import classNames from 'classnames';
 import Dialog from '../utilities/private/dialog';
 import CalendarWrapper from './private/calendar-wrapper';
 import InputIcon from '../icon/input-icon';
-import Input from '../input';
+import Input, { type InputChangeData } from '../input';
 
 import checkProps from './check-props';
 import componentDoc from './component.json';
@@ -32,6 +31,7 @@ import lowPriorityWarning from '../../utilities/warning/low-priority-warning';
 import { DATE_PICKER } from '../../utilities/constants';
 import { IconSettingsContext } from '../icon-settings';
 import { useClickOutside, useControllableState } from '../../utilities/hooks';
+import { getElementProps, isRecord } from '../../utilities/element-prop';
 
 // ===== Types =====
 
@@ -399,11 +399,7 @@ const Datepicker: React.FC<DatePickerProps> = (props) => {
 	// Check props on mount (only in development)
 	useEffect(() => {
 		if (typeof checkProps === 'function') {
-			checkProps(
-				DATE_PICKER,
-				props as unknown as Record<string, unknown>,
-				componentDoc
-			);
+			checkProps(DATE_PICKER, props, componentDoc);
 		}
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, []);
@@ -527,8 +523,9 @@ const Datepicker: React.FC<DatePickerProps> = (props) => {
 	);
 
 	const handleInputChange = useCallback(
-		(event: ChangeEvent<HTMLInputElement>) => {
-			const text = event.target.value;
+		(event: React.SyntheticEvent, data: InputChangeData) => {
+			// Input sets `data.value` to the input element's value
+			const text = data.value;
 			// Clearing the input requests no date. `parser` is typed to return a `Date`, but guard
 			// against parsers that return `null` for partial input.
 			const parsedDate = text === '' ? null : parser(text);
@@ -702,10 +699,7 @@ const Datepicker: React.FC<DatePickerProps> = (props) => {
 			portalMount,
 		};
 
-		return (
-			// eslint-disable-next-line @typescript-eslint/no-explicit-any
-			<Dialog {...(dialogProps as any)}>{getDatePicker()}</Dialog>
-		);
+		return <Dialog {...dialogProps}>{getDatePicker()}</Dialog>;
 	}, [
 		menuPosition,
 		disabled,
@@ -761,32 +755,29 @@ const Datepicker: React.FC<DatePickerProps> = (props) => {
 			required,
 		};
 
-		const inputRenderProps = (input?.props || {}) as Record<string, unknown>;
+		const inputRenderProps = input ? getElementProps(input) : {};
 
 		// The `input` element's props win, except `onChange` and
 		// `inputRef`: the picker needs its own to track typed text and to return focus to the input
 		// on close, so both are called.
-		const consumerProps = inputRenderProps;
-		const consumerOnChange = consumerProps.onChange as
-			((...args: unknown[]) => void) | undefined;
-		const consumerInputRef = consumerProps.inputRef as
-			React.Ref<HTMLInputElement> | undefined;
+		const consumerOnChange = inputRenderProps.onChange;
+		const consumerInputRef = inputRenderProps.inputRef;
 
 		return {
 			...defaultInputProps,
 			...topLevelDeprecatedComponentProps,
 			...inputRenderProps,
-			onChange: (event: ChangeEvent<HTMLInputElement>, ...rest: unknown[]) => {
-				consumerOnChange?.(event, ...rest);
-				handleInputChange(event);
+			onChange: (event: React.SyntheticEvent, data: InputChangeData) => {
+				if (typeof consumerOnChange === 'function') {
+					consumerOnChange(event, data);
+				}
+				handleInputChange(event, data);
 			},
 			inputRef: (component: HTMLInputElement | null) => {
 				if (typeof consumerInputRef === 'function') {
 					consumerInputRef(component);
-				} else if (consumerInputRef) {
-					(
-						consumerInputRef as React.RefObject<HTMLInputElement | null>
-					).current = component;
+				} else if (isRecord(consumerInputRef)) {
+					consumerInputRef.current = component;
 				}
 				setInputRefCallback(component);
 			},
@@ -814,8 +805,7 @@ const Datepicker: React.FC<DatePickerProps> = (props) => {
 
 	const inputProps = getInputProps();
 
-	// eslint-disable-next-line @typescript-eslint/no-explicit-any
-	const inputToRender = <Input {...(inputProps as any)} />;
+	const inputToRender = <Input {...inputProps} />;
 
 	return (
 		<div

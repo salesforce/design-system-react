@@ -2,6 +2,7 @@ import React, { useEffect, type ReactNode } from 'react';
 
 import { BUILDER_HEADER_TOOLBAR } from '../../utilities/constants';
 import isElementOfType from '../../utilities/is-element-of-type';
+import { getStringProp } from '../../utilities/element-prop';
 import type { ChildrenOf } from '../../types/common';
 import ButtonGroup, { type ButtonGroupProps } from '../button-group';
 import checkProps from './check-props';
@@ -71,7 +72,7 @@ const BuilderHeaderToolbar = ({
 							role="group"
 							// `label` isn't a ButtonGroup prop (ButtonGroup ignores it);
 							// the toolbar reads it as the group's accessible name
-							aria-label={(child.props as { label?: string }).label}
+							aria-label={getStringProp(child, 'label')}
 						>
 							{child}
 						</div>
