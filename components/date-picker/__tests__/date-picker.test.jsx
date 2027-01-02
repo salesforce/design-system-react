@@ -7,14 +7,12 @@ import Datepicker from '../index';
 import Input from '../../input';
 import KEYS from '../../../utilities/key-code';
 
-// eslint-disable-next-line camelcase
-import UNSAFE_DirectionSettings from '../../utilities/UNSAFE_direction';
+import DirectionSettings from '../../direction-settings';
 
 const makeRtl = (component) => (
-	// eslint-disable-next-line
-	<UNSAFE_DirectionSettings.Provider value="rtl">
+	<DirectionSettings direction="rtl">
 		<div dir="rtl">{component}</div>
-	</UNSAFE_DirectionSettings.Provider>
+	</DirectionSettings>
 );
 
 const defaultProps = {

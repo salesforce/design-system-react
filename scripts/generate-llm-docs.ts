@@ -108,7 +108,7 @@ const RULES = 'docs/llms-rules.md';
 
 /** The llms.txt index sections. A test fails when a component is in none. */
 const GROUPS: Record<string, string[]> = {
-	'App setup': ['icon-settings', 'portal-settings'],
+	'App setup': ['direction-settings', 'icon-settings', 'portal-settings'],
 	Forms: [
 		'button',
 		'button-group',

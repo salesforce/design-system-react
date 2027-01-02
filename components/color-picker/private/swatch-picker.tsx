@@ -6,8 +6,8 @@ import KEYS from '../../../utilities/key-code';
 import EventUtil from '../../../utilities/event';
 import { ColorPickerWorkingColor, ColorPickerLabels } from '../types';
 
-import { DIRECTIONS } from '../../utilities/UNSAFE_direction';
-import LanguageDirection from '../../utilities/UNSAFE_direction/private/language-direction';
+import useDirection from '../../direction-settings/private/use-direction';
+import logicalArrowKey from '../../../utilities/key-direction';
 
 export interface SwatchPickerProps {
 	/** Id of the element that names the swatch listbox */
@@ -23,8 +23,6 @@ export interface SwatchPickerProps {
 	) => void;
 	/** Array of hex color values for the swatch options */
 	swatchColors: string[];
-	/** Text direction (from LanguageDirection HOC) */
-	direction?: string;
 }
 
 /**
@@ -36,8 +34,8 @@ const SwatchPicker: React.FC<SwatchPickerProps> = ({
 	labels,
 	onSelect,
 	swatchColors,
-	direction,
 }) => {
+	const direction = useDirection();
 	const swatchColorRefs = useRef<Record<string, HTMLAnchorElement | null>>({});
 
 	const selectPreviousColor = useCallback(
@@ -80,30 +78,23 @@ const SwatchPicker: React.FC<SwatchPickerProps> = ({
 		(event: React.KeyboardEvent) => {
 			const keyDownCallbacks: Record<string, () => void> = {
 				[KEYS.RIGHT]: () => {
-					if (direction === DIRECTIONS.RTL) {
-						selectNextColor(event);
-					} else {
-						selectPreviousColor(event);
-					}
+					selectPreviousColor(event);
 				},
 				[KEYS.DOWN]: () => {
 					selectPreviousColor(event);
 				},
 				[KEYS.LEFT]: () => {
-					if (direction === DIRECTIONS.RTL) {
-						selectPreviousColor(event);
-					} else {
-						selectNextColor(event);
-					}
+					selectNextColor(event);
 				},
 				[KEYS.UP]: () => {
 					selectNextColor(event);
 				},
 			};
 
-			if (event.key && keyDownCallbacks[event.key]) {
+			const key = logicalArrowKey(event.key, direction);
+			if (key && keyDownCallbacks[key]) {
 				EventUtil.trapEvent(event);
-				keyDownCallbacks[event.key]();
+				keyDownCallbacks[key]();
 			}
 		},
 		[direction, selectNextColor, selectPreviousColor]
@@ -147,4 +138,4 @@ const SwatchPicker: React.FC<SwatchPickerProps> = ({
 
 SwatchPicker.displayName = 'SLDSSwatchPicker';
 
-export default LanguageDirection(SwatchPicker);
+export default SwatchPicker;

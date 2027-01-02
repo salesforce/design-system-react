@@ -55,6 +55,7 @@ export const DATE_PICKER = 'SLDSDatePicker';
 export const DEPRECATED_WARNING = 'SLDSDeprecatedWarning';
 export const DYNAMIC_ICON = 'SLDSDynamicIcon';
 export const DIALOG = 'SLDSDialog';
+export const DIRECTION_SETTINGS = 'SLDSDirectionSettings';
 export const FILES = 'SLDSFiles';
 export const FILES_FILE = `SLDSFilesFile`;
 export const FILES_MORE = `SLDSFilesMore`;

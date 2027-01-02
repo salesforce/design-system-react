@@ -13,7 +13,7 @@ export type TriggerRender<P> = ReactElement | ((props: P) => ReactNode);
 
 /**
  * A text direction: left-to-right (`'ltr'`) or right-to-left (`'rtl'`). The
- * value of the `UNSAFE_DirectionSettings` context.
+ * `direction` of `DirectionSettings`.
  */
 export type Direction = 'ltr' | 'rtl';
 

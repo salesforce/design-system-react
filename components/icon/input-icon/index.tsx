@@ -80,7 +80,7 @@ export interface InputIconDecorativeProps
 	assistiveText?: Record<string, string>;
 	/** Inline SVG data to render in place of the sprite icon `name`. */
 	icon?: IconInlineData;
-	/** Text direction. `UNSAFE_DirectionSettings` sets it. */
+	/** Ignored: `DirectionSettings` sets the direction. */
 	direction?: Direction;
 	/** CSS class names added to the `svg`. */
 	className?: string;

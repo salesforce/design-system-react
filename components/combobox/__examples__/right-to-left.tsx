@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import {
 	Combobox,
-	UNSAFE_DirectionSettings,
+	DirectionSettings,
 	type ComboboxOption,
 } from '@salesforce/design-system-react';
 
@@ -13,13 +13,14 @@ const picklistOptions = [
 	{ id: '5', label: 'Option Five' },
 ];
 
-// Combobox rendered in RTL mode. Note: the static SLDS 2 CSS is LTR-only,
-// so some visuals may look off — this exercises the component's RTL wiring.
+// `DirectionSettings` sets the direction for the component's keyboard and menu
+// placement; `dir="rtl"` sets the layout. The SLDS stylesheet is left-to-right
+// only, so some visuals look off without a right-to-left SLDS build.
 export default function ComboboxRightToLeft() {
 	const [selection, setSelection] = useState<ComboboxOption[]>([]);
 
 	return (
-		<UNSAFE_DirectionSettings.Provider value="rtl">
+		<DirectionSettings direction="rtl">
 			<div dir="rtl" style={{ width: '300px' }}>
 				<Combobox
 					id="rtl-combobox"
@@ -34,6 +35,6 @@ export default function ComboboxRightToLeft() {
 					}}
 				/>
 			</div>
-		</UNSAFE_DirectionSettings.Provider>
+		</DirectionSettings>
 	);
 }

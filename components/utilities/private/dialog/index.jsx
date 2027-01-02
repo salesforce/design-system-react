@@ -4,7 +4,13 @@ import React from 'react';
 
 import PropTypes from 'prop-types';
 
-import { computePosition, autoUpdate, flip, shift } from '@floating-ui/dom';
+import {
+	computePosition,
+	autoUpdate,
+	flip,
+	shift,
+	platform,
+} from '@floating-ui/dom';
 import { dequal as isEqual } from 'dequal';
 
 // ### classNames
@@ -27,9 +33,7 @@ import { DIALOG } from '../../../../utilities/constants';
 
 // #### Dialog doesn't pass down <IconSettings> context so repassing it here.
 import IconSettings, { IconSettingsContext } from '../../../icon-settings';
-// eslint-disable-next-line camelcase
-import UNSAFE_DirectionSettings, { DIRECTIONS } from '../../UNSAFE_direction';
-import LanguageDirection from '../../UNSAFE_direction/private/language-direction';
+import useDirection from '../../../direction-settings/private/use-direction';
 
 /*
  * A Dialog is content that is separate from the typical flow of a page. It typically overlays other elements in the document flow. This is achieved with elevation (`z-index`) and one of the following: relative position, absolute position, or a new top-level React render tree (portal). A boundary element is a scrolling ancestor element or the edge of the browser (window/viewport). This element typically has an overflow (overflow-y/overflow-x) style that is scroll, hidden, or auto. Inverted placement is the flipping of the overlay element from top to bottom or left to right in order stay within a boundary element.
@@ -104,8 +108,9 @@ class Dialog extends React.Component {
 		containerProps: PropTypes.object,
 		/**
 		 * Establishes directional context for component. Defaults to left-to-right.
+		 * The wrapper below sets it from `DirectionSettings`.
 		 */
-		direction: PropTypes.oneOf([DIRECTIONS.LTR, DIRECTIONS.RTL]),
+		direction: PropTypes.oneOf(['ltr', 'rtl']),
 		/**
 		 * Will show the nubbin pointing from the dialog to the reference element. Positioning and offsets will be handled.
 		 */
@@ -197,7 +202,7 @@ class Dialog extends React.Component {
 
 	static defaultProps = {
 		align: 'bottom left',
-		direction: DIRECTIONS.LTR,
+		direction: 'ltr',
 		offset: '0px 0px',
 		outsideClickIgnoreClass: 'ignore-react-onclickoutside',
 	};
@@ -440,6 +445,11 @@ class Dialog extends React.Component {
 		return computePosition(reference, floating, {
 			placement: requestedPlacement,
 			strategy: 'absolute',
+			// `mapPropToPopperPlacement` already flips the placement for
+			// `DirectionSettings`. Floating UI flips `start`/`end` again when the
+			// floating element's computed `direction` is `rtl` (as in a portal node
+			// with `dir="rtl"`), so tell it the layout is never right-to-left.
+			platform: { ...platform, isRTL: () => false },
 			// Flip (invert placement) and shift (nudge to stay in view) replace
 			// popper v1's `flip` + `preventOverflow` modifiers. Both are disabled
 			// when `hasStaticAlignment` is set, matching the prior behavior.
@@ -597,13 +607,10 @@ class Dialog extends React.Component {
 						}),
 						{}
 					);
+				// `createPortal` keeps the React context, so `DirectionSettings`
+				// reaches the portal contents, and `Portal` sets `dir` on its node.
 				const wrapped = (
-					// eslint-disable-next-line
-					<UNSAFE_DirectionSettings.Provider value={this.props.direction}>
-						<IconSettings {...truthyIconSettingsContext}>
-							{contents}
-						</IconSettings>
-					</UNSAFE_DirectionSettings.Provider>
+					<IconSettings {...truthyIconSettingsContext}>{contents}</IconSettings>
 				);
 				return (
 					<Portal onOpen={this.handleOpen} portalMount={this.props.portalMount}>
@@ -619,4 +626,12 @@ class Dialog extends React.Component {
 
 Dialog.contextType = IconSettingsContext;
 
-export default LanguageDirection(Dialog);
+// Reads the direction from `DirectionSettings`. It overrides a `direction`
+// prop, as the `LanguageDirection` HOC did.
+const DialogWithDirection = (props) => (
+	<Dialog {...props} direction={useDirection()} />
+);
+
+DialogWithDirection.displayName = DIALOG;
+
+export default DialogWithDirection;

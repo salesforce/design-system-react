@@ -236,6 +236,21 @@ under "Several components".
         `Input` cannot mark the field invalid. Add an optional `aria-invalid` that overrides
         the `errorText` default (also unblocks the `color-picker` item).
 
+- [ ] Right-to-left follow-ups to `DirectionSettings` (11.0.0-rc.7). These Left and Right
+      arrow handlers ignore the direction. Each fix changes runtime behavior, so give each its
+      own PR with a browser test, and pass the key through `logicalArrowKey`
+      (`utilities/key-direction.ts`).
+  - [ ] `tree` — expand and collapse (`private/item.tsx`, `private/render-branch.tsx`).
+  - [ ] `tabs` — the previous and next tab (`index.tsx`).
+  - [ ] `carousel` — the previous and next panel (`index.tsx`).
+  - [ ] `progress-indicator` — the roving tab index (`private/use-roving-tab-index.ts`).
+  - [ ] `color-picker` — the saturation and value grid (`private/hsv-color.tsx`).
+  - [ ] `pill` — the previous and next pill (`components/utilities/pill/index.tsx`, used by
+        `pill-container`).
+  - [ ] `simple-data-table` — the arrow keys, and the `scrollLeft` math at `index.tsx:1065`.
+        In RTL, `scrollLeft` is 0 or less.
+  - [ ] `slider` — check that the native range input flips its keys in RTL, and add a test.
+
 - [ ] Tests for `badge` and `breadcrumb` (already listed under the P2 test gaps below).
       **Partly done:** badge has tests; breadcrumb still has none.
 

@@ -122,6 +122,7 @@
     "./components/color-picker/private/*": null,
     "./components/combobox/private/*": null,
     "./components/date-picker/private/*": null,
+    "./components/direction-settings/private/*": null,
     "./components/files/private/*": null,
     "./components/filter/private/*": null,
     "./components/forms/private/*": null,

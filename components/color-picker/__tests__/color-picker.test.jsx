@@ -5,12 +5,12 @@ import { describe, it, expect, vi } from 'vitest';
 
 import ColorPicker from '../index';
 import KEYS from '../../../utilities/key-code';
-import UNSAFE_DirectionSettings from '../../utilities/UNSAFE_direction';
+import DirectionSettings from '../../direction-settings';
 
 const makeRtl = (component) => (
-	<UNSAFE_DirectionSettings.Provider value="rtl">
+	<DirectionSettings direction="rtl">
 		<div dir="rtl">{component}</div>
-	</UNSAFE_DirectionSettings.Provider>
+	</DirectionSettings>
 );
 
 const selectors = {

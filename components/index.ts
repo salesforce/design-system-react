@@ -66,6 +66,9 @@ export {
 	/** @deprecated The root `SLDSDatepicker` export is deprecated. Use `SLDSDatePicker`. 11.0.0 removes the export. */
 	default as SLDSDatepicker,
 } from './date-picker';
+export { default as DirectionSettings } from './direction-settings';
+export { default as SLDSDirectionSettings } from './direction-settings';
+export { DirectionSettingsContext } from './direction-settings';
 export { default as DockedComposer } from './docked-composer';
 export { default as SLDSDockedComposer } from './docked-composer';
 export {
@@ -226,6 +229,8 @@ export { default as TrialBarButton } from './trial-bar/button';
 export { default as SLDSTrialBarButton } from './trial-bar/button';
 export { default as TrialBarDropdown } from './trial-bar/dropdown';
 export { default as SLDSTrialBarDropdown } from './trial-bar/dropdown';
+/** @deprecated The `UNSAFE_DirectionSettings` export is deprecated. Use `DirectionSettings` (`<DirectionSettings direction="rtl">`). 11.0.0 removes the export. */
+// eslint-disable-next-line local/no-deprecated -- re-exports the deprecated `UNSAFE_DirectionSettings` until 11.0
 export { default as UNSAFE_DirectionSettings } from './utilities/UNSAFE_direction';
 /** @deprecated The root `UtilityIcon` export is deprecated. Use `Icon`. 11.0.0 removes the export, not the internal component. */
 // eslint-disable-next-line local/no-deprecated -- re-exports the deprecated `UtilityIcon` until 11.0
@@ -408,6 +413,7 @@ export type {
 	DatePickerRequestOpenData,
 	DatePickerRequestOpenTrigger,
 } from './date-picker';
+export type { DirectionSettingsProps } from './direction-settings';
 export type {
 	DockedComposerAssistiveText,
 	DockedComposerEvents,
