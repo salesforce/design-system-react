@@ -17,6 +17,7 @@ import type {
 	ComboboxOption,
 	ComboboxOptionIcon,
 } from '../types';
+import type { ClassNameValue } from '../../../types/common';
 
 export interface MenuAssistiveText {
 	loadingMenuItems?: string;
@@ -35,9 +36,9 @@ export interface MenuProps {
 	/** Assistive text for accessibility */
 	assistiveText?: MenuAssistiveText;
 	/** CSS classes to be added to menu sub header span tag */
-	classNameMenuSubHeader?: string | string[] | Record<string, boolean>;
+	classNameMenuSubHeader?: ClassNameValue;
 	/** CSS classes for menu */
-	classNameMenu?: string | string[] | Record<string, boolean>;
+	classNameMenu?: ClassNameValue;
 	/** Sets the dialog width */
 	inheritWidthOf?: 'target' | 'menu' | 'none';
 	/** Id used for assistive technology */

@@ -32,6 +32,7 @@ import checkProps from './check-props';
 import { INPUT } from '../../utilities/constants';
 import KEYS from '../../utilities/key-code';
 import componentDoc from './component.json';
+import type { ClassNameValue } from '../../types/common';
 
 const COUNTER = 'counter';
 const DECREMENT = 'Decrement';
@@ -112,7 +113,7 @@ export interface InputBaseProps {
 	/** Elements added after the input */
 	children?: ReactNode;
 	/** CSS classes for the outer container */
-	className?: string | string[] | Record<string, boolean>;
+	className?: ClassNameValue;
 	/** Disables the input */
 	disabled?: boolean;
 	/** Error message (highlights input as error) */

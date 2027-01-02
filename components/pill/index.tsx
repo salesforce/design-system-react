@@ -16,6 +16,7 @@ import { PILL } from '../../utilities/constants';
 import UtilityIcon from '../utilities/private/utility-icon';
 import KEYS from '../../utilities/key-code';
 import EventUtil from '../../utilities/event';
+import type { ClassNameValue } from '../../types/common';
 
 /**
  * Pill variant types
@@ -49,7 +50,7 @@ interface PillBaseProps {
 	/** Use bare styling */
 	bare?: boolean;
 	/** CSS classes for the pill */
-	className?: string | string[] | Record<string, boolean>;
+	className?: ClassNameValue;
 	/** Show error styling */
 	hasError?: boolean;
 	/** Blur callback */

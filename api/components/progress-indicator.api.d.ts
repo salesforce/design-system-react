@@ -3,6 +3,7 @@
 // ── @salesforce/design-system-react/components/progress-indicator ──
 import React, { type ReactNode } from "react";
 import { PROGRESS_INDICATOR } from "../../utilities/constants.js";
+import type { ClassNameValue } from "../../types/common.js";
 export type ProgressIndicatorOrientation = "horizontal" | "vertical";
 export type ProgressIndicatorType = "base" | "path";
 export type ProgressIndicatorVariant = "base" | "modal" | "setup-assistant" | "shade";
@@ -42,7 +43,7 @@ export interface ProgressIndicatorStepEventData {
 export type StepEventData = ProgressIndicatorStepEventData;
 interface ProgressIndicatorBaseProps {
     assistiveText?: ProgressIndicatorAssistiveText;
-    className?: string | string[] | Record<string, boolean>;
+    className?: ClassNameValue;
     completedSteps?: ProgressIndicatorStep[];
     id?: string;
     labels?: ProgressIndicatorLabels;

@@ -4,11 +4,12 @@
 import React from "react";
 import type { IconInlineData } from "../index.js";
 import { BUTTON_ICON } from "../../../utilities/constants.js";
+import type { ClassNameValue } from "../../../types/common.js";
 export interface ButtonIconProps {
     category?: "action" | "custom" | "doctype" | "standard" | "utility";
     hint?: boolean;
     icon?: IconInlineData;
-    className?: unknown[] | Record<string, unknown> | string;
+    className?: ClassNameValue;
     inverse?: boolean;
     name?: string;
     path?: string;
@@ -24,7 +25,7 @@ export default ButtonIcon;
 // ── @salesforce/design-system-react/components/icon ──
 import React, { type CSSProperties, type SVGProps } from "react";
 import { ICON } from "../../utilities/constants.js";
-import type { IconCategory } from "../../types/common.js";
+import type { ClassNameValue, IconCategory } from "../../types/common.js";
 import type { Direction } from "../utilities/UNSAFE_direction/index.js";
 export type { IconCategory };
 export type IconInlineShape = Record<string, unknown>;
@@ -55,9 +56,9 @@ export interface IconProps {
         label?: string;
     };
     category?: IconCategory;
-    className?: string | string[] | Record<string, boolean>;
+    className?: ClassNameValue;
     colorVariant?: IconColorVariant;
-    containerClassName?: string | string[] | Record<string, boolean>;
+    containerClassName?: ClassNameValue;
     containerStyle?: CSSProperties;
     icon?: IconInlineData;
     inverse?: boolean;

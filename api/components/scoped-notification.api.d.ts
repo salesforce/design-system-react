@@ -4,13 +4,14 @@
 import React, { type ReactNode, type ReactElement } from "react";
 import { type IconProps } from "../icon/index.js";
 import { SCOPED_NOTIFICATION } from "../../utilities/constants.js";
+import type { ClassNameValue } from "../../types/common.js";
 export type ScopedNotificationTheme = "dark" | "light";
 export interface ScopedNotificationAssistiveText {
     icon?: string;
 }
 export interface ScopedNotificationProps {
     assistiveText?: ScopedNotificationAssistiveText;
-    className?: string | string[] | Record<string, boolean>;
+    className?: ClassNameValue;
     children?: ReactNode;
     icon?: ReactElement<IconProps>;
     theme?: ScopedNotificationTheme;

@@ -9,10 +9,11 @@ export type { TreeNodeId, TreeNode, TreeBranchNode, TreeItemNode, TreeAssistiveT
 // ── @salesforce/design-system-react/components/tree/tree ──
 import React from "react";
 import { TreeNode, TreeNodeId, TreeAssistiveText, TreeLabels, TreeNodeSelectData, TreeRequestToggleData, TreeSelectData, TreeExpandData, TreeScrollData } from "./types.js";
+import type { ClassNameValue } from "../../types/common.js";
 interface TreeBaseProps {
-    className?: string | string[] | Record<string, boolean>;
-    classNameList?: string | string[] | Record<string, boolean>;
-    listClassName?: string | string[] | Record<string, boolean>;
+    className?: ClassNameValue;
+    classNameList?: ClassNameValue;
+    listClassName?: ClassNameValue;
     getNodes?: (node: {
         nodes?: TreeNode[];
     }) => TreeNode[] | undefined;

@@ -3,7 +3,7 @@
 // ── @salesforce/design-system-react/components/setup-assistant ──
 import React, { type ReactNode, type MouseEvent } from "react";
 import { SETUP_ASSISTANT } from "../../utilities/constants.js";
-import type { ChildrenOf } from "../../types/common.js";
+import type { ChildrenOf, ClassNameValue } from "../../types/common.js";
 import { type SetupAssistantStepProps } from "./step.js";
 export interface SetupAssistantStepToggleEventData {
     index: number;
@@ -13,7 +13,7 @@ export interface SetupAssistantStepToggleEventData {
 export type StepToggleEventData = SetupAssistantStepToggleEventData;
 interface SetupAssistantBaseProps {
     children?: ChildrenOf<SetupAssistantStepProps>;
-    className?: string | string[] | Record<string, boolean>;
+    className?: ClassNameValue;
     id?: string;
     onStepToggleIsOpen?: (event: MouseEvent, data: SetupAssistantStepToggleEventData) => void;
 }
@@ -34,6 +34,7 @@ export default SetupAssistant;
 
 // ── @salesforce/design-system-react/components/setup-assistant/step ──
 import React, { type ReactNode, type SyntheticEvent } from "react";
+import type { ClassNameValue } from "../../types/common.js";
 export interface SetupAssistantStepAssistiveText {
     expandStep?: string;
 }
@@ -46,7 +47,7 @@ export interface SetupAssistantStepToggleData {
 export type StepToggleData = SetupAssistantStepToggleData;
 export interface SetupAssistantStepProps {
     assistiveText?: SetupAssistantStepAssistiveText;
-    className?: unknown[] | Record<string, unknown> | string;
+    className?: ClassNameValue;
     description?: string | ReactNode;
     estimatedTime?: string | ReactNode;
     heading?: string | ReactNode;

@@ -4,7 +4,7 @@
 import React, { useId, type ReactNode, type ReactElement } from 'react';
 import classNames from 'classnames';
 import { VISUAL_PICKER } from '../../utilities/constants';
-import type { ChildrenOf } from '../../types/common';
+import type { ChildrenOf, ClassNameValue } from '../../types/common';
 import type { CheckboxProps } from '../checkbox';
 import type { RadioProps } from '../radio';
 import type { VisualPickerLinkProps } from './link';
@@ -30,7 +30,7 @@ interface VisualPickerOptionsProps {
 	 */
 	children?: ChildrenOf<CheckboxProps | RadioProps>;
 	/** CSS classes for the `fieldset` */
-	className?: string | string[] | Record<string, boolean>;
+	className?: ClassNameValue;
 	/** Whether items are coverable on selection */
 	coverable?: boolean;
 	/** HTML id */

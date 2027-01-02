@@ -6,6 +6,7 @@ import classnames from 'classnames';
 
 import PageHeaderControl from '../control';
 import isElementOfType from '../../../utilities/is-element-of-type';
+import type { ClassNameValue } from '../../../types/common';
 
 const displayName = 'PageHeaderControls';
 
@@ -13,7 +14,7 @@ export interface PageHeaderControlsProps {
 	/**
 	 * Optional class name
 	 */
-	className?: unknown[] | Record<string, unknown> | string;
+	className?: ClassNameValue;
 	/**
 	 * Type of this controls component ('actions' or 'controls')
 	 */

@@ -209,7 +209,7 @@ export { default as SLDSWelcomeMatTile } from "./welcome-mat/tile.js";
 export { default as comboboxAddSubheadings } from "./combobox/add-subheadings.js";
 export { default as comboboxFilterAndLimit } from "./combobox/filter.js";
 export { default as log, } from "../utilities/log.js";
-export type { ChildrenOf, IconCategory, TriggerRender } from "../types/common.js";
+export type { ChildrenOf, ClassNameValue, IconCategory, TriggerRender, } from "../types/common.js";
 export type { AccordionProps } from "./accordion/index.js";
 export type { AccordionPanelProps, AccordionPanelInjectedProps, } from "./accordion/panel.js";
 export type { AlertVariant, AlertAssistiveText, AlertLabels, AlertProps, } from "./alert/index.js";

@@ -7,6 +7,7 @@
 // `components/utilities/private/menu-list`, which is not an entry point.
 
 import type { ComponentType, MouseEvent, ReactElement, ReactNode } from 'react';
+import type { ClassNameValue } from '../../types/common';
 import type { MenuDropdownOption } from '../menu-dropdown/menu-dropdown';
 
 /**
@@ -41,7 +42,7 @@ export interface ListItemProps {
 	/** Sets `aria-disabled` on the item's link. */
 	'aria-disabled'?: boolean;
 	/** Classes on the root `<li>`. */
-	className?: unknown[] | Record<string, unknown> | string;
+	className?: ClassNameValue;
 	/** Renders the link as a `menuitemcheckbox`, checked when `isSelected` is set. */
 	checkmark?: boolean;
 	/** The option the item renders. Passed to the label renderer. Defaults to `{}`. */

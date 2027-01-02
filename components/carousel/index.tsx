@@ -35,6 +35,7 @@ import warning from 'warning';
 import KEYS from '../../utilities/key-code';
 import EventUtil from '../../utilities/event';
 import { useControllableState } from '../../utilities/hooks';
+import type { ClassNameValue } from '../../types/common';
 
 /**
  * Carousel item data structure
@@ -140,7 +141,7 @@ export interface CarouselProps {
 	 */
 	autoplayInterval?: number;
 	/** CSS classes */
-	className?: string | string[] | Record<string, boolean>;
+	className?: ClassNameValue;
 	/**
 	 * Current panel index when the panel is controlled. When set, the carousel only changes panel when
 	 * this prop changes: update it from `onRequestPanelChange`. Leave it `undefined` for an uncontrolled

@@ -2,7 +2,7 @@
 
 // ── @salesforce/design-system-react/components/button ──
 import React, { type MouseEvent, type FocusEvent, type KeyboardEvent, type CSSProperties, type ReactNode, type ButtonHTMLAttributes } from "react";
-import type { IconCategory } from "../../types/common.js";
+import type { ClassNameValue, IconCategory } from "../../types/common.js";
 export type ButtonVariant = "base" | "link" | "neutral" | "brand" | "outline-brand" | "destructive" | "success" | "text-destructive" | "icon";
 export type ButtonIconVariant = "bare" | "container" | "border" | "border-filled" | "brand" | "more" | "global-header";
 export type ButtonIconSize = "xx-small" | "x-small" | "small" | "medium" | "large";
@@ -15,12 +15,12 @@ export interface ButtonAssistiveText {
 export interface ButtonBaseProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children" | "className" | "onClick" | "style" | "tabIndex" | "title" | "type"> {
     assistiveText?: ButtonAssistiveText;
     buttonRef?: (ref: HTMLButtonElement | null) => void;
-    className?: string | string[] | Record<string, boolean>;
+    className?: ClassNameValue;
     children?: ReactNode;
     disabled?: boolean;
     hint?: boolean;
     iconCategory?: IconCategory;
-    iconClassName?: string | string[] | Record<string, boolean>;
+    iconClassName?: ClassNameValue;
     iconName?: string;
     iconPath?: string;
     iconPosition?: ButtonIconPosition;

@@ -3,6 +3,7 @@
 // ── @salesforce/design-system-react/components/progress-bar ──
 import React, { type ReactNode, type CSSProperties } from "react";
 import { PROGRESS_BAR } from "../../utilities/constants.js";
+import type { ClassNameValue } from "../../types/common.js";
 export type ProgressBarThickness = "x-small" | "small" | "medium" | "large";
 export type ProgressBarRadius = "circular";
 export type ProgressBarColor = "success";
@@ -16,7 +17,7 @@ export interface ProgressBarLabels {
 }
 export interface ProgressBarProps {
     assistiveText?: ProgressBarAssistiveText;
-    className?: string | string[] | Record<string, boolean>;
+    className?: ClassNameValue;
     color?: ProgressBarColor;
     id?: string;
     labels?: ProgressBarLabels;

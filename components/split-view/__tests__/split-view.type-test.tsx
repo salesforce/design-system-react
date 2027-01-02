@@ -132,8 +132,8 @@ export const listboxClassNameArray = (
 
 export const listboxClassNameUnknown = (
 	<SplitViewListbox
-		// @ts-expect-error `className` takes `classnames` strings, arrays or flags
-		className={[42]}
+		// @ts-expect-error `className` takes `classnames` values, not symbols
+		className={[Symbol('list')]}
 		events={{ onSelect }}
 		options={leads}
 		selection={[]}

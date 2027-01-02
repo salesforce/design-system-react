@@ -80,10 +80,11 @@ export default PanelFilterList;
 // ── @salesforce/design-system-react/components/panel ──
 import React, { type ReactNode } from "react";
 import { PANEL } from "../../utilities/constants.js";
+import type { ClassNameValue } from "../../types/common.js";
 export type PanelVariant = "filters";
 export interface PanelProps {
     children?: ReactNode;
-    className?: string | string[] | Record<string, boolean>;
+    className?: ClassNameValue;
     variant?: PanelVariant;
 }
 declare function Panel({ children, className, variant, }: PanelProps): React.ReactElement;

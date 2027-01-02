@@ -14,6 +14,7 @@ export default List;
 
 // ── @salesforce/design-system-react/components/menu-list/types ──
 import type { ComponentType, MouseEvent, ReactElement, ReactNode } from "react";
+import type { ClassNameValue } from "../../types/common.js";
 import type { MenuDropdownOption } from "../menu-dropdown/menu-dropdown.js";
 export interface ListItemLabelProps {
     data?: MenuDropdownOption;
@@ -31,7 +32,7 @@ export interface MenuListIconConfig {
 }
 export interface ListItemProps {
     "aria-disabled"?: boolean;
-    className?: unknown[] | Record<string, unknown> | string;
+    className?: ClassNameValue;
     checkmark?: boolean;
     data?: MenuDropdownOption;
     disabled?: boolean;

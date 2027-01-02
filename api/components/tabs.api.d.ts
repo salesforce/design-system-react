@@ -3,7 +3,7 @@
 // ── @salesforce/design-system-react/components/tabs ──
 import React, { type MouseEvent, type KeyboardEvent } from "react";
 import type { TabsPanelProps } from "./panel.js";
-import type { ChildrenOf } from "../../types/common.js";
+import type { ChildrenOf, ClassNameValue } from "../../types/common.js";
 import { TABS } from "../../utilities/constants.js";
 export type TabsVariant = "default" | "scoped" | "vertical";
 export type TabChildProps = TabsPanelProps;
@@ -15,7 +15,7 @@ export interface TabsSelectData {
 }
 interface TabsBaseProps {
     children: ChildrenOf<TabsPanelProps>;
-    className?: string | string[] | Record<string, boolean>;
+    className?: ClassNameValue;
     id?: string;
     onSelect: (event: MouseEvent<HTMLDivElement> | KeyboardEvent<HTMLDivElement>, data: TabsSelectData) => void;
     variant?: TabsVariant;

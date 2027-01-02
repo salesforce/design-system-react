@@ -2,6 +2,7 @@
 
 // ── @salesforce/design-system-react/components/modal ──
 import { CSSProperties, ReactNode, MouseEvent, KeyboardEvent } from "react";
+import type { ClassNameValue } from "../../types/common.js";
 export type ModalAlign = "top" | "center";
 export type ModalSize = "small" | "medium" | "large";
 export type ModalPrompt = "success" | "warning" | "error" | "wrench" | "offline" | "info";
@@ -20,27 +21,27 @@ export interface ModalProps {
     ariaHideApp?: boolean;
     assistiveText?: ModalAssistiveText;
     children: ReactNode;
-    className?: string | string[] | Record<string, boolean>;
-    classNameContainer?: string | string[] | Record<string, boolean>;
-    classNameContent?: string | string[] | Record<string, boolean>;
-    classNameFooter?: string | string[] | Record<string, boolean>;
-    classNameHeader?: string | string[] | Record<string, boolean>;
-    classNamePortal?: string | string[] | Record<string, boolean>;
-    containerClassName?: string | string[] | Record<string, boolean>;
-    contentClassName?: string | string[] | Record<string, boolean>;
+    className?: ClassNameValue;
+    classNameContainer?: ClassNameValue;
+    classNameContent?: ClassNameValue;
+    classNameFooter?: ClassNameValue;
+    classNameHeader?: ClassNameValue;
+    classNamePortal?: ClassNameValue;
+    containerClassName?: ClassNameValue;
+    contentClassName?: ClassNameValue;
     contentStyle?: CSSProperties;
     directional?: boolean;
     disableClose?: boolean;
     dismissOnClickOutside?: boolean;
     onRequestClose?: (event: ModalRequestCloseEvent, data: ModalRequestCloseData) => void;
     footer?: ReactNode | ReactNode[];
-    footerClassName?: string | string[] | Record<string, boolean>;
+    footerClassName?: ClassNameValue;
     header?: ReactNode;
-    headerClassName?: string | string[] | Record<string, boolean>;
+    headerClassName?: ClassNameValue;
     id?: string;
     isOpen: boolean;
     parentSelector?: () => HTMLElement;
-    portalClassName?: string | string[] | Record<string, boolean>;
+    portalClassName?: ClassNameValue;
     prompt?: ModalPrompt;
     size?: ModalSize;
     styleContent?: CSSProperties;

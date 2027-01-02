@@ -13,6 +13,7 @@ import classnames from 'classnames';
 import { CAROUSEL_INDICATORS } from '../../../utilities/constants';
 import { type CarouselItemData } from '../index';
 import headingText from './heading-text';
+import type { ClassNameValue } from '../../../types/common';
 
 export interface CarouselIndicatorsProps {
 	/**
@@ -22,7 +23,7 @@ export interface CarouselIndicatorsProps {
 	/**
 	 * CSS classes that are applied to the component
 	 */
-	className?: string | string[] | Record<string, boolean>;
+	className?: ClassNameValue;
 	/**
 	 * Selected indicator
 	 */

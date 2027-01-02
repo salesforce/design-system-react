@@ -253,7 +253,12 @@ export {
 } from '../utilities/log';
 
 // Shared types used in public prop signatures.
-export type { ChildrenOf, IconCategory, TriggerRender } from '../types/common';
+export type {
+	ChildrenOf,
+	ClassNameValue,
+	IconCategory,
+	TriggerRender,
+} from '../types/common';
 
 // Every component module's types, by name. `export type *` would also add
 // each runtime value of a module as a type-only name, and it silently drops a
