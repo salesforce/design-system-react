@@ -6,7 +6,7 @@
 import React, { forwardRef, type ReactElement, type ReactNode } from 'react';
 import classnames from 'classnames';
 
-import Button, { type ButtonProps } from '../button';
+import Button, { type ButtonAssistiveText, type ButtonProps } from '../button';
 import { MENU_DROPDOWN_TRIGGER } from '../../utilities/constants';
 import isElementOfType from '../../utilities/is-element-of-type';
 import mergeProps, { renderTrigger } from '../../utilities/merge-props';
@@ -39,12 +39,18 @@ export interface MenuDropdownButtonTriggerInjectedProps {
 	trigger?: TriggerRender<MenuDropdownTriggerProps>;
 }
 
+/**
+ * Assistive text of the default trigger. MenuDropdown passes its own
+ * `assistiveText`, and the trigger passes it to its `Button`.
+ */
+export type MenuDropdownButtonTriggerAssistiveText = ButtonAssistiveText;
+
 /** @deprecated Use `MenuDropdownButtonTriggerInjectedProps`. 11.0.0 removes `ButtonTriggerInjectedProps`. */
 export type ButtonTriggerInjectedProps = MenuDropdownButtonTriggerInjectedProps;
 
 export interface MenuDropdownButtonTriggerProps {
 	/** Text that is visually hidden but read aloud by screenreaders */
-	assistiveText?: Record<string, unknown>;
+	assistiveText?: MenuDropdownButtonTriggerAssistiveText;
 	/** A `Button` element whose props override the ones MenuDropdown passes */
 	children?: ReactElement<ButtonProps>;
 	/** CSS classes to be added to triggering button */

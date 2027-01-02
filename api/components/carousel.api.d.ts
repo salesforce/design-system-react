@@ -73,7 +73,7 @@ export interface CarouselItemProps {
         carouselId: string;
         itemId: string;
     }) => string;
-    heading?: string | Record<string, unknown>;
+    heading?: ReactNode;
     href?: string;
     id?: string;
     imageAssistiveText?: string;

@@ -923,6 +923,28 @@ describe('Carousel item image alt', () => {
 		).toHaveAttribute('alt', 'App Exchange logo');
 	});
 
+	it('renders a JSX heading in the item, but not in the indicator text', () => {
+		const { container } = render(
+			<IconSettings iconPath="/assets/icons">
+				<Carousel
+					id="carousel-heading"
+					items={[
+						{ id: 'item-1', src: 'a.png', heading: <strong>Visit</strong> },
+						{ id: 'item-2', src: 'b.png', heading: 'Customize' },
+					]}
+				/>
+			</IconSettings>
+		);
+		expect(
+			container.querySelector('.slds-carousel__content-title strong')
+		).toHaveTextContent('Visit');
+		const titles = [
+			...container.querySelectorAll('.slds-carousel__indicator-action'),
+		].map((indicator) => indicator.getAttribute('title'));
+		expect(titles[1]).toBe('Customize');
+		expect(titles.join()).not.toContain('[object Object]');
+	});
+
 	it('renders an empty alt for a JSX heading, which is shown as text', () => {
 		expect(renderItem({ heading: <strong>Visit</strong> })).toHaveAttribute(
 			'alt',

@@ -48,6 +48,12 @@ export interface Labels {
 }
 
 /**
+ * A `className` value. It is the form that `classnames` accepts: a string, an
+ * array of strings, or an object that maps each class name to a boolean.
+ */
+export type ClassNameValue = string | string[] | Record<string, boolean>;
+
+/**
  * Icon category types matching SLDS icon categories
  */
 export type IconCategory =

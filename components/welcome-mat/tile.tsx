@@ -10,6 +10,7 @@ import Icon from '../icon';
 
 import { WELCOME_MAT_TILE } from '../../utilities/constants';
 import generateId from '../../utilities/generate-id';
+import type { ClassNameValue } from '../../types/common';
 
 const displayName = WELCOME_MAT_TILE;
 
@@ -29,7 +30,7 @@ export interface WelcomeMatTileProps {
 	/**
 	 * CSS class names to be added to the container element. `array`, `object`, or `string` are accepted.
 	 */
-	className?: unknown[] | Record<string, unknown> | string;
+	className?: ClassNameValue;
 	/**
 	 * Description for the tile component.
 	 */

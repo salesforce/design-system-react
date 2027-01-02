@@ -40,7 +40,7 @@ interface PanelFilterGroupSlotProps {
 }
 export type PanelFilterGroupProps = PanelFilterGroupBaseProps & (PanelFilterGroupPanelProps | PanelFilterGroupSlotProps);
 interface PanelFilterGroupRemovedProps {
-    assistiveTextCloseFilterPanel?: unknown;
+    assistiveTextCloseFilterPanel?: never;
 }
 declare function PanelFilterGroup({ children, errorLabel, footer, header, variant, addFilterLabel, onClickAdd, onClickRemoveAll, removeAllLabel, cancelLabel, heading, modified, onRequestCancel, onRequestClose, onRequestSave, saveLabel, assistiveText, assistiveTextCloseFilterPanel, }: PanelFilterGroupProps & PanelFilterGroupRemovedProps): React.ReactElement;
 declare namespace PanelFilterGroup {

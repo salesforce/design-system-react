@@ -15,6 +15,7 @@ import CalendarNavigation from './navigation';
 
 import EventUtil from '../../../utilities/event';
 import KEYS from '../../../utilities/key-code';
+import type { ClassNameValue } from '../../../types/common';
 
 export interface CalendarWrapperProps {
 	/** Label for button to go to the next month */
@@ -28,7 +29,7 @@ export interface CalendarWrapperProps {
 	/** Whether or not the CalendarWrapper can steal focus from the main Input */
 	canFocusCalendar: boolean;
 	/** CSS classes for datepicker */
-	className?: unknown[] | Record<string, unknown> | string;
+	className?: ClassNameValue;
 	/** Function to determine if a date should be disabled */
 	dateDisabled?: (data: { date: Date }) => boolean;
 	/** HTML id for component */

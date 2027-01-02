@@ -13,6 +13,7 @@ import type { IconProps } from '../icon';
 import type { MenuDropdownProps } from '../menu-dropdown';
 import FileFigure from './private/file-figure';
 import FileActions from './private/file-actions';
+import type { ClassNameValue } from '../../types/common';
 
 const displayName = FILES_FILE;
 
@@ -42,7 +43,7 @@ export interface FileProps {
 	/**
 	 * CSS class names to be added to the container element. `array`, `object`, or `string` are accepted.
 	 */
-	className?: unknown[] | Record<string, unknown> | string;
+	className?: ClassNameValue;
 	/**
 	 * Controls different cropping aspect ratios for the component. Inside `Files`, defaults to its `crop`; otherwise `16-by-9`.
 	 */

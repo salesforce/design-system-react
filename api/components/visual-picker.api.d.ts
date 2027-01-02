@@ -37,9 +37,10 @@ export default VisualPicker;
 
 // ── @salesforce/design-system-react/components/visual-picker/link ──
 import { type ReactNode } from "react";
+import type { ClassNameValue } from "../../types/common.js";
 export interface VisualPickerLinkProps {
     id?: string;
-    className?: unknown[] | Record<string, unknown> | string;
+    className?: ClassNameValue;
     href: string;
     icon?: ReactNode;
     title?: string;
