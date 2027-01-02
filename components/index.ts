@@ -293,7 +293,10 @@ export type {
 } from './builder-header';
 export type { BuilderHeaderMiscProps } from './builder-header/misc';
 export type { BuilderHeaderNavProps } from './builder-header/nav';
-export type { BuilderHeaderNavDropdownProps } from './builder-header/nav-dropdown';
+export type {
+	BuilderHeaderNavDropdownOwnProps,
+	BuilderHeaderNavDropdownProps,
+} from './builder-header/nav-dropdown';
 export type {
 	BuilderHeaderNavLinkAssistiveText,
 	BuilderHeaderNavLinkProps,
@@ -369,6 +372,7 @@ export type {
 	ColorPickerHSV,
 	ColorPickerRGB,
 	ColorPickerErrors,
+	ColorPickerRequestCloseEvent,
 } from './color-picker';
 export type {
 	ComboboxProps,
@@ -576,6 +580,7 @@ export type {
 	TooltipTriggerProps,
 	TooltipProps,
 	TooltipInjectedProps,
+	TooltipRequestCloseEvent,
 } from './tooltip';
 // Leaves out the `PortalSettingsContext` value.
 export type {
@@ -742,7 +747,10 @@ export type {
 	TreeScrollHandler,
 } from './tree';
 export type { TrialBarLabels, TrialBarProps } from './trial-bar';
-export type { TrialBarDropdownProps } from './trial-bar/dropdown';
+export type {
+	TrialBarDropdownOwnProps,
+	TrialBarDropdownProps,
+} from './trial-bar/dropdown';
 // Leaves out the `DIRECTIONS` value.
 export type { Direction } from './utilities/UNSAFE_direction';
 export type { VisualPickerSize, VisualPickerProps } from './visual-picker';

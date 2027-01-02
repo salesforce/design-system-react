@@ -2,6 +2,8 @@
  * Type definitions for ColorPicker component
  */
 
+import type { PopoverRequestCloseEvent } from '../popover/popover';
+
 export interface ColorPickerHSV {
 	hue: number | '';
 	saturation: number | '';
@@ -97,6 +99,13 @@ export type ColorPickerChangeHandler = (
 export type ColorPickerRequestCloseTrigger =
 	'cancel' | 'submit' | 'clickOutside' | 'triggerClick' | 'newPopover';
 
+/**
+ * The event passed to `events.onRequestClose`: the button event for `cancel` and `submit`, or the
+ * popover's event (a native event, or `undefined` when no event caused the request).
+ */
+export type ColorPickerRequestCloseEvent =
+	React.SyntheticEvent | PopoverRequestCloseEvent;
+
 /** Data passed to `events.onRequestClose` */
 export interface ColorPickerRequestCloseData {
 	/** What caused the close request */
@@ -109,22 +118,19 @@ export interface ColorPickerEvents {
 	 * representation of the color. Required unless `disabled` is set.
 	 */
 	onChange?: ColorPickerChangeHandler;
-	/** Triggered when the menu is closed */
+	/** Triggered when the menu is closed. The popover passes no event. */
 	onClose?: (
-		event: React.SyntheticEvent,
+		event: undefined,
 		data: { trigger?: string; componentWillUnmount?: boolean }
 	) => void;
-	/** Triggered when the color-picker menu is mounted */
-	onOpen?: (
-		event: React.SyntheticEvent,
-		data: { portal?: HTMLElement }
-	) => void;
+	/** Triggered when the color-picker menu is mounted. The popover passes no event. */
+	onOpen?: (event: undefined, data: { portal?: HTMLElement }) => void;
 	/**
 	 * Called when the popover requests to close, before it closes. `data.trigger` says why. When
 	 * `isOpen` is controlled, set it to `false` here (or leave it `true` to keep the popover open).
 	 */
 	onRequestClose?: (
-		event: React.SyntheticEvent,
+		event: ColorPickerRequestCloseEvent,
 		data: ColorPickerRequestCloseData
 	) => void;
 	/**

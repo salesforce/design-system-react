@@ -4,6 +4,7 @@
 // Implements the [Welcome Mat InfoBadge design pattern](https://lightningdesignsystem.com/components/welcome-mat/) in React.
 // Based on SLDS v2.4.0
 import React, { useEffect, useState, type ReactNode } from 'react';
+import classNames from 'classnames';
 import Icon from '../icon';
 
 import { WELCOME_MAT_BADGE } from '../../utilities/constants';
@@ -88,7 +89,7 @@ function InfoBadge(props: WelcomeMatInfoBadgeProps): React.ReactElement {
 	});
 
 	return (
-		<div id={id || generatedId} className={className as string}>
+		<div id={id || generatedId} className={classNames(className) || undefined}>
 			<div className="slds-welcome-mat__info-badge-container">
 				<img
 					className="slds-welcome-mat__info-badge"

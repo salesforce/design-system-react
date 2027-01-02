@@ -46,6 +46,7 @@ const ComboboxWrapper = (props: ComboboxProps) => (
 ComboboxWrapper.displayName = 'ComboboxWithClickOutside';
 
 // Wrap with LanguageDirection for RTL support
-export default LanguageDirection(
-	ComboboxWrapper
-) as unknown as React.FC<ComboboxProps>;
+const ComboboxWithDirection: React.ComponentClass<ComboboxProps> =
+	LanguageDirection(ComboboxWrapper);
+
+export default ComboboxWithDirection;

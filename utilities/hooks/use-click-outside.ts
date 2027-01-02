@@ -45,7 +45,7 @@ export function useClickOutside<T extends HTMLElement>(
 
 	const handleClickOutside = useCallback(
 		(event: MouseEvent | TouchEvent) => {
-			const target = event.target as Node;
+			const target = event.target instanceof Node ? event.target : null;
 
 			// Check if click target has the ignore class
 			if (target instanceof Element) {

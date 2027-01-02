@@ -21,11 +21,11 @@ export interface PanelFilterFooterProps {
 	/**
 	 * Callback triggered when "Add Filter" is clicked. Recieves an `event`.
 	 */
-	onClickAdd: (event: MouseEvent) => void;
+	onClickAdd?: (event: MouseEvent) => void;
 	/**
 	 * Callback triggered when "Remove All" is clicked. Recieves an `event`.
 	 */
-	onClickRemoveAll: (event: MouseEvent) => void;
+	onClickRemoveAll?: (event: MouseEvent) => void;
 	/**
 	 * Localized description of the "Remove All" button in the footer
 	 */

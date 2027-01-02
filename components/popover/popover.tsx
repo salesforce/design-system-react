@@ -29,16 +29,15 @@ import { IconSettingsContext } from '../icon-settings';
 import deprecatedProperty from '../../utilities/warning/deprecated-property';
 import sunsetProperty from '../../utilities/warning/sunset-property';
 import mergeProps from '../../utilities/merge-props';
+import { getElementProps } from '../../utilities/element-prop';
 import getComponentDocFn from '../../utilities/get-component-doc';
 import componentDoc from './component.json';
 
 const documentDefined = typeof document !== 'undefined';
 
 // Shared overlay element for click-outside detection over iframes
-const overlay = documentDefined
-	? document.createElement('span')
-	: ({ style: {} } as HTMLSpanElement);
-if (documentDefined) {
+const overlay = documentDefined ? document.createElement('span') : undefined;
+if (overlay) {
 	overlay.style.top = '0';
 	overlay.style.left = '0';
 	overlay.style.width = '100%';
@@ -395,13 +394,13 @@ const Popover = forwardRef<HTMLDivElement, PopoverProps>((props, ref) => {
 		variant = 'base',
 		hoverCloseDelay = 300,
 		closeButtonAssistiveText,
-	} = props as PopoverBaseProps &
+	}: PopoverBaseProps &
 		PopoverRemovedProps & {
 			ariaLabelledby?: string;
 			heading?: ReactNode;
 			icon?: ReactNode;
 			variant?: PopoverVariant;
-		};
+		} = props;
 
 	// `check-props.js` is not wired up (its trigger and heading checks predate v11), so the
 	// renamed and removed props are checked here.
@@ -682,14 +681,9 @@ const Popover = forwardRef<HTMLDivElement, PopoverProps>((props, ref) => {
 	// Render overlay for click-outside detection
 	const renderOverlay = useCallback(
 		(shouldShow: boolean) => {
-			if (typeof overlayProp === 'function' && documentDefined) {
+			if (typeof overlayProp === 'function' && overlay) {
 				overlayProp(shouldShow, overlay);
-			} else if (
-				overlayProp &&
-				shouldShow &&
-				!overlayRef.current &&
-				documentDefined
-			) {
+			} else if (overlayProp && shouldShow && !overlayRef.current && overlay) {
 				overlayRef.current = overlay;
 				document.querySelector('body')?.appendChild(overlay);
 			} else if (!shouldShow && overlayRef.current?.parentNode) {
@@ -703,8 +697,7 @@ const Popover = forwardRef<HTMLDivElement, PopoverProps>((props, ref) => {
 	// Container ref callback
 	const setContainerRef = useCallback(
 		(component: HTMLDivElement | null) => {
-			(triggerRef as React.RefObject<HTMLDivElement | null>).current =
-				component;
+			triggerRef.current = component;
 			if (typeof ref === 'function') {
 				ref(component);
 			} else if (ref) {
@@ -716,7 +709,7 @@ const Popover = forwardRef<HTMLDivElement, PopoverProps>((props, ref) => {
 
 	// Dialog ref callback
 	const setMenuRef = useCallback((component: HTMLElement | null) => {
-		(dialogRef as React.RefObject<HTMLElement | null>).current = component;
+		dialogRef.current = component;
 	}, []);
 
 	// Cleanup on unmount
@@ -759,7 +752,7 @@ const Popover = forwardRef<HTMLDivElement, PopoverProps>((props, ref) => {
 			),
 		};
 
-		if (hasThemedHeader) {
+		if (variant === 'error' || variant === 'warning') {
 			return (
 				<header className="slds-popover__header">
 					<MediaObject
@@ -772,7 +765,7 @@ const Popover = forwardRef<HTMLDivElement, PopoverProps>((props, ref) => {
 								{heading}
 							</h2>
 						}
-						figure={headerIcon[variant as 'error' | 'warning']}
+						figure={headerIcon[variant]}
 						verticalCenter
 					/>
 				</header>
@@ -804,7 +797,7 @@ const Popover = forwardRef<HTMLDivElement, PopoverProps>((props, ref) => {
 			return (
 				<div
 					id={`${id}-dialog-body`}
-					className={classNames('slds-popover__body', classNameBody as string)}
+					className={classNames('slds-popover__body', classNameBody)}
 				>
 					{body}
 				</div>
@@ -814,7 +807,7 @@ const Popover = forwardRef<HTMLDivElement, PopoverProps>((props, ref) => {
 		if (variant === 'walkthrough-action' || variant === 'feature') {
 			return (
 				<div
-					className={classNames('slds-popover__body', classNameBody as string)}
+					className={classNames('slds-popover__body', classNameBody)}
 					id={`${id}-dialog-body`}
 				>
 					<div className="slds-media">
@@ -852,7 +845,7 @@ const Popover = forwardRef<HTMLDivElement, PopoverProps>((props, ref) => {
 		return (
 			<div
 				id={`${id}-dialog-body`}
-				className={classNames('slds-popover__body', classNameBody as string)}
+				className={classNames('slds-popover__body', classNameBody)}
 			>
 				{body}
 			</div>
@@ -985,7 +978,7 @@ const Popover = forwardRef<HTMLDivElement, PopoverProps>((props, ref) => {
 			// An anchor only: the popover is positioned against it, nothing more
 			clonedTrigger = child;
 		} else if (index === 0 && React.isValidElement(child)) {
-			const childProps = child.props as Record<string, unknown>;
+			const childProps = getElementProps(child);
 			// The trigger's own handlers run alongside the popover's instead of being replaced.
 			// `onClick` already calls the trigger's after the popover's (see `handleClick`).
 			const childOnClick = childProps.onClick;
@@ -996,7 +989,12 @@ const Popover = forwardRef<HTMLDivElement, PopoverProps>((props, ref) => {
 					onClick:
 						openOn === 'click' || openOn === 'hybrid'
 							? (event: MouseEvent) => {
-									handleClick(event, childOnClick as (e: MouseEvent) => void);
+									handleClick(
+										event,
+										typeof childOnClick === 'function'
+											? (clickEvent: MouseEvent) => childOnClick(clickEvent)
+											: undefined
+									);
 								}
 							: childOnClick,
 					onFocus: openOn === 'hover' ? handleFocus : undefined,

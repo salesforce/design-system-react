@@ -161,7 +161,7 @@ const SplitView = ({
 	return (
 		<div
 			id={id}
-			className={classNames('slds-grid', className as string)}
+			className={classNames('slds-grid', className)}
 			style={{ height: '100%' }}
 		>
 			<div

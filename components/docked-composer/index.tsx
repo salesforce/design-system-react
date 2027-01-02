@@ -111,10 +111,10 @@ const DockedComposer = ({
 			if (shouldFocusToggleRef.current) {
 				toggleButtonRef.current?.focus();
 			} else if (isOpen && dialogRef.current) {
-				const active = document.activeElement as HTMLElement | null;
+				const active = document.activeElement;
 				if (
 					!returnFocusRef.current &&
-					active &&
+					active instanceof HTMLElement &&
 					active !== document.body &&
 					!dialogRef.current.contains(active)
 				) {

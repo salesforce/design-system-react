@@ -34,5 +34,5 @@ export interface AccordionPanelInjectedProps {
         summaryButton?: (button: HTMLButtonElement | null) => void;
     };
 }
-declare const _default: (props: AccordionPanelProps) => React.ReactElement;
-export default _default;
+declare const PublicAccordionPanel: (props: AccordionPanelProps) => React.ReactElement;
+export default PublicAccordionPanel;

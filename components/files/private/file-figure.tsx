@@ -10,7 +10,7 @@ import React, { type ReactElement } from 'react';
 import { FILES_FIGURE } from '../../../utilities/constants';
 
 import Spinner from '../../spinner';
-import type { IconProps, IconSize } from '../../icon';
+import type { IconProps } from '../../icon';
 
 export interface FileFigureAssistiveText {
 	image?: string;
@@ -79,13 +79,8 @@ const FileFigure = ({
 				title={labels.title}
 			>
 				{icon
-					? // The container sizes the icon, so drop the icon's own size class
-						React.cloneElement(
-							icon as ReactElement<
-								Omit<IconProps, 'size'> & { size?: IconSize | null }
-							>,
-							{ size: null }
-						)
+					? // The container sizes the icon. `medium` is the size with no size class.
+						React.cloneElement(icon, { size: 'medium' })
 					: null}
 			</span>
 		</React.Fragment>

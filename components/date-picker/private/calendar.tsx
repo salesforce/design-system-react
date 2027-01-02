@@ -13,7 +13,7 @@ export interface CalendarProps {
 	/** Function to determine if a date should be disabled */
 	dateDisabled?: (data: { date: Date }) => boolean;
 	/** HTML id for component */
-	id: string;
+	id?: string;
 	/** Date used to create calendar that is displayed */
 	initialDateForCalendarRender: Date;
 	/** Makes Monday the first day of the week */

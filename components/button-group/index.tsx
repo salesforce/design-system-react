@@ -4,6 +4,8 @@
 import React, { useId, type ReactNode, type ReactElement } from 'react';
 import classNames from 'classnames';
 import { BUTTON_GROUP } from '../../utilities/constants';
+import cloneWithDefaults from '../../utilities/clone-with-defaults';
+import { getElementProp, toClassValue } from '../../utilities/element-prop';
 import type { ButtonProps } from '../button';
 import type { CheckboxProps } from '../checkbox';
 import type { MenuDropdownProps } from '../menu-dropdown';
@@ -74,14 +76,12 @@ const ButtonGroup = ({
 	if (childArray.length > 1 && variant === 'base') {
 		processedChildren = childArray.map((child, index) => {
 			if (index === lastElementIndex && React.isValidElement(child)) {
-				const { triggerClassName } = child.props as {
-					triggerClassName?: MenuDropdownProps['triggerClassName'];
-				};
-				return React.cloneElement(
-					child as ReactElement<{ triggerClassName?: string }>,
+				return cloneWithDefaults(
+					child,
+					{},
 					{
 						triggerClassName: classNames(
-							triggerClassName as string,
+							toClassValue(getElementProp(child, 'triggerClassName')),
 							'slds-button_last'
 						),
 					}
@@ -109,10 +109,7 @@ const ButtonGroup = ({
 
 		component = (
 			<div
-				className={classNames(
-					'slds-checkbox_button-group',
-					className as string
-				)}
+				className={classNames('slds-checkbox_button-group', className)}
 				id={id}
 			>
 				{checkboxChildren}
@@ -121,10 +118,7 @@ const ButtonGroup = ({
 	} else if (variant === 'list') {
 		// List variant
 		component = (
-			<ul
-				className={classNames('slds-button-group-list', className as string)}
-				id={id}
-			>
+			<ul className={classNames('slds-button-group-list', className)} id={id}>
 				{React.Children.map(children, (child) => (
 					<li>{child}</li>
 				))}
@@ -134,7 +128,7 @@ const ButtonGroup = ({
 		// Default button group
 		component = (
 			<div
-				className={classNames('slds-button-group', className as string)}
+				className={classNames('slds-button-group', className)}
 				id={id}
 				role="group"
 			>
@@ -150,7 +144,7 @@ const ButtonGroup = ({
 				className={classNames(
 					'slds-form-element',
 					{ 'slds-has-error': labels.error },
-					classNameContainer as string
+					classNameContainer
 				)}
 			>
 				<legend className="slds-form-element__legend slds-form-element__label">

@@ -29,6 +29,8 @@ import EventUtil from '../../../../utilities/event';
 
 // ## Constants
 import { LIST_ITEM } from '../../../../utilities/constants';
+import cloneWithDefaults from '../../../../utilities/clone-with-defaults';
+import { getElementProp, isRecord } from '../../../../utilities/element-prop';
 
 // The menu item. `ListItem` wraps it, so the class stays private.
 class ListItemClass extends React.Component<
@@ -88,13 +90,14 @@ class ListItemClass extends React.Component<
 
 		if (iconProps) {
 			// `position` is not part of Icon's public props but is preserved for
-			// backwards-compatible runtime behavior; spread through a permissive cast.
+			// backwards-compatible runtime behavior. A spread object can have
+			// props that Icon does not declare.
 			const iconElementProps = {
 				className: classNames(classnames),
 				position,
-				size: 'x-small',
+				size: 'x-small' as const,
 				...iconProps,
-			} as Record<string, unknown>;
+			};
 			return <Icon {...iconElementProps} />;
 		}
 
@@ -140,24 +143,27 @@ class ListItemClass extends React.Component<
 		if (!this.props.tooltipContent || !this.props.tooltipTemplate) {
 			return null;
 		}
-		const templateProps = this.props.tooltipTemplate.props as Record<
-			string,
-			unknown
-		>;
+		const template = this.props.tooltipTemplate;
 		const id = `${this.props.id}-tooltip`;
+		const templateIsOpen = getElementProp(template, 'isOpen');
 		const isOpen =
-			(templateProps.isOpen as boolean | undefined) ?? this.state.isTooltipOpen;
-		const onRequestClose = templateProps.onRequestClose as
-			((...args: unknown[]) => void) | undefined;
-		const element = React.cloneElement(
-			this.props.tooltipTemplate as React.ReactElement<Record<string, unknown>>,
+			typeof templateIsOpen === 'boolean'
+				? templateIsOpen
+				: this.state.isTooltipOpen;
+		const onRequestClose = getElementProp(template, 'onRequestClose');
+		const templateTriggerStyle = getElementProp(template, 'triggerStyle');
+		const element = cloneWithDefaults(
+			template,
+			{},
 			{
 				content: this.props.tooltipContent,
 				id,
 				isOpen,
 				onRequestClose: (...args: unknown[]) => {
 					this.handleTooltipClose();
-					onRequestClose?.(...args);
+					if (typeof onRequestClose === 'function') {
+						onRequestClose(...args);
+					}
 				},
 				onRequestTargetElement: () => this.anchor,
 				trigger: () => null,
@@ -168,7 +174,7 @@ class ListItemClass extends React.Component<
 				triggerStyle: {
 					position: 'absolute',
 					width: '100%',
-					...((templateProps.triggerStyle as Record<string, unknown>) || {}),
+					...(isRecord(templateTriggerStyle) ? templateTriggerStyle : {}),
 				},
 			}
 		);

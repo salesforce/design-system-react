@@ -140,7 +140,7 @@ const Accordion = ({
 		<ul
 			// @ts-expect-error name attribute on ul is non-standard but kept for compatibility
 			name={id}
-			className={classNames('slds-accordion', className as string)}
+			className={classNames('slds-accordion', className)}
 		>
 			{React.Children.map(children, (child, index) => {
 				if (React.isValidElement<AccordionPanelProps>(child)) {

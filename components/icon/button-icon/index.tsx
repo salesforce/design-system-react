@@ -73,20 +73,17 @@ const ButtonIcon = ({
 	path,
 	position,
 }: ButtonIconProps): React.ReactElement => {
-	(checkProps as (name: string, props: unknown, doc?: unknown) => void)(
-		BUTTON_ICON,
-		{
-			category,
-			size,
-			hint,
-			icon,
-			className,
-			inverse,
-			name,
-			path,
-			position,
-		}
-	);
+	checkProps(BUTTON_ICON, {
+		category,
+		size,
+		hint,
+		icon,
+		className,
+		inverse,
+		name,
+		path,
+		position,
+	});
 
 	return (
 		<SLDSUtilityIcon
@@ -100,7 +97,7 @@ const ButtonIcon = ({
 					'slds-button__icon_hint': hint && !inverse,
 					[`slds-button__icon_${position}`]: position,
 				},
-				className as string
+				className
 			)} // iconClassName has been deprecated
 			icon={icon}
 			name={name}

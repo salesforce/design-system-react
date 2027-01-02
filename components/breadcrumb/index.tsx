@@ -26,7 +26,7 @@ export interface BreadcrumbProps {
 	/** Unique identifier for the breadcrumb */
 	id?: string;
 	/** Overflow dropdown menu for condensed breadcrumbs */
-	overflowDropdownMenu?: ReactElement;
+	overflowDropdownMenu?: ReactElement<MenuDropdownProps>;
 	/** Custom styles for the nav container */
 	styleContainer?: CSSProperties;
 	/** Array of anchor elements defining the breadcrumb path */
@@ -41,12 +41,11 @@ const defaultAssistiveText: BreadcrumbAssistiveText = {
  * Renders the overflow dropdown menu
  */
 const getBreadcrumbDropdown = (
-	overflowDropdownMenu: ReactElement,
+	overflowDropdownMenu: ReactElement<MenuDropdownProps>,
 	props: { id?: string }
 ) => {
-	const baseProps = overflowDropdownMenu.props as MenuDropdownProps;
 	const overflowDropdownMenuProps = {
-		...baseProps,
+		...overflowDropdownMenu.props,
 		id: `${props.id}-dropdown`,
 		iconCategory: 'utility' as const,
 		iconName: 'threedots',

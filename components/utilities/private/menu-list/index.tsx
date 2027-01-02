@@ -13,7 +13,7 @@ import classNames from 'classnames';
 
 // ## Children
 import ListItem from './item';
-import type { ListItemProps, MenuListProps } from '../../../menu-list/types';
+import type { MenuListProps } from '../../../menu-list/types';
 
 // ## Constants
 import { LIST } from '../../../../utilities/constants';
@@ -55,7 +55,7 @@ class List extends React.Component<MenuListProps> {
 						this.props.selectedIndices.indexOf(index) !== -1;
 					return (
 						<ListItem
-							{...(option as Partial<ListItemProps>)}
+							{...option}
 							aria-disabled={option.disabled}
 							// show checkmark
 							checkmark={

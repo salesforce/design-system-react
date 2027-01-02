@@ -257,14 +257,14 @@ const Radio = (props: RadioProps): React.ReactElement => {
 		refs,
 		style,
 		...rest
-	} = props as RadioBaseProps &
+	}: RadioBaseProps &
 		Partial<RadioVisualPickerOnlyProps> & {
 			variant?: RadioVariant;
 			style?: CSSProperties;
 		} & {
 			defaultChecked?: boolean;
 			label?: unknown;
-		};
+		} = props;
 	const generatedId = useId();
 
 	const id = propId || generatedId;
@@ -399,7 +399,7 @@ const Radio = (props: RadioProps): React.ReactElement => {
 					'slds-visual-picker_vertical':
 						variant === 'visual-picker' && vertical,
 				},
-				className as string
+				className
 			)}
 		>
 			<input

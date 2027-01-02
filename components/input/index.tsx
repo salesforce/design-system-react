@@ -357,11 +357,16 @@ const Input = forwardRef<HTMLDivElement, InputProps>(
 				.filter((v): v is string => Boolean(v))
 				.join(' ') || undefined;
 
-		const steppingRef = useRef({
+		const steppingRef = useRef<{
+			currentDelay: number;
+			initialDelay: number;
+			speedDelay: number;
+			timeout: ReturnType<typeof setTimeout> | null;
+		}>({
 			currentDelay: 500,
 			initialDelay: 500,
 			speedDelay: 75,
-			timeout: null as ReturnType<typeof setTimeout> | null,
+			timeout: null,
 		});
 		const lastStepEventRef = useRef<MouseEvent | KeyboardEvent | null>(null);
 		// Latest `value`, so a held-down counter button steps from the value the
@@ -582,9 +587,10 @@ const Input = forwardRef<HTMLDivElement, InputProps>(
 			return (
 				<Button
 					assistiveText={{
-						icon: assistiveText[
-							direction.toLowerCase() as 'decrement' | 'increment'
-						],
+						icon:
+							direction === DECREMENT
+								? assistiveText.decrement
+								: assistiveText.increment,
 					}}
 					className={classNames(
 						'slds-button_icon-small',
