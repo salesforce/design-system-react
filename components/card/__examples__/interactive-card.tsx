@@ -6,8 +6,6 @@ import {
 	CardFilter,
 	Icon,
 	SimpleDataTable,
-	SimpleDataTableColumn,
-	SimpleDataTableHighlightCell,
 } from '@salesforce/design-system-react';
 
 const sampleItems = [
@@ -67,15 +65,19 @@ const InteractiveCard = () => {
 				icon={<Icon category="standard" name="document" size="small" />}
 				empty={isEmpty ? <CardEmpty heading="No Related Items" /> : null}
 			>
-				<SimpleDataTable id="SLDSSimpleDataTableExample-2" items={displayItems}>
-					<SimpleDataTableColumn
-						label="Opportunity Name"
-						property="name"
-						truncate
-					>
-						<SimpleDataTableHighlightCell search={filter ?? undefined} />
-					</SimpleDataTableColumn>
-				</SimpleDataTable>
+				<SimpleDataTable
+					id="SLDSSimpleDataTableExample-2"
+					items={displayItems}
+					search={filter ?? undefined}
+					columns={[
+						{
+							label: 'Opportunity Name',
+							property: 'name',
+							truncate: true,
+							highlight: true,
+						},
+					]}
+				/>
 			</Card>
 		</div>
 	);

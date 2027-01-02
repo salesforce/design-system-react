@@ -1,12 +1,9 @@
-import { useState, type SyntheticEvent } from 'react';
-import {
-	SimpleDataTable,
-	SimpleDataTableColumn,
-	type SimpleDataTableItem,
-	type SimpleDataTableSortData,
-} from '@salesforce/design-system-react';
+import { useState } from 'react';
+import { SimpleDataTable } from '@salesforce/design-system-react';
 
-const opportunities: SimpleDataTableItem[] = [
+type Opportunity = { id: string; name: string; stage: string };
+
+const opportunities: Opportunity[] = [
 	{ id: 'opp-2', name: 'Anypoint Upgrade', stage: 'Prospecting' },
 	{ id: 'opp-1', name: 'Cloudhub Renewal', stage: 'Negotiation' },
 	{ id: 'opp-3', name: 'Mobile Rollout', stage: 'Closed Won' },
@@ -15,47 +12,45 @@ const opportunities: SimpleDataTableItem[] = [
 // Sorting needs `fixedLayout`: without it, a `sortable` column renders no
 // sort button. The sort is controlled: `onSort` reports the requested
 // direction, and the state below sets `isSorted`, `sortDirection` and the
-// row order.
+// row order. The table infers the row type from `items`, so `property` in
+// `columns` and in `onSort` is a key of `Opportunity`.
 export default function SimpleDataTableSortable() {
-	const [sortProperty, setSortProperty] = useState('name');
+	const [sortProperty, setSortProperty] = useState<keyof Opportunity>('name');
 	const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('asc');
 	const [items, setItems] = useState(opportunities);
-
-	const handleSort = (event: SyntheticEvent, data: SimpleDataTableSortData) => {
-		setSortProperty(data.property);
-		setSortDirection(data.sortDirection);
-		setItems(
-			[...items].sort((a, b) => {
-				const order = String(a[data.property]).localeCompare(
-					String(b[data.property])
-				);
-				return data.sortDirection === 'desc' ? -order : order;
-			})
-		);
-	};
 
 	return (
 		<SimpleDataTable
 			fixedLayout
 			id="SimpleDataTableExample-sortable"
 			items={items}
-			onSort={handleSort}
-		>
-			<SimpleDataTableColumn
-				isSorted={sortProperty === 'name'}
-				label="Opportunity Name"
-				primaryColumn
-				property="name"
-				sortable
-				sortDirection={sortProperty === 'name' ? sortDirection : undefined}
-			/>
-			<SimpleDataTableColumn
-				isSorted={sortProperty === 'stage'}
-				label="Stage"
-				property="stage"
-				sortable
-				sortDirection={sortProperty === 'stage' ? sortDirection : undefined}
-			/>
-		</SimpleDataTable>
+			columns={[
+				{
+					isSorted: sortProperty === 'name',
+					label: 'Opportunity Name',
+					primaryColumn: true,
+					property: 'name',
+					sortable: true,
+					sortDirection: sortProperty === 'name' ? sortDirection : undefined,
+				},
+				{
+					isSorted: sortProperty === 'stage',
+					label: 'Stage',
+					property: 'stage',
+					sortable: true,
+					sortDirection: sortProperty === 'stage' ? sortDirection : undefined,
+				},
+			]}
+			onSort={(event, { property, sortDirection: direction }) => {
+				setSortProperty(property);
+				setSortDirection(direction);
+				setItems(
+					[...items].sort((a, b) => {
+						const order = a[property].localeCompare(b[property]);
+						return direction === 'desc' ? -order : order;
+					})
+				);
+			}}
+		/>
 	);
 }

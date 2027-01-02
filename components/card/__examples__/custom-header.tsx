@@ -3,8 +3,6 @@ import {
 	Icon,
 	MediaObject,
 	SimpleDataTable,
-	SimpleDataTableColumn,
-	SimpleDataTableHighlightCell,
 } from '@salesforce/design-system-react';
 
 const sampleItems = [
@@ -28,11 +26,18 @@ const CustomHeader = () => (
 		}
 		footer="Card Footer"
 	>
-		<SimpleDataTable id="SLDSSimpleDataTableExample-3" items={sampleItems}>
-			<SimpleDataTableColumn label="Opportunity Name" property="name" truncate>
-				<SimpleDataTableHighlightCell />
-			</SimpleDataTableColumn>
-		</SimpleDataTable>
+		<SimpleDataTable
+			id="SLDSSimpleDataTableExample-3"
+			items={sampleItems}
+			columns={[
+				{
+					label: 'Opportunity Name',
+					property: 'name',
+					truncate: true,
+					highlight: true,
+				},
+			]}
+		/>
 	</Card>
 );
 

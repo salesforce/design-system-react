@@ -12,15 +12,21 @@ import {
 	PageHeader,
 	PageHeaderControl,
 	SimpleDataTable,
-	SimpleDataTableCell,
-	SimpleDataTableColumn,
 	SimpleDataTableInteractiveLink,
-	SimpleDataTableRowActions,
 	type MenuDropdownOption,
-	type SimpleDataTableCellProps,
-	type SimpleDataTableItem,
 	type SimpleDataTableSortData,
 } from '@salesforce/design-system-react';
+
+type Opportunity = {
+	id: string;
+	opportunityName: string;
+	accountName: string;
+	closeDate: string;
+	stage: string;
+	confidence: string;
+	amount: string;
+	contact: string;
+};
 
 // `dropdown` customizes the row menu. Its props override the row's, so pass
 // it the same options.
@@ -62,19 +68,15 @@ const rowActionOptions: MenuDropdownOption[] = [
 	},
 ];
 
-const CustomSimpleDataTableCell = ({
-	children,
-	...props
-}: SimpleDataTableCellProps) => (
-	<SimpleDataTableCell {...props}>
-		<SimpleDataTableInteractiveLink
-			onClick={(event: MouseEvent) => {
-				event.preventDefault();
-			}}
-		>
-			{children}
-		</SimpleDataTableInteractiveLink>
-	</SimpleDataTableCell>
+// `SimpleDataTableInteractiveLink` joins the table's keyboard navigation.
+const renderLink = (text: string) => (
+	<SimpleDataTableInteractiveLink
+		onClick={(event: MouseEvent) => {
+			event.preventDefault();
+		}}
+	>
+		{text}
+	</SimpleDataTableInteractiveLink>
 );
 
 const actions = () => (
@@ -191,13 +193,14 @@ const controls = () => (
 );
 
 export default function SimpleDataTableJoinedWithPageHeader() {
-	const [sortColumn, setSortColumn] = useState('opportunityName');
+	const [sortColumn, setSortColumn] =
+		useState<keyof Opportunity>('opportunityName');
 	const [sortColumnDirection, setSortColumnDirection] = useState<
-		Record<string, 'asc' | 'desc'>
+		Partial<Record<keyof Opportunity, 'asc' | 'desc'>>
 	>({
 		opportunityName: 'asc',
 	});
-	const [items, setItems] = useState<SimpleDataTableItem[]>([
+	const [items, setItems] = useState<Opportunity[]>([
 		{
 			id: '896a6a60',
 			opportunityName: 'Acme - 1,200 Widgets',
@@ -319,11 +322,11 @@ export default function SimpleDataTableJoinedWithPageHeader() {
 			contact: 'nathan@salesforce.com',
 		},
 	]);
-	const [selection, setSelection] = useState<SimpleDataTableItem[]>([]);
+	const [selection, setSelection] = useState<Opportunity[]>([]);
 
 	const handleSort = (
 		event: SyntheticEvent,
-		{ property, sortDirection }: SimpleDataTableSortData
+		{ property, sortDirection }: SimpleDataTableSortData<Opportunity>
 	) => {
 		setSortColumn(property);
 		setSortColumnDirection({ [property]: sortDirection });
@@ -331,8 +334,8 @@ export default function SimpleDataTableJoinedWithPageHeader() {
 		// needs to work in both directions
 		setItems(
 			[...items].sort((a, b) => {
-				const left = String(a[property]);
-				const right = String(b[property]);
+				const left = a[property];
+				const right = b[property];
 				let val = 0;
 
 				if (left > right) {
@@ -409,36 +412,38 @@ export default function SimpleDataTableJoinedWithPageHeader() {
 				onSort={handleSort}
 				selection={selection}
 				selectRows="checkbox"
-			>
-				<SimpleDataTableColumn
-					isSorted={sortColumn === 'opportunityName'}
-					label="Name"
-					primaryColumn
-					property="opportunityName"
-					sortable
-					sortDirection={sortColumnDirection.opportunityName}
-				>
-					<CustomSimpleDataTableCell />
-				</SimpleDataTableColumn>
-				<SimpleDataTableColumn label="Account Name" property="accountName" />
-				<SimpleDataTableColumn label="Close Date" property="closeDate" />
-				<SimpleDataTableColumn label="Stage" property="stage" />
-				<SimpleDataTableColumn
-					isSorted={sortColumn === 'confidence'}
-					label="Confidence"
-					property="confidence"
-					sortable
-					sortDirection={sortColumnDirection.confidence}
-				/>
-				<SimpleDataTableColumn label="Amount" property="amount" />
-				<SimpleDataTableColumn label="Contact" property="contact">
-					<CustomSimpleDataTableCell />
-				</SimpleDataTableColumn>
-				<SimpleDataTableRowActions
-					options={rowActionOptions}
-					dropdown={<MenuDropdown length="7" options={rowActionOptions} />}
-				/>
-			</SimpleDataTable>
+				columns={[
+					{
+						isSorted: sortColumn === 'opportunityName',
+						label: 'Name',
+						primaryColumn: true,
+						property: 'opportunityName',
+						sortable: true,
+						sortDirection: sortColumnDirection.opportunityName,
+						renderCell: (item) => renderLink(item.opportunityName),
+					},
+					{ label: 'Account Name', property: 'accountName' },
+					{ label: 'Close Date', property: 'closeDate' },
+					{ label: 'Stage', property: 'stage' },
+					{
+						isSorted: sortColumn === 'confidence',
+						label: 'Confidence',
+						property: 'confidence',
+						sortable: true,
+						sortDirection: sortColumnDirection.confidence,
+					},
+					{ label: 'Amount', property: 'amount' },
+					{
+						label: 'Contact',
+						property: 'contact',
+						renderCell: (item) => renderLink(item.contact),
+					},
+				]}
+				rowActions={{
+					options: rowActionOptions,
+					dropdown: <MenuDropdown length="7" options={rowActionOptions} />,
+				}}
+			/>
 		</div>
 	);
 }

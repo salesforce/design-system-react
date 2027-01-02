@@ -1,20 +1,16 @@
-import { StrictMode, forwardRef, useState } from 'react';
+import { StrictMode, createRef, forwardRef, useState } from 'react';
 import { render, fireEvent, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, it, expect, vi } from 'vitest';
 
 import Dropdown from '../../menu-dropdown';
 import SimpleDataTable from '../../simple-data-table';
-import SimpleDataTableColumn from '../../simple-data-table/column';
-import SimpleDataTableRowActions from '../../simple-data-table/row-actions';
-import SimpleDataTableHighlightCell from '../../simple-data-table/highlight-cell';
-import SimpleDataTableCell from '../../simple-data-table/cell';
 import SimpleDataTableInteractiveElement from '../../simple-data-table/interactive-element';
 import SimpleDataTableInteractiveLink from '../../simple-data-table/interactive-link';
 import Button from '../../button';
 import Checkbox from '../../checkbox';
 import IconSettings from '../../icon-settings';
-import InteractiveElementsExample from '../__examples__/interactive-elements';
+import InteractiveElementsExample from '../__examples__/interactive-elements-table';
 
 describe('SimpleDataTable', () => {
 	const items = [
@@ -121,16 +117,21 @@ describe('SimpleDataTable', () => {
 	const getMenu = (element) => element.querySelector('.slds-dropdown');
 
 	describe('Structure', () => {
+		// SimpleDataTable is a function component that renders a private class.
+		// A consumer `ref` must not get the class instance.
+		it('does not give a ref the class instance', () => {
+			const ref = createRef();
+			const { container } = renderTable(
+				<SimpleDataTable {...defaultProps} columns={columns} ref={ref} />
+			);
+
+			expect(getTable(container)).not.toBeNull();
+			expect(ref.current).toBeNull();
+		});
+
 		it('has a header', () => {
 			const { container } = renderTable(
-				<SimpleDataTable {...defaultProps}>
-					{columns.map((columnProps) => (
-						<SimpleDataTableColumn
-							{...columnProps}
-							key={columnProps.property}
-						/>
-					))}
-				</SimpleDataTable>
+				<SimpleDataTable {...defaultProps} columns={columns} />
 			);
 
 			const thead = getTable(container).querySelectorAll('thead');
@@ -140,14 +141,7 @@ describe('SimpleDataTable', () => {
 
 		it('has a row for each item', () => {
 			const { container } = renderTable(
-				<SimpleDataTable {...defaultProps}>
-					{columns.map((columnProps) => (
-						<SimpleDataTableColumn
-							{...columnProps}
-							key={columnProps.property}
-						/>
-					))}
-				</SimpleDataTable>
+				<SimpleDataTable {...defaultProps} columns={columns} />
 			);
 
 			const tbody = getTable(container).querySelectorAll('tbody');
@@ -157,14 +151,7 @@ describe('SimpleDataTable', () => {
 
 		it('renders the correct contents in each cell', () => {
 			const { container } = renderTable(
-				<SimpleDataTable {...defaultProps}>
-					{columns.map((columnProps) => (
-						<SimpleDataTableColumn
-							{...columnProps}
-							key={columnProps.property}
-						/>
-					))}
-				</SimpleDataTable>
+				<SimpleDataTable {...defaultProps} columns={columns} />
 			);
 
 			const firstName = getCell(container, 1, 1);
@@ -179,14 +166,7 @@ describe('SimpleDataTable', () => {
 
 		it('has checkboxes when selectRows is true or "checkbox"', () => {
 			const { container, rerender } = renderTable(
-				<SimpleDataTable {...defaultProps}>
-					{columns.map((columnProps) => (
-						<SimpleDataTableColumn
-							{...columnProps}
-							key={columnProps.property}
-						/>
-					))}
-				</SimpleDataTable>
+				<SimpleDataTable {...defaultProps} columns={columns} />
 			);
 
 			let checkboxes = getTable(container).querySelectorAll('.slds-checkbox');
@@ -194,14 +174,11 @@ describe('SimpleDataTable', () => {
 
 			rerender(
 				<IconSettings iconPath="/assets/icons">
-					<SimpleDataTable {...defaultProps} selectRows={false}>
-						{columns.map((columnProps) => (
-							<SimpleDataTableColumn
-								{...columnProps}
-								key={columnProps.property}
-							/>
-						))}
-					</SimpleDataTable>
+					<SimpleDataTable
+						{...defaultProps}
+						selectRows={false}
+						columns={columns}
+					/>
 				</IconSettings>
 			);
 			checkboxes = getTable(container).querySelectorAll('.slds-checkbox');
@@ -209,14 +186,11 @@ describe('SimpleDataTable', () => {
 
 			rerender(
 				<IconSettings iconPath="/assets/icons">
-					<SimpleDataTable {...defaultProps} selectRows="checkbox">
-						{columns.map((columnProps) => (
-							<SimpleDataTableColumn
-								{...columnProps}
-								key={columnProps.property}
-							/>
-						))}
-					</SimpleDataTable>
+					<SimpleDataTable
+						{...defaultProps}
+						selectRows="checkbox"
+						columns={columns}
+					/>
 				</IconSettings>
 			);
 			checkboxes = getTable(container).querySelectorAll('.slds-checkbox');
@@ -225,14 +199,7 @@ describe('SimpleDataTable', () => {
 
 		it('has radios only when selectRows is "radio"', () => {
 			const { container, rerender } = renderTable(
-				<SimpleDataTable {...defaultProps}>
-					{columns.map((columnProps) => (
-						<SimpleDataTableColumn
-							{...columnProps}
-							key={columnProps.property}
-						/>
-					))}
-				</SimpleDataTable>
+				<SimpleDataTable {...defaultProps} columns={columns} />
 			);
 
 			const checkboxes = getTable(container).querySelectorAll('.slds-checkbox');
@@ -240,14 +207,11 @@ describe('SimpleDataTable', () => {
 
 			rerender(
 				<IconSettings iconPath="/assets/icons">
-					<SimpleDataTable {...defaultProps} selectRows="radio">
-						{columns.map((columnProps) => (
-							<SimpleDataTableColumn
-								{...columnProps}
-								key={columnProps.property}
-							/>
-						))}
-					</SimpleDataTable>
+					<SimpleDataTable
+						{...defaultProps}
+						selectRows="radio"
+						columns={columns}
+					/>
 				</IconSettings>
 			);
 			const radios = getTable(container).querySelectorAll('.slds-radio');
@@ -267,15 +231,8 @@ describe('SimpleDataTable', () => {
 					assistiveTextForColumnSort="Custom sort by:"
 					fixedLayout
 					onSort={() => {}}
-				>
-					{columns.map((columnProps) => (
-						<SimpleDataTableColumn
-							{...columnProps}
-							assistiveTextForColumnSort="Column sort by:"
-							key={columnProps.property}
-						/>
-					))}
-				</SimpleDataTable>
+					columns={columns}
+				/>
 			);
 
 			const thead = getTable(container).querySelector('thead');
@@ -307,14 +264,8 @@ describe('SimpleDataTable', () => {
 					}}
 					fixedLayout
 					onSort={() => {}}
-				>
-					{columns.map((columnProps) => (
-						<SimpleDataTableColumn
-							{...columnProps}
-							key={columnProps.property}
-						/>
-					))}
-				</SimpleDataTable>
+					columns={columns}
+				/>
 			);
 
 			const thead = getTable(container).querySelector('thead');
@@ -341,14 +292,11 @@ describe('SimpleDataTable', () => {
 
 		it('can start with a row selected', () => {
 			const { container } = renderTable(
-				<SimpleDataTable {...defaultProps} selection={defaultSelection}>
-					{columns.map((columnProps) => (
-						<SimpleDataTableColumn
-							{...columnProps}
-							key={columnProps.property}
-						/>
-					))}
-				</SimpleDataTable>
+				<SimpleDataTable
+					{...defaultProps}
+					selection={defaultSelection}
+					columns={columns}
+				/>
 			);
 
 			const tbody = getTable(container).querySelectorAll('tbody')[0];
@@ -369,14 +317,8 @@ describe('SimpleDataTable', () => {
 					selection={[]}
 					disabledSelection={defaultSelection}
 					onRowChange={onChangeHandler}
-				>
-					{columns.map((columnProps) => (
-						<SimpleDataTableColumn
-							{...columnProps}
-							key={columnProps.property}
-						/>
-					))}
-				</SimpleDataTable>
+					columns={columns}
+				/>
 			);
 
 			const tbody = getTable(container).querySelectorAll('tbody')[0];
@@ -399,14 +341,8 @@ describe('SimpleDataTable', () => {
 					{...defaultProps}
 					selection={defaultSelection}
 					onRowChange={onRowChange}
-				>
-					{columns.map((columnProps) => (
-						<SimpleDataTableColumn
-							{...columnProps}
-							key={columnProps.property}
-						/>
-					))}
-				</SimpleDataTable>
+					columns={columns}
+				/>
 			);
 
 			const tbody = getTable(container).querySelectorAll('tbody')[0];
@@ -429,14 +365,8 @@ describe('SimpleDataTable', () => {
 					{...defaultProps}
 					selection={defaultSelection}
 					onRowChange={onRowChange}
-				>
-					{columns.map((columnProps) => (
-						<SimpleDataTableColumn
-							{...columnProps}
-							key={columnProps.property}
-						/>
-					))}
-				</SimpleDataTable>
+					columns={columns}
+				/>
 			);
 
 			const secondRow = getRow(container, 2);
@@ -455,14 +385,11 @@ describe('SimpleDataTable', () => {
 			const onRowChange = vi.fn();
 
 			const { container } = renderTable(
-				<SimpleDataTable {...defaultProps} onRowChange={onRowChange}>
-					{columns.map((columnProps) => (
-						<SimpleDataTableColumn
-							{...columnProps}
-							key={columnProps.property}
-						/>
-					))}
-				</SimpleDataTable>
+				<SimpleDataTable
+					{...defaultProps}
+					onRowChange={onRowChange}
+					columns={columns}
+				/>
 			);
 
 			const thead = getTable(container).querySelectorAll('thead')[0];
@@ -485,14 +412,8 @@ describe('SimpleDataTable', () => {
 					selection={[items[0]]}
 					disabledSelection={[items[0], items[1]]}
 					onRowChange={onRowChange}
-				>
-					{columns.map((columnProps) => (
-						<SimpleDataTableColumn
-							{...columnProps}
-							key={columnProps.property}
-						/>
-					))}
-				</SimpleDataTable>
+					columns={columns}
+				/>
 			);
 
 			const thead = getTable(container).querySelectorAll('thead')[0];
@@ -514,14 +435,8 @@ describe('SimpleDataTable', () => {
 					{...defaultProps}
 					selection={items}
 					onRowChange={onRowChange}
-				>
-					{columns.map((columnProps) => (
-						<SimpleDataTableColumn
-							{...columnProps}
-							key={columnProps.property}
-						/>
-					))}
-				</SimpleDataTable>
+					columns={columns}
+				/>
 			);
 
 			const thead = getTable(container).querySelectorAll('thead')[0];
@@ -544,14 +459,8 @@ describe('SimpleDataTable', () => {
 					selection={items}
 					disabledSelection={[items[0], items[1]]}
 					onRowChange={onRowChange}
-				>
-					{columns.map((columnProps) => (
-						<SimpleDataTableColumn
-							{...columnProps}
-							key={columnProps.property}
-						/>
-					))}
-				</SimpleDataTable>
+					columns={columns}
+				/>
 			);
 
 			const thead = getTable(container).querySelectorAll('thead')[0];
@@ -572,14 +481,8 @@ describe('SimpleDataTable', () => {
 				<SimpleDataTable
 					{...defaultPropsWithHeaderRows}
 					onRowChange={onRowChange}
-				>
-					{columns.map((columnProps) => (
-						<SimpleDataTableColumn
-							{...columnProps}
-							key={columnProps.property}
-						/>
-					))}
-				</SimpleDataTable>
+					columns={columns}
+				/>
 			);
 
 			const thead = getTable(container).querySelectorAll('thead')[0];
@@ -601,14 +504,8 @@ describe('SimpleDataTable', () => {
 					{...defaultPropsWithHeaderRows}
 					selection={items}
 					onRowChange={onRowChange}
-				>
-					{columns.map((columnProps) => (
-						<SimpleDataTableColumn
-							{...columnProps}
-							key={columnProps.property}
-						/>
-					))}
-				</SimpleDataTable>
+					columns={columns}
+				/>
 			);
 
 			const thead = getTable(container).querySelectorAll('thead')[0];
@@ -639,14 +536,8 @@ describe('SimpleDataTable', () => {
 					{...defaultProps}
 					selection={defaultSelection}
 					selectRows="radio"
-				>
-					{columns.map((columnProps) => (
-						<SimpleDataTableColumn
-							{...columnProps}
-							key={columnProps.property}
-						/>
-					))}
-				</SimpleDataTable>
+					columns={columns}
+				/>
 			);
 
 			const tbody = getTable(container).querySelectorAll('tbody')[0];
@@ -666,14 +557,8 @@ describe('SimpleDataTable', () => {
 					disabledSelection={defaultSelection}
 					onRowChange={onChangeHandler}
 					selectRows="radio"
-				>
-					{columns.map((columnProps) => (
-						<SimpleDataTableColumn
-							{...columnProps}
-							key={columnProps.property}
-						/>
-					))}
-				</SimpleDataTable>
+					columns={columns}
+				/>
 			);
 
 			const tbody = getTable(container).querySelectorAll('tbody')[0];
@@ -693,14 +578,8 @@ describe('SimpleDataTable', () => {
 					selection={defaultSelection}
 					selectRows="radio"
 					onRowChange={onRowChange}
-				>
-					{columns.map((columnProps) => (
-						<SimpleDataTableColumn
-							{...columnProps}
-							key={columnProps.property}
-						/>
-					))}
-				</SimpleDataTable>
+					columns={columns}
+				/>
 			);
 
 			const secondRow = getRow(container, 2);
@@ -721,14 +600,12 @@ describe('SimpleDataTable', () => {
 			const onSort = vi.fn();
 
 			const { container } = renderTable(
-				<SimpleDataTable {...defaultProps} fixedLayout onSort={onSort}>
-					{columns.map((columnProps) => (
-						<SimpleDataTableColumn
-							{...columnProps}
-							key={columnProps.property}
-						/>
-					))}
-				</SimpleDataTable>
+				<SimpleDataTable
+					{...defaultProps}
+					fixedLayout
+					onSort={onSort}
+					columns={columns}
+				/>
 			);
 
 			const thead = getTable(container).querySelectorAll('thead')[0];
@@ -747,15 +624,15 @@ describe('SimpleDataTable', () => {
 			const onSort = vi.fn();
 
 			const { container } = renderTable(
-				<SimpleDataTable {...defaultProps} fixedLayout onSort={onSort}>
-					{columns.map((columnProps) => (
-						<SimpleDataTableColumn
-							{...columnProps}
-							isDefaultSortDescending
-							key={columnProps.property}
-						/>
-					))}
-				</SimpleDataTable>
+				<SimpleDataTable
+					{...defaultProps}
+					fixedLayout
+					onSort={onSort}
+					columns={columns.map((column) => ({
+						...column,
+						isDefaultSortDescending: true,
+					}))}
+				/>
 			);
 
 			const thead = getTable(container).querySelectorAll('thead')[0];
@@ -774,14 +651,7 @@ describe('SimpleDataTable', () => {
 			const onSort = vi.fn();
 
 			const { container } = renderTable(
-				<SimpleDataTable {...defaultProps} onSort={onSort}>
-					{columns.map((columnProps) => (
-						<SimpleDataTableColumn
-							{...columnProps}
-							key={columnProps.property}
-						/>
-					))}
-				</SimpleDataTable>
+				<SimpleDataTable {...defaultProps} onSort={onSort} columns={columns} />
 			);
 
 			const thead = getTable(container).querySelectorAll('thead')[0];
@@ -796,15 +666,11 @@ describe('SimpleDataTable', () => {
 	describe('w/ RowActions', () => {
 		it('renders the RowActions and uses dropdown override property', () => {
 			const { container } = renderTable(
-				<SimpleDataTable {...defaultProps}>
-					{columns.map((columnProps) => (
-						<SimpleDataTableColumn
-							{...columnProps}
-							key={columnProps.property}
-						/>
-					))}
-					<SimpleDataTableRowActions
-						dropdown={
+				<SimpleDataTable
+					{...defaultProps}
+					columns={columns}
+					rowActions={{
+						dropdown: (
 							<Dropdown
 								options={[
 									{
@@ -819,9 +685,9 @@ describe('SimpleDataTable', () => {
 									},
 								]}
 							/>
-						}
-					/>
-				</SimpleDataTable>
+						),
+					}}
+				/>
 			);
 			const rowActionMenus = [
 				...container.getElementsByTagName('button'),
@@ -834,16 +700,12 @@ describe('SimpleDataTable', () => {
 			const onSelect = vi.fn();
 
 			const { container } = renderTable(
-				<SimpleDataTable {...defaultProps}>
-					{columns.map((columnProps) => (
-						<SimpleDataTableColumn
-							{...columnProps}
-							key={columnProps.property}
-						/>
-					))}
-					<SimpleDataTableRowActions
-						onAction={onAction}
-						options={[
+				<SimpleDataTable
+					{...defaultProps}
+					columns={columns}
+					rowActions={{
+						onAction,
+						options: [
 							{
 								id: 0,
 								label: 'Add to Group',
@@ -854,10 +716,10 @@ describe('SimpleDataTable', () => {
 								label: 'Publish',
 								value: '2',
 							},
-						]}
-						dropdown={<Dropdown onSelect={onSelect} />}
-					/>
-				</SimpleDataTable>
+						],
+						dropdown: <Dropdown onSelect={onSelect} />,
+					}}
+				/>
 			);
 
 			const trigger = [...container.getElementsByTagName('button')].filter(
@@ -893,13 +755,11 @@ describe('SimpleDataTable', () => {
 	describe('w/ HighlightCell', () => {
 		it('marks the appropriate text in a cell', () => {
 			const { container } = renderTable(
-				<SimpleDataTable {...defaultProps} search="Cloud">
-					{columns.map((columnProps) => (
-						<SimpleDataTableColumn {...columnProps} key={columnProps.property}>
-							<SimpleDataTableHighlightCell />
-						</SimpleDataTableColumn>
-					))}
-				</SimpleDataTable>
+				<SimpleDataTable
+					{...defaultProps}
+					search="Cloud"
+					columns={columns.map((column) => ({ ...column, highlight: true }))}
+				/>
 			);
 
 			const secondRow = getRow(container, 2);
@@ -925,18 +785,19 @@ describe('SimpleDataTable', () => {
 					onFixedHeaderResize={onFixedHeaderResize}
 					onToggleFixedHeaderListeners={onToggleFixedHeaderListeners}
 					selectRows="checkbox"
-				>
-					<SimpleDataTableColumn
-						isSorted
-						label="Name"
-						primaryColumn
-						property="name"
-						sortable
-						sortDirection="asc"
-					/>
-					<SimpleDataTableColumn label="Count" property="count" />
-					<SimpleDataTableRowActions
-						options={[
+					columns={[
+						{
+							isSorted: true,
+							label: 'Name',
+							primaryColumn: true,
+							property: 'name',
+							sortable: true,
+							sortDirection: 'asc',
+						},
+						{ label: 'Count', property: 'count' },
+					]}
+					rowActions={{
+						options: [
 							{
 								id: 0,
 								label: 'Add to Group',
@@ -947,11 +808,11 @@ describe('SimpleDataTable', () => {
 								label: 'Publish',
 								value: '2',
 							},
-						]}
-						onAction={() => {}}
-						dropdown={<Dropdown length="5" />}
-					/>
-				</SimpleDataTable>
+						],
+						onAction: () => {},
+						dropdown: <Dropdown length="5" />,
+					}}
+				/>
 			);
 
 			expect(
@@ -1024,9 +885,8 @@ describe('SimpleDataTable', () => {
 					fixedLayout
 					id="SimpleDataTable-FixedHeaderResize-Test"
 					onFixedHeaderResize={onFixedHeaderResize}
-				>
-					<SimpleDataTableColumn label="Name" property="name" />
-				</SimpleDataTable>
+					columns={[{ label: 'Name', property: 'name' }]}
+				/>
 			);
 
 			expect(onFixedHeaderResize).toHaveBeenCalled();
@@ -1040,14 +900,7 @@ describe('SimpleDataTable', () => {
 	describe('Grid role', () => {
 		const renderWith = (props) =>
 			renderTable(
-				<SimpleDataTable {...defaultProps} {...props}>
-					{columns.map((columnProps) => (
-						<SimpleDataTableColumn
-							{...columnProps}
-							key={columnProps.property}
-						/>
-					))}
-				</SimpleDataTable>
+				<SimpleDataTable {...defaultProps} {...props} columns={columns} />
 			);
 
 		it('fixedLayout alone renders a plain table', () => {
@@ -1079,14 +932,8 @@ describe('SimpleDataTable', () => {
 						{...defaultProps}
 						fixedLayout
 						keyboardNavigation={keyboardNavigation}
-					>
-						{columns.map((columnProps) => (
-							<SimpleDataTableColumn
-								{...columnProps}
-								key={columnProps.property}
-							/>
-						))}
-					</SimpleDataTable>
+						columns={columns}
+					/>
 				</IconSettings>
 			);
 			const { container, rerender } = render(table(false));
@@ -1102,14 +949,13 @@ describe('SimpleDataTable', () => {
 	describe('w/ Infinite Scrolling', () => {
 		it('renders a spinner as expected', () => {
 			const { container } = renderTable(
-				<SimpleDataTable {...defaultProps} fixedHeader fixedLayout hasMore>
-					{columns.map((columnProps) => (
-						<SimpleDataTableColumn
-							{...columnProps}
-							key={columnProps.property}
-						/>
-					))}
-				</SimpleDataTable>
+				<SimpleDataTable
+					{...defaultProps}
+					fixedHeader
+					fixedLayout
+					hasMore
+					columns={columns}
+				/>
 			);
 
 			expect(container.querySelectorAll('.slds-spinner').length).toBe(1);
@@ -1125,14 +971,8 @@ describe('SimpleDataTable', () => {
 					fixedLayout
 					hasMore
 					onLoadMore={onLoadMore}
-				>
-					{columns.map((columnProps) => (
-						<SimpleDataTableColumn
-							{...columnProps}
-							key={columnProps.property}
-						/>
-					))}
-				</SimpleDataTable>
+					columns={columns}
+				/>
 			);
 
 			const scroller = container.querySelector(
@@ -1173,14 +1013,8 @@ describe('SimpleDataTable', () => {
 					fixedLayout
 					hasMore
 					onLoadMore={onLoadMore}
-				>
-					{columns.map((columnProps) => (
-						<SimpleDataTableColumn
-							{...columnProps}
-							key={columnProps.property}
-						/>
-					))}
-				</SimpleDataTable>
+					columns={columns}
+				/>
 			);
 
 			const scroller = container.querySelector(
@@ -1216,14 +1050,8 @@ describe('SimpleDataTable', () => {
 					fixedLayout
 					hasMore
 					onLoadMore={onLoadMore}
-				>
-					{columns.map((columnProps) => (
-						<SimpleDataTableColumn
-							{...columnProps}
-							key={columnProps.property}
-						/>
-					))}
-				</SimpleDataTable>
+					columns={columns}
+				/>
 			);
 
 			// Clear initial calls
@@ -1239,14 +1067,8 @@ describe('SimpleDataTable', () => {
 						fixedLayout
 						hasMore
 						onLoadMore={onLoadMore}
-					>
-						{columns.map((columnProps) => (
-							<SimpleDataTableColumn
-								{...columnProps}
-								key={columnProps.property}
-							/>
-						))}
-					</SimpleDataTable>
+						columns={columns}
+					/>
 				</IconSettings>
 			);
 
@@ -1257,14 +1079,12 @@ describe('SimpleDataTable', () => {
 	describe('Keyboard Navigation', () => {
 		it('moves the active cell when using keyboard arrow keys', () => {
 			const { container } = renderTable(
-				<SimpleDataTable {...defaultProps} fixedLayout keyboardNavigation>
-					{columns.map((columnProps) => (
-						<SimpleDataTableColumn
-							{...columnProps}
-							key={columnProps.property}
-						/>
-					))}
-				</SimpleDataTable>
+				<SimpleDataTable
+					{...defaultProps}
+					fixedLayout
+					keyboardNavigation
+					columns={columns}
+				/>
 			);
 
 			// Exactly one body cell is focusable in navigation mode; arrow keys move
@@ -1292,22 +1112,17 @@ describe('SimpleDataTable', () => {
 
 		it('enters actionable mode on enter and returns to navigation mode on escape', () => {
 			const { container } = renderTable(
-				<SimpleDataTable {...defaultProps} fixedLayout keyboardNavigation>
-					{[
-						...columns.map((columnProps) => (
-							<SimpleDataTableColumn
-								{...columnProps}
-								key={columnProps.property}
-							/>
-						)),
-						<SimpleDataTableRowActions
-							key="actions"
-							options={[{ id: 0, label: 'Add to Group', value: '1' }]}
-							onAction={() => {}}
-							dropdown={<Dropdown length="5" />}
-						/>,
-					]}
-				</SimpleDataTable>
+				<SimpleDataTable
+					{...defaultProps}
+					fixedLayout
+					keyboardNavigation
+					columns={columns}
+					rowActions={{
+						options: [{ id: 0, label: 'Add to Group', value: '1' }],
+						onAction: () => {},
+						dropdown: <Dropdown length="5" />,
+					}}
+				/>
 			);
 
 			// In navigation mode the interactive row-action controls are out of the
@@ -1343,8 +1158,8 @@ describe('SimpleDataTable', () => {
 				.spyOn(console, 'error')
 				.mockImplementation(() => {});
 			const onRequestFocus = vi.fn();
-			const InteractiveCell = ({ children: _children, ...props }) => (
-				<SimpleDataTableCell {...props}>
+			const renderCell = () => (
+				<>
 					<InteractiveCheckbox
 						labels={{ label: 'Option' }}
 						onChange={() => {}}
@@ -1354,15 +1169,22 @@ describe('SimpleDataTable', () => {
 					<SimpleDataTableInteractiveLink>
 						Click me
 					</SimpleDataTableInteractiveLink>
-				</SimpleDataTableCell>
+				</>
 			);
-			InteractiveCell.displayName = SimpleDataTableCell.displayName;
 			const { container } = renderTable(
-				<SimpleDataTable {...defaultProps} fixedLayout keyboardNavigation>
-					<SimpleDataTableColumn label="Name" property="name" primaryColumn>
-						<InteractiveCell />
-					</SimpleDataTableColumn>
-				</SimpleDataTable>
+				<SimpleDataTable
+					{...defaultProps}
+					fixedLayout
+					keyboardNavigation
+					columns={[
+						{
+							label: 'Name',
+							property: 'name',
+							primaryColumn: true,
+							renderCell,
+						},
+					]}
+				/>
 			);
 
 			// The primary column renders as a row header
@@ -1389,12 +1211,9 @@ describe('SimpleDataTable', () => {
 			// console error. The map now starts again when `items` changes.
 			const consoleError = vi.spyOn(console, 'error');
 			const InteractiveButton = SimpleDataTableInteractiveElement(Button);
-			const ButtonCell = ({ children: _children, ...props }) => (
-				<SimpleDataTableCell {...props}>
-					<InteractiveButton label={`Open ${props.item.name}`} />
-				</SimpleDataTableCell>
+			const renderCell = (item) => (
+				<InteractiveButton label={`Open ${item.name}`} />
 			);
-			ButtonCell.displayName = SimpleDataTableCell.displayName;
 			const table = (tableItems) => (
 				<StrictMode>
 					<IconSettings iconPath="/assets/icons">
@@ -1404,11 +1223,8 @@ describe('SimpleDataTable', () => {
 							selectRows={false}
 							fixedLayout
 							keyboardNavigation
-						>
-							<SimpleDataTableColumn label="Name" property="name">
-								<ButtonCell />
-							</SimpleDataTableColumn>
-						</SimpleDataTable>
+							columns={[{ label: 'Name', property: 'name', renderCell }]}
+						/>
 					</IconSettings>
 				</StrictMode>
 			);
@@ -1444,9 +1260,8 @@ describe('SimpleDataTable', () => {
 					keyboardNavigation
 					selectRows="radio"
 					selection={[]}
-				>
-					<SimpleDataTableColumn label="Name" property="name" primaryColumn />
-				</SimpleDataTable>
+					columns={[{ label: 'Name', property: 'name', primaryColumn: true }]}
+				/>
 			);
 
 			// The selection cell is the row's first cell
@@ -1481,18 +1296,20 @@ describe('SimpleDataTable', () => {
 				return { Spy, received };
 			};
 			const renderWrapped = (Interactive, elementProps = {}) => {
-				const InteractiveCell = ({ children: _children, ...props }) => (
-					<SimpleDataTableCell {...props}>
-						<Interactive {...elementProps} />
-					</SimpleDataTableCell>
-				);
-				InteractiveCell.displayName = SimpleDataTableCell.displayName;
+				const renderCell = () => <Interactive {...elementProps} />;
 				return renderTable(
-					<SimpleDataTable {...defaultProps} keyboardNavigation>
-						<SimpleDataTableColumn label="Name" property="name" primaryColumn>
-							<InteractiveCell />
-						</SimpleDataTableColumn>
-					</SimpleDataTable>
+					<SimpleDataTable
+						{...defaultProps}
+						keyboardNavigation
+						columns={[
+							{
+								label: 'Name',
+								property: 'name',
+								primaryColumn: true,
+								renderCell,
+							},
+						]}
+					/>
 				);
 			};
 
@@ -1577,33 +1394,28 @@ describe('SimpleDataTable', () => {
 
 		it('renders interactive cells with proper structure for keyboard navigation', () => {
 			const { container } = renderTable(
-				<SimpleDataTable {...defaultProps} fixedLayout keyboardNavigation>
-					{[
-						...columns.map((columnProps) => (
-							<SimpleDataTableColumn
-								{...columnProps}
-								key={columnProps.property}
-							/>
-						)),
-						<SimpleDataTableRowActions
-							key="actions"
-							options={[
-								{
-									id: 0,
-									label: 'Add to Group',
-									value: '1',
-								},
-								{
-									id: 1,
-									label: 'Publish',
-									value: '2',
-								},
-							]}
-							onAction={() => {}}
-							dropdown={<Dropdown length="5" />}
-						/>,
-					]}
-				</SimpleDataTable>
+				<SimpleDataTable
+					{...defaultProps}
+					fixedLayout
+					keyboardNavigation
+					columns={columns}
+					rowActions={{
+						options: [
+							{
+								id: 0,
+								label: 'Add to Group',
+								value: '1',
+							},
+							{
+								id: 1,
+								label: 'Publish',
+								value: '2',
+							},
+						],
+						onAction: () => {},
+						dropdown: <Dropdown length="5" />,
+					}}
+				/>
 			);
 
 			// Verify table has keyboard navigation structure
@@ -1619,14 +1431,11 @@ describe('SimpleDataTable', () => {
 	describe('renderSubHeadingRow', () => {
 		const renderWithHeaderRows = (props) =>
 			renderTable(
-				<SimpleDataTable {...defaultPropsWithHeaderRows} {...props}>
-					{columns.map((columnProps) => (
-						<SimpleDataTableColumn
-							{...columnProps}
-							key={columnProps.property}
-						/>
-					))}
-				</SimpleDataTable>
+				<SimpleDataTable
+					{...defaultPropsWithHeaderRows}
+					{...props}
+					columns={columns}
+				/>
 			);
 
 		it('renders each header-row item with the data it receives', () => {
@@ -1696,11 +1505,6 @@ describe('SimpleDataTable', () => {
 	});
 
 	describe('Controlled selection', () => {
-		const renderColumns = () =>
-			columns.map((columnProps) => (
-				<SimpleDataTableColumn {...columnProps} key={columnProps.property} />
-			));
-
 		const getRowInput = (container, row) =>
 			getRow(container, row).querySelector('input');
 
@@ -1714,9 +1518,8 @@ describe('SimpleDataTable', () => {
 					{...defaultProps}
 					selection={[]}
 					onRowChange={onRowChange}
-				>
-					{renderColumns()}
-				</SimpleDataTable>
+					columns={columns}
+				/>
 			);
 
 			const user = userEvent.setup();
@@ -1736,9 +1539,8 @@ describe('SimpleDataTable', () => {
 					{...defaultProps}
 					selection={[items[0]]}
 					onRowChange={onRowChange}
-				>
-					{renderColumns()}
-				</SimpleDataTable>
+					columns={columns}
+				/>
 			);
 
 			const user = userEvent.setup();
@@ -1762,9 +1564,8 @@ describe('SimpleDataTable', () => {
 						{...defaultProps}
 						selection={selection}
 						onRowChange={(event, data) => setSelection(data.selection)}
-					>
-						{renderColumns()}
-					</SimpleDataTable>
+						columns={columns}
+					/>
 				);
 			};
 			const { container } = renderTable(<Wrapper />);
@@ -1792,9 +1593,8 @@ describe('SimpleDataTable', () => {
 					{...defaultProps}
 					selection={freshSelection}
 					onRowChange={onRowChange}
-				>
-					{renderColumns()}
-				</SimpleDataTable>
+					columns={columns}
+				/>
 			);
 
 			expect(getRowInput(container, 1)).toBeChecked();
@@ -1814,9 +1614,8 @@ describe('SimpleDataTable', () => {
 				<SimpleDataTable
 					{...defaultProps}
 					selection={items.map((item) => ({ ...item }))}
-				>
-					{renderColumns()}
-				</SimpleDataTable>
+					columns={columns}
+				/>
 			);
 
 			expect(getSelectAll(container)).toBeChecked();
@@ -1829,9 +1628,8 @@ describe('SimpleDataTable', () => {
 					{...defaultProps}
 					items={items.slice(0, 2)}
 					selection={[items[0], items[4]]}
-				>
-					{renderColumns()}
-				</SimpleDataTable>
+					columns={columns}
+				/>
 			);
 
 			expect(getSelectAll(container)).not.toBeChecked();
@@ -1846,9 +1644,8 @@ describe('SimpleDataTable', () => {
 					selection={[{ ...items[0] }]}
 					disabledSelection={[{ ...items[0] }, { ...items[1] }]}
 					onRowChange={onRowChange}
-				>
-					{renderColumns()}
-				</SimpleDataTable>
+					columns={columns}
+				/>
 			);
 
 			expect(getRowInput(container, 1)).toBeDisabled();
@@ -1877,9 +1674,8 @@ describe('SimpleDataTable', () => {
 					selectRows="radio"
 					selection={[{ ...items[0] }]}
 					onRowChange={onRowChange}
-				>
-					{renderColumns()}
-				</SimpleDataTable>
+					columns={columns}
+				/>
 			);
 
 			expect(getRowInput(container, 1)).toBeChecked();
@@ -1903,9 +1699,8 @@ describe('SimpleDataTable', () => {
 					selection={[]}
 					onChange={onChange}
 					onRowChange={onRowChange}
-				>
-					{renderColumns()}
-				</SimpleDataTable>
+					columns={columns}
+				/>
 			);
 
 			const user = userEvent.setup();
@@ -1929,15 +1724,16 @@ describe('SimpleDataTable', () => {
 					selection={[]}
 					fixedLayout
 					onSort={onSort}
-				>
-					<SimpleDataTableColumn label="Name" property="name" />
-					<SimpleDataTableColumn
-						label="Count"
-						property="count"
-						sortable
-						{...columnProps}
-					/>
-				</SimpleDataTable>
+					columns={[
+						{ label: 'Name', property: 'name' },
+						{
+							label: 'Count',
+							property: 'count',
+							sortable: true,
+							...columnProps,
+						},
+					]}
+				/>
 			);
 
 		const getSortHeader = (container) =>
@@ -1993,15 +1789,16 @@ describe('SimpleDataTable', () => {
 						selection={[]}
 						fixedLayout
 						onSort={(event, data) => setSortDirection(data.sortDirection)}
-					>
-						<SimpleDataTableColumn
-							isSorted
-							label="Count"
-							property="count"
-							sortable
-							sortDirection={sortDirection}
-						/>
-					</SimpleDataTable>
+						columns={[
+							{
+								isSorted: true,
+								label: 'Count',
+								property: 'count',
+								sortable: true,
+								sortDirection,
+							},
+						]}
+					/>
 				);
 			};
 			const { container } = renderTable(<Wrapper />);
@@ -2039,15 +1836,16 @@ describe('SimpleDataTable', () => {
 						selection={[]}
 						fixedLayout
 						onSort={(event, data) => setSortDirection(data.sortDirection)}
-					>
-						<SimpleDataTableColumn
-							isSorted
-							label="Count"
-							property="count"
-							sortable
-							sortDirection={sortDirection}
-						/>
-					</SimpleDataTable>
+						columns={[
+							{
+								isSorted: true,
+								label: 'Count',
+								property: 'count',
+								sortable: true,
+								sortDirection,
+							},
+						]}
+					/>
 				);
 			};
 			const { container } = renderTable(<Wrapper />);
@@ -2073,13 +1871,16 @@ describe('SimpleDataTable: required `onRowChange`', () => {
 				.filter((m) => m.includes('`onRowChange` is required by'));
 
 		// Without `selectRows` there is nothing to select
-		render(<SimpleDataTable id="a" items={items} />);
+		render(
+			<SimpleDataTable id="a" items={items} columns={[{ property: 'id' }]} />
+		);
 		expect(requiredWarnings()).toHaveLength(0);
 		// The removed `onChange` no longer counts
 		render(
 			<SimpleDataTable
 				id="b"
 				items={items}
+				columns={[{ property: 'id' }]}
 				onChange={() => {}}
 				selectRows="checkbox"
 				selection={[]}

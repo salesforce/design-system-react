@@ -1,64 +1,52 @@
 import {
 	SimpleDataTable,
-	SimpleDataTableCell,
-	SimpleDataTableColumn,
-	type SimpleDataTableCellProps,
-	type SimpleDataTableItem,
+	type SimpleDataTableColumnDef,
 } from '@salesforce/design-system-react';
 
-const CustomSimpleDataTableCell = ({
-	children,
-	...props
-}: SimpleDataTableCellProps) => (
-	<SimpleDataTableCell {...props}>
-		<a
-			href="#record"
-			onClick={(event) => {
-				event.preventDefault();
-			}}
-		>
-			{children}
-		</a>
-	</SimpleDataTableCell>
+// The row type. The table infers it from `items` and checks each column's
+// `property` against its keys.
+type Opportunity = {
+	id: string;
+	opportunityName: string;
+	accountName: string;
+	closeDate: string;
+	stage: string;
+	confidence: string;
+	amount: string;
+	contact: string;
+};
+
+// A cell that links to the record.
+const renderLink = (text: string) => (
+	<a
+		href="#record"
+		onClick={(event) => {
+			event.preventDefault();
+		}}
+	>
+		{text}
+	</a>
 );
 
-const columns = [
-	<SimpleDataTableColumn
-		key="opportunity"
-		label="Opportunity Name"
-		property="opportunityName"
-	>
-		<CustomSimpleDataTableCell />
-	</SimpleDataTableColumn>,
-
-	<SimpleDataTableColumn
-		key="account-name"
-		label="Account Name"
-		property="accountName"
-	/>,
-
-	<SimpleDataTableColumn
-		key="close-date"
-		label="Close Date"
-		property="closeDate"
-	/>,
-
-	<SimpleDataTableColumn key="stage" label="Stage" property="stage" />,
-
-	<SimpleDataTableColumn
-		key="confidence"
-		label="Confidence"
-		property="confidence"
-	/>,
-
-	<SimpleDataTableColumn key="amount" label="Amount" property="amount" />,
-
-	<SimpleDataTableColumn key="contact" label="Contact" property="contact">
-		<CustomSimpleDataTableCell />
-	</SimpleDataTableColumn>,
+const columns: SimpleDataTableColumnDef<Opportunity>[] = [
+	{
+		label: 'Opportunity Name',
+		property: 'opportunityName',
+		renderCell: (item) => renderLink(item.opportunityName),
+	},
+	{ label: 'Account Name', property: 'accountName' },
+	{ label: 'Close Date', property: 'closeDate' },
+	{ label: 'Stage', property: 'stage' },
+	{ label: 'Confidence', property: 'confidence' },
+	{ label: 'Amount', property: 'amount' },
+	{
+		label: 'Contact',
+		property: 'contact',
+		renderCell: (item) => renderLink(item.contact),
+	},
 ];
 
-const items: SimpleDataTableItem[] = [
+const items: Opportunity[] = [
 	{
 		id: '8IKZHZZV80',
 		opportunityName: 'Cloudhub',
@@ -95,12 +83,11 @@ export default function SimpleDataTableBasicFluidStriped() {
 	return (
 		<div style={{ overflow: 'auto' }}>
 			<SimpleDataTable
+				columns={columns}
 				items={items}
 				id="SimpleDataTableExample-1-striped"
 				striped
-			>
-				{columns}
-			</SimpleDataTable>
+			/>
 		</div>
 	);
 }

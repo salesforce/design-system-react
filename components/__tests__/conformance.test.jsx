@@ -472,47 +472,10 @@ const fixtures = {
 			<library.SimpleDataTable
 				id="table"
 				items={[{ id: '1', name: 'One' }]}
+				columns={[{ label: 'Name', property: 'name' }]}
 				{...props}
-			>
-				<library.SimpleDataTableColumn label="Name" property="name" />
-			</library.SimpleDataTable>
+			/>
 		),
-	},
-	SimpleDataTableCell: {
-		render: (props) => (
-			<table>
-				<tbody>
-					<tr>
-						<library.SimpleDataTableCell
-							item={{ id: '1', name: 'One' }}
-							property="name"
-							{...props}
-						/>
-					</tr>
-				</tbody>
-			</table>
-		),
-		root: (container) => container.querySelector('td'),
-	},
-	SimpleDataTableColumn: { kind: 'utility' },
-	SimpleDataTableHighlightCell: {
-		render: (props) => (
-			<table>
-				<tbody>
-					<tr>
-						<library.SimpleDataTableHighlightCell
-							item={{ id: '1', name: 'One' }}
-							property="name"
-							search="O"
-							{...props}
-						>
-							One
-						</library.SimpleDataTableHighlightCell>
-					</tr>
-				</tbody>
-			</table>
-		),
-		root: (container) => container.querySelector('td'),
 	},
 	SimpleDataTableInteractiveElement: { kind: 'utility' },
 	SimpleDataTableInteractiveLink: {
@@ -521,22 +484,6 @@ const fixtures = {
 				Link
 			</library.SimpleDataTableInteractiveLink>
 		),
-	},
-	SimpleDataTableRowActions: {
-		render: (props) => (
-			<table>
-				<tbody>
-					<tr>
-						<library.SimpleDataTableRowActions
-							item={{ id: '1' }}
-							options={[{ label: 'Edit', value: 'edit' }]}
-							{...props}
-						/>
-					</tr>
-				</tbody>
-			</table>
-		),
-		root: (container) => container.querySelector('td'),
 	},
 	Slider: {
 		render: (props) => (
@@ -797,9 +744,6 @@ const exemptions = {
 		SetupAssistant: NO_REST,
 		SetupAssistantStep: NO_REST,
 		SimpleDataTable: NO_REST,
-		SimpleDataTableCell: NO_REST,
-		SimpleDataTableHighlightCell: NO_REST,
-		SimpleDataTableRowActions: NO_REST,
 		Slider: ARIA_ONLY,
 		Spinner: NO_REST,
 		SplitView: NO_REST,
@@ -855,8 +799,6 @@ const exemptions = {
 			'on `.slds-form-element__control` inside the `fieldset` (as in 0.10.x); moving it is breaking (root-and-refs, #3301 closed)',
 		RadioGroup:
 			'on `.slds-form-element__control` inside the `fieldset` (as in 0.10.x); moving it is breaking (root-and-refs, #3301 closed)',
-		SimpleDataTableRowActions:
-			'documented on the actions menu; the `td` is internal',
 		TabsPanel: NO_CLASSNAME,
 		Textarea: TEXTAREA_TARGET,
 		Tooltip: NO_CLASSNAME,
@@ -918,9 +860,6 @@ const exemptions = {
 		ScopedNotification: NO_STYLE,
 		SetupAssistant: NO_STYLE,
 		SetupAssistantStep: NO_STYLE,
-		SimpleDataTableCell: NO_STYLE,
-		SimpleDataTableHighlightCell: NO_STYLE,
-		SimpleDataTableRowActions: NO_STYLE,
 		Slider: NO_STYLE,
 		SplitView: NO_STYLE,
 		SplitViewHeader: NO_STYLE,
@@ -993,11 +932,8 @@ const exemptions = {
 		ScopedNotification: NO_FORWARD_REF,
 		SetupAssistant: NO_FORWARD_REF,
 		SetupAssistantStep: CLASS_COMPONENT,
-		SimpleDataTable: CLASS_COMPONENT,
-		SimpleDataTableCell: NO_FORWARD_REF,
-		SimpleDataTableHighlightCell: NO_FORWARD_REF,
+		SimpleDataTable: NO_FORWARD_REF,
 		SimpleDataTableInteractiveLink: CLASS_COMPONENT,
-		SimpleDataTableRowActions: NO_FORWARD_REF,
 		SplitView: NO_FORWARD_REF,
 		SplitViewHeader: NO_FORWARD_REF,
 		SplitViewListbox: CLASS_COMPONENT,

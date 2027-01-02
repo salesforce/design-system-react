@@ -6,31 +6,115 @@ import {
 	ReactElement,
 	ReactNode,
 	CSSProperties,
+	KeyboardEvent,
+	MouseEvent,
 	SyntheticEvent,
 	AnchorHTMLAttributes,
 } from 'react';
 import type { MenuDropdownOption, MenuDropdownProps } from '../menu-dropdown';
-import type { ChildrenOf } from '../../types/common';
+import type { MenuDropdownBaseProps } from '../menu-dropdown/menu-dropdown';
 
 // ============================================================================
 // Core Types
 // ============================================================================
 
-export interface SimpleDataTableItem {
+/**
+ * The fields the table reads from a row. Your row type adds its own fields,
+ * for example `type Account = { id: string; name: string }`. The table infers
+ * the row type from `items`, so `columns`, `selection` and the callbacks use
+ * it with no type argument.
+ */
+export type SimpleDataTableItem = {
 	/** Unique, stable identifier. Selection and disabled selection are matched by `id`, so fresh item objects (e.g. from a store) still match. */
 	id: string;
 	classNameRow?: string;
 	/** `'header-row'` renders the item with `renderSubHeadingRow` instead of as a data row. */
 	type?: 'header-row';
 	headerId?: string;
-	[key: string]: unknown;
+};
+
+export type SimpleDataTableSelection<
+	T extends SimpleDataTableItem = SimpleDataTableItem,
+> = T;
+
+/**
+ * A field name of the row type: a string key of `T`. When `T` is a union (for
+ * example data rows and `'header-row'` items), a key of any member.
+ */
+export type SimpleDataTableProperty<
+	T extends SimpleDataTableItem = SimpleDataTableItem,
+> = T extends unknown ? Extract<keyof T, string> : never;
+
+/** Second argument of a column's `renderCell` */
+export interface SimpleDataTableRenderCellData {
+	/** The cell's HTML id. Use it to build unique ids for elements in the cell. */
+	id: string;
 }
 
-export type SimpleDataTableSelection = SimpleDataTableItem;
+/**
+ * One column of the table, in `columns`. `property` is a key of the row type
+ * that the table infers from `items`.
+ */
+export interface SimpleDataTableColumnDef<
+	T extends SimpleDataTableItem = SimpleDataTableItem,
+> {
+	/** The row field that the column shows. It is also the column's key and the `property` that `onSort` reports. */
+	// `NoInfer` wraps the key union, not `T`: `SimpleDataTableProperty<NoInfer<T>>`
+	// does not distribute over a union row type, so it gives only the shared keys.
+	property: NoInfer<SimpleDataTableProperty<T>>;
+	/** The column header. A string is also the cell's `data-label` in the stacked layouts. */
+	label?: ReactNode;
+	/** Renders the cells as row headers (`th`). Usually the first column. */
+	primaryColumn?: boolean;
+	/**
+	 * Renders the cell content for a row. Without it, the cell shows
+	 * `item[property]`. Return text, or an element such as
+	 * `SimpleDataTableInteractiveLink`; the table renders the cell element.
+	 */
+	renderCell?: (
+		item: NoInfer<T>,
+		data: SimpleDataTableRenderCellData
+	) => ReactNode;
+	/** Highlights the table's `search` text in the cell content. */
+	highlight?: boolean;
+	/** The cell's hover text. Defaults to the cell text. */
+	title?: string | ((item: NoInfer<T>) => string);
+	/** Adds `slds-truncate` to the cell. */
+	truncate?: boolean;
+	/** Column width, for example `'8rem'`. Use it with `fixedLayout`. */
+	width?: string;
+	/** Renders a sort button in the header. Needs `fixedLayout` on the table; the table's `onSort` reports the click. */
+	sortable?: boolean;
+	/** Marks the column as sorted. Controlled: update it in the table's `onSort`. */
+	isSorted?: boolean;
+	/** The current sort direction. Controlled: `onSort` reports the requested next direction. */
+	sortDirection?: 'asc' | 'desc';
+	/** Sort descending first when the column is not sorted. */
+	isDefaultSortDescending?: boolean;
+}
 
-export interface SimpleDataTableColumnConfig {
-	Cell: React.ComponentType<SimpleDataTableCellProps>;
-	props: SimpleDataTableColumnProps;
+/** The `rowActions` prop: a menu at the end of each row. */
+export interface SimpleDataTableRowActionsConfig<
+	T extends SimpleDataTableItem = SimpleDataTableItem,
+> {
+	/** Description of the menu for screenreaders */
+	assistiveText?: {
+		/** Label for the actions menu button. Defaults to the English text `Actions`. */
+		icon?: string;
+	};
+	/** Class names to be added to the actions menu */
+	className?: string;
+	/** Disable hint styling */
+	noHint?: boolean;
+	/** Called when a menu option is selected, with the click or keydown event, the row's `item` and the `option` */
+	onAction?: (
+		event: MouseEvent | KeyboardEvent,
+		data: SimpleDataTableRowActionData<T>
+	) => void;
+	/** Menu options */
+	options?: MenuDropdownProps['options'];
+	/** A `MenuDropdown` element. Its props override the defaults; its `onSelect` runs after `onAction`. */
+	dropdown?: ReactElement<Partial<MenuDropdownBaseProps>>;
 }
 
 // ============================================================================
@@ -60,8 +144,12 @@ export interface SimpleDataTableAssistiveText {
 // Event Data Types
 // ============================================================================
 
-export interface SimpleDataTableSortData {
-	property: string;
+export interface SimpleDataTableSortData<
+	T extends SimpleDataTableItem = SimpleDataTableItem,
+> {
+	/** The `property` of the column whose header was clicked */
+	property: NoInfer<SimpleDataTableProperty<T>>;
+	/** The requested sort direction */
 	sortDirection: 'asc' | 'desc';
 }
 
@@ -70,16 +158,20 @@ export interface SimpleDataTableLoadMoreData {
 	trigger: 'scroll' | 'resize' | 'update';
 }
 
-export interface SimpleDataTableRowActionData {
+export interface SimpleDataTableRowActionData<
+	T extends SimpleDataTableItem = SimpleDataTableItem,
+> {
 	/** The row's item */
-	item: SimpleDataTableItem;
+	item: T;
 	/** The selected menu option */
 	option: MenuDropdownOption;
 }
 
-export interface SimpleDataTableRowChangeData {
+export interface SimpleDataTableRowChangeData<
+	T extends SimpleDataTableItem = SimpleDataTableItem,
+> {
 	/** The requested next selection. The table does not apply it; update `selection` to accept it. */
-	selection: SimpleDataTableItem[];
+	selection: T[];
 }
 
 export interface SimpleDataTableToggleAllData {
@@ -93,23 +185,25 @@ export interface SimpleDataTableToggleAllData {
 /**
  * Data passed to `renderSubHeadingRow`
  */
-export interface SimpleDataTableRenderSubHeadingRowData {
+export interface SimpleDataTableRenderSubHeadingRowData<
+	T extends SimpleDataTableItem = SimpleDataTableItem,
+> {
 	assistiveText: SimpleDataTableAssistiveText;
 	/** The item's `classNameRow` */
 	classNameRow?: string;
-	columns: SimpleDataTableColumnConfig[];
+	/** The table's `columns` */
+	columns: readonly SimpleDataTableColumnDef<T>[];
 	/** The row's HTML id */
 	id: string;
 	/** The `header-row` item */
-	item: SimpleDataTableItem;
+	item: NoInfer<T>;
 	/** The table's HTML id */
 	tableId: string;
 }
 
-export type SimpleDataTableRowChangeHandler = (
-	event: SyntheticEvent,
-	data: SimpleDataTableRowChangeData
-) => void;
+export type SimpleDataTableRowChangeHandler<
+	T extends SimpleDataTableItem = SimpleDataTableItem,
+> = (event: SyntheticEvent, data: SimpleDataTableRowChangeData<T>) => void;
 
 /**
  * Selection props when rows are selectable. Selection is data: `selection` is
@@ -117,36 +211,45 @@ export type SimpleDataTableRowChangeHandler = (
  * select-all checkbox calls `onRowChange` with the requested next selection;
  * nothing changes until the parent passes a new `selection`.
  */
-export interface SimpleDataTableSelectableProps {
+export interface SimpleDataTableSelectableProps<
+	T extends SimpleDataTableItem = SimpleDataTableItem,
+> {
 	/** Row selection UX pattern */
 	selectRows: true | 'checkbox' | 'radio';
 	/** The selected rows. Matched to `items` by `id`. Required when `selectRows` is set; pass `[]` for no selection. */
-	selection: SimpleDataTableItem[];
+	selection: readonly NoInfer<T>[];
 	/**
 	 * Called when the user selects or deselects a row, or toggles all rows. `data.selection` is the requested next selection; the table keeps rendering the `selection` prop until the parent updates it. Required when `selectRows` is set.
 	 */
-	onRowChange: SimpleDataTableRowChangeHandler;
+	onRowChange: SimpleDataTableRowChangeHandler<NoInfer<T>>;
 }
 
 /**
  * Selection props when rows are not selectable.
  */
-export interface SimpleDataTableNonSelectableProps {
+export interface SimpleDataTableNonSelectableProps<
+	T extends SimpleDataTableItem = SimpleDataTableItem,
+> {
 	/** Row selection UX pattern */
 	selectRows?: false;
 	/** The selected rows. Matched to `items` by `id`. Only rendered when `selectRows` is set. */
-	selection?: SimpleDataTableItem[];
+	selection?: readonly NoInfer<T>[];
 	/** Called when the selection changes. Only fires when `selectRows` is set. */
-	onRowChange?: SimpleDataTableRowChangeHandler;
+	onRowChange?: SimpleDataTableRowChangeHandler<NoInfer<T>>;
 }
 
-export interface SimpleDataTableBaseProps {
+export interface SimpleDataTableBaseProps<
+	T extends SimpleDataTableItem = SimpleDataTableItem,
+> {
 	/** Assistive text for accessibility */
 	assistiveText?: SimpleDataTableAssistiveText;
-	/** `SimpleDataTableColumn` elements, and optionally one `SimpleDataTableRowActions`. Other children are ignored. */
-	children?: ChildrenOf<
-		SimpleDataTableColumnProps | SimpleDataTableRowActionsProps
-	>;
+	/**
+	 * The columns, in order. Each `property` is a key of the row type:
+	 * `[{ property: 'name', label: 'Name', primaryColumn: true }]`.
+	 */
+	columns: readonly SimpleDataTableColumnDef<T>[];
+	/** Adds a menu at the end of each row: `{ options, onAction }`. */
+	rowActions?: SimpleDataTableRowActionsConfig<NoInfer<T>>;
 	/** Class names to be added to the table */
 	className?: string | string[] | Record<string, boolean>;
 	/** A variant which adds border to the vertical columns */
@@ -159,18 +262,18 @@ export interface SimpleDataTableBaseProps {
 	hasMore?: boolean;
 	/** @deprecated Use `renderSubHeadingRow` instead. Also receives `key`, which `renderSubHeadingRow` doesn't need. */
 	onRenderSubHeadingRow?: (
-		data: SimpleDataTableRenderSubHeadingRowData & { key: string }
+		data: SimpleDataTableRenderSubHeadingRowData<T> & { key: string }
 	) => ReactNode;
 	/**
 	 * Renders the row for each item with `type: 'header-row'`, in place of a data row. Use it for subheadings that describe the next section of the table. Receives `{ assistiveText, classNameRow, columns, id, item, tableId }` and returns a `<tr>`; the table sets the row's `key`.
 	 */
 	renderSubHeadingRow?: (
-		data: SimpleDataTableRenderSubHeadingRowData
+		data: SimpleDataTableRenderSubHeadingRowData<T>
 	) => ReactNode;
 	/** Unique ID for keyboard navigation and ARIA support */
 	id?: string;
-	/** The collection of items to render */
-	items: SimpleDataTableItem[];
+	/** The rows. The table infers the row type from this prop. */
+	items: readonly T[];
 	/** Removes the header from the data table */
 	isHeadless?: boolean;
 	/** Makes SimpleDataTable joinable with PageHeader */
@@ -203,7 +306,7 @@ export interface SimpleDataTableBaseProps {
 	 * `data.sortDirection` the requested direction; update the columns' `isSorted` and
 	 * `sortDirection` to apply it.
 	 */
-	onSort?: (event: SyntheticEvent, data: SimpleDataTableSortData) => void;
+	onSort?: (event: SyntheticEvent, data: SimpleDataTableSortData<T>) => void;
 	/**
 	 * @deprecated The table watches its own size with a `ResizeObserver`, so
 	 * there is no `window` listener to replace. Still called until GA.
@@ -217,7 +320,7 @@ export interface SimpleDataTableBaseProps {
 		}
 	) => void;
 	/** Rows whose selection can't be changed. Matched to `items` by `id`. */
-	disabledSelection?: SimpleDataTableItem[];
+	disabledSelection?: readonly NoInfer<T>[];
 	/** Stacked variant for smaller viewports */
 	stacked?: boolean;
 	/** Stacked horizontal variant for smaller viewports */
@@ -230,181 +333,14 @@ export interface SimpleDataTableBaseProps {
 	unborderedRow?: boolean;
 	/** Removes horizontal padding */
 	unbufferedCell?: boolean;
-	/** Search term for highlighting */
-	search?: string;
+	/** The text (or pattern) that `highlight` columns highlight in their cells */
+	search?: string | RegExp;
 }
 
-export type SimpleDataTableProps = SimpleDataTableBaseProps &
-	(SimpleDataTableSelectableProps | SimpleDataTableNonSelectableProps);
-
-// ============================================================================
-// SimpleDataTableColumn Props
-// ============================================================================
-
-export interface SimpleDataTableColumnProps {
-	/** An element that renders this column's cells in place of `SimpleDataTableCell` */
-	children?: ReactElement;
-	/** Sort descending first on click */
-	isDefaultSortDescending?: boolean;
-	/** Selects this column as currently sorted. Controlled: update it in the table's `onSort`. */
-	isSorted?: boolean;
-	/** The column label */
-	label?: string | ReactNode;
-	/** The primary column for a row */
-	primaryColumn?: boolean;
-	/** The property which corresponds to this column */
-	property?: string;
-	/** Whether the column is sortable. Needs `fixedLayout` on the table, which renders the sort button; the table's `onSort` reports the click. */
-	sortable?: boolean;
-	/** Current sort direction. Controlled: the column renders this value only, and `onSort` reports the requested next direction (the opposite of this one, or the default when unset). */
-	sortDirection?: 'desc' | 'asc';
-	/** Title for truncation div */
-	title?: string;
-	/** Adds truncate to cell node */
-	truncate?: boolean;
-	/** Width of column (use rems) */
-	width?: string;
-	/** Items for search/filter */
-	items?: SimpleDataTableItem[];
-	/** Search term */
-	search?: string;
-	/** Set by `SimpleDataTable` from its own `fixedLayout`. Set `fixedLayout` on the table, not here. */
-	fixedLayout?: boolean;
-	/** Table ID */
-	id?: string;
-}
-
-// ============================================================================
-// SimpleDataTableCell Props
-// ============================================================================
-
-export interface SimpleDataTableCellProps {
-	/** The contents of the cell */
-	children?: ReactNode;
-	/** Class names to be added to the cell */
-	className?: string | string[] | Record<string, boolean>;
-	/** Set by `SimpleDataTable` from its own `fixedLayout`. Set `fixedLayout` on the table, not here. */
-	fixedLayout?: boolean;
-	/** The item from items which represents this row */
-	item?: SimpleDataTableItem;
-	/** The primary column for a row */
-	primaryColumn?: boolean;
-	/** The property of this item to display */
-	property?: string;
-	/** Shows on hover for truncated cells */
-	title?: string;
-	/** Width of column */
-	width?: string;
-	/** Data label for stacked layout */
-	label?: string;
-	/** Header ID for accessibility */
-	headerId?: string;
-	/** All columns */
-	columns?: SimpleDataTableColumnConfig[];
-	/** Row header mode */
-	rowHeader?: boolean;
-	/** Cell ID */
-	id?: string;
-}
-
-// ============================================================================
-// SimpleDataTableRowActions Props
-// ============================================================================
-
-export interface SimpleDataTableRowActionsProps {
-	/** Description of the menu for screenreaders */
-	assistiveText?: {
-		/** Label for the actions menu button. Defaults to the English text `Actions`. */
-		icon?: string;
-	};
-	/** Class names to be added to the actions menu */
-	className?: string;
-	/** Disable hint styling */
-	noHint?: boolean;
-	/** Called when a menu option is selected, with the row's `item` and the `option` */
-	onAction?: (
-		event: SyntheticEvent,
-		data: SimpleDataTableRowActionData
-	) => void;
-	/** Dropdown options */
-	options?: MenuDropdownProps['options'];
-	/** A `MenuDropdown` element. Its props override the defaults; its `onSelect` runs after `onAction`. */
-	dropdown?: ReactElement<Partial<MenuDropdownProps>>;
-}
-
-// ============================================================================
-// SimpleDataTableHead Props (Private)
-// ============================================================================
-
-export interface SimpleDataTableHeadProps {
-	assistiveText?: SimpleDataTableAssistiveText;
-	allSelected?: boolean;
-	headerRefs?: (
-		ref: HTMLElement | null,
-		index: number | 'action' | 'select'
-	) => void;
-	isHidden?: boolean;
-	indeterminateSelected?: boolean;
-	canSelectRows?: boolean | 'checkbox' | 'radio';
-	columns?: SimpleDataTableColumnConfig[];
-	fixedHeader?: boolean;
-	fixedLayout?: boolean;
-	id?: string;
-	onToggleAll?: (
-		event: SyntheticEvent,
-		data: SimpleDataTableToggleAllData
-	) => void;
-	onSort?: (event: SyntheticEvent, data: SimpleDataTableSortData) => void;
-	showRowActions?: boolean;
-}
-
-// ============================================================================
-// SimpleDataTableRow Props (Private)
-// ============================================================================
-
-export interface SimpleDataTableRowProps {
-	assistiveText?: SimpleDataTableAssistiveText;
-	canSelectRows?: boolean | 'checkbox' | 'radio';
-	className?: string;
-	columns?: SimpleDataTableColumnConfig[];
-	fixedLayout?: boolean;
-	id: string;
-	index?: number;
-	item: SimpleDataTableItem;
-	onToggle?: (
-		item: SimpleDataTableItem,
-		selected: boolean,
-		event: SyntheticEvent
-	) => void;
-	rowActions?: ReactNode;
-	/** Whether the row's item is in the table's `selection` */
-	isSelected?: boolean;
-	/** Whether the row's item is in the table's `disabledSelection` */
-	isDisabled?: boolean;
-	tableId?: string;
-	rowIndex?: number;
-	stacked?: boolean;
-}
-
-// ============================================================================
-// SimpleDataTableHeaderCell Props (Private)
-// ============================================================================
-
-export interface SimpleDataTableHeaderCellProps {
-	assistiveText?: SimpleDataTableAssistiveText;
-	cellRef?: (ref: HTMLElement | null) => void;
-	fixedHeader?: boolean;
-	fixedLayout?: boolean;
-	id: string;
-	isDefaultSortDescending?: boolean;
-	isSorted?: boolean;
-	label?: string | ReactNode;
-	onSort?: (event: SyntheticEvent, data: SimpleDataTableSortData) => void;
-	property?: string;
-	sortable?: boolean;
-	sortDirection?: 'desc' | 'asc';
-	width?: string;
-}
+export type SimpleDataTableProps<
+	T extends SimpleDataTableItem = SimpleDataTableItem,
+> = SimpleDataTableBaseProps<T> &
+	(SimpleDataTableSelectableProps<T> | SimpleDataTableNonSelectableProps<T>);
 
 // ============================================================================
 // Context Types
@@ -437,15 +373,6 @@ export interface SimpleDataTableTableContext {
 export interface SimpleDataTableCellContext {
 	rowIndex: number;
 	columnIndex: number;
-}
-
-// ============================================================================
-// HighlightCell Props
-// ============================================================================
-
-export interface SimpleDataTableHighlightCellProps extends SimpleDataTableCellProps {
-	/** Search term to highlight */
-	search?: string;
 }
 
 // ============================================================================

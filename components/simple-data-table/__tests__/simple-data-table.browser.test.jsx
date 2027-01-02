@@ -1,11 +1,11 @@
 import { render } from '@testing-library/react';
-import { describe, it, expect } from 'vitest';
+import userEvent from '@testing-library/user-event';
+import { afterAll, beforeAll, describe, it, expect } from 'vitest';
 
 import SimpleDataTable from '../';
-import SimpleDataTableColumn from '../column';
-import SimpleDataTableRowActions from '../row-actions';
 import Dropdown from '../../menu-dropdown';
 import IconSettings from '../../icon-settings';
+import { expectNoAxeViolations } from '../../__tests__/axe';
 
 // Served by Vite from node_modules, so the sprite loads instead of 404ing
 const iconPath = '/node_modules/@salesforce-ux/design-system/assets/icons';
@@ -15,13 +15,20 @@ const items = [
 	{ id: '2', name: 'Anypoint', stage: 'Closed' },
 ];
 
+const columns = [
+	{ label: 'Name', property: 'name' },
+	{ label: 'Stage', property: 'stage' },
+];
+
 const renderTable = (props) =>
 	render(
 		<IconSettings iconPath={iconPath}>
-			<SimpleDataTable items={items} id="header-padding" {...props}>
-				<SimpleDataTableColumn key="name" label="Name" property="name" />
-				<SimpleDataTableColumn key="stage" label="Stage" property="stage" />
-			</SimpleDataTable>
+			<SimpleDataTable
+				items={items}
+				id="header-padding"
+				columns={columns}
+				{...props}
+			/>
 		</IconSettings>
 	);
 
@@ -120,14 +127,12 @@ describe('SLDSSimpleDataTable rounded corners (browser)', () => {
 					selectRows="checkbox"
 					selection={[items[1]]}
 					onRowChange={() => {}}
-				>
-					<SimpleDataTableColumn key="name" label="Name" property="name" />
-					<SimpleDataTableColumn key="stage" label="Stage" property="stage" />
-					<SimpleDataTableRowActions
-						options={[{ id: 0, label: 'Delete', value: '1' }]}
-						dropdown={<Dropdown length="7" />}
-					/>
-				</SimpleDataTable>
+					columns={columns}
+					rowActions={{
+						options: [{ id: 0, label: 'Delete', value: '1' }],
+						dropdown: <Dropdown length="7" />,
+					}}
+				/>
 			</IconSettings>
 		);
 		const c = corners(container);
@@ -157,5 +162,38 @@ describe('SLDSSimpleDataTable rounded corners (browser)', () => {
 
 		expect(radius(inner[0])[0]).toBe('0px');
 		expect(radius(inner[1])).toEqual(['0px', '0px', '0px', '0px']);
+	});
+});
+
+// Axe can't see a closed menu, so open the row actions menu before the check.
+describe('SLDSSimpleDataTable row actions (browser)', () => {
+	// The menu dialog positions itself when Floating UI's promise resolves, outside
+	// any act() scope. Turn off the act environment so React logs no warning.
+	let previousActEnvironment;
+	beforeAll(() => {
+		previousActEnvironment = globalThis.IS_REACT_ACT_ENVIRONMENT;
+		globalThis.IS_REACT_ACT_ENVIRONMENT = false;
+	});
+	afterAll(() => {
+		globalThis.IS_REACT_ACT_ENVIRONMENT = previousActEnvironment;
+	});
+
+	it('has no axe violations with the row actions menu open', async () => {
+		const user = userEvent.setup();
+		const { container } = renderTable({
+			id: 'row-actions-axe',
+			rowActions: {
+				options: [
+					{ id: 0, label: 'Add to Group', value: '1' },
+					{ id: 1, label: 'Publish', value: '2' },
+				],
+				dropdown: <Dropdown length="7" />,
+			},
+		});
+
+		await user.click(container.querySelector('tbody tr button'));
+		const menu = document.querySelector('[role="menu"]');
+		expect(menu).not.toBeNull();
+		await expectNoAxeViolations(document.body);
 	});
 });

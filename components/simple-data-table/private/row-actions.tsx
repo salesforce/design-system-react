@@ -5,47 +5,41 @@ import React, { useContext } from 'react';
 import classNames from 'classnames';
 import isFunction from 'lodash.isfunction';
 
-import Dropdown from '../menu-dropdown';
-import type { MenuDropdownBaseProps } from '../menu-dropdown/menu-dropdown';
+import Dropdown from '../../menu-dropdown';
+import type { MenuDropdownBaseProps } from '../../menu-dropdown/menu-dropdown';
 
-import EventUtil from '../../utilities/event';
+import EventUtil from '../../../utilities/event';
 
-import InteractiveElement from './interactive-element';
-import CellContext from './private/cell-context';
-import TableContext from './private/table-context';
-import useContextHelper from './private/context-helper';
+import InteractiveElement from '../interactive-element';
+import CellContext from './cell-context';
+import TableContext from './table-context';
+import useContextHelper from './context-helper';
 
-import { SIMPLE_DATA_TABLE_ROW_ACTIONS } from '../../utilities/constants';
+import { SIMPLE_DATA_TABLE_ROW_ACTIONS } from '../../../utilities/constants';
 import type {
 	SimpleDataTableItem,
-	SimpleDataTableRowActionsProps,
-} from './types';
+	SimpleDataTableRowActionsConfig,
+} from '../types';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
-const InteractiveDropdown = InteractiveElement(
-	Dropdown as any
-) as React.ComponentType<any>;
+const InteractiveDropdown: React.ComponentType<any> =
+	InteractiveElement(Dropdown);
 /* eslint-enable @typescript-eslint/no-explicit-any */
 
-export type { SimpleDataTableRowActionsProps };
-
-/** Props the table row injects. They aren't part of the public props. */
-interface RowActionsInjectedProps {
+/** Props the table row adds to the table's `rowActions`. */
+interface RowActionsInjectedProps<T extends SimpleDataTableItem> {
 	/** HTML ID for the actions menu, unique per row */
 	id?: string;
 	/** The row's item */
-	item?: SimpleDataTableItem;
+	item?: T;
 	/** Fixed layout mode */
 	fixedLayout?: boolean;
 }
 
 /**
- * RowActions provide a mechanism for defining a menu to display alongside
- * each row in the SimpleDataTable.
+ * Used internally: renders the table's `rowActions` menu in each row.
  */
-const SimpleDataTableRowActions: React.FC<
-	SimpleDataTableRowActionsProps & RowActionsInjectedProps
-> = ({
+const SimpleDataTableRowActions = <T extends SimpleDataTableItem>({
 	assistiveText = { icon: 'Actions' },
 	noHint = false,
 	options = [],
@@ -55,7 +49,7 @@ const SimpleDataTableRowActions: React.FC<
 	onAction,
 	dropdown,
 	fixedLayout,
-}) => {
+}: SimpleDataTableRowActionsConfig<T> & RowActionsInjectedProps<T>) => {
 	const tableContext = useContext(TableContext);
 	const cellContext = useContext(CellContext);
 	const { tabIndex, hasFocus, handleFocus, handleKeyDown } = useContextHelper(
@@ -72,13 +66,11 @@ const SimpleDataTableRowActions: React.FC<
 		event,
 		data
 	) => {
-		if (isFunction(onAction) && item) {
-			onAction(event as React.SyntheticEvent, { item, option: data.option });
+		// MenuDropdown always passes the keydown or click event
+		if (isFunction(onAction) && item && event) {
+			onAction(event, { item, option: data.option });
 		}
-		(dropdown?.props.onSelect as MenuDropdownBaseProps['onSelect'])?.(
-			event,
-			data
-		);
+		dropdown?.props.onSelect?.(event, data);
 	};
 
 	const defaultDropdownProps = {
@@ -125,4 +117,4 @@ const SimpleDataTableRowActions: React.FC<
 
 SimpleDataTableRowActions.displayName = SIMPLE_DATA_TABLE_ROW_ACTIONS;
 
-export default SimpleDataTableRowActions as React.FC<SimpleDataTableRowActionsProps>;
+export default SimpleDataTableRowActions;

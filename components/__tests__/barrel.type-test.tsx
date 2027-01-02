@@ -100,13 +100,19 @@ import type {
 import type {
 	SimpleDataTableItem as EntrySimpleDataTableItem,
 	SimpleDataTableProps as EntrySimpleDataTableProps,
+	SimpleDataTableColumnDef as EntrySimpleDataTableColumnDef,
+	SimpleDataTableRenderCellData as EntrySimpleDataTableRenderCellData,
+	SimpleDataTableRowActionsConfig as EntrySimpleDataTableRowActionsConfig,
 } from '../simple-data-table';
 import type { SplitViewListItem as EntrySplitViewListItem } from '../split-view';
 import type { TreeNodeId as EntryTreeNodeId } from '../tree';
 import type {
 	ComboboxOption,
+	SimpleDataTableColumnDef,
 	SimpleDataTableItem,
 	SimpleDataTableProps,
+	SimpleDataTableRenderCellData,
+	SimpleDataTableRowActionsConfig,
 	SplitViewListItem,
 	TreeNodeId,
 } from '../index';
@@ -116,10 +122,20 @@ export const entryComboboxOption: EntryComboboxOption = comboboxOption;
 export const entryComboboxSelection: EntryComboboxProps['selection'] = [
 	comboboxOption,
 ];
-export const tableItem: SimpleDataTableItem = { id: '1', name: 'Acme' };
+export const tableItem: SimpleDataTableItem = { id: '1' };
 export const entryTableItem: EntrySimpleDataTableItem = tableItem;
 export const tableItems: SimpleDataTableProps['items'] = [tableItem];
 export const entryTableItems: EntrySimpleDataTableProps['items'] = tableItems;
+export const tableColumn: SimpleDataTableColumnDef = { property: 'id' };
+export const entryTableColumn: EntrySimpleDataTableColumnDef = tableColumn;
+export const tableRowActions: SimpleDataTableRowActionsConfig = {
+	options: [{ label: 'Edit', value: 'edit' }],
+};
+export const entryTableRowActions: EntrySimpleDataTableRowActionsConfig =
+	tableRowActions;
+export const tableCellData: SimpleDataTableRenderCellData = { id: 'cell' };
+export const entryTableCellData: EntrySimpleDataTableRenderCellData =
+	tableCellData;
 export const splitViewItem: SplitViewListItem = { label: 'Acme' };
 export const entrySplitViewItem: EntrySplitViewListItem = splitViewItem;
 export const treeNodeId: TreeNodeId = 1;

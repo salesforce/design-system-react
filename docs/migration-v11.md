@@ -24,6 +24,7 @@ v11 release candidates are published under the `rc` tag until 11.0.0. A plain `n
 | ------------------- | --------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
 | React and React DOM | `>= 16.8`                               | `^19.2.0`                                                                                                             |
 | Node.js             | any                                     | `>= 24`                                                                                                               |
+| TypeScript          | any                                     | `>= 5.4` (the types use `NoInfer`)                                                                                    |
 | SLDS stylesheet     | `@salesforce-ux/design-system` (SLDS 1) | `@salesforce-ux/design-system-2` (SLDS 2), a peer dependency (Yarn users add it). See [Styling](../README.md#styling) |
 | Icons               | `@salesforce-ux/design-system` sprites  | Unchanged: the `@salesforce-ux/design-system` peer dependency, now `^2.25.0-alpha.2`                                  |
 | Positioning         | `popper.js`                             | `@floating-ui/dom` (internal; no API change)                                                                          |
@@ -79,13 +80,14 @@ The `SLDS`-prefixed aliases (`SLDSButton`, …) are still exported for every com
 
 Every `DataTable` export is renamed, with no alias for the old names:
 
-| 0.10.x                                                                                                                                         | v11                                                             |
-| ---------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
-| `DataTable`                                                                                                                                    | `SimpleDataTable`                                               |
-| `DataTableColumn`, `DataTableCell`, `DataTableHighlightCell`, `DataTableRowActions`, `DataTableInteractiveElement`, `DataTableInteractiveLink` | `SimpleDataTableColumn`, `SimpleDataTableCell`, … (same suffix) |
-| `DataTable*` types                                                                                                                             | `SimpleDataTable*` types                                        |
-| `components/data-table`                                                                                                                        | `components/simple-data-table`                                  |
-| `DATA_TABLE*` constants, `SLDSDataTable*` display names                                                                                        | `SIMPLE_DATA_TABLE*`, `SLDSSimpleDataTable*`                    |
+| 0.10.x                                                                              | v11                                                                   |
+| ----------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| `DataTable`                                                                         | `SimpleDataTable`                                                     |
+| `DataTableInteractiveElement`, `DataTableInteractiveLink`                           | `SimpleDataTableInteractiveElement`, `SimpleDataTableInteractiveLink` |
+| `DataTableColumn`, `DataTableCell`, `DataTableHighlightCell`, `DataTableRowActions` | The `columns` and `rowActions` props (see below)                      |
+| `DataTable*` types                                                                  | `SimpleDataTable*` types                                              |
+| `components/data-table`                                                             | `components/simple-data-table`                                        |
+| `DATA_TABLE*` constants, `SLDSDataTable*` display names                             | `SIMPLE_DATA_TABLE*`, `SLDSSimpleDataTable*`                          |
 
 Column resizing is gone: `resizable`, `resizableOptions` and the `column-resizer` dependency were removed. `resizable` also turned on `fixedHeader`, `fixedLayout` and `keyboardNavigation`, so set those explicitly to keep the layout. The deprecated `onChange(selection, event)` was removed; selection is controlled and reported through `onRowChange(event, data)`:
 
@@ -102,12 +104,48 @@ Column resizing is gone: `resizable`, `resizableOptions` and the `column-resizer
 	selectRows="checkbox"
 	selection={selection}
 	onRowChange={(event, data) => setSelection(data.selection)}
->
-	<SimpleDataTableColumn label="Name" property="name" />
-</SimpleDataTable>
+	columns={[{ label: 'Name', property: 'name' }]}
+/>
 ```
 
 Items need a string `id`: selection is matched by `id`, not by deep comparison.
+
+The columns and the row menu are props, not children. `columns` is an array of column objects, and `rowActions` configures the row menu. The table is generic over the row type and infers it from `items`, so a wrong `property` name fails to compile:
+
+| 0.10.x child                                         | v11                                                                  |
+| ---------------------------------------------------- | -------------------------------------------------------------------- |
+| `<DataTableColumn label="Name" property="name" />`   | `columns={[{ label: 'Name', property: 'name' }]}`                    |
+| A custom `DataTableCell` child of a column           | `renderCell: (item, { id }) => …` on the column                      |
+| `<DataTableHighlightCell />` with the table `search` | `highlight: true` on the column, with the table `search`             |
+| `<DataTableRowActions options={…} onAction={…} />`   | `rowActions={{ options, onAction: (event, { item, option }) => … }}` |
+
+```tsx
+type Account = { id: string; name: string; revenue: number };
+
+// 0.10.x
+<DataTable items={accounts}>
+	<DataTableColumn label="Name" property="name">
+		<AccountCell />
+	</DataTableColumn>
+	<DataTableRowActions options={options} onAction={(item, action) => {}} />
+</DataTable>;
+
+// v11
+<SimpleDataTable
+	items={accounts} // the row type is Account
+	columns={[
+		{ label: 'Name', property: 'name', renderCell: (item) => item.name },
+		{
+			label: 'Revenue',
+			property: 'revenue',
+			renderCell: (item) => item.revenue.toFixed(2),
+		},
+	]}
+	rowActions={{ options, onAction: (event, { item, option }) => {} }}
+/>;
+```
+
+`SimpleDataTableItem` has no index signature, so code that read extra keys from it (`item.name`) fails to compile. Type the items as your row type. A row that renders as a sub-heading has `type: 'header-row'`; give `items` a union type, such as `(Account | HeadingRow)[]`.
 
 ### Removed components
 
@@ -323,7 +361,7 @@ Props are discriminated unions on `variant`, `type` and similar switches. A prop
 
 Related type changes:
 
-- **No index signatures.** Item and option objects (`PillContainer` options, `SimpleDataTable` items and columns, `VerticalNavigation` items, `SplitViewListbox` items) reject unknown keys.
+- **No index signatures.** Item and option objects (`PillContainer` options, `SimpleDataTable` columns and `SimpleDataTableItem`, `VerticalNavigation` items, `SplitViewListbox` items) reject unknown keys.
 - **Numbers are numbers.** `tabIndex`, `maxLength` and `minLength` take numbers, not strings.
 - **Props types are type aliases.** Union props types can't be extended with `interface … extends`. Use an intersection: `type MyProps = ButtonProps & { … }`.
 - **Native attributes pass through.** `Button`, `Textarea` and others extend the matching React DOM attribute types, so `name`, `value`, `role` and `aria-*` take their React types.
@@ -561,7 +599,7 @@ Removed props are ignored at runtime, kept off the DOM, and log a development wa
 - **Breaking**: `onChange(selection, event)` → `onRowChange(event, { selection })`, required with `selectRows`
 - **Breaking**: `assistiveTextFor*` props (table and column) → The matching `assistiveText` key on the table
 - **Breaking (runtime)**: Selection matched by deep comparison; `isSorted` flipped its own direction → Matched by `id`; columns render `sortDirection`, update it from `onSort`
-- **Breaking**: Extra keys on items, columns, `assistiveText` → Rejected; item `type` is `'header-row'` or unset
+- **Breaking**: Extra keys on columns, `assistiveText` → Rejected; item `type` is `'header-row'` or unset; item keys come from the row type
 - **Breaking**: `resizable`, `resizableOptions` → Removed; set `fixedHeader`, `fixedLayout`, `keyboardNavigation`
 - **Breaking (runtime)**: `fixedLayout` added `slds-table_resizable-cols` and `role="grid"` → `role="grid"`/`"gridcell"` only with both `fixedLayout` and `keyboardNavigation`; no resizable class
 - **Deprecated**: `onRenderSubHeadingRow` → `renderSubHeadingRow`

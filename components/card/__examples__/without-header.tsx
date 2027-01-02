@@ -1,9 +1,4 @@
-import {
-	Card,
-	SimpleDataTable,
-	SimpleDataTableColumn,
-	SimpleDataTableHighlightCell,
-} from '@salesforce/design-system-react';
+import { Card, SimpleDataTable } from '@salesforce/design-system-react';
 
 const sampleItems = [
 	{ id: '0', name: 'Cloudhub' },
@@ -19,11 +14,18 @@ const WithoutHeader = () => (
 		hasNoHeader
 		style={{ height: '200px' }}
 	>
-		<SimpleDataTable id="SLDSSimpleDataTableExample-5" items={sampleItems}>
-			<SimpleDataTableColumn label="Opportunity Name" property="name" truncate>
-				<SimpleDataTableHighlightCell />
-			</SimpleDataTableColumn>
-		</SimpleDataTable>
+		<SimpleDataTable
+			id="SLDSSimpleDataTableExample-5"
+			items={sampleItems}
+			columns={[
+				{
+					label: 'Opportunity Name',
+					property: 'name',
+					truncate: true,
+					highlight: true,
+				},
+			]}
+		/>
 	</Card>
 );
 

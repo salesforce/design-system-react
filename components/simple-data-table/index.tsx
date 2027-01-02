@@ -6,10 +6,9 @@
 
 // Implements the [Data Table design pattern](https://www.lightningdesignsystem.com/components/data-tables) in React.
 
-import React, { type ReactElement, type ReactNode } from 'react';
+import React from 'react';
 
 import classNames from 'classnames';
-import assign from 'lodash.assign';
 import { dequal as isEqual } from 'dequal';
 import memoize from 'memoize-one';
 // This component's `checkProps` which issues warnings to developers about properties when in development mode (similar to React's built in development tools)
@@ -21,12 +20,9 @@ import {
 	canUseEventListeners,
 } from '../../utilities/execution-environment';
 // ## Children
-import SimpleDataTableCell from './cell';
-import SimpleDataTableColumn from './column';
 import SimpleDataTableHead from './private/head';
 import { inheritRadius } from './private/corner-style';
 import SimpleDataTableRow from './private/row';
-import SimpleDataTableRowActions from './row-actions';
 import TableContext from './private/table-context';
 import Mode, { type ModeType } from './private/mode';
 import Spinner from '../spinner';
@@ -34,8 +30,6 @@ import Spinner from '../spinner';
 import KEYS from '../../utilities/key-code';
 import generateId from '../../utilities/generate-id';
 import mapKeyEventCallbacks from '../../utilities/key-callbacks';
-
-import isElementOfType from '../../utilities/is-element-of-type';
 
 import {
 	SIMPLE_DATA_TABLE,
@@ -46,12 +40,9 @@ import {
 import type {
 	SimpleDataTableProps,
 	SimpleDataTableItem,
-	SimpleDataTableColumnConfig,
-	SimpleDataTableColumnProps,
-	SimpleDataTableCellProps,
 	SimpleDataTableAssistiveText,
-	SimpleDataTableRowActionsProps,
 	SimpleDataTableLoadMoreData,
+	SimpleDataTableRowActionsConfig,
 } from './types';
 
 // The main SimpleDataTable component's state.
@@ -87,7 +78,7 @@ const defaultProps = {
 	loadMoreOffset: 20,
 };
 
-const EMPTY_ITEMS: SimpleDataTableItem[] = [];
+const EMPTY_ITEMS: readonly never[] = [];
 
 const hasId = (item: SimpleDataTableItem) =>
 	item.id !== undefined && item.id !== null;
@@ -98,7 +89,7 @@ const hasId = (item: SimpleDataTableItem) =>
  * in `selection` or `disabledSelection` and they still match the rows in
  * `items`. Items without an `id` fall back to reference identity.
  */
-const createItemMatcher = (list: SimpleDataTableItem[]) => {
+const createItemMatcher = (list: readonly SimpleDataTableItem[]) => {
 	const references = new Set(list);
 	const ids = new Set(list.filter(hasId).map((entry) => entry.id));
 	return (item: SimpleDataTableItem): boolean =>
@@ -124,12 +115,12 @@ const isPlainObject = (value: unknown): value is Record<string, unknown> => {
 };
 
 /**
- * Deep equality for the column/row-action memo. React elements are compared
+ * Deep equality for the row-actions memo. React elements are compared
  * by `type`, `key` and `props` only: their dev-mode `_owner` is the owning
  * fiber, which is circular, so a generic deep compare (e.g. `dequal`)
  * overflows the stack as soon as a parent re-renders the table with
  * unchanged children. Anything else that isn't an array or plain object is
- * compared by reference (a miss only recomputes the columns).
+ * compared by reference (a miss only recomputes the row actions).
  */
 const isEqualIgnoringOwner = (a: unknown, b: unknown): boolean => {
 	let result = false;
@@ -157,86 +148,37 @@ const isEqualIgnoringOwner = (a: unknown, b: unknown): boolean => {
 	return result;
 };
 
-const getColumnsAndRowActions = memoize(
-	(
-		children: ReactNode,
-		id: string | undefined,
-		fixedHeader: boolean | undefined,
-		fixedLayout: boolean | undefined,
-		items: SimpleDataTableItem[],
-		search: string | undefined
-	): {
-		columns: SimpleDataTableColumnConfig[];
-		RowActions: ReactElement | null;
-	} => {
-		const columns: SimpleDataTableColumnConfig[] = [];
-		let RowActions: ReactElement | null = null;
-
-		React.Children.forEach(children, (child) => {
-			if (
-				isElementOfType<SimpleDataTableColumnProps>(
-					child,
-					SimpleDataTableColumn
-				)
-			) {
-				const { children: columnChildren, ...columnProps } = child.props;
-				const props: Record<string, unknown> = {
-					fixedLayout,
-					search,
-					items,
-					...columnProps,
-				};
-				if (id) {
-					props.id = id;
-				}
-
-				// Any element child is the column's cell renderer, so custom cells
-				// don't need to copy `SimpleDataTableCell`'s `displayName`.
-				let Cell;
-				if (React.isValidElement(columnChildren)) {
-					Cell = columnChildren.type;
-					assign(props, columnChildren.props);
-				} else {
-					Cell = SimpleDataTableCell;
-				}
-
-				columns.push({
-					Cell: Cell as React.ComponentType<SimpleDataTableCellProps>,
-					props: props as SimpleDataTableColumnProps,
-				});
-			} else if (
-				isElementOfType<SimpleDataTableRowActionsProps>(
-					child,
-					SimpleDataTableRowActions
-				)
-			) {
-				const { dropdown } = child.props;
-				// A fixed header scrolls the body, so the menu needs to escape it,
-				// unless the dropdown sets its own `menuPosition`.
-				RowActions = React.cloneElement(child, {
-					dropdown:
-						dropdown && fixedHeader && dropdown.props.menuPosition === undefined
-							? React.cloneElement(dropdown, {
-									menuPosition: 'overflowBoundaryElement',
-								})
-							: dropdown,
-				});
-			}
-		});
-		return { columns, RowActions };
-	},
-	isEqualIgnoringOwner
-);
-
 /**
- * SimpleDataTables support the display of structured data in rows and columns with an HTML table. To sort, filter or paginate the table, simply update the data passed in the items to the table and it will re-render itself appropriately. The table will throw a sort event as needed, and helper components for paging and filtering are coming soon.
- *
- * NOTE: for horizontal scrolling with `fixedHeader`-enabled SimpleDataTables, see the `style` property description
+ * The table's `rowActions`, with the dropdown's menu moved out of the
+ * scrolling body when the header is fixed.
  */
-class SimpleDataTable extends React.Component<
-	SimpleDataTableProps,
-	SimpleDataTableState
-> {
+const getRowActions = <T extends SimpleDataTableItem>(
+	rowActions: SimpleDataTableRowActionsConfig<T> | undefined,
+	fixedHeader: boolean | undefined
+): SimpleDataTableRowActionsConfig<T> | undefined => {
+	const dropdown = rowActions?.dropdown;
+	// A fixed header scrolls the body, so the menu needs to escape it,
+	// unless the dropdown sets its own `menuPosition`.
+	if (
+		rowActions &&
+		dropdown &&
+		fixedHeader &&
+		dropdown.props.menuPosition === undefined
+	) {
+		return {
+			...rowActions,
+			dropdown: React.cloneElement(dropdown, {
+				menuPosition: 'overflowBoundaryElement',
+			}),
+		};
+	}
+	return rowActions;
+};
+
+// The table. `SimpleDataTable` wraps it, so the class stays private.
+class SimpleDataTableClass<
+	T extends SimpleDataTableItem = SimpleDataTableItem,
+> extends React.Component<SimpleDataTableProps<T>, SimpleDataTableState> {
 	// ### Display Name
 	// Always use the canonical component name as the React display name.
 	static displayName = SIMPLE_DATA_TABLE;
@@ -260,11 +202,11 @@ class SimpleDataTable extends React.Component<
 	interactiveElements: Record<number, Record<number, string[]>>;
 
 	// The `items` the `interactiveElements` map was built for
-	interactiveElementsItems?: SimpleDataTableProps['items'];
+	interactiveElementsItems?: SimpleDataTableProps<T>['items'];
 
 	tableRef?: HTMLTableElement | null;
 
-	constructor(props: SimpleDataTableProps) {
+	constructor(props: SimpleDataTableProps<T>) {
 		super(props);
 		this.generatedId = generateId();
 		this.headerRefs = {
@@ -298,11 +240,7 @@ class SimpleDataTable extends React.Component<
 			this.registerInteractiveElement.bind(this);
 
 		// `checkProps` issues warnings to developers about properties (similar to React's built in development tools)
-		(checkProps as (name: string, props: unknown, doc?: unknown) => void)(
-			SIMPLE_DATA_TABLE,
-			props,
-			componentDoc
-		);
+		checkProps(SIMPLE_DATA_TABLE, props, componentDoc);
 	}
 
 	componentDidMount() {
@@ -313,7 +251,7 @@ class SimpleDataTable extends React.Component<
 	}
 
 	componentDidUpdate(
-		_prevProps: SimpleDataTableProps,
+		_prevProps: SimpleDataTableProps<T>,
 		prevState: SimpleDataTableState
 	) {
 		if (this.props.fixedHeader) {
@@ -386,6 +324,25 @@ class SimpleDataTable extends React.Component<
 
 	// Memoized per list so the `id` lookups are only rebuilt when the
 	// `selection` or `disabledSelection` prop changes.
+	getRowActions = memoize(getRowActions<T>, isEqualIgnoringOwner);
+
+	// The header cell reports the sorted column's `property` as a string.
+	// Report the column definition's own `property`, typed from `T`.
+	handleSort = (
+		event: React.SyntheticEvent,
+		{
+			property,
+			sortDirection,
+		}: { property: string; sortDirection: 'asc' | 'desc' }
+	) => {
+		const column = this.props.columns.find(
+			(candidate) => candidate.property === property
+		);
+		if (column && this.props.onSort) {
+			this.props.onSort(event, { property: column.property, sortDirection });
+		}
+	};
+
 	getSelectionMatcher = memoize(createItemMatcher);
 
 	getDisabledSelectionMatcher = memoize(createItemMatcher);
@@ -393,10 +350,7 @@ class SimpleDataTable extends React.Component<
 	// Selection is controlled: the table never stores it. Both handlers report
 	// the requested next selection, computed from the `selection` prop, and
 	// leave rendering to the parent's next `selection`.
-	requestSelection = (
-		event: React.SyntheticEvent,
-		selection: SimpleDataTableItem[]
-	) => {
+	requestSelection = (event: React.SyntheticEvent, selection: T[]) => {
 		if (typeof this.props.onRowChange === 'function') {
 			this.props.onRowChange(event, { selection });
 		}
@@ -406,7 +360,7 @@ class SimpleDataTable extends React.Component<
 		e: React.SyntheticEvent,
 		{ checked }: { checked: boolean }
 	) => {
-		const selection = this.props.selection ?? EMPTY_ITEMS;
+		const selection: readonly T[] = this.props.selection ?? EMPTY_ITEMS;
 		const isDisabled = this.getDisabledSelectionMatcher(
 			this.props.disabledSelection ?? EMPTY_ITEMS
 		);
@@ -423,13 +377,9 @@ class SimpleDataTable extends React.Component<
 		this.requestSelection(e, newSelection);
 	};
 
-	handleRowToggle = (
-		item: SimpleDataTableItem,
-		selected: boolean,
-		e: React.SyntheticEvent
-	) => {
-		const selection = this.props.selection ?? EMPTY_ITEMS;
-		let newSelection: SimpleDataTableItem[];
+	handleRowToggle = (item: T, selected: boolean, e: React.SyntheticEvent) => {
+		const selection: readonly T[] = this.props.selection ?? EMPTY_ITEMS;
+		let newSelection: T[];
 
 		if (selected) {
 			newSelection =
@@ -451,7 +401,9 @@ class SimpleDataTable extends React.Component<
 
 		if (this.props.onFixedHeaderResize) {
 			this.props.onFixedHeaderResize(event, {
-				headerRefs: headerRefs.filter(Boolean) as HTMLElement[],
+				headerRefs: headerRefs.filter((headerRef): headerRef is HTMLElement =>
+					Boolean(headerRef)
+				),
 				scrollerRef: this.scrollerRef,
 			});
 		} else if (headerRefs.length > 0) {
@@ -473,11 +425,9 @@ class SimpleDataTable extends React.Component<
 							documentScrollLeft;
 					}
 
-					const cellFixed = column.querySelector(
-						'.slds-cell-fixed'
-					) as HTMLElement | null;
+					const cellFixed = column.querySelector('.slds-cell-fixed');
 
-					if (cellFixed) {
+					if (cellFixed instanceof HTMLElement) {
 						cellFixed.style.left = `${columnLeft - wrapperLeft}px`;
 						cellFixed.style.width = `${column.offsetWidth}px`;
 					}
@@ -535,18 +485,12 @@ class SimpleDataTable extends React.Component<
 					}
 				}
 			} else if (canUseEventListeners) {
-				window[method]('resize', this.resizeFixedHeaders as EventListener);
-				window[method]('resize', this.loadMoreIfNeeded as EventListener);
+				window[method]('resize', this.resizeFixedHeaders);
+				window[method]('resize', this.loadMoreIfNeeded);
 			}
 			if (canUseEventListeners && this.scrollerRef) {
-				this.scrollerRef[method](
-					'scroll',
-					this.resizeFixedHeaders as EventListener
-				);
-				this.scrollerRef[method](
-					'scroll',
-					this.loadMoreIfNeeded as EventListener
-				);
+				this.scrollerRef[method]('scroll', this.resizeFixedHeaders);
+				this.scrollerRef[method]('scroll', this.loadMoreIfNeeded);
 			}
 		}
 	};
@@ -648,18 +592,9 @@ class SimpleDataTable extends React.Component<
 		}
 	}
 
-	// Columns plus the row actions cell. Counts parsed children, so
-	// conditional (`false`/`null`) children don't count as columns.
+	// Columns plus the row actions cell.
 	getCellCount() {
-		const { columns, RowActions } = getColumnsAndRowActions(
-			this.props.children,
-			this.props.id,
-			this.props.fixedHeader,
-			this.props.fixedLayout,
-			this.props.items,
-			this.props.search
-		);
-		return columns.length + (RowActions ? 1 : 0);
+		return this.props.columns.length + (this.props.rowActions ? 1 : 0);
 	}
 
 	handleKeyDownRight() {
@@ -859,13 +794,10 @@ class SimpleDataTable extends React.Component<
 		const indeterminateSelected =
 			canSelectRows && numNonHeaderRows !== numSelected && numSelected !== 0;
 
-		const { columns, RowActions } = getColumnsAndRowActions(
-			this.props.children,
-			this.props.id,
-			this.props.fixedHeader,
-			this.props.fixedLayout,
-			this.props.items,
-			this.props.search
+		const { columns } = this.props;
+		const rowActions = this.getRowActions(
+			this.props.rowActions,
+			this.props.fixedHeader
 		);
 
 		const assistiveText = getAssistiveText(this.props.assistiveText);
@@ -876,7 +808,7 @@ class SimpleDataTable extends React.Component<
 
 		// This guarantees there are never any old header references if props change
 		this.headerRefs = {
-			action: RowActions ? this.headerRefs.action : [],
+			action: rowActions ? this.headerRefs.action : [],
 			column: this.headerRefs.column.slice(0, columns.length),
 			select: canSelectRows ? this.headerRefs.select : [],
 		};
@@ -928,7 +860,10 @@ class SimpleDataTable extends React.Component<
 						onBlur={(event) => {
 							if (
 								this.tableRef &&
-								!this.tableRef.contains(event.relatedTarget as Node)
+								!(
+									event.relatedTarget instanceof Node &&
+									this.tableRef.contains(event.relatedTarget)
+								)
 							) {
 								this.setState({
 									tableHasFocus: false,
@@ -962,8 +897,9 @@ class SimpleDataTable extends React.Component<
 							columns={columns}
 							id={`${this.getId()}-${SIMPLE_DATA_TABLE_HEAD}`}
 							onToggleAll={this.handleToggleAll}
-							onSort={this.props.onSort}
-							showRowActions={!!RowActions}
+							onSort={this.handleSort}
+							showRowActions={!!rowActions}
+							tableIdProp={this.props.id}
 						/>
 						<tbody style={inheritRadius}>
 							{numRows > 0
@@ -1009,7 +945,8 @@ class SimpleDataTable extends React.Component<
 												onToggle={this.handleRowToggle}
 												isSelected={isItemSelected(item)}
 												isDisabled={isItemDisabled(item)}
-												rowActions={RowActions}
+												rowActions={rowActions}
+												search={this.props.search}
 												tableId={this.getId()}
 												rowIndex={index + numHeaderRows}
 												isFirstRow={this.props.isHeadless && index === 0}
@@ -1062,10 +999,11 @@ class SimpleDataTable extends React.Component<
 					className="slds-table_header-fixed_container"
 					style={styles}
 					onScroll={(e) => {
-						const containerScrollLeft = (e.target as HTMLElement).scrollLeft;
+						const container = e.currentTarget;
+						const containerScrollLeft = container.scrollLeft;
 
 						if (containerScrollLeft > 0) {
-							(e.target as HTMLElement).scrollLeft = 0;
+							container.scrollLeft = 0;
 							if (this.scrollerRef) {
 								this.scrollerRef.scrollLeft = containerScrollLeft;
 							}
@@ -1089,14 +1027,35 @@ class SimpleDataTable extends React.Component<
 	}
 }
 
+/**
+ * SimpleDataTables support the display of structured data in rows and columns with an HTML table. To sort, filter or paginate the table, simply update the data passed in the items to the table and it will re-render itself appropriately. The table will throw a sort event as needed, and helper components for paging and filtering are coming soon.
+ *
+ * NOTE: for horizontal scrolling with `fixedHeader`-enabled SimpleDataTables, see the `style` property description
+ */
+const SimpleDataTable: (<T extends SimpleDataTableItem = SimpleDataTableItem>(
+	props: SimpleDataTableProps<T>
+) => React.JSX.Element) & { displayName?: string } = <
+	T extends SimpleDataTableItem,
+>({
+	// React 19 passes a consumer `ref` in `props`. Leave it out, so that a `ref`
+	// doesn't get the class instance.
+	ref: _ref,
+	...props
+}: SimpleDataTableProps<T> & { ref?: unknown }) => (
+	<SimpleDataTableClass {...props} />
+);
+SimpleDataTable.displayName = SIMPLE_DATA_TABLE;
+
 export default SimpleDataTable;
 
-// The public types. `./cell` and `./highlight-cell` export the cell props, and
-// the head, row and context types are private.
+// The public types. The head, row, cell and context types are private.
 export type {
 	SimpleDataTableItem,
 	SimpleDataTableSelection,
-	SimpleDataTableColumnConfig,
+	SimpleDataTableColumnDef,
+	SimpleDataTableProperty,
+	SimpleDataTableRenderCellData,
+	SimpleDataTableRowActionsConfig,
 	SimpleDataTableAssistiveText,
 	SimpleDataTableSortData,
 	SimpleDataTableLoadMoreData,
@@ -1109,8 +1068,6 @@ export type {
 	SimpleDataTableNonSelectableProps,
 	SimpleDataTableBaseProps,
 	SimpleDataTableProps,
-	SimpleDataTableColumnProps,
-	SimpleDataTableRowActionsProps,
 	SimpleDataTableInteractiveElementProps,
 	SimpleDataTableInteractiveLinkProps,
 	SimpleDataTableInteractiveElementOptions,
