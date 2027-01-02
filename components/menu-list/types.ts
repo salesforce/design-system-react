@@ -37,37 +37,60 @@ export interface MenuListIconConfig {
 }
 
 export interface ListItemProps {
+	/** Sets `aria-disabled` on the item's link. */
 	'aria-disabled'?: boolean;
+	/** Classes on the root `<li>`. */
 	className?: unknown[] | Record<string, unknown> | string;
+	/** Renders the link as a `menuitemcheckbox`, checked when `isSelected` is set. */
 	checkmark?: boolean;
+	/** The option the item renders. Passed to the label renderer. Defaults to `{}`. */
 	data?: Record<string, unknown>;
+	/** Stops a click from calling `onSelect`. */
 	disabled?: boolean;
+	/** For a `header` item, adds space and a divider above (`top`) or below (`bottom`). */
 	divider?: 'top' | 'bottom';
+	/** Assistive text after the label that names the item's group. */
 	groupedBy?: string;
+	/** The link's `href`. Defaults to `'#'`. A click on `'#'` does not follow the link. */
 	href?: string;
+	/** The `<li>` `id`. The tooltip `id` is `${id}-tooltip`. */
 	id: string;
+	/** The item's position in the menu. Passed to `onSelect` and set as `data-index`. */
 	index: number;
+	/** Passed to the label renderer for an inverse menu. Defaults to `false`. */
 	inverted?: boolean;
+	/** Adds `slds-is-selected` and checks a `checkmark` item. Defaults to `false`. */
 	isSelected?: boolean;
+	/** Shows a check icon before the label (`slds-icon_selected` shows it when selected). */
 	isCheckmarkVariant?: boolean;
+	/** The item text. Defaults to `''`. */
 	label?: string;
+	/** The component that renders the label. Defaults to the menu-list `ListItemLabel`. */
 	labelRenderer?: ComponentType<ListItemLabelProps>;
 	/** Called to render the label. Takes precedence over `labelRenderer`. */
 	renderLabel?: (props: ListItemLabelProps) => ReactNode;
+	/** The `x-small` icon before the label: `{ category, name }`. */
 	leftIcon?: MenuListIconConfig;
 	/**
 	 * Callback ref that receives the root `<li>` DOM node (or `null` on
 	 * unmount). Used by parents that need the list item's DOM element for
-	 * keyboard focus/scroll management. A DOM node is forwarded here rather
-	 * than attaching a `ref` to this class component, which would yield the
-	 * component instance instead of an element.
+	 * keyboard focus/scroll management. A `ref` on `ListItem` gets nothing.
 	 */
 	nodeRef?: (node: HTMLLIElement | null) => void;
+	/** Called as `onSelect(index, event)` when the item is clicked and not `disabled`. */
 	onSelect: (index: number, event: MouseEvent) => void;
+	/** The `x-small` icon after the label: `{ category, name }`. */
 	rightIcon?: MenuListIconConfig;
+	/** The tooltip text. Shown on hover and focus when `tooltipTemplate` is also set. */
 	tooltipContent?: ReactNode | string;
+	/** A `Tooltip` element that `tooltipContent` is rendered in. */
 	tooltipTemplate?: ReactElement;
+	/**
+	 * `header` renders a group heading, `divider` a separator, and `link` a link that a
+	 * click follows when `href` is not `'#'`. Other values render a menu item.
+	 */
 	type?: string;
+	/** The option value. Passed to the label renderer. Defaults to `null`. */
 	value?: unknown;
 }
 
