@@ -1,7 +1,7 @@
 /* Copyright (c) 2015-present, salesforce.com, inc. All rights reserved */
 /* Licensed under BSD 3-Clause - see LICENSE.txt or git.io/sfdc-license */
 
-import { Component } from 'react';
+import type { ReactElement } from 'react';
 import classnames from 'classnames';
 
 import type { PageHeaderTitleProps } from '../types';
@@ -10,48 +10,41 @@ import Label from './label';
 
 const displayName = 'PageHeaderTitle';
 
-class Title extends Component<PageHeaderTitleProps> {
-	static displayName = displayName;
+function Title({
+	align,
+	className,
+	content,
+	label,
+	truncate = true,
+}: PageHeaderTitleProps): ReactElement | null {
+	// `0` is a valid title; a missing, empty or boolean one renders nothing
+	if (content == null || content === '' || typeof content === 'boolean')
+		return null;
 
-	static defaultProps: Partial<PageHeaderTitleProps> = {
-		// align: 'middle',
-		truncate: true,
-	};
+	const classes = classnames('slds-page-header__title', className, {
+		'slds-truncate': truncate,
+		[`slds-align-${align}`]: align,
+	});
 
-	render() {
-		// `0` is a valid title; a missing, empty or boolean one renders nothing
-		const { content } = this.props;
-		if (content == null || content === '' || typeof content === 'boolean')
-			return null;
-
-		const classes = classnames(
-			'slds-page-header__title',
-			this.props.className,
-			{
-				'slds-truncate': this.props.truncate,
-				[`slds-align-${this.props.align}`]: this.props.align,
-			}
-		);
-
-		return (
-			<div className="slds-page-header__name-title">
-				<h1>
-					<Label content={this.props.label} />
-					<span
-						className={classes}
-						title={
-							typeof this.props.content === 'string' ||
-							typeof this.props.content === 'number'
-								? String(this.props.content)
-								: undefined
-						}
-					>
-						{this.props.content}
-					</span>
-				</h1>
-			</div>
-		);
-	}
+	return (
+		<div className="slds-page-header__name-title">
+			<h1>
+				<Label content={label} />
+				<span
+					className={classes}
+					title={
+						typeof content === 'string' || typeof content === 'number'
+							? String(content)
+							: undefined
+					}
+				>
+					{content}
+				</span>
+			</h1>
+		</div>
+	);
 }
+
+Title.displayName = displayName;
 
 export default Title;

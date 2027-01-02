@@ -185,6 +185,8 @@ const ref = useRef<HTMLButtonElement>(null);
 <Button ref={ref} label="Save" onClick={() => ref.current?.focus()} />;
 ```
 
+A `ref` no longer gives a class instance. These components are function components with no `ref` prop: `AlertContainer`, `ToastContainer`, `Grid` and `Grid.Column`, `PanelFilterList`, `MoreFiles`, `WelcomeMatInfoBadge`, `EditDialog`, `File`, and the page-header `Title`, `DetailRow` and `DetailBlock`. Their instance methods and fields (`getId()`, `generatedId`, `state`) are gone. `EditDialog` gives its `ref` the `Popover` trigger wrapper `<div>`. For the others, remove the `ref`. If you need a DOM node, put the `ref` on an element that wraps the component.
+
 ### Text is in `labels` and `assistiveText` objects
 
 Visible text goes in `labels`, and screen-reader-only text goes in `assistiveText`. Both are objects; a string `assistiveText` is rejected. Flat text props that duplicated a key were removed.

@@ -192,6 +192,10 @@ nothing after the conversion, so the `ref` type changes. Convert a class before 
 it first: `SplitViewListbox` and the menu-list `ListItem` are function components that render a
 private class, so their classes can convert after GA with no type change.
 
+**Done (rc.5):** `AlertContainer`, `ToastContainer`, `Grid`/`Grid.Column`, `PanelFilterList`,
+`MoreFiles`, `WelcomeMatInfoBadge`, `EditDialog`, `File` and the page-header `Title`,
+`DetailRow` and `DetailBlock` are function components.
+
 The items are grouped by component folder. An item that names more than one component is
 under "Several components".
 
@@ -246,8 +250,8 @@ under "Several components".
 
 #### `alert`
 
-- [ ] `alert/container` — convert the class component to a function component (breaking after
-      GA; see the note above).
+- [x] `alert/container` — convert the class component to a function component.
+      **Done (rc.5):** `AlertContainer` and `ToastContainer` are function components.
 
 #### `avatar`
 
@@ -357,7 +361,7 @@ under "Several components".
 - [ ] `files` — `File` and `MoreFiles` are still class components (`defaultProps`,
       `generateId` in the constructor); `File` injects a `<style>` tag per instance with
       non-SLDS `dsr-file__*` classes; `FileActions` hardcodes the `Download` title; no tests.
-      **Partly done:** tests exist.
+      **Partly done:** tests exist. `File` and `MoreFiles` are function components (rc.5).
 
 #### `filter`
 
@@ -375,6 +379,7 @@ under "Several components".
 
 - [ ] `grid` — `GridColumn.getClassName` yields `"undefined slds-col"` without `className`
       (fixed in #3239); class components; add `forwardRef`/`...rest`, a story and tests.
+      **Partly done:** `Grid` and `Grid.Column` are function components (rc.5).
       **Partly done:** `getClassName` no longer yields `"undefined slds-col"` (#3239), and tests
       exist.
 
@@ -451,12 +456,15 @@ under "Several components".
       passes `label` to both `Label` and `Title` (likely a duplicate render, confirm against the
       snapshot); `forwardRef`/`...rest`; `className*` for internals; extract the triplicated
       icon-resolution block; unused `fieldContentRef`; class components in `private/`.
+      **Partly done:** `Title`, `DetailRow` and `DetailBlock` are function components, and
+      `fieldContentRef` is gone (rc.5).
       **Partly done:** `check-props.js` is imported and called.
 
 #### `panel`
 
 - [ ] `panel` — `forwardRef`/`...rest`/`className` on `Panel` and `PanelFilterGroup`; memoize the
       merged `assistiveText`; convert `PanelFilterList` to a function component with `className`.
+      **Partly done:** `PanelFilterList` is a function component (rc.5); it has no `className` yet.
       **Partly done:** `PanelFilterGroup` forwards `...rest`.
 
 - [ ] `panel` — the flat labels (`heading`, `lockedHeading`, the locked text) into `labels`.
@@ -485,6 +493,7 @@ under "Several components".
 
 - [ ] `popover/edit-dialog` — `onRequestOpen` with `handleOpen` deprecated; drop the index
       signature cast, the stale `popover` doc and the unused `isOpen`.
+      **Partly done:** EditDialog is a function component, and the unused `isOpen` state is gone (rc.5).
 
 #### `portal-settings`
 
@@ -670,7 +679,7 @@ ascending, descending, selectAllRows, selectRow)` but the call passes `selectAll
 - [ ] `welcome-mat` — Tile uses `<a>` for non-navigating tiles (button when no `href`); completed
       state is announced only by the icon text, not on the link; progress `ProgressBar` has no
       label; `trailhead-connected` hides the progress text on completion without an announcement;
-      `WelcomeMatInfoBadge`/`Tile` class → function components; focus and return-focus rely on `Modal` (see `modal` P1 note on focus captured at mount).
+      `Tile` class → function component (`WelcomeMatInfoBadge` is done in rc.5); focus and return-focus rely on `Modal` (see `modal` P1 note on focus captured at mount).
 
 - [ ] `welcome-mat` tile and info-badge — `ReactNode` labels, `imageSrc`, `onClick`/`target`
       on `Tile`, and function components.

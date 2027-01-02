@@ -63,17 +63,16 @@ declare namespace PanelFilterListHeading {
 export default PanelFilterListHeading;
 
 // ── @salesforce/design-system-react/components/panel/filtering/list ──
-import React, { Component } from "react";
+import React from "react";
+import { PANEL_FILTER_LIST } from "../../../utilities/constants.js";
 import type { FilterProps } from "../../filter/index.js";
 import type { ChildrenOf } from "../../../types/common.js";
 export interface PanelFilterListProps {
     children?: ChildrenOf<FilterProps>;
 }
-declare class PanelFilterList extends Component<PanelFilterListProps> {
-    static displayName: string;
-    generatedId: string;
-    constructor(props: PanelFilterListProps);
-    render(): React.JSX.Element;
+declare function PanelFilterList({ children: childrenProp, }: PanelFilterListProps): React.ReactElement;
+declare namespace PanelFilterList {
+    export { PANEL_FILTER_LIST as displayName };
 }
 export default PanelFilterList;
 

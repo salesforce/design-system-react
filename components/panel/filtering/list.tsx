@@ -9,7 +9,7 @@
 // ## Dependencies
 
 // ### React
-import React, { Component } from 'react';
+import React, { useState } from 'react';
 
 // ## Constants
 import { PANEL_FILTER_LIST } from '../../../utilities/constants';
@@ -29,56 +29,49 @@ export interface PanelFilterListProps {
 /**
  * A list of Filters. This is a higher order component for filters that decorates the filter to work within a Filtering Panel. It also adds support for a Filter error label.
  */
-class PanelFilterList extends Component<PanelFilterListProps> {
-	static displayName = PANEL_FILTER_LIST;
+function PanelFilterList({
+	children: childrenProp,
+}: PanelFilterListProps): React.ReactElement {
+	const [generatedId] = useState(generateId);
 
-	generatedId: string;
+	const children = React.Children.map(childrenProp, (child, index) => {
+		if (!React.isValidElement<FilterProps>(child)) {
+			return null;
+		}
 
-	constructor(props: PanelFilterListProps) {
-		super(props);
-		this.generatedId = generateId();
-	}
+		const childProps = child.props;
+		const id = childProps.id || `${generatedId}-${index}`;
 
-	render() {
-		const children = React.Children.map(this.props.children, (child, index) => {
-			if (!React.isValidElement<FilterProps>(child)) {
-				return null;
-			}
-
-			const childProps = child.props;
-			const id = childProps.id || `${this.generatedId}-${index}`;
-
-			const errorId = childProps.errorLabel ? `${id}-error` : undefined;
-			const clonedChild = childProps.errorLabel
-				? React.cloneElement(child, {
-						id,
-						isError: childProps.isError ?? true,
-					})
-				: null;
-
-			return (
-				<li className="slds-item slds-hint-parent">
-					<FilterErrorIdContext.Provider value={errorId}>
-						{clonedChild || child}
-					</FilterErrorIdContext.Provider>
-					{childProps.errorLabel ? (
-						<p
-							id={`${id}-error`}
-							className="slds-text-color_error slds-m-top_xx-small"
-						>
-							{childProps.errorLabel}
-						</p>
-					) : null}
-				</li>
-			);
-		});
+		const errorId = childProps.errorLabel ? `${id}-error` : undefined;
+		const clonedChild = childProps.errorLabel
+			? React.cloneElement(child, {
+					id,
+					isError: childProps.isError ?? true,
+				})
+			: null;
 
 		return (
-			<ol className="slds-list_vertical slds-list_vertical-space">
-				{children}
-			</ol>
+			<li className="slds-item slds-hint-parent">
+				<FilterErrorIdContext.Provider value={errorId}>
+					{clonedChild || child}
+				</FilterErrorIdContext.Provider>
+				{childProps.errorLabel ? (
+					<p
+						id={`${id}-error`}
+						className="slds-text-color_error slds-m-top_xx-small"
+					>
+						{childProps.errorLabel}
+					</p>
+				) : null}
+			</li>
 		);
-	}
+	});
+
+	return (
+		<ol className="slds-list_vertical slds-list_vertical-space">{children}</ol>
+	);
 }
+
+PanelFilterList.displayName = PANEL_FILTER_LIST;
 
 export default PanelFilterList;
