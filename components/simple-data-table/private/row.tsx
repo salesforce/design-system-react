@@ -20,22 +20,24 @@ import {
 	SIMPLE_DATA_TABLE_CELL,
 } from '../../../utilities/constants';
 
+import Highlighter from '../../utilities/private/highlighter';
 import InteractiveElement from '../interactive-element';
 import type {
 	SimpleDataTableAssistiveText,
-	SimpleDataTableColumnConfig,
+	SimpleDataTableColumnDef,
 	SimpleDataTableItem,
-	SimpleDataTableRow as SimpleDataTableDefaultRow,
+	SimpleDataTableRowActionsConfig,
 } from '../types';
+import SimpleDataTableCell from './cell';
 import CellContext from './cell-context';
+import SimpleDataTableRowActions from './row-actions';
 import TableContext from './table-context';
 import useContextHelper from './context-helper';
 import { getCornerRowStyle, getCornerStyle } from './corner-style';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
-const InteractiveCheckbox = InteractiveElement(
-	Checkbox as any
-) as React.ComponentType<any>;
+const InteractiveCheckbox: React.ComponentType<any> =
+	InteractiveElement(Checkbox);
 // Radio takes its `<input>` ref through `refs.input`, not `ref`. Without a `ref`,
 // InteractiveElement would focus it through Radio's deprecated `requestFocus`
 // and `onRequestFocus` props, which warn.
@@ -54,24 +56,44 @@ const RadioWithRef = forwardRef<HTMLInputElement, RadioProps>((props, ref) => (
 	/>
 ));
 RadioWithRef.displayName = 'SimpleDataTableRadio';
-const InteractiveRadio = InteractiveElement(
-	RadioWithRef as any
-) as React.ComponentType<any>;
+const InteractiveRadio: React.ComponentType<any> =
+	InteractiveElement(RadioWithRef);
 /* eslint-enable @typescript-eslint/no-explicit-any */
 
+/**
+ * The default cell content: the item's value for the column's `property`.
+ * Text, numbers and elements render as they are; other values render as text.
+ */
+const toCellContent = (value: unknown): ReactNode => {
+	if (
+		value === null ||
+		value === undefined ||
+		typeof value === 'string' ||
+		typeof value === 'number' ||
+		typeof value === 'bigint' ||
+		typeof value === 'boolean' ||
+		React.isValidElement(value)
+	) {
+		return value;
+	}
+	return String(value);
+};
+
 export interface SimpleDataTableRowProps<
-	T extends SimpleDataTableItem = SimpleDataTableDefaultRow,
+	T extends SimpleDataTableItem = SimpleDataTableItem,
 > {
 	assistiveText?: SimpleDataTableAssistiveText;
 	canSelectRows?: boolean | 'checkbox' | 'radio';
 	className?: string;
-	columns?: SimpleDataTableColumnConfig[];
+	columns?: readonly SimpleDataTableColumnDef<T>[];
 	fixedLayout?: boolean;
 	id: string;
 	index?: number;
 	item: T;
 	onToggle?: (item: T, selected: boolean, event: SyntheticEvent) => void;
-	rowActions?: ReactNode;
+	rowActions?: SimpleDataTableRowActionsConfig<T>;
+	/** The table's `search`, highlighted in the cells of `highlight` columns */
+	search?: string | RegExp;
 	/** Whether the row's item is in the table's `selection` (matched by `id`) */
 	isSelected?: boolean;
 	/** Whether the row's item is in the table's `disabledSelection` (matched by `id`) */
@@ -242,8 +264,11 @@ const SimpleDataTableRow = <T extends SimpleDataTableItem>(
 							</td>
 						) : null}
 						{props.columns?.map((column, index) => {
-							const { Cell } = column;
-							const cellId = `${props.id}-${SIMPLE_DATA_TABLE_CELL}-${column.props.property}`;
+							const cellId = `${props.id}-${SIMPLE_DATA_TABLE_CELL}-${column.property}`;
+							const content = column.renderCell
+								? column.renderCell(item, { id: cellId })
+								: // `property` can be a key of any member of a union row type.
+									toCellContent(Reflect.get(item, column.property));
 
 							return (
 								<CellContext.Provider
@@ -254,30 +279,29 @@ const SimpleDataTableRow = <T extends SimpleDataTableItem>(
 										cornerStyle: getColumnCornerStyle(index),
 									}}
 								>
-									<Cell
-										{...column.props}
+									<SimpleDataTableCell
 										label={
-											typeof column.props.label === 'string'
-												? column.props.label
+											typeof column.label === 'string'
+												? column.label
 												: undefined
 										}
-										className={
-											column.props.truncate ? 'slds-truncate' : undefined
-										}
+										className={column.truncate ? 'slds-truncate' : undefined}
 										fixedLayout={props.fixedLayout}
-										rowHeader={column.props.primaryColumn}
-										id={cellId}
-										item={item}
-										width={column.props.width}
-										headerId={item.headerId}
-										columns={props.columns}
-									>
-										{
-											(item as Record<string, ReactNode>)[
-												column.props.property || ''
-											]
+										primaryColumn={column.primaryColumn}
+										title={
+											typeof column.title === 'function'
+												? column.title(item)
+												: column.title
 										}
-									</Cell>
+										width={column.width}
+										headerId={item.headerId}
+									>
+										{column.highlight ? (
+											<Highlighter search={props.search}>{content}</Highlighter>
+										) : (
+											content
+										)}
+									</SimpleDataTableCell>
 								</CellContext.Provider>
 							);
 						})}
@@ -295,20 +319,14 @@ const SimpleDataTableRow = <T extends SimpleDataTableItem>(
 								}),
 							}}
 						>
-							{props.rowActions
-								? React.cloneElement(
-										props.rowActions as React.ReactElement<{
-											id?: string;
-											item?: SimpleDataTableItem;
-											fixedLayout?: boolean;
-										}>,
-										{
-											id: `${props.id}-${SIMPLE_DATA_TABLE_ROW_ACTIONS}`,
-											item,
-											fixedLayout: props.fixedLayout,
-										}
-									)
-								: null}
+							{props.rowActions ? (
+								<SimpleDataTableRowActions
+									{...props.rowActions}
+									id={`${props.id}-${SIMPLE_DATA_TABLE_ROW_ACTIONS}`}
+									item={item}
+									fixedLayout={props.fixedLayout}
+								/>
+							) : null}
 						</CellContext.Provider>
 					</>
 				),
@@ -328,6 +346,7 @@ const SimpleDataTableRow = <T extends SimpleDataTableItem>(
 					props.id,
 					props.rowActions,
 					props.rowIndex,
+					props.search,
 					props.stacked,
 					selectRowCellContext,
 					checkboxSelection,

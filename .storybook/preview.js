@@ -5,7 +5,6 @@ globalThis.IS_REACT_ACT_ENVIRONMENT = false;
 // Configure Modal to use #storybook-root for accessibility
 // This silences the "App element is not defined" warning
 import Settings from '../components/settings';
-import SimpleDataTableHighlightCell from '../components/simple-data-table/highlight-cell';
 import ThemedDocsContainer from './docs-container';
 import { themeDecorator } from './preview-decorator';
 import { DEFAULT_THEME } from './themes';
@@ -34,10 +33,6 @@ const IMPORT_NAMES = {
 	SLDSSearch: 'InputSearch',
 	SLDSWelcomeMatBadge: 'WelcomeMatInfoBadge',
 };
-// Components that share another component's `displayName`.
-const IMPORT_NAMES_BY_TYPE = new Map([
-	[SimpleDataTableHighlightCell, 'SimpleDataTableHighlightCell'],
-]);
 const SYMBOL_NAMES = {
 	'react.fragment': 'Fragment',
 	'react.suspense': 'Suspense',
@@ -50,7 +45,6 @@ const jsxDisplayName = (element) => {
 	if (typeof type === 'symbol') {
 		return SYMBOL_NAMES[type.description] ?? type.description ?? 'Component';
 	}
-	if (IMPORT_NAMES_BY_TYPE.has(type)) return IMPORT_NAMES_BY_TYPE.get(type);
 	const name =
 		type.displayName ??
 		type.render?.displayName ??

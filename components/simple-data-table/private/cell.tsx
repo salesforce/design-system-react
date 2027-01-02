@@ -4,32 +4,22 @@
 import React, { useContext, ReactNode } from 'react';
 import classNames from 'classnames';
 
-import CellContext from './private/cell-context';
-import TableContext from './private/table-context';
-import useContextHelper from './private/context-helper';
+import CellContext from './cell-context';
+import TableContext from './table-context';
+import useContextHelper from './context-helper';
 
-import { SIMPLE_DATA_TABLE_CELL } from '../../utilities/constants';
-import type { SimpleDataTableItem, SimpleDataTableRow } from './types';
+import { SIMPLE_DATA_TABLE_CELL } from '../../../utilities/constants';
 
-/**
- * Props of a cell renderer. Pass the row type to a custom cell to type `item`:
- * `(props: SimpleDataTableCellProps<MyRow>) => …`.
- */
-export interface SimpleDataTableCellProps<
-	T extends SimpleDataTableItem = SimpleDataTableRow,
-> {
+/** Props of the cell element that the row renders for each column. */
+export interface SimpleDataTableCellProps {
 	/** The contents of the cell */
 	children?: ReactNode;
 	/** Class names to be added to the cell */
 	className?: string | string[] | Record<string, boolean>;
 	/** Set by `SimpleDataTable` from its own `fixedLayout`. Set `fixedLayout` on the table, not here. */
 	fixedLayout?: boolean;
-	/** The item from the items which represents this row */
-	item?: T;
 	/** The primary column for a row. This is almost always the first column. */
 	primaryColumn?: boolean;
-	/** The property of this item to display */
-	property?: Extract<keyof NoInfer<T>, string>;
 	/** Shows on hover. Useful for truncated cells. */
 	title?: string;
 	/** Width of column. Required for advanced/fixed layout tables. */
@@ -41,8 +31,8 @@ export interface SimpleDataTableCellProps<
 }
 
 /**
- * The default Cell renderer for the SimpleDataTable. To customize a column's cells,
- * pass an element of any component that takes these props as the column's child.
+ * Used internally: the `td` (or `th` for a primary column) of one cell, with
+ * the keyboard-navigation focus handling.
  */
 const SimpleDataTableCell: React.FC<SimpleDataTableCellProps> = (props) => {
 	const tableContext = useContext(TableContext);
@@ -53,8 +43,8 @@ const SimpleDataTableCell: React.FC<SimpleDataTableCellProps> = (props) => {
 		props.fixedLayout
 	);
 
-	const childText = React.isValidElement(props.children)
-		? (props.children.props as { children?: string }).children
+	const childText = React.isValidElement<{ children?: unknown }>(props.children)
+		? props.children.props.children
 		: props.children;
 
 	const contents = (

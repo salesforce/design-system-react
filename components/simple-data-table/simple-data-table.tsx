@@ -14,10 +14,6 @@ export { default } from './index';
 // Export TypeScript-converted subcomponents. The corresponding `*Props` types
 // are re-exported once via `export * from './types'` below (their canonical
 // home) to avoid duplicate-export conflicts.
-export { default as SimpleDataTableCell } from './cell';
-export { default as SimpleDataTableColumn } from './column';
-export { default as SimpleDataTableRowActions } from './row-actions';
-export { default as SimpleDataTableHighlightCell } from './highlight-cell';
 export { default as SimpleDataTableInteractiveElement } from './interactive-element';
 export { default as SimpleDataTableInteractiveLink } from './interactive-link';
 

@@ -19,14 +19,14 @@ import {
 
 import type {
 	SimpleDataTableAssistiveText,
-	SimpleDataTableColumnConfig,
+	SimpleDataTableColumnDef,
+	SimpleDataTableItem,
 } from '../types';
 import { SIMPLE_DATA_TABLE_HEAD } from '../../../utilities/constants';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
-const InteractiveCheckbox = InteractiveElement(
-	Checkbox as any
-) as React.ComponentType<any>;
+const InteractiveCheckbox: React.ComponentType<any> =
+	InteractiveElement(Checkbox);
 /* eslint-enable @typescript-eslint/no-explicit-any */
 
 interface ActionsHeaderProps {
@@ -237,7 +237,9 @@ const SelectHeader: React.FC<SelectHeaderProps> = (props) => {
 	);
 };
 
-export interface SimpleDataTableHeadProps {
+export interface SimpleDataTableHeadProps<
+	T extends SimpleDataTableItem = SimpleDataTableItem,
+> {
 	assistiveText?: SimpleDataTableAssistiveText;
 	allSelected?: boolean;
 	headerRefs?: (
@@ -249,7 +251,9 @@ export interface SimpleDataTableHeadProps {
 	isOnlyRow?: boolean;
 	indeterminateSelected?: boolean;
 	canSelectRows?: boolean | 'checkbox' | 'radio';
-	columns?: SimpleDataTableColumnConfig[];
+	columns?: readonly SimpleDataTableColumnDef<T>[];
+	/** The table's own `id` prop. When set, header cell ids start with it. */
+	tableIdProp?: string;
 	fixedHeader?: boolean;
 	fixedLayout?: boolean;
 	id?: string;
@@ -264,7 +268,9 @@ export interface SimpleDataTableHeadProps {
 /**
  * Used internally, provides header row rendering to the SimpleDataTable.
  */
-const SimpleDataTableHead: React.FC<SimpleDataTableHeadProps> = (props) => {
+const SimpleDataTableHead = <T extends SimpleDataTableItem>(
+	props: SimpleDataTableHeadProps<T>
+) => {
 	// A hidden header is out of the layout, so the first body row takes the
 	// top corners instead.
 	const row = { isFirstRow: !props.isHidden, isLastRow: props.isOnlyRow };
@@ -341,7 +347,7 @@ const SimpleDataTableHead: React.FC<SimpleDataTableHeadProps> = (props) => {
 				{selectHeader}
 				{props.columns?.map((column, index) => (
 					<CellContext.Provider
-						key={`${props.id}-${column.props.property}`}
+						key={`${props.id}-${column.property}`}
 						value={{
 							columnIndex: props.canSelectRows ? index + 1 : index,
 							rowIndex: 0,
@@ -357,9 +363,15 @@ const SimpleDataTableHead: React.FC<SimpleDataTableHeadProps> = (props) => {
 							}}
 							fixedHeader={props.fixedHeader}
 							fixedLayout={props.fixedLayout}
-							id={`${props.id}-${column.props.property}`}
+							id={props.tableIdProp || `${props.id}-${column.property}`}
 							onSort={props.onSort}
-							{...column.props}
+							isDefaultSortDescending={column.isDefaultSortDescending}
+							isSorted={column.isSorted}
+							label={column.label}
+							property={column.property}
+							sortable={column.sortable}
+							sortDirection={column.sortDirection}
+							width={column.width}
 						/>
 					</CellContext.Provider>
 				))}

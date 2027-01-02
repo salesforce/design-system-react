@@ -176,18 +176,10 @@ export { default as SetupAssistantStep } from './setup-assistant/step';
 export { default as SLDSSetupAssistantStep } from './setup-assistant/step';
 export { default as SimpleDataTable } from './simple-data-table';
 export { default as SLDSSimpleDataTable } from './simple-data-table';
-export { default as SimpleDataTableCell } from './simple-data-table/cell';
-export { default as SLDSSimpleDataTableCell } from './simple-data-table/cell';
-export { default as SimpleDataTableColumn } from './simple-data-table/column';
-export { default as SLDSSimpleDataTableColumn } from './simple-data-table/column';
-export { default as SimpleDataTableHighlightCell } from './simple-data-table/highlight-cell';
-export { default as SLDSSimpleDataTableHighlightCell } from './simple-data-table/highlight-cell';
 export { default as SimpleDataTableInteractiveElement } from './simple-data-table/interactive-element';
 export { default as SLDSSimpleDataTableInteractiveElement } from './simple-data-table/interactive-element';
 export { default as SimpleDataTableInteractiveLink } from './simple-data-table/interactive-link';
 export { default as SLDSSimpleDataTableInteractiveLink } from './simple-data-table/interactive-link';
-export { default as SimpleDataTableRowActions } from './simple-data-table/row-actions';
-export { default as SLDSSimpleDataTableRowActions } from './simple-data-table/row-actions';
 export { default as Slider } from './slider';
 export { default as SLDSSlider } from './slider';
 export { default as Spinner } from './spinner';
@@ -645,9 +637,11 @@ export type {
 } from './setup-assistant/step';
 export type {
 	SimpleDataTableItem,
-	SimpleDataTableRow,
 	SimpleDataTableSelection,
-	SimpleDataTableColumnConfig,
+	SimpleDataTableColumnDef,
+	SimpleDataTableProperty,
+	SimpleDataTableRenderCellData,
+	SimpleDataTableRowActionsConfig,
 	SimpleDataTableAssistiveText,
 	SimpleDataTableSortData,
 	SimpleDataTableLoadMoreData,
@@ -660,14 +654,10 @@ export type {
 	SimpleDataTableNonSelectableProps,
 	SimpleDataTableBaseProps,
 	SimpleDataTableProps,
-	SimpleDataTableColumnProps,
-	SimpleDataTableRowActionsProps,
 	SimpleDataTableInteractiveElementProps,
 	SimpleDataTableInteractiveLinkProps,
 	SimpleDataTableInteractiveElementOptions,
 } from './simple-data-table';
-export type { SimpleDataTableCellProps } from './simple-data-table/cell';
-export type { SimpleDataTableHighlightCellProps } from './simple-data-table/highlight-cell';
 export type {
 	SliderSize,
 	SliderAssistiveText,

@@ -9,24 +9,6 @@
 		"commit-sha": "ad6b6c6523ee21cada11be5f7ea4d99abc530726"
 	},
 	"SLDS-component-path": "/components/data-tables",
-	"dependencies": [
-		{
-			"component": "cell",
-			"classKey": "SimpleDataTableCell"
-		},
-		{
-			"component": "column",
-			"classKey": "SimpleDataTableColumn"
-		},
-		{
-			"component": "highlight-cell",
-			"classKey": "SimpleDataTableHighlightCell"
-		},
-		{
-			"component": "row-actions",
-			"classKey": "SimpleDataTableRowActions"
-		}
-	],
 	"site-stories": [
 		{
 			"heading": "Basic",

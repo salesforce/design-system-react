@@ -324,46 +324,6 @@
       "count": 3
     }
   },
-  "components/simple-data-table/cell.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 1
-    }
-  },
-  "components/simple-data-table/index.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 12
-    }
-  },
-  "components/simple-data-table/interactive-element.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 2
-    }
-  },
-  "components/simple-data-table/private/head.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 2
-    }
-  },
-  "components/simple-data-table/private/header-cell.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 7
-    }
-  },
-  "components/simple-data-table/private/link.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 1
-    }
-  },
-  "components/simple-data-table/private/row.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 6
-    }
-  },
-  "components/simple-data-table/row-actions.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 4
-    }
-  },
   "components/slider/index.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 3

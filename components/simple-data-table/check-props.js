@@ -64,12 +64,14 @@ if (process.env.NODE_ENV !== 'production') {
 			`The table is sortable if one or more of its columns are sortable. ${createDocUrl()}`
 		);
 
-		// Deprecated and moved to a child
+		// The column children were replaced by the `columns` prop in 11.0
 		sunsetProperty(
 			COMPONENT,
-			props.columns,
-			'columns',
-			`Please provide one or more children of the type <Column /> instead. ${createDocUrl()}`
+			props.children,
+			'children',
+			`Pass the columns in the \`columns\` prop instead of as \`SimpleDataTableColumn\` children, and the row menu in \`rowActions\`. ${createDocUrl(
+				'columns'
+			)}`
 		);
 
 		sunsetProperty(
