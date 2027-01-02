@@ -58,7 +58,6 @@ export default WelcomeMat;
 // ── @salesforce/design-system-react/components/welcome-mat/info-badge ──
 import React, { type ReactNode } from "react";
 import type { ClassNameValue } from "../../types/common.js";
-declare const displayName = "SLDSWelcomeMatBadge";
 export interface WelcomeMatInfoBadgeProps {
     assistiveText?: {
         completed?: string;
@@ -72,9 +71,16 @@ export interface WelcomeMatInfoBadgeProps {
     isComplete?: boolean;
     onCompleteRenderActions?: () => ReactNode;
 }
-declare function InfoBadge(props: WelcomeMatInfoBadgeProps): React.ReactElement;
-declare namespace InfoBadge {
-    export { displayName };
+declare class InfoBadge extends React.Component<WelcomeMatInfoBadgeProps> {
+    static displayName: string;
+    static defaultProps: Partial<WelcomeMatInfoBadgeProps>;
+    generatedId: string;
+    constructor(props: WelcomeMatInfoBadgeProps);
+    componentDidMount(): void;
+    componentDidUpdate(): void;
+    getId(): string;
+    getCompletedText(): string;
+    render(): React.JSX.Element;
 }
 export default InfoBadge;
 

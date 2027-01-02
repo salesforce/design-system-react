@@ -30,11 +30,16 @@ export interface FileProps {
     onClickDownload?: (event: React.MouseEvent) => void;
     onClickImage?: (event: React.MouseEvent) => void;
 }
-declare const File: {
-    (props: FileProps): React.ReactElement;
-    displayName: string;
-    injectMoreActionsStyles: () => ReactNode;
-};
+declare class File extends React.Component<FileProps> {
+    static displayName: string;
+    static defaultProps: Pick<FileProps, "assistiveText" | "hasNoVisibleTitle" | "href" | "isLoading">;
+    static injectMoreActionsStyles(): ReactNode;
+    generatedId: string;
+    constructor(props: FileProps);
+    getId(): string;
+    handleOnClickImage: (event: React.MouseEvent) => void;
+    render(): React.JSX.Element;
+}
 export default File;
 
 // ── @salesforce/design-system-react/components/files ──
@@ -60,7 +65,6 @@ export default Files;
 // ── @salesforce/design-system-react/components/files/more-files ──
 import React from "react";
 import type { ClassNameValue } from "../../types/common.js";
-declare const displayName = "SLDSFilesMore";
 export interface MoreFilesAssistiveText {
     count?: string;
     image?: string;
@@ -75,8 +79,12 @@ export interface MoreFilesProps {
     id?: string;
     image?: string;
 }
-declare function MoreFiles({ assistiveText: assistiveTextProp, className, count, crop, href, id, image, }: MoreFilesProps): React.ReactElement;
-declare namespace MoreFiles {
-    export { displayName };
+declare class MoreFiles extends React.Component<MoreFilesProps> {
+    static displayName: string;
+    static defaultProps: Partial<MoreFilesProps>;
+    generatedId: string;
+    constructor(props: MoreFilesProps);
+    getId(): string;
+    render(): React.JSX.Element;
 }
 export default MoreFiles;

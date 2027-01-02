@@ -2,15 +2,14 @@
 
 // ── @salesforce/design-system-react/components/toast/container ──
 import React, { type ReactNode } from "react";
-import { TOAST_CONTAINER } from "../../utilities/constants.js";
 import type { ClassNameValue } from "../../types/common.js";
 export interface ToastContainerProps {
     className?: ClassNameValue;
     children?: ReactNode;
 }
-declare function ToastContainer({ className, children, }: ToastContainerProps): React.ReactElement;
-declare namespace ToastContainer {
-    export { TOAST_CONTAINER as displayName };
+declare class ToastContainer extends React.Component<ToastContainerProps> {
+    static displayName: string;
+    render(): React.JSX.Element;
 }
 export default ToastContainer;
 
