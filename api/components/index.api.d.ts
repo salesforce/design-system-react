@@ -58,6 +58,9 @@ export { default as DatePicker } from "./date-picker/index.js";
 export { default as SLDSDatePicker } from "./date-picker/index.js";
 export { default as Datepicker, } from "./date-picker/index.js";
 export { default as SLDSDatepicker, } from "./date-picker/index.js";
+export { default as DirectionSettings } from "./direction-settings/index.js";
+export { default as SLDSDirectionSettings } from "./direction-settings/index.js";
+export { DirectionSettingsContext } from "./direction-settings/index.js";
 export { default as DockedComposer } from "./docked-composer/index.js";
 export { default as SLDSDockedComposer } from "./docked-composer/index.js";
 export { default as Dropdown, } from "./menu-dropdown/index.js";
@@ -236,6 +239,7 @@ export type { CheckboxVariant, CheckboxSize, CheckboxAssistiveText, CheckboxLabe
 export type { ColorPickerEventsProps, ColorPickerProps, ColorPickerVariantProps, ColorPickerWorkingColor, ColorPickerAssistiveText, ColorPickerLabels, ColorPickerChangeHandler, ColorPickerEvents, ColorPickerRequestCloseData, ColorPickerRequestCloseTrigger, ColorPickerHSV, ColorPickerRGB, ColorPickerErrors, } from "./color-picker/index.js";
 export type { ComboboxProps, ComboboxActionItem, ComboboxAssistiveText, ComboboxLabels, ComboboxEvents, ComboboxRenderMenuItemData, ComboboxOption, ComboboxItemOption, ComboboxSeparatorOption, ComboboxActionOption, ComboboxActionOptionFields, ComboboxDeselectOption, ComboboxOptionIcon, ComboboxOptionLabelRenderer, ComboboxMenuRenderMenuItemData, ComboboxOpenData, ComboboxCloseData, ComboboxFocusData, ComboboxRequestOpenData, ComboboxRequestCloseData, ComboboxFilterArgs, ComboboxAddSubheadingsArgs, } from "./combobox/index.js";
 export type { DatePickerProps, DatePickerAssistiveText, DatePickerLabels, DatePickerChangeData, DatePickerChangeHandler, DatePickerChangeProps, DatePickerCloseData, DatePickerFocusDirection, DatePickerRequestCloseData, DatePickerRequestCloseTrigger, DatePickerRequestOpenData, DatePickerRequestOpenTrigger, } from "./date-picker/index.js";
+export type { DirectionSettingsProps } from "./direction-settings/index.js";
 export type { DockedComposerAssistiveText, DockedComposerEvents, DockedComposerProps, } from "./docked-composer/index.js";
 export type { MenuDropdownProps, MenuDropdownOption, MenuDropdownItemOption, MenuDropdownHeaderOption, MenuDropdownDividerOption, MenuDropdownOptionIcon, MenuDropdownNubbinPosition, MenuDropdownRenderMenuItemData, MenuDropdownSelectData, MenuDropdownOpenData, MenuDropdownOpenEvent, MenuDropdownCloseData, MenuDropdownCloseEvent, MenuDropdownRequestOpenData, MenuDropdownRequestCloseData, MenuDropdownValue, MenuDropdownTriggerProps, } from "./menu-dropdown/index.js";
 export type { MenuDropdownButtonTriggerAssistiveText, MenuDropdownButtonTriggerInjectedProps, MenuDropdownButtonTriggerProps, } from "./menu-dropdown/button-trigger.js";
