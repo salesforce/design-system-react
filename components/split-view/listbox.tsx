@@ -15,6 +15,7 @@ import listItemWithContent from './private/list-item-with-content';
 import checkProps, { checkSelectionProps } from './listbox-check-props';
 import componentDoc from './component.json';
 import type { SplitViewListItem } from './types';
+import type { ClassNameValue } from '../../types/common';
 
 export type { SplitViewListItem };
 
@@ -114,7 +115,7 @@ export interface SplitViewListboxProps<
 	/**
 	 * CSS classes to be added to the parent `div` tag.
 	 */
-	className?: string | string[] | Record<string, boolean>;
+	className?: ClassNameValue;
 	/**
 	 * Event Callbacks
 	 * * `onSelect` (required): Called with `(event, { selection, selectedItems, item })` when the selection is asked to change. `selection` is the requested selection as item ids.
@@ -203,10 +204,8 @@ const toKey = (entry: unknown): unknown =>
 		? ((entry as { id?: unknown }).id ?? entry)
 		: entry;
 
-/**
- * The menu with the ARIA role of a listbox.
- */
-class SplitViewListbox<
+// The listbox. `SplitViewListbox` wraps it, so the class stays private.
+class SplitViewListboxClass<
 	T extends SplitViewListboxItem = SplitViewListboxItem,
 > extends React.Component<SplitViewListboxProps<T>, SplitViewListboxState<T>> {
 	static displayName = SPLIT_VIEW_LISTBOX;
@@ -536,5 +535,24 @@ class SplitViewListbox<
 		);
 	}
 }
+
+/**
+ * The menu with the ARIA role of a listbox.
+ */
+const SplitViewListbox: (<
+	T extends SplitViewListboxItem = SplitViewListboxItem,
+>(
+	props: SplitViewListboxProps<T>
+) => React.JSX.Element) & { displayName?: string } = <
+	T extends SplitViewListboxItem,
+>({
+	// React 19 passes a consumer `ref` in `props`. Leave it out, so that a `ref`
+	// doesn't get the class instance.
+	ref: _ref,
+	...props
+}: SplitViewListboxProps<T> & { ref?: unknown }) => (
+	<SplitViewListboxClass {...props} />
+);
+SplitViewListbox.displayName = SPLIT_VIEW_LISTBOX;
 
 export default SplitViewListbox;

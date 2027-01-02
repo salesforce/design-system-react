@@ -5,6 +5,7 @@
 // Based on SLDS v2.4.5
 import React, { type ReactNode } from 'react';
 import classNames from 'classnames';
+import type { ClassNameValue } from '../../../types/common';
 
 const PROGRESS_RING_SHAPE = 'SLDSProgressRingShape';
 
@@ -16,7 +17,7 @@ export interface ProgressRingShapeProps {
 	/**
 	 * CSS class names to be added to the container element. `array`, `object`, or `string` are accepted.
 	 */
-	className?: unknown[] | Record<string, unknown> | string;
+	className?: ClassNameValue;
 	/**
 	 * Decimal percentage drain of the ring [0.0 - 1.0]
 	 */
@@ -76,7 +77,10 @@ const ProgressRingShape = ({
 	}
 
 	return (
-		<div id={id} className={classNames('slds-progress-ring', className as string)}>
+		<div
+			id={id}
+			className={classNames('slds-progress-ring', className as string)}
+		>
 			<div
 				aria-valuemin={0}
 				aria-valuemax={100}

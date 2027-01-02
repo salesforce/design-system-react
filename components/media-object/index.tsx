@@ -4,6 +4,7 @@
 import React, { type ReactNode } from 'react';
 import classnames from 'classnames';
 import { MEDIA_OBJECT } from '../../utilities/constants';
+import type { ClassNameValue } from '../../types/common';
 
 /**
  * CSS classes for MediaObject parts (for external DOM queries)
@@ -23,7 +24,7 @@ export interface MediaObjectProps {
 	/** Allow body to truncate in flexbox container */
 	canTruncate?: boolean;
 	/** CSS classes for the container */
-	className?: string | string[] | Record<string, boolean>;
+	className?: ClassNameValue;
 	/** The figure (optional visualization, usually an icon or image) */
 	figure?: ReactNode;
 	/** Vertically center body with the middle of figure */

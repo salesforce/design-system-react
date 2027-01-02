@@ -6,12 +6,13 @@
 import React, { type ReactNode } from 'react';
 import classNames from '../../utilities/class-names';
 import { TOAST_CONTAINER } from '../../utilities/constants';
+import type { ClassNameValue } from '../../types/common';
 
 export interface ToastContainerProps {
 	/**
 	 * CSS classes to be added to tag with `.slds-notify_container`. Uses `classNames` [API](https://github.com/JedWatson/classnames).
 	 */
-	className?: unknown[] | Record<string, unknown> | string;
+	className?: ClassNameValue;
 	/**
 	 * Toast components
 	 */

@@ -2,8 +2,9 @@
  * Verify, against the built `dist/`, that the package `exports` map publishes
  * exactly the public surface, for all three consumer shapes (types, ESM, CJS).
  *
- * Positive: every published bare-directory import — `<pkg>` and
- * `<pkg>/components/<name>` — resolves and is complete:
+ * Positive: every published bare-directory import — `<pkg>`,
+ * `<pkg>/components/<name>` and the public `<pkg>/components/utilities/<name>`
+ * folders (`UNSAFE_direction`) — resolves and is complete:
  *
  *   - types: TypeScript (`moduleResolution: bundler`, as in our tsconfig)
  *     resolves the subpath under both the `import` and `require` conditions
@@ -13,10 +14,9 @@
  *
  * Negative: internals are not entry points. Every module under `utilities/`,
  * every module and folder under a `private/` folder in `components/`, every
- * `check-props` module, and `components/utilities/dialog` and `utility-icon`
- * (shared child components, not SLDS components) must fail to resolve for types (`bundler` and `node16`,
- * `import` and `require`), and `import()`/`require()` must throw
- * `ERR_PACKAGE_PATH_NOT_EXPORTED`.
+ * `check-props` module (`components/utilities/private` is one of those
+ * `private/` folders) must fail to resolve for types (`bundler` and `node16`, `import` and `require`), and
+ * `import()`/`require()` must throw `ERR_PACKAGE_PATH_NOT_EXPORTED`.
  *
  * Type surface: every type a public value export's signature refers to (its
  * props and other parameters, followed through the types they reference) must
@@ -46,6 +46,7 @@ import {
 	IGNORED,
 	componentDirSubpaths,
 	toSubpath,
+	utilityDirSubpaths,
 	valueExportNames,
 } from './package-entry-points.ts';
 
@@ -57,19 +58,15 @@ const require = createRequire(import.meta.url);
 
 const subpaths = [
 	pkg,
-	...componentDirSubpaths(root).map((subpath) => `${pkg}/${subpath}`),
+	...[...componentDirSubpaths(root), ...utilityDirSubpaths(root)].map(
+		(subpath) => `${pkg}/${subpath}`
+	),
 ];
 
 // Internal subpaths that must NOT resolve: every source module under
 // `utilities/` (and its folders), every module and folder under a `private/`
-// folder in `components/`, every `check-props` module, and the internal
-// `components/utilities` folders below.
-// Shared child components that other components render. They are not SLDS
-// components in their own right, so the `exports` map blocks them.
-const INTERNAL_UTILITY_DIRS = [
-	'components/utilities/dialog',
-	'components/utilities/utility-icon',
-];
+// folder in `components/` (including `components/utilities/private`, the
+// shared child components and helpers), and every `check-props` module.
 const blocked = new Set();
 for (const file of globSync('utilities/**/*.{js,jsx,ts,tsx}', {
 	cwd: root,
@@ -84,7 +81,6 @@ for (const file of globSync(
 	[
 		'components/**/private/**/*.{js,jsx,ts,tsx}',
 		'components/**/*check-props.{js,ts}',
-		...INTERNAL_UTILITY_DIRS.map((dir) => `${dir}/**/*.{js,jsx,ts,tsx}`),
 	],
 	{ cwd: root, exclude: IGNORED }
 )) {
@@ -92,10 +88,7 @@ for (const file of globSync(
 	blocked.add(sub);
 	if (sub.endsWith('/index')) blocked.add(sub.slice(0, -'/index'.length));
 }
-for (const dir of [
-	...globSync('components/**/private', { cwd: root }),
-	...INTERNAL_UTILITY_DIRS,
-]) {
+for (const dir of globSync('components/**/private', { cwd: root })) {
 	blocked.add(dir);
 }
 const blockedSpecs = [...blocked].sort().map((sub) => `${pkg}/${sub}`);
@@ -230,15 +223,9 @@ for (const [spec, file] of publicTypeFiles) {
 
 const typesRoot = join(root, 'dist/types/');
 // Public types must be declared in a public file: a component's own files or
-// `types/`. `utilities/`, `private/` and the internal `components/utilities`
-// folders hold implementation only.
-const INTERNAL_DECL_RE = new RegExp(
-	[
-		'^utilities/',
-		'/private/',
-		...INTERNAL_UTILITY_DIRS.map((dir) => `^${dir}/`),
-	].join('|')
-);
+// `types/`. `utilities/` and the `private/` folders (including
+// `components/utilities/private`) hold implementation only.
+const INTERNAL_DECL_RE = /^utilities\/|\/private\//;
 const isInternalDecl = (file) =>
 	INTERNAL_DECL_RE.test(file.slice(typesRoot.length));
 const isSharedDecl = (file) =>

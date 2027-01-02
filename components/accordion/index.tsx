@@ -12,7 +12,7 @@ import React, {
 } from 'react';
 import classNames from 'classnames';
 import { ACCORDION } from '../../utilities/constants';
-import type { ChildrenOf } from '../../types/common';
+import type { ChildrenOf, ClassNameValue } from '../../types/common';
 import type { AccordionPanelProps, AccordionPanelInjectedProps } from './panel';
 
 /**
@@ -22,7 +22,7 @@ export interface AccordionProps {
 	/** `AccordionPanel` elements */
 	children: ChildrenOf<AccordionPanelProps>;
 	/** CSS classes */
-	className?: string | string[] | Record<string, boolean>;
+	className?: ClassNameValue;
 	/** HTML id */
 	id?: string | number;
 }

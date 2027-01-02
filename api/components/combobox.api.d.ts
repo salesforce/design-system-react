@@ -15,6 +15,7 @@ import type { ComboboxOption, ComboboxItemOption, ComboboxDeselectOption, Combob
 import { type PopoverProps, type PopoverRequestCloseTrigger } from "../popover/index.js";
 import type { InputProps } from "../input/index.js";
 import type { TooltipProps } from "../tooltip/index.js";
+import type { ClassNameValue } from "../../types/common.js";
 export interface ComboboxAssistiveText {
     label?: string;
     loadingMenuItems?: string;
@@ -87,10 +88,10 @@ type ComboboxLegacyMenuItem = React.ComponentType<{
 }>;
 interface ComboboxBaseProps {
     "aria-describedby"?: string;
-    className?: string | string[] | Record<string, boolean>;
-    classNameContainer?: string | string[] | Record<string, boolean>;
-    classNameMenu?: string | string[] | Record<string, boolean>;
-    classNameMenuSubHeader?: string | string[] | Record<string, boolean>;
+    className?: ClassNameValue;
+    classNameContainer?: ClassNameValue;
+    classNameMenu?: ClassNameValue;
+    classNameMenuSubHeader?: ClassNameValue;
     defaultIsOpen?: boolean;
     disabled?: boolean;
     entityCombobox?: ReactNode;

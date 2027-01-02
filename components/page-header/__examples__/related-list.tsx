@@ -3,7 +3,7 @@ import { Fragment } from 'react';
 import {
 	Button,
 	ButtonGroup,
-	Dropdown,
+	MenuDropdown,
 	PageHeader,
 	PageHeaderControl,
 } from '@salesforce/design-system-react';
@@ -13,7 +13,7 @@ export default function RelatedListPageHeader() {
 		<PageHeaderControl>
 			<ButtonGroup variant="list" id="button-group-page-header-actions">
 				<Button label="Add Contact" variant="neutral" />
-				<Dropdown
+				<MenuDropdown
 					assistiveText={{
 						icon: 'More Options',
 					}}
@@ -46,7 +46,7 @@ export default function RelatedListPageHeader() {
 	const controls = () => (
 		<Fragment>
 			<PageHeaderControl>
-				<Dropdown
+				<MenuDropdown
 					align="right"
 					assistiveText={{ icon: 'Change view' }}
 					iconCategory="utility"
@@ -87,7 +87,7 @@ export default function RelatedListPageHeader() {
 						iconVariant="border-filled"
 						assistiveText={{ icon: 'Filter List' }}
 					/>
-					<Dropdown
+					<MenuDropdown
 						align="right"
 						assistiveText={{ icon: 'List View Controls' }}
 						iconCategory="utility"

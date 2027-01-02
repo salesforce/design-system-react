@@ -3,6 +3,7 @@
 // ── @salesforce/design-system-react/components/dynamic-icon ──
 import React, { type ButtonHTMLAttributes } from "react";
 import { DYNAMIC_ICON } from "../../utilities/constants.js";
+import type { ClassNameValue } from "../../types/common.js";
 export type DynamicIconVariant = "ellie" | "eq" | "score" | "strength" | "trend" | "typing" | "waffle";
 export type DynamicIconScorePolarity = "positive" | "negative";
 export type ScorePolarity = DynamicIconScorePolarity;
@@ -15,7 +16,7 @@ export interface DynamicIconAssistiveText {
 }
 interface DynamicIconCommonProps {
     assistiveText?: DynamicIconAssistiveText;
-    className?: string | string[] | Record<string, boolean>;
+    className?: ClassNameValue;
     isPaused?: boolean;
     isStatic?: boolean;
     title?: string;

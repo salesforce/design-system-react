@@ -2,7 +2,7 @@
 
 // ── @salesforce/design-system-react/components/tooltip ──
 import React, { type ReactNode, type CSSProperties, type KeyboardEvent, type FocusEvent, type MouseEvent } from "react";
-import type { TriggerRender } from "../../types/common.js";
+import type { ClassNameValue, TriggerRender } from "../../types/common.js";
 export type { TriggerRender };
 export type TooltipAlign = "top" | "top left" | "top right" | "right" | "right top" | "right bottom" | "bottom" | "bottom left" | "bottom right" | "left" | "left top" | "left bottom";
 export type TooltipPosition = "absolute" | "overflowBoundaryElement" | "relative";
@@ -38,7 +38,7 @@ export interface TooltipProps {
     assistiveText?: TooltipAssistiveText;
     children?: ReactNode;
     content?: ReactNode;
-    dialogClassName?: string | string[] | Record<string, boolean>;
+    dialogClassName?: ClassNameValue;
     hasAnchoredNubbin?: boolean;
     hasStaticAlignment?: boolean;
     iconVariant?: TooltipIconVariant;
@@ -53,7 +53,7 @@ export interface TooltipProps {
     onRequestClose?: (event: MouseEvent<HTMLElement> | FocusEvent<HTMLElement> | KeyboardEvent<HTMLElement> | undefined, data: TooltipRequestCloseData) => void;
     onRequestTargetElement?: () => HTMLElement | null;
     onClickTrigger?: (event: MouseEvent<HTMLAnchorElement>) => void;
-    triggerClassName?: string | string[] | Record<string, boolean>;
+    triggerClassName?: ClassNameValue;
     position?: TooltipPosition;
     triggerStyle?: CSSProperties;
     theme?: TooltipTheme;

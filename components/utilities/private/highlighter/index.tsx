@@ -6,7 +6,7 @@ import { type ReactNode } from 'react';
 import escapeRegExp from 'lodash.escaperegexp';
 
 // ## Constants
-import { HIGHLIGHTER } from '../../../utilities/constants';
+import { HIGHLIGHTER } from '../../../../utilities/constants';
 
 // A global matcher, so `exec` resumes at `lastIndex` on the full text: a
 // string search matches literally and case-insensitively, and a RegExp keeps

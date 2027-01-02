@@ -81,7 +81,7 @@
   },
   "components/carousel/private/carousel-item.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 2
+      "count": 1
     }
   },
   "components/checkbox/index.tsx": {
@@ -191,7 +191,7 @@
   },
   "components/menu-dropdown/button-trigger.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 9
+      "count": 8
     }
   },
   "components/menu-dropdown/menu-dropdown.tsx": {
@@ -439,11 +439,6 @@
       "count": 4
     }
   },
-  "components/trial-bar/button.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 1
-    }
-  },
   "components/trial-bar/dropdown.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 1
@@ -454,42 +449,42 @@
       "count": 1
     }
   },
-  "components/utilities/dialog/portal.tsx": {
+  "components/utilities/private/dialog/portal.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 6
     }
   },
-  "components/utilities/highlighter/index.tsx": {
+  "components/utilities/private/highlighter/index.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 1
     }
   },
-  "components/utilities/label/index.tsx": {
+  "components/utilities/private/label/index.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 3
     }
   },
-  "components/utilities/menu-list/index.tsx": {
+  "components/utilities/private/menu-list/index.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 1
     }
   },
-  "components/utilities/menu-list/item.tsx": {
+  "components/utilities/private/menu-list/item.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 6
     }
   },
-  "components/utilities/pill/index.tsx": {
+  "components/utilities/private/pill/index.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 5
     }
   },
-  "components/utilities/truncate/index.tsx": {
+  "components/utilities/private/truncate/index.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 4
     }
   },
-  "components/utilities/utility-icon/index.tsx": {
+  "components/utilities/private/utility-icon/index.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 3
     }

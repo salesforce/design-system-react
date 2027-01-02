@@ -13,7 +13,8 @@
  *     once in an intersection needs JSDoc on one declaration, since editors
  *     merge them.
  *   - Deprecations: every `deprecatedProperty(control, value, 'oldProp', ...)`
- *     call in `components/<name>` (or `components/utilities/<name>`) whose
+ *     call in `components/<name>` (or `components/utilities/<name>`, or
+ *     `components/utilities/private/<name>`) whose
  *     `oldProp` is still a prop of that component's props types has a
  *     `@deprecated` tag on every declaration of it. Calls for props the
  *     types no longer declare are skipped (the compiler already rejects them),
@@ -93,11 +94,13 @@ const isExternal = (file: ts.SourceFile) =>
 const location = (file: ts.SourceFile) =>
 	file.fileName.slice(typesPrefix.length).replace(/\.d\.ts$/, '');
 
-// `components/<name>`, or `components/utilities/<name>`, for a path relative to
-// the package root or to `dist/types`.
+// `components/<name>`, `components/utilities/<name>` or
+// `components/utilities/private/<name>`, for a path relative to the package
+// root or to `dist/types`.
 const componentOf = (path: string) => {
 	const parts = path.split(/[\\/]/);
-	return parts.slice(0, parts[1] === 'utilities' ? 3 : 2).join('/');
+	if (parts[1] !== 'utilities') return parts.slice(0, 2).join('/');
+	return parts.slice(0, parts[2] === 'private' ? 4 : 3).join('/');
 };
 
 const hasDocs = (decl: ts.Node) =>

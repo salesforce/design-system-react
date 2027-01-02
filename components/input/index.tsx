@@ -23,7 +23,7 @@ import classNames from 'classnames';
 
 import Button from '../button';
 import InnerInput from './private/inner-input';
-import Label from '../utilities/label/index';
+import Label from '../utilities/private/label/index';
 import FieldLevelHelpTooltip from '../tooltip/private/field-level-help-tooltip';
 import type { TooltipProps } from '../tooltip/index';
 import type { InputIconProps } from '../icon/input-icon';
@@ -32,6 +32,7 @@ import checkProps from './check-props';
 import { INPUT } from '../../utilities/constants';
 import KEYS from '../../utilities/key-code';
 import componentDoc from './component.json';
+import type { ClassNameValue } from '../../types/common';
 
 const COUNTER = 'counter';
 const DECREMENT = 'Decrement';
@@ -112,7 +113,7 @@ export interface InputBaseProps {
 	/** Elements added after the input */
 	children?: ReactNode;
 	/** CSS classes for the outer container */
-	className?: string | string[] | Record<string, boolean>;
+	className?: ClassNameValue;
 	/** Disables the input */
 	disabled?: boolean;
 	/** Error message (highlights input as error) */

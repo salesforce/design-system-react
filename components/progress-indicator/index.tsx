@@ -19,6 +19,7 @@ import Path from './private/path';
 
 // This component's `checkProps` which issues warnings to developers about properties when in development mode
 import checkProps from './check-props';
+import type { ClassNameValue } from '../../types/common';
 
 /**
  * Progress indicator orientation
@@ -125,7 +126,7 @@ interface ProgressIndicatorBaseProps {
 	/** Assistive text for accessibility */
 	assistiveText?: ProgressIndicatorAssistiveText;
 	/** CSS classes */
-	className?: string | string[] | Record<string, boolean>;
+	className?: ClassNameValue;
 	/** @deprecated Set `status: 'completed'` on the step. Matched by `id`. */
 	completedSteps?: ProgressIndicatorStep[];
 	/** HTML id attribute */

@@ -4,7 +4,7 @@
 import React from 'react';
 import classNames from 'classnames';
 
-import UtilityIcon from '../../utilities/utility-icon';
+import UtilityIcon from '../../utilities/private/utility-icon';
 import { PROGRESS_INDICATOR_PATH } from '../../../utilities/constants';
 import { useRovingTabIndex } from './use-roving-tab-index';
 import {
@@ -13,6 +13,7 @@ import {
 	type ProgressIndicatorStep,
 	type ProgressIndicatorStepEventData,
 } from '../index';
+import type { ClassNameValue } from '../../../types/common';
 
 export interface PathStepState {
 	isCompleted: boolean;
@@ -28,7 +29,7 @@ export interface PathProps {
 	/**
 	 * CSS class names to be added to the `slds-path` element.
 	 */
-	className?: string | string[] | Record<string, boolean>;
+	className?: ClassNameValue;
 	/**
 	 * HTML id for component.
 	 */

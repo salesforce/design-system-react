@@ -132,10 +132,24 @@ export const listboxClassNameArray = (
 
 export const listboxClassNameUnknown = (
 	<SplitViewListbox
-		// @ts-expect-error `className` takes `classnames` strings, arrays or flags
-		className={[42]}
+		// @ts-expect-error `className` takes `classnames` values, not symbols
+		className={[Symbol('list')]}
 		events={{ onSelect }}
 		options={leads}
 		selection={[]}
 	/>
 );
+
+// `SplitViewListbox` is a function component, so a `ref` doesn't give the
+// class instance.
+export const listboxRef = (
+	<SplitViewListbox
+		options={leads}
+		selection={[]}
+		// @ts-expect-error A ref has no instance to resolve to.
+		ref={(instance: { listItemComponents: object } | null) => instance}
+	/>
+);
+
+// @ts-expect-error `SplitViewListbox` is a value, not a class type.
+export type ListboxInstance = SplitViewListbox;

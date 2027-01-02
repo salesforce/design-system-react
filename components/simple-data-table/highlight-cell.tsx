@@ -4,7 +4,7 @@
 import React, { ReactNode } from 'react';
 
 import SimpleDataTableCell, { SimpleDataTableCellProps } from './cell';
-import Highlighter from '../utilities/highlighter';
+import Highlighter from '../utilities/private/highlighter';
 
 import { SIMPLE_DATA_TABLE_CELL } from '../../utilities/constants';
 

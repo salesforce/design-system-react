@@ -9,13 +9,14 @@ import RenderBranch from './render-branch';
 
 import { TREE_BRANCH } from '../../../utilities/constants';
 import { TreeNode, FlattenedNode, TreeScrollData } from '../types';
+import type { ClassNameValue } from '../../../types/common';
 
 export interface BranchProps {
 	getNodes?: (node: { nodes?: TreeNode[] }) => TreeNode[] | undefined;
 	htmlId: string | number;
 	index?: number;
 	initial?: boolean;
-	initalClassName?: string | string[] | Record<string, boolean>;
+	initalClassName?: ClassNameValue;
 	initialStyle?: React.CSSProperties;
 	label?: ReactNode | string;
 	level: number;

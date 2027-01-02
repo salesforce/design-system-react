@@ -24,7 +24,7 @@ import getFormProps from '../../utilities/get-form-props';
 import { BUTTON } from '../../utilities/constants';
 import { checkRemovedProps } from './check-props';
 import componentDoc from './component.json';
-import type { IconCategory } from '../../types/common';
+import type { ClassNameValue, IconCategory } from '../../types/common';
 
 /**
  * Button variant types
@@ -92,7 +92,7 @@ export interface ButtonBaseProps extends Omit<
 	/** Callback for DOM reference */
 	buttonRef?: (ref: HTMLButtonElement | null) => void;
 	/** Additional CSS classes */
-	className?: string | string[] | Record<string, boolean>;
+	className?: ClassNameValue;
 	/** Child elements */
 	children?: ReactNode;
 	/** Disabled state */
@@ -102,7 +102,7 @@ export interface ButtonBaseProps extends Omit<
 	/** Icon category */
 	iconCategory?: IconCategory;
 	/** CSS classes for icon */
-	iconClassName?: string | string[] | Record<string, boolean>;
+	iconClassName?: ClassNameValue;
 	/** Icon name */
 	iconName?: string;
 	/** Direct path to icon sprite */

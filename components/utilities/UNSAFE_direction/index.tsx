@@ -9,13 +9,14 @@ import exportIsDeprecated from '../../../utilities/warning/export-is-deprecated'
 import { REMOVAL_VERSION } from '../../../utilities/warning/removal-version';
 import type { Direction } from '../../../types/common';
 
+// Declared in `types/common`, so the root and this module export the same type.
 export type { Direction };
 
 // Constants to specify directions: Left-to-Right (ltr) or Right-to-Left (rtl)
 export const DIRECTIONS = {
 	LTR: 'ltr',
 	RTL: 'rtl',
-} as const;
+} as const satisfies Record<string, Direction>;
 
 const DeprecatedDirectionProvider = ({
 	value,

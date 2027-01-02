@@ -4,7 +4,7 @@
 import React, { type CSSProperties } from 'react';
 import RadioGroup, { type RadioGroupChangeProps } from '../radio-group';
 import { RADIO_BUTTON_GROUP } from '../../utilities/constants';
-import type { ChildrenOf } from '../../types/common';
+import type { ChildrenOf, ClassNameValue } from '../../types/common';
 import type { RadioGroupItemProps } from '../radio';
 
 /**
@@ -33,7 +33,7 @@ interface RadioButtonGroupBaseProps {
 	/** `Radio` elements (from `radio-button-group/radio`); see `RadioGroup` `children` */
 	children: ChildrenOf<RadioGroupItemProps>;
 	/** CSS classes */
-	className?: string | string[] | Record<string, boolean>;
+	className?: ClassNameValue;
 	/** Disable all radio inputs */
 	disabled?: boolean;
 	/** ID for error message element */

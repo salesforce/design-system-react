@@ -7,7 +7,7 @@ import findIndex from 'lodash.findindex';
 import isFunction from 'lodash.isfunction';
 
 import Button from '../../button';
-import Highlighter from '../../utilities/highlighter';
+import Highlighter from '../../utilities/private/highlighter';
 
 import EventUtil from '../../../utilities/event';
 import KEYS from '../../../utilities/key-code';

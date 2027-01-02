@@ -3,6 +3,7 @@
 // ── @salesforce/design-system-react/components/radio ──
 import React, { type ChangeEvent, type FocusEvent, type KeyboardEvent, type MouseEvent, type CSSProperties } from "react";
 import { RADIO } from "../../utilities/constants.js";
+import type { ClassNameValue } from "../../types/common.js";
 export type RadioVariant = "base" | "button-group" | "swatch" | "visual-picker";
 export type RadioSize = "medium" | "large";
 export interface RadioAssistiveText {
@@ -25,7 +26,7 @@ interface RadioBaseProps {
     "aria-describedby"?: string;
     "aria-labelledby"?: string;
     checked: boolean;
-    className?: string | string[] | Record<string, boolean>;
+    className?: ClassNameValue;
     deselectable?: boolean;
     disabled?: boolean;
     id?: string;

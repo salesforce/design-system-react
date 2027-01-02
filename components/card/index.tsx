@@ -11,6 +11,7 @@ import { CARD } from '../../utilities/constants';
 import deprecatedProperty from '../../utilities/warning/deprecated-property';
 import getAriaProps from '../../utilities/get-aria-props';
 import getDataProps from '../../utilities/get-data-props';
+import type { ClassNameValue } from '../../types/common';
 
 /**
  * ID suffixes for card sub-elements
@@ -27,11 +28,11 @@ export const idSuffixes = {
  */
 export interface CardProps {
 	/** CSS classes for the card body */
-	bodyClassName?: string | string[] | Record<string, boolean>;
+	bodyClassName?: ClassNameValue;
 	/** Main content of the card */
 	children?: ReactNode;
 	/** CSS classes for the card */
-	className?: string | string[] | Record<string, boolean>;
+	className?: ClassNameValue;
 	/** Custom empty state content. For the default empty state, use `isEmpty`. */
 	empty?: ReactNode;
 	/** Filter input in the header */

@@ -11,8 +11,8 @@ import React, {
 	type CSSProperties,
 } from 'react';
 import { createPortal } from 'react-dom';
-import { PortalSettingsContext } from '../../portal-settings';
-import useDirection from '../../direction-settings/private/use-direction';
+import { PortalSettingsContext } from '../../../portal-settings';
+import useDirection from '../../../direction-settings/private/use-direction';
 
 /*
  * This component mounts its children within a disconnected render tree (portal).

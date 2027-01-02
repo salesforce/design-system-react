@@ -1,4 +1,8 @@
-import { Button, ButtonGroup, Dropdown } from '@salesforce/design-system-react';
+import {
+	Button,
+	ButtonGroup,
+	MenuDropdown,
+} from '@salesforce/design-system-react';
 
 // A MenuDropdown as the last child holds the less common actions.
 const MoreIcon = () => (
@@ -6,7 +10,7 @@ const MoreIcon = () => (
 		<Button label="Refresh" />
 		<Button label="Edit" />
 		<Button label="Save" />
-		<Dropdown
+		<MenuDropdown
 			id="ButtonGroupExampleDropdown"
 			assistiveText={{ icon: 'More Options' }}
 			buttonVariant="icon"

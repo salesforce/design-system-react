@@ -6,6 +6,7 @@ import {
 	MouseEvent,
 	Ref,
 } from 'react';
+import type { ClassNameValue } from '../../../../types/common';
 
 export type DialogAlign =
 	| 'top'
@@ -31,9 +32,9 @@ export type DialogContainerProps = HTMLAttributes<HTMLDivElement>;
 export interface DialogProps {
 	align?: DialogAlign;
 	children: ReactNode;
-	className?: string | string[] | Record<string, boolean>;
+	className?: ClassNameValue;
 	closeOnTabKey?: boolean;
-	contentsClassName?: string | string[] | Record<string, boolean>;
+	contentsClassName?: ClassNameValue;
 	context?: unknown;
 	containerProps?: DialogContainerProps;
 	hasNubbin?: boolean;

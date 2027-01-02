@@ -144,6 +144,7 @@ export const BaseNeutral: Story = {
 ### 7. Export and verify
 
 - Add the export to `index.tsx`.
+- Add the component to the package root, `components/index.ts`: the value and its `SLDS` twin, and its public types in an `export type { … }` list. The root names each type, so a new type does not reach the root until you add it to the list; `scripts/__tests__/root-type-exports.test.mjs` fails until you do. Leave deprecated types out of the root. Do not use `export type *`: it also adds each runtime value of the module as a type-only name.
 - Confirm you haven't introduced a module-level side effect (`package.json`'s `"sideEffects": false` must stay accurate) — [Bundle Footprint](#bundle-footprint).
 - No new runtime dependency without a bundle-size/risk writeup — [Runtime Dependency Budget](#runtime-dependency-budget).
 
@@ -270,6 +271,7 @@ Notice what this example does and why, tying back to the steps above: `value`/`m
 ```
 design-system-react/
 ├── components/           # React components
+│   ├── utilities/      # Shared child components; internal ones in utilities/private/
 │   └── [component]/
 │       ├── index.tsx           # Public export
 │       ├── [component].tsx     # Main implementation
@@ -299,7 +301,7 @@ Each component follows this structure:
 
 Components not in a `private` folder are considered public API and fall within the scope of semantic versioning for breaking changes.
 
-**Public surface.** The package `exports` map is the contract. The public entry points are the root (`.` and `./components`), `./components/<name>`, and documented subcomponent files such as `components/accordion/panel`. `utilities/**`, every `private/` folder, and the `check-props` modules are blocked (`ERR_PACKAGE_PATH_NOT_EXPORTED`), and no internal `.d.ts` is an entry point. A type used in a public prop signature must be declared in a public file, never under `utilities/` or `private/`, and exported by name from a public entry point: put shared ones in `types/common.ts` and re-export them from the root and the component; put a component's own in its `types.ts` (private files import them from there) and export them from its `index`. `npm run build` checks all of this (`scripts/check-package-exports.mjs`).
+**Public surface.** The package `exports` map is the contract. The public entry points are the root (`.` and `./components`), `./components/<name>`, and documented subcomponent files such as `components/accordion/panel`. `utilities/**`, every `private/` folder, and the `check-props` modules are blocked (`ERR_PACKAGE_PATH_NOT_EXPORTED`), and no internal `.d.ts` is an entry point. `components/utilities` follows the same rule: its internal shared child components and helpers are in `components/utilities/private/`, and a module stays at the top level (such as `components/utilities/UNSAFE_direction`) only when an example of another component uses it. A type used in a public prop signature must be declared in a public file, never under `utilities/` or `private/`, and exported by name from a public entry point: put shared ones in `types/common.ts` and re-export them from the root and the component; put a component's own in its `types.ts` (private files import them from there) and export them from its `index`. `npm run build` checks all of this (`scripts/check-package-exports.mjs`).
 
 ### Other Top-Level Directories
 
@@ -440,6 +442,11 @@ Don't concatenate strings within a component to build visible text — that assu
 
 Use non-optional (required) properties in your `types.ts` interface whenever a prop has no sensible default. This is the TypeScript equivalent of the old `PropTypes.isRequired` convention: it keeps a component's API explicit, minimizes internal conditionals, and pushes complexity to the caller rather than hiding it in fallback logic.
 
+Make the decision when you add the prop. After 11.0.0, a change from optional to required is a breaking change, so the decision is permanent:
+
+- A prop that the component always needs is required (VerticalNavigation `selectedId: string | null`, VisualPickerLink `href`, the Tabs `value`/`selectedIndex` union).
+- A prop that the component needs only in some states stays optional, and `check-props` warns at runtime when it is missing. Examples: `onChange` unless `disabled` (Checkbox, Slider, DatePicker, RadioGroup, ColorPicker, ButtonStateful) and Tree `onSelect`. Do not add a discriminated union only to make such a prop required. The extra type complexity costs more than the check adds.
+
 ### Boolean Props & Defaults
 
 - Never default a boolean prop to `true`. HTML attributes like `checked` default to a truthy presence, but JSX should not force consumers to write `propName={false}`; prefer the inverse wording instead (`isInline` rather than `isModal`, defaulting to `false`).
@@ -449,6 +456,7 @@ Use non-optional (required) properties in your `types.ts` interface whenever a p
 
 - `className`, `style`, and the forwarded `ref` all land on the same node: the outermost element the component renders. For most components that's the node carrying `.slds-[COMPONENT]`. Where the component adds a wrapper around it (Popover's trigger wrapper, Spinner's `.slds-spinner_container`), the wrapper is the root and the SLDS node gets a suffixed prop (`classNameDialog`, `classNameSpinner`). For portal-rendered components, the root is the outermost element the component renders inside the portal (Modal's `section.slds-modal`), and the portal node gets `classNamePortal`.
 - Every other node's classes and inline styles use a suffixed prop named for the part: `classNameMenu`, `classNameContainer`, `styleFooter`. Never prefix (`menuClassName`, `footerStyle`).
+- Type a class prop as `ClassNameValue` (`types/common.ts`), the argument that `classnames` accepts (as `clsx` `ClassValue` does): a string, an object of class names, or a nested array of them, with `false`, `null` and `undefined` adding no class. Pass the prop to `classnames`; do not type it as `string` only, or as `string | string[] | Record<string, boolean>`, which rejects `['a', isActive && 'b']`.
 - Limit `ref` usage to tasks like measuring or focusing a DOM node — not as a general escape hatch.
 - No global `window`/`document` access without checking for existence first; their presence isn't guaranteed (e.g. SSR).
 - Don't attach listeners directly to `window` inside a component. If a component needs to respond to viewport changes, let the consuming application listen and drive it via props.
@@ -468,7 +476,7 @@ Use non-optional (required) properties in your `types.ts` interface whenever a p
 
 ### Component Composition Over Prop Drilling
 
-Prefer accepting a pre-configured child component instance over adding new props that just alias an existing component's API — e.g. `<SimpleDataTableRowActions dropdown={<Dropdown options={...} />} />` rather than inventing `dropdownOptions` on the parent. The parent shallow-merges its own props into the passed component, with the caller's props taking precedence. This keeps each piece separately documented and avoids duplicate PropType/interface surface area, at the cost of being easier to misuse — use with caution, since overriding internal logic this way can break a component.
+Prefer accepting a pre-configured child component instance over adding new props that just alias an existing component's API — e.g. `<SimpleDataTableRowActions dropdown={<MenuDropdown options={...} />} />` rather than inventing `dropdownOptions` on the parent. The parent shallow-merges its own props into the passed component, with the caller's props taking precedence. This keeps each piece separately documented and avoids duplicate PropType/interface surface area, at the cost of being easier to misuse — use with caution, since overriding internal logic this way can break a component.
 
 ### Illegal States Unrepresentable
 
@@ -692,7 +700,7 @@ npm run api:check          # Fail if the public API snapshot in api/ is stale
 npm run api:update         # Regenerate it after an intentional type change
 ```
 
-The public TypeScript API is snapshotted in `api/` (`scripts/api-report.ts`): the `.d.ts` that `npm run build` emits (`tsc`, the internal-type prune, and the node16 `.js` specifiers) for every file the `package.json` `exports` map publishes, comments stripped, one file per component. Files the map blocks with `null` (`utilities/`, `private/` folders, `check-props`, `components/utilities/dialog` and `utility-icon`) appear only when a public type references them. `test:ci` (so the CI `verify` job, on every pull request) and the pre-push hook run `api:check`, the same way they check the story HTML snapshots. Review the `api/` diff like the story snapshot diff: it is the type change consumers will see. The `.api.d.ts` files are a review report, not compiled TypeScript: each one joins several modules, so their imports do not resolve. No tsconfig may include `api/`.
+The public TypeScript API is snapshotted in `api/` (`scripts/api-report.ts`): the `.d.ts` that `npm run build` emits (`tsc`, the internal-type prune, and the node16 `.js` specifiers) for every file the `package.json` `exports` map publishes, comments stripped, one file per component. Files the map blocks with `null` (`utilities/`, `private/` folders including `components/utilities/private`, `check-props`) appear only when a public type references them. `test:ci` (so the CI `verify` job, on every pull request) and the pre-push hook run `api:check`, the same way they check the story HTML snapshots. Review the `api/` diff like the story snapshot diff: it is the type change consumers will see. The `.api.d.ts` files are a review report, not compiled TypeScript: each one joins several modules, so their imports do not resolve. No tsconfig may include `api/`.
 
 ---
 
@@ -864,7 +872,7 @@ Consumers should know what a minor or patch release can and cannot change. The r
 - Prop rename, prop type narrowing, or prop removal.
 - Changing a callback signature: argument order, the event object, or the shape of the data object.
 - Narrowing an exported type: removing a union member, making an optional field required, or changing a generic.
-- Removing or renaming a public entry point (a subpath in the `exports` map: `.`, `./components`, `./components/<name>`) or a named export from one. `utilities/` and `private/` are not entry points, so changing them is never breaking.
+- Removing or renaming a public entry point (a subpath in the `exports` map: `.`, `./components`, `./components/<name>`) or a named export from one. `utilities/` and `private/` (including `components/utilities/private/`) are not entry points: the `exports` map blocks them, so changing their paths is never breaking. A type or value they declare is public only when a public entry point exports it (such as the root `UtilityIcon`), and then the rules above apply to it. The other `components/utilities/<name>` modules (`UNSAFE_direction`) are public entry points.
 - Raising the minimum version of a peer dependency (`react`, `react-dom`, `@salesforce-ux/design-system`, `@salesforce-ux/design-system-2`). The `@salesforce-ux/design-system-2` peer range stays wide (`^2.264.1`): its minimum is raised within `^2` only when DSR markup needs newer SLDS classes, and that is a major, so routine SLDS refreshes bump only the devDependency.
 - Removing or renaming a styling hook (a `className*` target or documented SLDS class consumers style against).
 - Adding a default value to a prop that was previously required or had no default, if it changes rendered output for existing callers (see [Boolean Props & Defaults](#boolean-props--defaults)).

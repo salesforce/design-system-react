@@ -6,6 +6,7 @@ import classNames from 'classnames';
 import { TRIAL_BAR } from '../../utilities/constants';
 import checkProps from './check-props';
 import componentDoc from './component.json';
+import type { ClassNameValue } from '../../types/common';
 
 /**
  * Labels for TrialBar
@@ -30,7 +31,7 @@ export interface TrialBarProps {
 	/** TrialBarButton or TrialBarDropdown children */
 	children?: ReactNode;
 	/** CSS classes */
-	className?: string | string[] | Record<string, boolean>;
+	className?: ClassNameValue;
 	/**
 	 * **Text labels for internationalization**
 	 * * `timeLeft`: Amount of time left, rendered in a box

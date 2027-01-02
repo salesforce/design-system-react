@@ -18,10 +18,11 @@ import classNames from 'classnames';
 import isFunction from 'lodash.isfunction';
 
 // ## Children
-import UtilityIcon from '../../utilities/utility-icon';
+import UtilityIcon from '../../utilities/private/utility-icon';
 import Button from '../../button';
 import type { IconCategory } from '../../../types/common';
 import type { IconInlineData } from '../index';
+import type { Direction } from '../../utilities/UNSAFE_direction';
 
 // ## Constants
 import { ICON_INPUT } from '../../../utilities/constants';
@@ -80,7 +81,7 @@ export interface InputIconDecorativeProps
 	/** Inline SVG data to render in place of the sprite icon `name`. */
 	icon?: IconInlineData;
 	/** Ignored: `DirectionSettings` sets the direction. */
-	direction?: string;
+	direction?: Direction;
 	/** CSS class names added to the `svg`. */
 	className?: string;
 	/** Inline styles added to the `svg`. */

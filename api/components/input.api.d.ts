@@ -4,6 +4,7 @@
 import React, { type ReactNode, type ReactElement, type ChangeEvent, type FocusEvent, type KeyboardEvent, type MouseEvent, type InputEvent, type SubmitEvent, type SyntheticEvent, type CSSProperties, type AriaAttributes } from "react";
 import type { TooltipProps } from "../tooltip/index.js";
 import type { InputIconProps } from "../icon/input-icon/index.js";
+import type { ClassNameValue } from "../../types/common.js";
 export type InputType = "text" | "password" | "datetime" | "datetime-local" | "date" | "month" | "time" | "week" | "number" | "email" | "url" | "search" | "tel" | "color";
 export type InputVariant = "base" | "counter";
 export interface InputAssistiveText {
@@ -28,7 +29,7 @@ export interface InputBaseProps {
     "aria-required"?: boolean;
     autoComplete?: string;
     children?: ReactNode;
-    className?: string | string[] | Record<string, boolean>;
+    className?: ClassNameValue;
     disabled?: boolean;
     errorText?: ReactNode;
     fieldLevelHelpTooltip?: ReactElement<TooltipProps> | null;

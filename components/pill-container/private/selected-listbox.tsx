@@ -15,9 +15,9 @@ import classNames from 'classnames';
 
 import Avatar from '../../avatar';
 import Icon from '../../icon';
-import Pill from '../../utilities/pill';
+import Pill from '../../utilities/private/pill';
 
-import type { IconCategory } from '../../../types/common';
+import type { IconCategory, ClassNameValue } from '../../../types/common';
 
 import isReactComponent from '../../../utilities/is-react-component';
 
@@ -46,7 +46,7 @@ export interface SelectedListBoxProps {
 		selectedListboxLabel?: string;
 		[key: string]: unknown;
 	};
-	className?: unknown[] | Record<string, unknown> | string;
+	className?: ClassNameValue;
 	containerRole?: string;
 	containerAriaOrientation?: string | null;
 	listboxRole?: string;

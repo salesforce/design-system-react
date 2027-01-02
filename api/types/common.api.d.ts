@@ -3,6 +3,7 @@
 // ── types/common (internal; referenced by public types) ──
 import type { ReactElement, ReactNode, CSSProperties } from "react";
 export type TriggerRender<P> = ReactElement | ((props: P) => ReactNode);
+export type Direction = "ltr" | "rtl";
 export interface AssistiveText {
     icon?: string;
     label?: string;
@@ -16,6 +17,7 @@ export interface Labels {
     help?: string;
     required?: string;
 }
+export type ClassNameValue = string | number | boolean | null | undefined | Record<string, unknown> | readonly ClassNameValue[];
 export type IconCategory = "action" | "custom" | "doctype" | "standard" | "utility";
 export type IconSize = "xx-small" | "x-small" | "small" | "medium" | "large";
 export type ComponentSize = "small" | "medium" | "large";
@@ -36,7 +38,7 @@ export interface ComponentCallbacks {
     onMouseLeave?: (event: React.MouseEvent<HTMLElement>) => void;
 }
 export interface BaseComponentProps {
-    className?: string | string[] | Record<string, boolean>;
+    className?: ClassNameValue;
     style?: CSSProperties;
     id?: string;
     children?: ReactNode;

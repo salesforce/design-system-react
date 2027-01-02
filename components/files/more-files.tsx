@@ -8,6 +8,7 @@ import classNames from 'classnames';
 
 import { FILES_MORE } from '../../utilities/constants';
 import generateId from '../../utilities/generate-id';
+import type { ClassNameValue } from '../../types/common';
 
 const displayName = FILES_MORE;
 
@@ -31,7 +32,7 @@ export interface MoreFilesProps {
 	/**
 	 * CSS class names to be added to the container element. `array`, `object`, or `string` are accepted.
 	 */
-	className?: unknown[] | Record<string, unknown> | string;
+	className?: ClassNameValue;
 	/**
 	 * Controls the number of additional files that is displayed
 	 */

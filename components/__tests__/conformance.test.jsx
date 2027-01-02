@@ -999,7 +999,7 @@ const exemptions = {
 		SimpleDataTableRowActions: NO_FORWARD_REF,
 		SplitView: NO_FORWARD_REF,
 		SplitViewHeader: NO_FORWARD_REF,
-		SplitViewListbox: CLASS_COMPONENT,
+		SplitViewListbox: NO_FORWARD_REF,
 		Tabs: NO_FORWARD_REF,
 		TabsPanel: NO_FORWARD_REF,
 		Textarea: TEXTAREA_TARGET,

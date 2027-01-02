@@ -2,6 +2,7 @@
 
 // ── @salesforce/design-system-react/components/checkbox ──
 import { type ChangeEvent, type FocusEvent, type KeyboardEvent, type ReactNode } from "react";
+import type { ClassNameValue } from "../../types/common.js";
 export type CheckboxVariant = "base" | "toggle" | "button-group" | "visual-picker";
 export type CheckboxSize = "medium" | "large";
 export interface CheckboxAssistiveText {
@@ -52,7 +53,7 @@ interface CheckboxCommonProps {
     labelId?: string;
 }
 interface CheckboxFieldProps {
-    className?: string | string[] | Record<string, boolean>;
+    className?: ClassNameValue;
     errorText?: string;
     required?: boolean;
     tabIndex?: number;

@@ -14,6 +14,7 @@ export default SplitViewHeader;
 // ── @salesforce/design-system-react/components/split-view ──
 import React, { type ReactNode, type MouseEvent } from "react";
 import { SPLIT_VIEW } from "../../utilities/constants.js";
+import type { ClassNameValue } from "../../types/common.js";
 export interface SplitViewAssistiveText {
     closeToggle?: string;
     openToggle?: string;
@@ -30,7 +31,7 @@ export interface SplitViewEvents {
 }
 export interface SplitViewProps {
     assistiveText?: SplitViewAssistiveText;
-    className?: string | string[] | Record<string, boolean>;
+    className?: ClassNameValue;
     detail: ReactNode;
     events?: SplitViewEvents;
     id?: string;
@@ -48,8 +49,8 @@ export type { SplitViewListItem } from "./types.js";
 
 // ── @salesforce/design-system-react/components/split-view/listbox ──
 import React, { type ReactNode, type SyntheticEvent } from "react";
-import listItemWithContent from "./private/list-item-with-content.js";
 import type { SplitViewListItem } from "./types.js";
+import type { ClassNameValue } from "../../types/common.js";
 export type { SplitViewListItem };
 export declare const SORT_OPTIONS: Readonly<{
     UP: "up";
@@ -89,7 +90,7 @@ export interface SplitViewListboxRenderListItemData<T extends SplitViewListboxIt
 }
 export interface SplitViewListboxProps<T extends SplitViewListboxItem = SplitViewListboxItem> {
     assistiveText?: SplitViewListboxAssistiveText;
-    className?: string | string[] | Record<string, boolean>;
+    className?: ClassNameValue;
     events: SplitViewListboxEvents<T>;
     id?: string;
     labels?: SplitViewListboxLabels;
@@ -103,139 +104,10 @@ export interface SplitViewListboxProps<T extends SplitViewListboxItem = SplitVie
     }>;
     renderListItem?: (data: SplitViewListboxRenderListItemData<T>) => ReactNode;
 }
-interface SplitViewListboxState<T extends SplitViewListboxItem> {
-    anchorItem: T | null;
-    currentFocusedListItem: {
-        index: number;
-        item: T | null;
-    };
-}
-declare class SplitViewListbox<T extends SplitViewListboxItem = SplitViewListboxItem> extends React.Component<SplitViewListboxProps<T>, SplitViewListboxState<T>> {
-    static displayName: string;
-    static defaultProps: {
-        assistiveText: {
-            list: string;
-            sort: {
-                sortedBy: string;
-                descending: string;
-                ascending: string;
-            };
-        };
-        labels: {};
-    };
-    listItemComponents: Record<number, HTMLAnchorElement>;
-    ListItemWithContent: ReturnType<typeof listItemWithContent>;
-    constructor(props: SplitViewListboxProps<T>);
-    componentDidMount(): void;
-    componentDidUpdate(): void;
-    isListItemFocused(item: T): boolean;
-    isSelected(item: T): boolean;
-    isUnread(item: T): boolean;
-    selectedItems(): T[];
-    indexOfItem(item: T | null): number;
-    reportSelection(event: SyntheticEvent, selectedItems: T[], item: T | null): void;
-    handleKeyDown(event: React.KeyboardEvent): void;
-    moveToNextItem(event: SyntheticEvent): void;
-    moveToPreviousItem(event: SyntheticEvent): void;
-    moveToIndex(event: SyntheticEvent, index: number): void;
-    focusFirstItem(): void;
-    focusItem(item: T, setDataOnly?: boolean): void;
-    deselectAllListItems(event: SyntheticEvent): void;
-    selectAllListItems(event: SyntheticEvent): void;
-    selectListItem(item: T, event: React.MouseEvent): void;
-    handleOnSelect(event: React.MouseEvent, { item }: {
-        item: T;
-    }): void;
-    sortDirection(): ReactNode;
-    headerWrapper(children: ReactNode): ReactNode;
-    header(): ReactNode;
-    addListItemComponent(component: HTMLAnchorElement, index: number): void;
-    listItems(): ReactNode;
-    render(): React.JSX.Element;
-}
-export default SplitViewListbox;
-
-// ── components/split-view/private/list-item-with-content (internal; referenced by public types) ──
-import React, { type ComponentType, type ReactNode, type Ref } from "react";
-export declare const DISPLAY_NAME = "SLDSSplitViewListItemWithContent";
-export interface SplitViewListItemAssistiveText {
-    unreadItem?: string;
-}
-export interface SplitViewListItemEventData {
-    item: unknown;
-    isSelected: boolean;
-    isUnread?: boolean;
-}
-export interface SplitViewListItemEvents {
-    onClick: (event: React.MouseEvent, data: SplitViewListItemEventData) => void;
-}
-export interface ListItemWithContentProps {
-    assistiveText?: SplitViewListItemAssistiveText;
-    item: unknown;
-    multiple?: boolean;
-    isFocused: boolean;
-    isSelected: boolean;
-    isUnread?: boolean;
-    events?: SplitViewListItemEvents;
-    listItemRef?: Ref<HTMLAnchorElement>;
-    renderContent?: (data: {
-        isFocused: boolean;
-        isSelected: boolean;
-        isUnread: boolean;
-        item: unknown;
-    }) => ReactNode;
-}
-declare const listItemWithContent: (ListItemContent: ComponentType<ListItemWithContentProps>) => {
-    new (props: ListItemWithContentProps): {
-        onClick: (event: React.MouseEvent) => void;
-        unread(): React.JSX.Element | null;
-        render(): React.JSX.Element;
-        context: unknown;
-        setState<K extends never>(state: Pick<{}, K> | ((prevState: Readonly<{}>, props: Readonly<ListItemWithContentProps>) => Pick<{}, K> | {} | null) | {} | null, callback?: (() => void) | undefined): void;
-        forceUpdate(callback?: (() => void) | undefined): void;
-        readonly props: Readonly<ListItemWithContentProps>;
-        state: Readonly<{}>;
-        componentDidMount?(): void;
-        shouldComponentUpdate?(nextProps: Readonly<ListItemWithContentProps>, nextState: Readonly<{}>, nextContext: any): boolean;
-        componentWillUnmount?(): void;
-        componentDidCatch?(error: Error, errorInfo: React.ErrorInfo): void;
-        getSnapshotBeforeUpdate?(prevProps: Readonly<ListItemWithContentProps>, prevState: Readonly<{}>): any;
-        componentDidUpdate?(prevProps: Readonly<ListItemWithContentProps>, prevState: Readonly<{}>, snapshot?: any): void;
-        componentWillMount?(): void;
-        UNSAFE_componentWillMount?(): void;
-        componentWillReceiveProps?(nextProps: Readonly<ListItemWithContentProps>, nextContext: any): void;
-        UNSAFE_componentWillReceiveProps?(nextProps: Readonly<ListItemWithContentProps>, nextContext: any): void;
-        componentWillUpdate?(nextProps: Readonly<ListItemWithContentProps>, nextState: Readonly<{}>, nextContext: any): void;
-        UNSAFE_componentWillUpdate?(nextProps: Readonly<ListItemWithContentProps>, nextState: Readonly<{}>, nextContext: any): void;
-    };
-    new (props: ListItemWithContentProps, context: any): {
-        onClick: (event: React.MouseEvent) => void;
-        unread(): React.JSX.Element | null;
-        render(): React.JSX.Element;
-        context: unknown;
-        setState<K extends never>(state: Pick<{}, K> | ((prevState: Readonly<{}>, props: Readonly<ListItemWithContentProps>) => Pick<{}, K> | {} | null) | {} | null, callback?: (() => void) | undefined): void;
-        forceUpdate(callback?: (() => void) | undefined): void;
-        readonly props: Readonly<ListItemWithContentProps>;
-        state: Readonly<{}>;
-        componentDidMount?(): void;
-        shouldComponentUpdate?(nextProps: Readonly<ListItemWithContentProps>, nextState: Readonly<{}>, nextContext: any): boolean;
-        componentWillUnmount?(): void;
-        componentDidCatch?(error: Error, errorInfo: React.ErrorInfo): void;
-        getSnapshotBeforeUpdate?(prevProps: Readonly<ListItemWithContentProps>, prevState: Readonly<{}>): any;
-        componentDidUpdate?(prevProps: Readonly<ListItemWithContentProps>, prevState: Readonly<{}>, snapshot?: any): void;
-        componentWillMount?(): void;
-        UNSAFE_componentWillMount?(): void;
-        componentWillReceiveProps?(nextProps: Readonly<ListItemWithContentProps>, nextContext: any): void;
-        UNSAFE_componentWillReceiveProps?(nextProps: Readonly<ListItemWithContentProps>, nextContext: any): void;
-        componentWillUpdate?(nextProps: Readonly<ListItemWithContentProps>, nextState: Readonly<{}>, nextContext: any): void;
-        UNSAFE_componentWillUpdate?(nextProps: Readonly<ListItemWithContentProps>, nextState: Readonly<{}>, nextContext: any): void;
-    };
-    displayName: string;
-    defaultProps: Partial<ListItemWithContentProps>;
-    contextType?: React.Context<any> | undefined;
-    propTypes?: any;
+declare const SplitViewListbox: (<T extends SplitViewListboxItem = SplitViewListboxItem>(props: SplitViewListboxProps<T>) => React.JSX.Element) & {
+    displayName?: string;
 };
-export default listItemWithContent;
+export default SplitViewListbox;
 
 // ── @salesforce/design-system-react/components/split-view/types ──
 export interface SplitViewListItem {

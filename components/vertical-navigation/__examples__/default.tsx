@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import {
 	VerticalNavigation,
-	type NavigationCategory,
+	type VerticalNavigationCategory,
 } from '@salesforce/design-system-react';
 
-const categories: NavigationCategory[] = [
+const categories: VerticalNavigationCategory[] = [
 	{
 		id: 'reports',
 		label: 'Reports',

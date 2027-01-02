@@ -17,6 +17,7 @@ import {
 	type ProgressIndicatorOrientation,
 	type ProgressIndicatorVariant,
 } from '../index';
+import type { ClassNameValue } from '../../../types/common';
 
 export interface ProgressProps {
 	/**
@@ -30,7 +31,7 @@ export interface ProgressProps {
 	/**
 	 * CSS class names to be added to the container element.
 	 */
-	className?: unknown[] | Record<string, unknown> | string;
+	className?: ClassNameValue;
 	/**
 	 * HTML id for component.
 	 */

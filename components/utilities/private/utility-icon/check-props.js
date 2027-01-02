@@ -2,7 +2,7 @@
 /* Licensed under BSD 3-Clause - see LICENSE.txt or git.io/sfdc-license */
 /* eslint-disable import/no-mutable-exports */
 
-import urlExists from '../../../utilities/warning/url-exists';
+import urlExists from '../../../../utilities/warning/url-exists';
 
 let checkProps = function checkPropsFunction() {};
 

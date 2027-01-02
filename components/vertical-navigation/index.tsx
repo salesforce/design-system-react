@@ -15,11 +15,12 @@ import componentDoc from './component.json';
 import type { BadgeProps } from '../badge';
 import type { IconProps } from '../icon';
 import Item from './private/item';
+import type { ClassNameValue } from '../../types/common';
 
 /**
  * Navigation item structure
  */
-export interface NavigationItem {
+export interface VerticalNavigationItem {
 	/** Unique identifier */
 	id: string;
 	/** Display label */
@@ -32,33 +33,42 @@ export interface NavigationItem {
 	notificationBadge?: ReactElement<BadgeProps>;
 }
 
+/** @deprecated Use `VerticalNavigationItem`. 11.0.0 removes `NavigationItem`. */
+export type NavigationItem = VerticalNavigationItem;
+
 /**
  * Navigation category structure
  */
-export interface NavigationCategory {
+export interface VerticalNavigationCategory {
 	/** Unique identifier */
 	id: string;
 	/** Category label */
 	label: string;
 	/** Items in this category */
-	items: NavigationItem[];
+	items: VerticalNavigationItem[];
 }
+
+/** @deprecated Use `VerticalNavigationCategory`. 11.0.0 removes `NavigationCategory`. */
+export type NavigationCategory = VerticalNavigationCategory;
 
 /**
  * Selection event data
  */
-export interface NavigationSelectData {
-	item: NavigationItem;
+export interface VerticalNavigationSelectData {
+	item: VerticalNavigationItem;
 }
+
+/** @deprecated Use `VerticalNavigationSelectData`. 11.0.0 removes `NavigationSelectData`. */
+export type NavigationSelectData = VerticalNavigationSelectData;
 
 /**
  * Props for the VerticalNavigation component
  */
 export interface VerticalNavigationProps {
 	/** Array of navigation categories */
-	categories: NavigationCategory[];
+	categories: VerticalNavigationCategory[];
 	/** CSS classes for the root `nav.slds-nav-vertical` element */
-	className?: string | string[] | Record<string, boolean>;
+	className?: ClassNameValue;
 	/** HTML id */
 	id?: string;
 	/**
@@ -68,7 +78,7 @@ export interface VerticalNavigationProps {
 	 */
 	onSelect: (
 		event: MouseEvent<HTMLAnchorElement | HTMLButtonElement>,
-		data: NavigationSelectData
+		data: VerticalNavigationSelectData
 	) => void;
 	/**
 	 * `id` of the selected item (required, controlled). Pass `null` when no item is selected.

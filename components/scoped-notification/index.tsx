@@ -7,6 +7,7 @@ import Icon, { type IconProps } from '../icon';
 import { SCOPED_NOTIFICATION } from '../../utilities/constants';
 import checkProps from './check-props';
 import componentDoc from './component.json';
+import type { ClassNameValue } from '../../types/common';
 
 /**
  * Theme options for ScopedNotification
@@ -28,7 +29,7 @@ export interface ScopedNotificationProps {
 	/** Assistive text for accessibility */
 	assistiveText?: ScopedNotificationAssistiveText;
 	/** CSS classes */
-	className?: string | string[] | Record<string, boolean>;
+	className?: ClassNameValue;
 	/** Content to display in the notification */
 	children?: ReactNode;
 	/** Custom `Icon`. Its own `assistiveText` wins over `assistiveText.icon`. */

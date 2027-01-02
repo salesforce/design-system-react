@@ -4,6 +4,7 @@
 import React, { type ReactNode, type ButtonHTMLAttributes } from 'react';
 import classNames from '../../utilities/class-names';
 import { DYNAMIC_ICON } from '../../utilities/constants';
+import type { ClassNameValue } from '../../types/common';
 
 /**
  * Dynamic icon variant types
@@ -47,7 +48,7 @@ interface DynamicIconCommonProps {
 	/** Assistive text for accessibility */
 	assistiveText?: DynamicIconAssistiveText;
 	/** CSS classes */
-	className?: string | string[] | Record<string, boolean>;
+	className?: ClassNameValue;
 	/** Pauses animation */
 	isPaused?: boolean;
 	/** Disables animation */

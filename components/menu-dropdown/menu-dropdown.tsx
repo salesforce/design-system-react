@@ -23,14 +23,13 @@ import isFunction from 'lodash.isfunction';
 // Children
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore - Legacy JS module
-import Dialog from '../utilities/dialog';
+import Dialog from '../utilities/private/dialog';
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore - Legacy JS module
-import BaseList from '../utilities/menu-list';
-import ListItem from '../utilities/menu-list/item';
-import ListItemLabel, {
-	type ListItemLabelProps,
-} from '../utilities/menu-list/item-label';
+import BaseList from '../utilities/private/menu-list';
+import ListItem from '../utilities/private/menu-list/item';
+import ListItemLabel from '../utilities/private/menu-list/item-label';
+import type { ListItemLabelProps } from '../menu-list/types';
 
 // The menu-list `List` accepts additional legacy consumer props (`onCancel`) and
 // is passed a callback `ref` typed against the DOM element by historical callers.
@@ -57,7 +56,7 @@ import {
 import { useControllableState } from '../../utilities/hooks/use-controllable-state';
 import { useLatestRef } from '../../utilities/hooks/use-latest-ref';
 import { IconSettingsContext } from '../icon-settings';
-import type { IconCategory } from '../../types/common';
+import type { ClassNameValue, IconCategory } from '../../types/common';
 import isElementOfType from '../../utilities/is-element-of-type';
 import type { TriggerRender } from '../../types/common';
 import type { MenuDropdownTriggerProps } from './button-trigger';
@@ -95,10 +94,13 @@ const DropdownNubbinPositionsArray = [
 	'bottom right',
 ] as const;
 
-export type DropdownNubbinPosition =
+export type MenuDropdownNubbinPosition =
 	(typeof DropdownNubbinPositionsArray)[number];
 
-export const DropdownNubbinPositions: readonly DropdownNubbinPosition[] =
+/** @deprecated Use `MenuDropdownNubbinPosition`. 11.0.0 removes `DropdownNubbinPosition`. */
+export type DropdownNubbinPosition = MenuDropdownNubbinPosition;
+
+export const DropdownNubbinPositions: readonly MenuDropdownNubbinPosition[] =
 	DropdownNubbinPositionsArray;
 
 const noop = () => {};
@@ -242,7 +244,7 @@ export interface MenuDropdownBaseProps {
 	/** Text that is visually hidden but read aloud by screenreaders */
 	assistiveText?: ButtonAssistiveText;
 	/** CSS classes to be added to triggering button */
-	buttonClassName?: string | string[] | Record<string, boolean>;
+	buttonClassName?: ClassNameValue;
 	/** If true, button/icon is white. Meant for buttons on dark backgrounds */
 	buttonInverse?: boolean;
 	/** Determines variant of the Button component that triggers dropdown */
@@ -260,9 +262,9 @@ export interface MenuDropdownBaseProps {
 	 */
 	defaultIsOpen?: boolean;
 	/** CSS classes to be added to dropdown menu */
-	className?: string | string[] | Record<string, boolean>;
+	className?: ClassNameValue;
 	/** Class names added to the Dialog component */
-	containerClassName?: string | string[] | Record<string, boolean>;
+	containerClassName?: ClassNameValue;
 	/** Prevent dropdown menu from opening */
 	disabled?: boolean;
 	/** Prevents the dropdown from changing position based on the viewport */
@@ -318,7 +320,7 @@ export interface MenuDropdownBaseProps {
 	/** Whether this dropdown supports multi select */
 	multiple?: boolean;
 	/** Positions dropdown menu with a nubbin */
-	nubbinPosition?: DropdownNubbinPosition;
+	nubbinPosition?: MenuDropdownNubbinPosition;
 	/** Called when the triggering button loses focus */
 	onBlur?: (event: FocusEvent) => void;
 	/**
@@ -415,7 +417,7 @@ export interface MenuDropdownBaseProps {
 	 */
 	tooltipMenuItem?: ReactNode;
 	/** CSS classes to be added to wrapping trigger div */
-	triggerClassName?: string | string[] | Record<string, boolean>;
+	triggerClassName?: ClassNameValue;
 	/**
 	 * The selected option `value` (an array of values when `multiple`). This
 	 * is the only source of the selection shown with `checkmark` or

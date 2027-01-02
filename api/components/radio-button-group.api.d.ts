@@ -4,7 +4,7 @@
 import React, { type CSSProperties } from "react";
 import { type RadioGroupChangeProps } from "../radio-group/index.js";
 import { RADIO_BUTTON_GROUP } from "../../utilities/constants.js";
-import type { ChildrenOf } from "../../types/common.js";
+import type { ChildrenOf, ClassNameValue } from "../../types/common.js";
 import type { RadioGroupItemProps } from "../radio/index.js";
 export interface RadioButtonGroupAssistiveText {
     label?: string;
@@ -17,7 +17,7 @@ export interface RadioButtonGroupLabels {
 interface RadioButtonGroupBaseProps {
     assistiveText?: RadioButtonGroupAssistiveText;
     children: ChildrenOf<RadioGroupItemProps>;
-    className?: string | string[] | Record<string, boolean>;
+    className?: ClassNameValue;
     disabled?: boolean;
     errorId?: string;
     labels?: RadioButtonGroupLabels;

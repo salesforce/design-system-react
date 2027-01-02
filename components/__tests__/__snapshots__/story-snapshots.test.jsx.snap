@@ -2209,6 +2209,52 @@ exports[`Story HTML snapshots > Carousel > DefaultWithNavigation 1`] = `
 </div>"
 `;
 
+exports[`Story HTML snapshots > Carousel > FormattedHeading 1`] = `
+"<link rel="preload" as="image" href="/assets/images/carousel/carousel-01.jpg" />
+<link rel="preload" as="image" href="/assets/images/carousel/carousel-02.jpg" />
+<link rel="preload" as="image" href="/assets/images/carousel/carousel-03.jpg" />
+<div class="slds-p-around_medium" style="max-width:800px">
+  <div style="margin:0 auto;max-width:774px">
+    <div class="slds-carousel" id="carousel-formatted-heading-example">
+      <div class="slds-grid_vertical slds-col slds-path__scroller">
+        <div class="slds-is-relative">
+          <div class="slds-carousel__stage slds-show">
+            <div class="slds-carousel__panels slds-is-relative" style="transform:translateX(-1000000px)">
+              <div id="content-id-carousel-formatted-heading-example-1" class="slds-carousel__panel slds-m-horizontal_xx-small slds-list_horizontal" role="tabpanel" aria-hidden="false" aria-labelledby="indicator-id-carousel-formatted-heading-example-0" style="margin:0;max-width:0px;padding:0 6px"><a class="slds-carousel__panel-action slds-text-link_reset" href="https://www.salesforce.com" style="background-color:var(--slds-g-color-surface-1, white);width:100%" tabindex="0">
+                  <div class="slds-carousel__image"><img src="/assets/images/carousel/carousel-01.jpg" alt="Appy" /></div>
+                  <div class="slds-carousel__content" style="height:auto">
+                    <h2 class="slds-carousel__content-title">Visit <strong>App Exchange</strong></h2>
+                    <div class="slds-p-bottom_x-small slds-text-body_small" style="min-height:40px">Extend Salesforce with the #1 business marketplace.</div>
+                  </div>
+                </a></div>
+              <div id="content-id-carousel-formatted-heading-example-2" class="slds-carousel__panel slds-m-horizontal_xx-small slds-list_horizontal" role="tabpanel" aria-hidden="false" aria-labelledby="indicator-id-carousel-formatted-heading-example-1" style="margin:0;max-width:0px;padding:0 6px"><a class="slds-carousel__panel-action slds-text-link_reset" href="https://www.salesforce.com" style="background-color:var(--slds-g-color-surface-1, white);width:100%" tabindex="-1">
+                  <div class="slds-carousel__image"><img src="/assets/images/carousel/carousel-02.jpg" alt="Apps" /></div>
+                  <div class="slds-carousel__content" style="height:auto">
+                    <h2 class="slds-carousel__content-title">Click to <em>Customize</em></h2>
+                    <div class="slds-p-bottom_x-small slds-text-body_small" style="min-height:40px">Use the Object Manager to add fields, build layouts, and more.</div>
+                  </div>
+                </a></div>
+              <div id="content-id-carousel-formatted-heading-example-3" class="slds-carousel__panel slds-m-horizontal_xx-small slds-list_horizontal" role="tabpanel" aria-hidden="false" aria-labelledby="indicator-id-carousel-formatted-heading-example-2" style="margin:0;max-width:0px;padding:0 6px"><a class="slds-carousel__panel-action slds-text-link_reset" href="https://www.salesforce.com" style="background-color:var(--slds-g-color-surface-1, white);width:100%" tabindex="-1">
+                  <div class="slds-carousel__image"><img src="/assets/images/carousel/carousel-03.jpg" alt="Salesforce Apps" /></div>
+                  <div class="slds-carousel__content" style="height:auto">
+                    <h2 class="slds-carousel__content-title">Download Salesforce Apps</h2>
+                    <div class="slds-p-bottom_x-small slds-text-body_small" style="min-height:40px">Get the mobile app that&#x27;s just for Salesforce admins.</div>
+                  </div>
+                </a></div>
+            </div>
+          </div>
+        </div>
+        <ul class="slds-carousel__indicators slds-col slds-text-align_center" role="tablist">
+          <li class="slds-carousel__indicator slds-m-horizontal_xx-small" role="presentation" style="margin:0;padding:0 5px"><a id="indicator-id-carousel-formatted-heading-example-0" class="slds-carousel__indicator-action slds-is-active" role="tab" tabindex="0" aria-selected="true" aria-controls="content-id-carousel-formatted-heading-example-1" title="Visit App Exchange"><span class="slds-assistive-text">Visit App Exchange</span></a></li>
+          <li class="slds-carousel__indicator slds-m-horizontal_xx-small" role="presentation" style="margin:0;padding:0 5px"><a id="indicator-id-carousel-formatted-heading-example-1" class="slds-carousel__indicator-action" role="tab" tabindex="-1" aria-selected="false" aria-controls="content-id-carousel-formatted-heading-example-2" title="Click to Customize"><span class="slds-assistive-text">Click to Customize</span></a></li>
+          <li class="slds-carousel__indicator slds-m-horizontal_xx-small" role="presentation" style="margin:0;padding:0 5px"><a id="indicator-id-carousel-formatted-heading-example-2" class="slds-carousel__indicator-action" role="tab" tabindex="-1" aria-selected="false" aria-controls="content-id-carousel-formatted-heading-example-3" title="Download Salesforce Apps"><span class="slds-assistive-text">Download Salesforce Apps</span></a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>"
+`;
+
 exports[`Story HTML snapshots > Carousel > InfiniteLoop 1`] = `
 "<link rel="preload" as="image" href="/assets/images/carousel/carousel-01.jpg" />
 <link rel="preload" as="image" href="/assets/images/carousel/carousel-02.jpg" />

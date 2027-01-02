@@ -187,6 +187,31 @@ describe('check-prop-docs', () => {
 		);
 	});
 
+	it('checks each private utility on its own, not the private folder as one', () => {
+		write(
+			'dist/types/components/index.d.ts',
+			"export type { AProps } from './utilities/private/a';\nexport type { BProps } from './utilities/private/b';\n"
+		);
+		write(
+			'dist/types/components/utilities/private/a/index.d.ts',
+			'export interface AProps {\n\t/** Old. */\n\tfoo?: string;\n}\n'
+		);
+		write(
+			'dist/types/components/utilities/private/b/index.d.ts',
+			'export interface BProps {\n\t/** @deprecated Gone. */\n\tfoo?: string;\n}\n'
+		);
+		write(
+			'components/utilities/private/a/check-props.js',
+			"deprecatedProperty('A', props.foo, 'foo', 'bar');\n"
+		);
+		rmSync(join(root, 'components/widget'), { recursive: true });
+		const result = run();
+		expect(result.status).toBe(1);
+		expect(result.stderr).toContain(
+			'deprecatedProperty() call without a @deprecated tag: components/utilities/private/a: foo'
+		);
+	});
+
 	it('expands labels of a props type that is also used as a labels type', () => {
 		// `PanelProps` is reached first as `HostProps.labels`, then as an
 		// exported props type, where its own `labels` must be expanded.

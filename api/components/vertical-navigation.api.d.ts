@@ -4,26 +4,30 @@
 import { type MouseEvent, type ReactElement } from "react";
 import type { BadgeProps } from "../badge/index.js";
 import type { IconProps } from "../icon/index.js";
-export interface NavigationItem {
+import type { ClassNameValue } from "../../types/common.js";
+export interface VerticalNavigationItem {
     id: string;
     label: string;
     url?: string;
     icon?: ReactElement<IconProps>;
     notificationBadge?: ReactElement<BadgeProps>;
 }
-export interface NavigationCategory {
+export type NavigationItem = VerticalNavigationItem;
+export interface VerticalNavigationCategory {
     id: string;
     label: string;
-    items: NavigationItem[];
+    items: VerticalNavigationItem[];
 }
-export interface NavigationSelectData {
-    item: NavigationItem;
+export type NavigationCategory = VerticalNavigationCategory;
+export interface VerticalNavigationSelectData {
+    item: VerticalNavigationItem;
 }
+export type NavigationSelectData = VerticalNavigationSelectData;
 export interface VerticalNavigationProps {
-    categories: NavigationCategory[];
-    className?: string | string[] | Record<string, boolean>;
+    categories: VerticalNavigationCategory[];
+    className?: ClassNameValue;
     id?: string;
-    onSelect: (event: MouseEvent<HTMLAnchorElement | HTMLButtonElement>, data: NavigationSelectData) => void;
+    onSelect: (event: MouseEvent<HTMLAnchorElement | HTMLButtonElement>, data: VerticalNavigationSelectData) => void;
     selectedId: string | null;
 }
 declare const VerticalNavigation: import("react").ForwardRefExoticComponent<VerticalNavigationProps & import("react").RefAttributes<HTMLElement>>;

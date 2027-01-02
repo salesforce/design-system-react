@@ -12,6 +12,12 @@ import type { ReactElement, ReactNode, CSSProperties } from 'react';
 export type TriggerRender<P> = ReactElement | ((props: P) => ReactNode);
 
 /**
+ * A text direction: left-to-right (`'ltr'`) or right-to-left (`'rtl'`). The
+ * `direction` of `DirectionSettings`.
+ */
+export type Direction = 'ltr' | 'rtl';
+
+/**
  * Standard assistive text object for accessibility
  */
 export interface AssistiveText {
@@ -40,6 +46,22 @@ export interface Labels {
 	/** Required field indicator */
 	required?: string;
 }
+
+/**
+ * A `className` value: any argument that `classnames` accepts. It is a string
+ * (or a number), an object whose keys are class names that are added when the
+ * value is truthy, or an array of these, nested to any depth. `false`, `null`
+ * and `undefined` add no class, so `['a', isActive && 'b']` works. This is the
+ * `Argument` type of `classnames` and the `ClassValue` type of `clsx`.
+ */
+export type ClassNameValue =
+	| string
+	| number
+	| boolean
+	| null
+	| undefined
+	| Record<string, unknown>
+	| readonly ClassNameValue[];
 
 /**
  * Icon category types matching SLDS icon categories
@@ -114,7 +136,7 @@ export interface ComponentCallbacks {
  */
 export interface BaseComponentProps {
 	/** Additional CSS classes */
-	className?: string | string[] | Record<string, boolean>;
+	className?: ClassNameValue;
 	/** Inline styles */
 	style?: CSSProperties;
 	/** Unique identifier */
@@ -208,8 +230,3 @@ export type DataAttributes = {
 export type AriaAttributes = {
 	[key: `aria-${string}`]: string | number | boolean;
 };
-
-/**
- * Text direction: left-to-right (`'ltr'`) or right-to-left (`'rtl'`)
- */
-export type Direction = 'ltr' | 'rtl';
