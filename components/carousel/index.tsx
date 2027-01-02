@@ -42,8 +42,12 @@ import { useControllableState } from '../../utilities/hooks';
 export interface CarouselItemData {
 	/** Unique identifier for the item */
 	id: string;
-	/** Primary heading text */
-	heading?: string;
+	/**
+	 * Visible heading. It can be formatted text, such as `<strong>`. A string
+	 * heading is also the image `alt` (without `imageAssistiveText`). The text
+	 * of the heading is the indicator assistive text.
+	 */
+	heading?: ReactNode;
 	/** Description text */
 	description?: string;
 	/** Button label for call to action */

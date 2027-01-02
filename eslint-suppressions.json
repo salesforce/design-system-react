@@ -81,7 +81,7 @@
   },
   "components/carousel/private/carousel-item.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 2
+      "count": 1
     }
   },
   "components/checkbox/index.tsx": {

@@ -27,9 +27,11 @@ export interface CarouselItemProps {
 	 */
 	getPanelId?: (params: { carouselId: string; itemId: string }) => string;
 	/**
-	 * Carousel Item's visible heading
+	 * Carousel Item's visible heading. It can be formatted text. A string heading
+	 * is also the image `alt` (without `imageAssistiveText`). The text of the
+	 * heading is the indicator assistive text.
 	 */
-	heading?: string | Record<string, unknown>;
+	heading?: ReactNode;
 	/**
 	 * Link URL
 	 */

@@ -7,7 +7,7 @@ import type { CarouselItemProps } from "./types.js";
 export type { CarouselItemProps };
 export interface CarouselItemData {
     id: string;
-    heading?: string;
+    heading?: ReactNode;
     description?: string;
     buttonLabel?: string;
     imageAssistiveText?: string;
@@ -73,7 +73,7 @@ export interface CarouselItemProps {
         carouselId: string;
         itemId: string;
     }) => string;
-    heading?: string | Record<string, unknown>;
+    heading?: ReactNode;
     href?: string;
     id?: string;
     imageAssistiveText?: string;
